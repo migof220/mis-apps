@@ -866,7 +866,7 @@ function fitOv(el){const n=document.querySelector('nav.nav');el.style.bottom=(n?
 document.querySelector('nav.nav [data-nav="hoy"]').addEventListener('click',()=>{closeOv();scrollTo(0,0)});
 $('micBtn').onclick=()=>{closeOv();if(location.hash==='#progreso')location.hash='#hoy';if((dict&&dict.active())||wsr){listen('cmd');return}openCmd();setTimeout(()=>{try{$('cmd').focus()}catch(e){}},50)};
 $('cmdX').onclick=closeCmd;$('vMic').onclick=()=>listen('cmd');$('cmd').addEventListener('input',()=>{cmdList();if($('cmdBox').dataset.st!=='listening')vState('idle')});
-const VST={idle:['Cuéntame…',''],kbd:['Díctalo con tu teclado','Toca la casilla de abajo y luego el 🎤 de tu teclado'],listening:['Te escucho…','Habla tranquilo. Toca el micro rojo cuando acabes'],busy:['Calculando…','Un segundo'],ok:['¡Hecho!','Si algo no está bien, toca «Deshacer»'],err:['No lo he entendido','Prueba a decirlo de otra forma']};
+const VST={idle:['Cuéntame…',''],kbd:['Díctalo con tu teclado','Toca la casilla de abajo y luego el 🎤 de tu teclado'],listening:['Te escucho…','Habla tranquilo. Toca el micro rojo cuando acabes'],busy:['Calculando…','Un segundo'],ok:['¡Hecho!',''],err:['No lo he entendido','Prueba a decirlo de otra forma']};
 function vState(s){const b=$('cmdBox');b.dataset.st=s;const v=VST[s]||VST.idle;$('vTitle').textContent=v[0];$('vHint').textContent=v[1]}
 
 (async()=>{dict=null;dictReady=true;diag('dict',{has:!!dict});if(!dict)return;if(wsr){try{wsr.abort()}catch(e){}wsr=null;micLabel('idle')}
@@ -938,7 +938,7 @@ function applyCmd(acts,text){leaveSample();const D=day(cur);const snap={day:JSON
   diag('cmdDone',{acts:acts.length,done});
   if(!done.length){vState('err');cmdSay(notes.length?notes.join(' · ')+'. Dime el nombre como aparece en la lista.':'No he encontrado nada que hacer con eso. Prueba a decirlo de otra forma.');return}
   save(cur);if(wChanged){save('prof');renderTrkEd()}render();$('cmd').value='';$('cmd').blur();vState('ok');cmdSay('✓ '+done.join(' · ')+(notes.length?' · ⚠ '+notes.join(' · '):''));clearTimeout(cmdT);cmdT=setTimeout(()=>{if(document.activeElement!==$('cmd'))closeCmd()},5000);
-  toast('Hecho: '+done.length+(done.length>1?' cambios':' cambio'),()=>{state.days[cur]=snap.day;state.weights=snap.weights;state.profile=snap.profile;state.trkv=snap.trkv;renderTrkEd();save(cur);save('prof');render();cmdSay('Deshecho.')})}
+  }
 $('cmdGo').innerHTML=I.send;
 $('cmdGo').onclick=()=>runCmd($('cmd').value);
 $('cmd').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runCmd($('cmd').value)}};
