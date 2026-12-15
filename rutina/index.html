@@ -51,6 +51,7 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
 #prfM>div{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px}
 #prfM .pe{margin:0;color:var(--mut);word-break:break-all}#prfM #balP{font-size:14px;color:var(--mut)}#prfM #balP b{color:var(--ink)}#prfM #balP a{color:inherit;margin-left:6px}
 #prfM button{height:48px;border-radius:12px;border:0;font:inherit;font-weight:600}#prfM .o{background:#e5484d;color:#fff}#prfM .c{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#nav .av.low{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.25)}#prfM #balP.low,#bal.low{color:#e5484d}
 </style>
 </head>
 <body>
@@ -111,18 +112,18 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  const j=await r.json().catch(()=>({}));if(!r.ok||j.code){const e=new Error(j.msg||j.code||('http '+r.status));e.code=j.code||'upstream';e.text=j.text;throw e}return opt.json?j.json:{text:j.text}};
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=18;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=19;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
-function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
+function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
 window.goTab=tab;
 function perfil(){if($('prfM'))return;const u=sbUser()||{};const d=document.createElement('div');d.id='prfM';d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Mi perfil"><b>Mi perfil · Mi rutina v'+APPV+'</b><p class="pe"></p><div id="balP"></div><button class="o">Cerrar sesión</button><button class="c">Cancelar</button></div>';d.querySelector('.pe').textContent=u.email||'';
  d.onclick=ev=>{if(ev.target===d||ev.target.classList.contains('c')){d.remove();return}if(ev.target.classList.contains('o')){const n=pendingCount();if(n&&!confirm('Tienes '+n+' cambio'+(n>1?'s':'')+' sin subir. Si cierras sesión ahora se perderán. ¿Cerrar igualmente?'))return;d.remove();logout()}};document.body.appendChild(d);
- const b=$('bal');showBal().then(()=>{if(b&&!b.hidden&&$('balP'))$('balP').innerHTML=b.innerHTML;if(b)b.hidden=true})}
+ const b=$('bal');showBal().then(()=>{if(b&&!b.hidden&&$('balP')){$('balP').innerHTML=b.innerHTML;$('balP').classList.toggle('low',!!window.__low)}if(b)b.hidden=true})}
 
 async function showBal(){const el=$('bal');if(!el)return;const u=sbUser&&sbUser();if(!u||u.id!==OWNER||navigator.onLine===false){el.hidden=true;return}
  try{const t=await window.sbTok();const r=await fetch(SB+'/rest/v1/rpc/ai_balance',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'});const j=await r.json();if(!j||j.left==null){el.hidden=true;return}
-  const v=Math.max(0,+j.left);el.innerHTML=`Saldo de la IA: <b>≈ ${v.toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})} $</b> de ${(+j.start).toLocaleString('es-ES')} $ · ${j.calls} usos <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">Ver el real</a>`;el.hidden=false}catch(e){el.hidden=true}}
+  const v=Math.max(0,+j.left);const low=v<0.5;window.__low=low;const av=document.querySelector('#nav .av');if(av)av.classList.toggle('low',low);el.classList.toggle('low',low);el.innerHTML=`${v<0.5?'⚠ Queda poco saldo · ':''}Saldo de la IA: <b>≈ ${v.toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})} $</b> de ${(+j.start).toLocaleString('es-ES')} $ · ${j.calls} usos <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">Ver el real</a>`;el.hidden=false}catch(e){el.hidden=true}}
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function renderHab(from,n){const el=$('habL');if(!el)return;const P=!(from==='entreno'&&TABS.includes('entreno'));document.querySelector('[data-p=hablar]').classList.toggle('dk',P);
  document.querySelector('#hab .ex').hidden=P;$('hT').placeholder=P?'Ej.: «200 g de arroz y una pechuga» · «Un plátano» · «Peso 90,8»':'Ej.: «Hoy 10 km en 52 minutos» · «Peso 90,8»';
@@ -134,7 +135,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
 function start(){const u=sbUser();if(!u){showLogin();return}TABS=(u.id===OWNER?['entreno']:[]).concat(['plato','hablar']);
  $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('')+`<button data-t="perfil" aria-label="Mi perfil"><i class="av">${esc(((u.email||'?')[0]||'?').toUpperCase())}</i><span>v${APPV}</span></button>`;$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='perfil'){perfil();return}if(b.dataset.t==='hablar'){const from=cur;tab('hablar');renderHab(from);return}tab(b.dataset.t)};
- tab(LS.get('rut.tab',TABS[0]));TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
+ tab(LS.get('rut.tab',TABS[0]));if(u.id===OWNER)setTimeout(()=>{showBal().then(()=>{const b=$('bal');if(b)b.hidden=true})},2500);TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
 /* ---- Hablar ---- */
 let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=err?'err':''};
 function thumbs(){$('hTh').innerHTML='';PICS.forEach((f,i)=>{const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Foto '+(i+1);im.onclick=()=>{PICS.splice(i,1);thumbs()};$('hTh').appendChild(im)})}
