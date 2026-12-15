@@ -32,7 +32,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 #lgn .sec{height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-weight:600}
 #updB{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;background:#dc2626;color:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(220,38,38,.35);padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px}
 #updB button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;background:#fff;color:#b91c1c}
-#ver{position:absolute;right:6px;top:5px;font-size:13px;font-weight:700;line-height:1;color:#fff;background:rgba(17,24,39,.85);padding:4px 7px;border-radius:8px;pointer-events:none}
+#ver{position:absolute;left:6px;top:5px;font-size:13px;font-weight:700;line-height:1;color:#fff;background:rgba(17,24,39,.85);padding:4px 7px;border-radius:8px;pointer-events:none}
 
 [data-p=hablar].dk{--bg:#0b1630;--card:#1b2232;--ink:#e8ecf3;--mut:#9aa3b2;--line:#2a3345;background:linear-gradient(180deg,#0d2a6b 0%,#0b1630 220px,#0b1020 100%);color:var(--ink)}
 [data-p=hablar].dk textarea{color:var(--ink)}[data-p=hablar].dk textarea::placeholder{color:#7b8496}
@@ -45,6 +45,12 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 /* Respuesta al tocar */
 button,a,[role=button],summary,label[for],.lr,.nv,.hbi{-webkit-tap-highlight-color:transparent;transition:scale .09s ease,filter .09s ease,opacity .09s ease}
 button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[for]:active,.lr:active,.nv:active,.hbi:active{scale:.95;filter:brightness(.88)}
+
+#nav .av{font-style:normal;width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+#prfM{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
+#prfM>div{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px}
+#prfM .pe{margin:0;color:var(--mut);word-break:break-all}#prfM #balP{font-size:14px;color:var(--mut)}#prfM #balP b{color:var(--ink)}#prfM #balP a{color:inherit;margin-left:6px}
+#prfM button{height:48px;border-radius:12px;border:0;font:inherit;font-weight:600}#prfM .o{background:#e5484d;color:#fff}#prfM .c{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -67,7 +73,7 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
       <div id="msg" role="status"></div>
       <div id="habL"></div>
       <div class="ex">Ejemplos:<br><b>Entreno</b> · «Ayer corrí 8 km en 45 min con 80 m de desnivel» · captura de Strava<br><b>Plato</b> · «Desayuno: 2 tostadas con aceite y un café con leche» · foto del plato o de la etiqueta<br><b>Peso</b> · «Hoy peso 90,8»</div>
-      <div id="bal" hidden></div><div class="acc"><span id="accE"></span><button id="out">Cerrar sesión</button></div>
+      <div id="bal" hidden></div>
     </div></div>
   </div>
   <nav id="nav"></nav>
@@ -95,7 +101,7 @@ function showLogin(){if($('lgn'))return;const d=document.createElement('div');d.
  d.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();go(false)});$('lgS').onclick=()=>go(true)}
 window.logout=function(silent){const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
  AUTH=null;const keep=['rut.tab'];Object.keys(localStorage).forEach(k=>{if(!keep.includes(k))try{localStorage.removeItem(k)}catch(e){}});location.reload()};
-$('out').onclick=()=>{const p=pendingCount();if(p&&!confirm(`Tienes ${p} cambio${p>1?'s':''} sin subir. Si cierras sesión ahora se perderán. ¿Cerrar igualmente?`))return;logout()};
+
 function pendingCount(){let n=0;try{n+=(LS.get('ent.pend',[])||[]).length;n+=Object.keys(LS.get('plato.dirty',{})||{}).length}catch(e){}return n}
 /* ---- IA (Gemini a través de Supabase) ---- */
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
@@ -105,11 +111,15 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  const j=await r.json().catch(()=>({}));if(!r.ok||j.code){const e=new Error(j.msg||j.code||('http '+r.status));e.code=j.code||'upstream';e.text=j.text;throw e}return opt.json?j.json:{text:j.text}};
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=16;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=17;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
 window.goTab=tab;
+function perfil(){if($('prfM'))return;const u=sbUser()||{};const d=document.createElement('div');d.id='prfM';d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Mi perfil"><b>Mi perfil · Mi rutina v'+APPV+'</b><p class="pe"></p><div id="balP"></div><button class="o">Cerrar sesión</button><button class="c">Cancelar</button></div>';d.querySelector('.pe').textContent=u.email||'';
+ d.onclick=ev=>{if(ev.target===d||ev.target.classList.contains('c')){d.remove();return}if(ev.target.classList.contains('o')){const n=pendingCount();if(n&&!confirm('Tienes '+n+' cambio'+(n>1?'s':'')+' sin subir. Si cierras sesión ahora se perderán. ¿Cerrar igualmente?'))return;d.remove();logout()}};document.body.appendChild(d);
+ const b=$('bal');showBal().then(()=>{if(b&&!b.hidden&&$('balP'))$('balP').innerHTML=b.innerHTML;if(b)b.hidden=true})}
+
 async function showBal(){const el=$('bal');if(!el)return;const u=sbUser&&sbUser();if(!u||u.id!==OWNER||navigator.onLine===false){el.hidden=true;return}
  try{const t=await window.sbTok();const r=await fetch(SB+'/rest/v1/rpc/ai_balance',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'});const j=await r.json();if(!j||j.left==null){el.hidden=true;return}
   const v=Math.max(0,+j.left);el.innerHTML=`Saldo de la IA: <b>≈ ${v.toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})} $</b> de ${(+j.start).toLocaleString('es-ES')} $ · ${j.calls} usos <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">Ver el real</a>`;el.hidden=false}catch(e){el.hidden=true}}
@@ -122,8 +132,8 @@ async function renderHab(from,n){const el=$('habL');if(!el)return;const P=!(from
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hi]');if(!b)return;const w=await waitApp('plato');tab('plato');w.habPick(+b.dataset.hi)});
 
 async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
-function start(){const u=sbUser();if(!u){showLogin();return}$('accE').textContent=u.email||'';TABS=(u.id===OWNER?['entreno']:[]).concat(['plato','hablar']);
- $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('')+`<span id="ver">v${APPV}</span>`;$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='hablar'){const from=cur;tab('hablar');renderHab(from);showBal();return}tab(b.dataset.t)};
+function start(){const u=sbUser();if(!u){showLogin();return}TABS=(u.id===OWNER?['entreno']:[]).concat(['plato','hablar']);
+ $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('')+`<button data-t="perfil" aria-label="Mi perfil"><i class="av">${esc(((u.email||'?')[0]||'?').toUpperCase())}</i><span>v${APPV}</span></button>`;$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='perfil'){perfil();return}if(b.dataset.t==='hablar'){const from=cur;tab('hablar');renderHab(from);return}tab(b.dataset.t)};
  tab(LS.get('rut.tab',TABS[0]));TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
 /* ---- Hablar ---- */
 let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=err?'err':''};

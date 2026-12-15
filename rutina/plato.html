@@ -351,7 +351,7 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
 <header class="hd"><div class="wrap">
   <div class="top">
     <div class="datenav"><button id="prev" aria-label="Día anterior">‹</button><button id="dLabel" title="Volver a hoy">Hoy</button><button id="next" aria-label="Día siguiente">›</button></div>
-    <div style="display:flex;gap:8px;align-items:center"><button id="calBtn" aria-label="Calendario"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button id="prfP" aria-label="Mi perfil"></button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button id="calBtn" aria-label="Calendario"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div>
   </div>
   <div class="wk" id="wk"></div>
   <div class="card cal"><div id="sum"></div><div id="macros"></div></div>
@@ -997,7 +997,5 @@ async function boot(){if(BOOTED||BOOTING)return;if(navigator.onLine===false){sta
 boot();window.addEventListener('online',()=>{boot();flushDirty()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){boot();flushDirty()}});setInterval(()=>{boot();flushDirty()},30000);
 }
 </script>
-<script>document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],summary,label[for],.lr,.nv,.hbi,[data-hi]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}},{passive:true,capture:true});</script><script>(function(){const P=window.parent;const u=P&&P.sbUser?P.sbUser():null;const b=document.getElementById('prfP');if(!b)return;if(!u){b.hidden=true;return}const e=u.email||'';b.textContent=e?e[0].toUpperCase():'?';
-b.onclick=()=>{const d=document.createElement('div');d.id='prfPM';d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Mi perfil"><b>Mi perfil</b><p></p><button class="o">Cerrar sesión</button><button class="c">Cancelar</button></div>';d.querySelector('p').textContent=e;
- d.onclick=ev=>{if(ev.target===d||ev.target.classList.contains('c')){d.remove();return}if(ev.target.classList.contains('o')){const n=P.pendingCount?P.pendingCount():0;if(n&&!confirm('Tienes '+n+' cambio'+(n>1?'s':'')+' sin subir. Si cierras sesión ahora se perderán. ¿Cerrar igualmente?'))return;d.remove();P.logout&&P.logout()}};document.body.appendChild(d)}})();</script></body>
+<script>document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],summary,label[for],.lr,.nv,.hbi,[data-hi]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}},{passive:true,capture:true});</script></body>
 </html>
