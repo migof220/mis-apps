@@ -337,6 +337,10 @@ dialog{height:fit-content!important;max-height:85%!important}
 
 /* Dentro de Mi rutina: sin barra propia (Hoy · Hablar están en la barra general) */
 .nav{display:none!important}body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+
+/* Respuesta al tocar */
+button,a,[role=button],summary,label[for],.lr,.nv,.hbi{-webkit-tap-highlight-color:transparent;transition:scale .09s ease,filter .09s ease,opacity .09s ease}
+button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[for]:active,.lr:active,.nv:active,.hbi:active{scale:.95;filter:brightness(.88)}
 </style>
 </head>
 <body data-view="hoy">
@@ -990,5 +994,5 @@ async function boot(){if(BOOTED||BOOTING)return;if(navigator.onLine===false){sta
 boot();window.addEventListener('online',()=>{boot();flushDirty()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){boot();flushDirty()}});setInterval(()=>{boot();flushDirty()},30000);
 }
 </script>
-</body>
+<script>document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],summary,label[for],.lr,.nv,.hbi,[data-hi]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}},{passive:true,capture:true});</script></body>
 </html>

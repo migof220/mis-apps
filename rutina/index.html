@@ -41,6 +41,10 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .hbi{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px;margin:0 0 6px;font:inherit;font-size:15px}
 .hbi small{display:block;color:var(--mut);font-size:12px}.hbi b{white-space:nowrap;font-weight:600}.hbn{color:var(--mut);font-size:14px}
 #bal{margin-top:24px;font-size:14px;color:var(--mut)}#bal b{color:var(--ink)}#bal a{color:inherit;margin-left:6px}
+
+/* Respuesta al tocar */
+button,a,[role=button],summary,label[for],.lr,.nv,.hbi{-webkit-tap-highlight-color:transparent;transition:scale .09s ease,filter .09s ease,opacity .09s ease}
+button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[for]:active,.lr:active,.nv:active,.hbi:active{scale:.95;filter:brightness(.88)}
 </style>
 </head>
 <body>
@@ -101,7 +105,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  const j=await r.json().catch(()=>({}));if(!r.ok||j.code){const e=new Error(j.msg||j.code||('http '+r.status));e.code=j.code||'upstream';e.text=j.text;throw e}return opt.json?j.json:{text:j.text}};
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=14;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=15;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
@@ -145,10 +149,10 @@ $('hGo').onclick=async()=>{const text=$('hT').value.trim();if(!text&&!PICS.lengt
  catch(e){say(e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':'No he podido procesarlo. Prueba otra vez.',true)}
  finally{$('hGo').disabled=false}};
 /* ---- actualizaciones ---- */
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{const ask=w=>{if(!w||$('updB'))return;const b=document.createElement('div');b.id='updB';b.innerHTML='<span>Nueva versión disponible</span><button>Actualizar</button>';b.querySelector('button').onclick=()=>{if(pendingCount()&&navigator.onLine===false){alert('Tienes cambios sin subir y no hay conexión. Actualiza cuando vuelva.');return}w.postMessage('skip')};document.body.appendChild(b)};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{const ask=w=>{if(!w||$('updB'))return;const b=document.createElement('div');b.id='updB';b.innerHTML='<span>Nueva versión disponible</span><button>Actualizar</button>';b.querySelector('button').onclick=ev=>{if(pendingCount()&&navigator.onLine===false){alert('Tienes cambios sin subir y no hay conexión. Actualiza cuando vuelva.');return}const bt=ev.currentTarget;bt.disabled=true;bt.textContent='Actualizando…';b.querySelector('span').textContent='Cargando la nueva versión';w.postMessage('skip');setTimeout(()=>location.reload(),4000)};document.body.appendChild(b)};
  if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});setInterval(()=>reg.update().catch(()=>{}),3600000)}).catch(()=>{});
  let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})}
 start();
 </script>
-</body>
+<script>document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],summary,label[for],.lr,.nv,.hbi,[data-hi]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}},{passive:true,capture:true});</script></body>
 </html>
