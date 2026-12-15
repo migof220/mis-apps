@@ -189,8 +189,8 @@ h2{font-size:28px;margin:18px 0 6px;line-height:1.05}
   <div id="pgCh"></div>
 
   <h2>Ritmos de carrera</h2>
-  <p class="note">Ritmos en min/km. «Tu ritmo» es la media de tus series la última vez; el objetivo es 5 s/km más rápido. Sin datos todavía, el objetivo es tu ritmo de partida.</p>
-  <div style="overflow-x:auto"><table class="lt"><thead><tr><th style="text-align:left">Ejercicio</th><th>Tu ritmo</th><th>Objetivo</th><th>Tiempo objetivo</th></tr></thead><tbody id="lvTbl"></tbody></table></div>
+  <p class="note">Ritmos en min/km (media de tus series). El objetivo es igualar tu mejor ritmo; si lo superas, ese pasa a ser el nuevo objetivo. Sin datos todavía, es tu ritmo de partida.</p>
+  <div style="overflow-x:auto"><table class="lt"><thead><tr><th style="text-align:left">Ejercicio</th><th>Última vez</th><th>Objetivo (tu mejor)</th><th>Tiempo objetivo</th></tr></thead><tbody id="lvTbl"></tbody></table></div>
   <h2>Recorrido de 400 m</h2>
   <div class="r4" id="r4g"></div>
   <p class="r4n">Referencia para las series de 400 m: las líneas rojas marcan los puntos de control del recorrido. Desliza para verlo entero.</p>
@@ -661,14 +661,15 @@ const r25=x=>Math.round(x/2.5)*2.5;const kgs=x=>String(n1(x)).replace('.',',');
 const epley=(kg,r)=>r<=1?kg:kg*(1+r/30);
 function histFor(n){const out=[];for(const s of real()){const it=(s.items||[]).find(i=>i.n===n);if(it)out.push({s,it})}return out}
 function e1Of(n){for(const h of histFor(n)){const v=e1S(n,h.it,h.s);if(v>0)return v}return 0}
+const bestOf=(n,k,acc)=>{let b=null,bs=-1;histFor(n).forEach(x=>{if(!(x.s.ms&&x.s.ms.k===k&&!x.s.ms.dl))return;if(acc&&(x.s.ts||0)<ACCTS)return;const ss=(x.it.sets||[]).filter(q=>q[1]>0);if(!ss.length)return;const sc=e1S(n,x.it,x.s)*1000+ss.reduce((a,q)=>a+q[1],0);if(sc>bs){bs=sc;b=x}});return b};
 function rxOf(n,st,msx){const ms=msx||mesoAt(st||step),main=MAIN.has(n),gRp=!!(G[st||step]&&(G[st||step].ex.find(e=>e[0]===n)||[])[1]);
  if(!ms)return{sets:3,lo:0,hi:0,rp:gRp,kg:null,txt:''};
  if(ms.k==='T'&&TESTL.includes(n)){const e1=e1Of(n),bw=BWEX.has(n),P=[[.4,5],[.6,3],[.75,2],[.85,1],[.9,1],[.95,1],[1.0,1]];const w=x=>{if(!(e1>0))return bw?bwNow():'';const t=r25(e1*x);return bw?Math.max(bwNow(),bwNow()+r25(t-bwNow())):t};const sk=P.map(([x,r])=>[w(x),r]);
   return{sets:7,lo:1,hi:1,rp:false,kg:sk[6][0]===''?null:sk[6][0],sk,ms,test:true,txt:`Test 1RM estilo powerlifting: 4 calentamientos + 3 intentos (90 %, 95 %, récord)${bw?' · con lastre':''}`}}
  if(!main){const al=ALT.has(n)?2:1,hi=(ACCR[ms.k]||15)*al,div=1+(hi/al)/30,bwx=BWEX.has(n),h=histFor(n),e1=e1Of(n);const o={sets:3,lo:hi,hi,rp:gRp,ms,acc:true,div};let kg=null;
   if(bwx){const l=h[0],ss=l?(l.it.sets||[]).filter(x=>x[1]>0):[];const lst=ss.length?Math.max(0,r25(ss[0][0]-((l.s.bw)||90))):0;kg=bwNow()+lst;o.lastre=lst}
-  else{const same=h.find(x=>x.s.ms&&x.s.ms.k===ms.k&&!x.s.ms.dl&&(x.s.ts||0)>=ACCTS);
-   if(same){const ss=(same.it.sets||[]).filter(x=>x[1]>0),top=ss.length?Math.max(...ss.map(x=>x[0])):0,up=ss.length>=3&&ss.every(x=>x[1]>=hi);kg=top?top+(up?2.5:0):null}
+  else{const same=bestOf(n,ms.k,true);
+   if(same){const ss=(same.it.sets||[]).filter(x=>x[1]>0),top=ss.length?Math.max(...ss.map(x=>x[0])):0;kg=top||null}
    else kg=e1?r25(e1/div):null}
   o.kg=kg;const kgT=kg==null?'':bwx?` · peso corporal${o.lastre?' + '+kgs(o.lastre)+' kg':''}`:` · ${kgs(kg)} kg`;
   o.txt=`3 × ${hi}${al>1?` (${hi/2} por brazo)`:''}${gRp?' + RP':''}${kgT} · cada serie para en ${hi} aunque puedas más`;return o}
@@ -679,8 +680,8 @@ function rxOf(n,st,msx){const ms=msx||mesoAt(st||step),main=MAIN.has(n),gRp=!!(G
  o.keep=ms.k==='F'&&(main||n==='Femoral'||n==='Cuádriceps');const alt=ALT.has(n);const h=histFor(n),last=h[0],e1=e1Of(n);let kg=null;
  if(alt){o.lo*=2;o.hi*=2}
  if(ms.dl){o.rp=false;o.drop=false;o.keep=false;o.sets=6;o.lo=o.hi=15;o.work=40;kg=e1?r25(e1*0.5):null}
- else{const same=h.find(x=>x.s.ms&&x.s.ms.k===ms.k&&!x.s.ms.dl);
-  if(same){const ss=(same.it.sets||[]).filter(x=>x[1]>0),top=ss.length?Math.max(...ss.map(x=>x[0])):0,up=ss.length>=o.sets&&ss.every(x=>x[1]>=o.hi);kg=top?top+(up?2.5:0):null}
+ else{const same=bestOf(n,ms.k,false);
+  if(same){const ss=(same.it.sets||[]).filter(x=>x[1]>0),top=ss.length?Math.max(...ss.map(x=>x[0])):0;kg=top||null}
   else if(ms.k==='H'){const ss=last?(last.it.sets||[]).filter(x=>x[1]>0):[];kg=ss.length?ss[0][0]:null}
   else kg=e1?r25(e1/o.div):null}
  if(BWEX.has(n)&&kg){const lst=Math.max(0,r25(kg-bwNow()));kg=bwNow()+lst;o.lastre=lst}
@@ -700,7 +701,8 @@ const runDone=s=>s&&stepOf(s)==='cmax'&&!(s.ms&&s.ms.dl)&&SPN[s.w]&&Array.isArra
 const paceOf=s=>{const a=s.sp.filter(v=>v>0);return Math.round(a.reduce((x,y)=>x+y,0)/a.length/PDIST[s.w])};
 const lastRun=w=>real().find(s=>s.w===w&&runDone(s));
 const lastPace=w=>{const l=lastRun(w);return l?paceOf(l):null};
-const tgPace=w=>{const p=lastPace(w);return p?Math.max(60,p-PSTEP):PSTART[w]};
+const bestPace=w=>{let b=null;real().forEach(s=>{if(s.w===w&&runDone(s)){const p=paceOf(s);if(b==null||p<b)b=p}});return b};
+const tgPace=w=>bestPace(w)||PSTART[w];
 const lvRow=()=>{const a=tgPace(1),b=tgPace(2),c=tgPace(3);return[fmtP(a),fmtP(Math.round(c*1.2)),fmtP(b),mmss(Math.round(b*0.4)),fmtP(c)]};
 const lvOf=s=>0;
 const curLv=w=>{LV[0]=lvRow();return 0};
@@ -726,7 +728,7 @@ const runTxt=s=>{const t=stepOf(s);if(t==='cmax')return (W[(s.w||1)-1]||W[0]).t+
 
 /* ---- Entrenar ---- */
 function seed(id){if(G[id]){const o={};G[id].ex.forEach(([n,rp])=>{const l=lastFor(n),x=rxOf(n,id),N=x.sets;let s=x.sk?x.sk.map(q=>[q[0],q[1]]):[...Array(N).keys()].map(j=>{const v=l&&l.sets&&l.sets[j];return v?[v[0],v[1]]:['','']});
-  if(x.ms&&x.kg!=null&&!(x.acc&&BWEX.has(n))&&!x.sk){const hh=histFor(n),tol=BWEX.has(n)?1.5:0.01,eq=a=>Math.abs(a-x.kg)<tol,same=hh.find(h=>h.s.ms&&h.s.ms.k===x.ms.k&&!h.s.ms.dl)||hh[0],ss=same&&same.it.sets?same.it.sets.filter(q=>q[1]>0):[];
+  if(x.ms&&x.kg!=null&&!(x.acc&&BWEX.has(n))&&!x.sk){const hh=histFor(n),tol=BWEX.has(n)?1.5:0.01,eq=a=>Math.abs(a-x.kg)<tol,same=bestOf(n,x.ms.k,!!x.acc)||hh[0],ss=same&&same.it.sets?same.it.sets.filter(q=>q[1]>0):[];
    if(x.ms.dl||!ss.length)s=s.map(()=>[x.kg,x.hi||'']);
    else if(ss.every(q=>eq(q[0])))s=s.map((v,j)=>[x.kg,ss[j]?Math.min(x.hi,ss[j][1]):'']);
    else{const e1=e1Of(n),al=ALT.has(n)?2:1;let r1=Math.round(al*30*(e1/x.kg-1));r1=Math.max(1,Math.min(x.hi,r1));
@@ -762,7 +764,7 @@ function renderForm(){const c=cur();$('allg').hidden=!G[step];
   $('stTitle').textContent=c.alt?'Carrera de fondo':INFO.cmax;
   if(c.alt){if(c.min===undefined)c.min='';if(c.km===undefined)c.km='';$('form').innerHTML=tg+`<div class="f2 f4"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fDes">Desnivel m</label><input class="in" id="fDes" data-k="des" inputmode="numeric" value="${esc(c.des)}"></div><div><div class="lb">Ritmo</div><div class="out" id="pace"></div></div></div>`;paceOut();return}
   if(!Array.isArray(c.sp))c.sp=['','','','','',''];const rdl=runDl();
-  $('form').innerHTML=tg+(rdl?`<div class="msb dl"><b>Descarga</b><span>${esc(DLTXT[c.w]||'')}</span></div>`:'')+`<div class="lvl"><div class="v">${c.w===4?'<b>A tope</b><span>30" a tope · sin ritmo objetivo</span>':`<b>${mmss(tgPace(c.w))} min/km</b><span>Objetivo de hoy en ${c.w===1?'2 × 1500 m: cada uno en '+mmss(Math.round(tgPace(1)*1.5)):c.w===2?'6 × 400 m: cada uno en '+mmss(Math.round(tgPace(2)*0.4)):'5 km: '+mmss(tgPace(3)*5)} · ${lastPace(c.w)?'la última vez '+mmss(lastPace(c.w))+' min/km, hoy 5 s/km más rápido':'ritmo de partida'}</span>`}</div></div>
+  $('form').innerHTML=tg+(rdl?`<div class="msb dl"><b>Descarga</b><span>${esc(DLTXT[c.w]||'')}</span></div>`:'')+`<div class="lvl"><div class="v">${c.w===4?'<b>A tope</b><span>30" a tope · sin ritmo objetivo</span>':`<b>${mmss(tgPace(c.w))} min/km</b><span>Objetivo de hoy en ${c.w===1?'2 × 1500 m: cada uno en '+mmss(Math.round(tgPace(1)*1.5)):c.w===2?'6 × 400 m: cada uno en '+mmss(Math.round(tgPace(2)*0.4)):'5 km: '+mmss(tgPace(3)*5)} · ${bestPace(c.w)?'iguala tu mejor ritmo'+(lastPace(c.w)?' · la última vez '+mmss(lastPace(c.w))+' min/km':''):'ritmo de partida'+(lastPace(c.w)?' · la última vez '+mmss(lastPace(c.w))+' min/km':'')}</span>`}</div></div>
   ${WORD.map(n=>[W[n-1],n-1]).map(([w,i])=>`<button class="wo" data-w="${i+1}" aria-pressed="${c.w===i+1}"><b>${esc(w.t)}${i+1===nw?'<em>siguiente en la rotación</em>':''}</b><span>${esc(w.d(l))}</span></button>${i===c.w-1&&(SPN[c.w]||c.w===4)?`${c.w===2||c.w===4?`<button class="tmb" data-run="1">⏱ 1 h · calentamiento ${mmss(warmUp(c.w,l))} · enfriamiento ${mmss(COOL)}</button>`:`<p class="note" style="margin:2px 0 6px">1 h con Strava · calentamiento ${mmss(warmUp(c.w,l))} · enfriamiento ${mmss(COOL)}</p>`}${i===1?`<div class="r4">${R4}</div><p class="r4n">Tu recorrido de 400 m junto al río: las líneas rojas marcan las referencias. Desliza para verlo entero.</p>`:''}${c.w===4?mxBlock(c):spBlock(l,c)}`:''}`).join('')}`;if(SPN[c.w])spOut();return}
  if(step==='walk'){$('form').innerHTML=`<p class="note" style="margin:0 0 10px">Con chaleco de 20 kg</p><div class="f2"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fSt">Pasos</label><input class="in" id="fSt" data-k="st" inputmode="numeric" value="${esc(c.st)}"></div></div>`;return}
  if(step==='c'){$('form').innerHTML=`<div class="f2 f4"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fDes">Desnivel m</label><input class="in" id="fDes" data-k="des" inputmode="numeric" value="${esc(c.des)}"></div><div><div class="lb">Ritmo</div><div class="out" id="pace"></div></div></div>`;paceOut();return}
