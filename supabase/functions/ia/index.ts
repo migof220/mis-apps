@@ -1,5 +1,5 @@
 // Función «ia»: recibe un texto (y fotos) de la app Mi rutina, lo manda a la IA y devuelve la respuesta.
-// Usa Claude si hay secreto ANTHROPIC_API_KEY; si no, Gemini (GEMINI_API_KEY). Las claves viven solo aquí. ai_bump() cuenta el uso.
+// Usa Claude si hay secreto ANTHROPIC_API_KEY; si no, Gemini (GEMINI_API_KEY). Las claves viven solo aquí. ai_bump() cuenta el uso y ai_spend() el coste.
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -46,6 +46,12 @@ Deno.serve(async (req: Request) => {
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return out(502, { code: r.status === 429 ? "rate_limited" : "upstream", msg: j?.error?.message || String(r.status) });
+    // Apunta el coste aproximado (Haiku 5.5: 0,10 $/M entrada y 0,50 $/M salida; ×5 si la entrada pasa de 100K)
+    try {
+      const it = Number(j?.usage?.input_tokens || 0) + Number(j?.usage?.cache_read_input_tokens || 0) + Number(j?.usage?.cache_creation_input_tokens || 0), ot = Number(j?.usage?.output_tokens || 0), k = it > 100000 ? 5 : 1;
+      const cost = (it * 0.10 + ot * 0.50) * k / 1e6;
+      await fetch(`${sb}/rest/v1/rpc/ai_spend`, { method: "POST", headers: { apikey: anon, Authorization: auth, "Content-Type": "application/json" }, body: JSON.stringify({ cost }) });
+    } catch (_) { /* no bloquea la respuesta */ }
     const text = (j?.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
     if (!body.json) return out(200, { text, model: j.model });
     const m = text.match(/[\[{][\s\S]*[\]}]/);
