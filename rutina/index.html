@@ -100,13 +100,16 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  const j=await r.json().catch(()=>({}));if(!r.ok||j.code){const e=new Error(j.msg||j.code||('http '+r.status));e.code=j.code||'upstream';e.text=j.text;throw e}return opt.json?j.json:{text:j.text}};
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=9;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=10;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
 window.goTab=tab;const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function renderHab(from){const el=$('habL');if(!el)return;if(from==='entreno'&&TABS.includes('entreno')){el.innerHTML='';return}el.innerHTML='';
- try{const w=await waitApp('plato');const L=w.habList?w.habList():[];el.innerHTML='<div class="hbt">Tus habituales</div>'+(L.length?L.map((x,i)=>`<button class="hbi" data-hi="${i}"><span>${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'<p class="hbn">Aquí aparecerán los alimentos que más apuntas.</p>')}catch(e){}}
+async function renderHab(from,n){const el=$('habL');if(!el)return;const P=!(from==='entreno'&&TABS.includes('entreno'));
+ document.querySelector('#hab .ex').hidden=P;$('hT').placeholder=P?'Ej.: «200 g de arroz y una pechuga» · «Un plátano» · «Peso 90,8»':'Ej.: «Hoy 10 km en 52 minutos» · «Peso 90,8»';
+ const hp=$('hab').querySelector('p.mut');if(hp)hp.textContent=P?'Cuéntame qué has comido o manda una foto del plato o de la etiqueta.':'Cuéntame qué has entrenado, o manda una captura. Yo lo pongo en su sitio para que lo revises.';
+ if(!P){el.innerHTML='';return}if(!n)el.innerHTML='';
+ try{const w=await waitApp('plato');const L=w.habList?w.habList():[];if(!L.length&&(n||0)<6){setTimeout(()=>{if(cur==='hablar')renderHab(from,(n||0)+1)},1200)}el.innerHTML='<div class="hbt">Tus habituales</div>'+(L.length?L.map((x,i)=>`<button class="hbi" data-hi="${i}"><span>${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'<p class="hbn">Aquí aparecerán los alimentos que más apuntas.</p>')}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hi]');if(!b)return;const w=await waitApp('plato');tab('plato');w.habPick(+b.dataset.hi)});
 
 async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
