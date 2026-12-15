@@ -189,8 +189,8 @@ h2{font-size:28px;margin:18px 0 6px;line-height:1.05}
   <div id="pgCh"></div>
 
   <h2>Tabla de ritmos</h2>
-  <p class="note">Ritmos en min/km; el 400 m, en tiempo por repetición. Tu nivel actual está resaltado.</p>
-  <div style="overflow-x:auto"><table class="lt"><thead><tr><th>1500 m</th><th>R. corto</th><th>400 m</th><th>R. largo</th></tr></thead><tbody id="lvTbl"></tbody></table></div>
+  <p class="note">5 km y 1500 m: ritmo en min/km · tiempo total. 400 m: tiempo de cada serie. Fondo: ritmo suave orientativo. Tu nivel en cada distancia está resaltado.</p>
+  <div style="overflow-x:auto"><table class="lt"><thead><tr><th>Nivel</th><th>5 km</th><th>1500 m</th><th>400 m</th><th>Fondo</th></tr></thead><tbody id="lvTbl"></tbody></table></div>
   <h2>Recorrido de 400 m</h2>
   <div class="r4" id="r4g"></div>
   <p class="r4n">Referencia para las series de 400 m: las líneas rojas marcan los puntos de control del recorrido. Desliza para verlo entero.</p>
@@ -230,7 +230,7 @@ h2{font-size:28px;margin:18px 0 6px;line-height:1.05}
 .tq h3{font-size:22px;margin:0 0 4px}
 .tq ul{margin:0;padding-left:18px;font-size:15px}
 .lt td,.lt th{padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lt tr.cur td{background:color-mix(in srgb,var(--blue) 18%,transparent);font-weight:700}
+.lt td.cur{background:color-mix(in srgb,var(--blue) 18%,transparent);font-weight:700}
 </style>
 
 </div>
@@ -590,7 +590,7 @@ const RT={full:{t:'Completa',g:[['De pie',rg(1,12)],['Boca abajo',rg(13,22)],['B
 const rtN=k=>RT[k].g.flatMap(x=>x[1]);
 const INFO={walk:'Caminar',d1:'Gym 1',d2:'Gym 2',d3:'Gym 3 · Pierna',cmax:'Correr intenso',c:'Carrera de fondo',est:'Estirar'};
 const CLS={walk:'w',d1:'g',d2:'g',d3:'g',cmax:'r',c:'r',est:'e'};
-const LV=[['4:45','5:30','3:45','1:30','5:40'],['4:35','5:20','3:38','1:27','5:30'],['4:25','5:10','3:30','1:24','5:20'],['4:15','5:00','3:22','1:21','5:10'],['4:05','4:40','3:15','1:18','5:00'],['3:55','4:30','3:05','1:14','4:50'],['3:45','4:20','2:58','1:11','4:40'],['3:35','4:10','2:50','1:08','4:30'],['3:25','4:00','2:42','1:05','4:20'],['3:15','3:50','2:35','1:02','4:10'],['3:00','3:35','2:25','0:58','3:55'],['2:50','3:25','2:17','0:55','3:45'],['2:40','3:15','2:09','0:52','3:35'],['2:30','3:05','2:00','0:48','3:25'],['2:20','2:55','1:52','0:45','3:15'],['2:11','2:45','1:44','0:42','3:05']];
+const LV=[['5:49','7:19','5:28','2:11','6:00'],['5:40','7:08','5:19','2:08','5:51'],['5:32','6:58','5:11','2:05','5:42'],['5:24','6:47','5:04','2:01','5:34'],['5:16','6:37','4:56','1:58','5:25'],['5:08','6:27','4:49','1:55','5:17'],['5:00','6:17','4:41','1:53','5:09'],['4:52','6:08','4:34','1:50','5:02'],['4:45','5:59','4:28','1:47','4:54'],['4:38','5:50','4:21','1:44','4:47'],['4:31','5:41','4:14','1:42','4:39'],['4:24','5:32','4:08','1:39','4:32'],['4:18','5:24','4:02','1:37','4:26'],['4:11','5:16','3:56','1:34','4:19'],['4:05','5:08','3:50','1:32','4:13'],['3:59','5:00','3:44','1:30','4:06']];const LV0=2;
 const W=[
  {t:'2 × 1500 m',d:l=>`2 × [1500 m a ${l[0]} min/km + 2:00 rec]`},
  {t:'6 × 400 m',d:l=>`6 × [400 m en ${l[3]} (${l[2]} min/km) + 1:15 rec]`},
@@ -694,7 +694,10 @@ function rmBadge(n){const h=histFor(n).filter(x=>e1S(n,x.it,x.s)>0);if(!h.length
  return `<span class="rmb" title="1RM estimado">1RM ${kgs(now)}${d>0?` <i class="up">▲ +${kgs(d)}</i>`:d<0?` <i class="dn">▼ ${kgs(d)}</i>`:''}</span>`}
 function blockCfg(n,rp,st,ms){const o=rxOf(n,st,ms),c=Object.assign({},TC);if(!MESO)return Object.assign(c,{rp});c.sets=o.sets;c.work=o.work||TC.work;
  const rpT=o.rp?c.gap+c.rpn*c.rpw+(c.rpn-1)*c.rpr:0,lastX=o.drop?20:0;c.rest=Math.max(30,Math.round((510-c.prep-c.sets*c.work-lastX-rpT)/(c.sets-1)));c.rp=o.rp;c.lastX=lastX;return c}
-const curLv=()=>{const l=lastOf('cmax');let i=l?LV.findIndex(r=>r[0]===l.lvl):0;if(i<0)i=0;if(l&&!(l.ms&&l.ms.dl)&&SPN[l.w]&&Array.isArray(l.sp)){const a=l.sp.filter(v=>v>0);if(a.length===SPN[l.w]){const tg=spTarget(l.w,LV[i]),avg=a.reduce((x,y)=>x+y,0)/a.length;if(a.every(v=>v<=tg))i=Math.min(LV.length-1,i+1);else if(avg>tg*1.05)i=Math.max(0,i-1)}}return i};
+const lvOf=s=>s?(Number.isInteger(s.lv)?s.lv:LV.findIndex(r=>r[0]===s.lvl)):-1;
+const curLv=w=>{w=w||nextW();const k=w===4?2:w;const l=real().find(s=>stepOf(s)==='cmax'&&s.w===k);let i=l?lvOf(l):LV0;if(!(i>=0))i=LV0;
+ if(l&&!(l.ms&&l.ms.dl)&&SPN[l.w]&&Array.isArray(l.sp)){const a=l.sp.filter(v=>v>0);if(a.length===SPN[l.w]){const mx=Math.max(...a),avg=a.reduce((x,y)=>x+y,0)/a.length,tg=spTarget(l.w,LV[i]);
+  if(mx<=tg){let j=i;while(j+1<LV.length&&mx<=spTarget(l.w,LV[j+1]))j++;i=Math.min(LV.length-1,Math.max(i+1,j))}else if(avg>tg*1.05)i=Math.max(0,i-1)}}return i};
 const WORD=[3,4,1,2];const wAfter=(w,k)=>WORD[(WORD.indexOf(w)+k+400)%4];const nextW=()=>{const l=lastOf('cmax');return l&&WORD.includes(l.w)?wAfter(l.w,1):WORD[0]};
 const fmtSets=it=>(it.sets||[]).filter(x=>x[1]>0).map(x=>n1(x[0])+'×'+x[1]).join(' · ')+(it.rp&&it.rp.r&&it.rp.r.some(v=>v>0)?' · RP '+n1(it.rp.kg)+'×'+it.rp.r.join('+'):'');
 const psec=v=>{const t=String(v??'').trim();if(!t)return 0;const p=t.split(/[:.,']/).map(Number);if(p.some(isNaN))return 0;return p.length>1?p[0]*60+p[1]:p[0]};
@@ -713,7 +716,7 @@ function spOut(){const c=cur(),a=spArr(c);if(!a||!$('spSum'))return;const tg=spT
  const ok=v.filter(x=>x>0);$('spSum').textContent=!ok.length?'Escribe el tiempo como 7:05 (o 7.05). Verde: dentro del objetivo; rojo: más lento.':c.w===3?`Ritmo medio ${mmss(ok[0]/5)} min/km`:c.w===1?`Media ${mmss(spAvg(v))} por 1500 m (${mmss(spAvg(v)/1.5)} min/km)`:`Media ${mmss(spAvg(v))} · más rápida ${mmss(Math.min(...ok))} · más lenta ${mmss(Math.max(...ok))}`}
 const spTxt=s=>!spAvg(s.sp)?'':s.w===3?mmss(s.sp[0])+' ('+mmss(s.sp[0]/5)+' min/km)':'media '+mmss(spAvg(s.sp));
 const spLab=w=>w===1?'Tiempos 1500 m':w===3?'Tiempo 5 km':'Tiempos 400 m';
-const runTxt=s=>{const t=stepOf(s);if(t==='cmax')return (W[(s.w||1)-1]||W[0]).t+' · nivel '+s.lvl+(spTxt(s)?' · '+spTxt(s):'')+(s.w===4&&s.mx!==undefined?' · '+s.mx+'/6 sprints':'');if(t==='c')return (s.min||0)+' min'+(s.km?' · '+n1(s.km)+' km · '+mmss(s.min*60/s.km)+'/km':'');if(t==='est')return (s.min||0)+' min'+(s.rt&&RT[s.rt]?' · '+RT[s.rt].t.toLowerCase()+' '+s.done+'/'+s.tot:'');return''};
+const runTxt=s=>{const t=stepOf(s);if(t==='cmax')return (W[(s.w||1)-1]||W[0]).t+' · nivel '+(lvOf(s)+1)+(spTxt(s)?' · '+spTxt(s):'')+(s.w===4&&s.mx!==undefined?' · '+s.mx+'/6 sprints':'');if(t==='c')return (s.min||0)+' min'+(s.km?' · '+n1(s.km)+' km · '+mmss(s.min*60/s.km)+'/km':'');if(t==='est')return (s.min||0)+' min'+(s.rt&&RT[s.rt]?' · '+RT[s.rt].t.toLowerCase()+' '+s.done+'/'+s.tot:'');return''};
 
 /* ---- Entrenar ---- */
 function seed(id){if(G[id]){const o={};G[id].ex.forEach(([n,rp])=>{const l=lastFor(n),x=rxOf(n,id),N=x.sets;let s=x.sk?x.sk.map(q=>[q[0],q[1]]):[...Array(N).keys()].map(j=>{const v=l&&l.sets&&l.sets[j];return v?[v[0],v[1]]:['','']});
@@ -724,7 +727,7 @@ function seed(id){if(G[id]){const o={};G[id].ex.forEach(([n,rp])=>{const l=lastF
     s=s.map((v,j)=>{if(x.keep)return[x.kg,Math.min(r1,x.hi)];const f=ss[j]&&ss[0][1]?ss[j][1]/ss[0][1]:1;return[x.kg,Math.max(1,Math.round(r1*f))]})}}
   else if(BWEX.has(n)&&l&&l.sets){const lb=(histFor(n)[0]||{}).s;const lst=Math.max(0,(l.sets[0]?l.sets[0][0]:0)-(lb&&lb.bw||90));s=s.map(v=>[bwNow()+lst,v[1]])}
   const rpo=rp?(l&&l.rp?{kg:l.rp.kg,r:l.rp.r.slice()}:{kg:'',r:['','','','']}):null;if(rpo&&BWEX.has(n)&&s[0]&&s[0][0]!=='')rpo.kg=s[0][0];o[n]={s,rp:rpo}});return o}
- if(id==='cmax'){const lc=lastOf('c');return{w:nextW(),lv:curLv(),feel:0,note:'',alt:false,min:lc&&lc.min?String(lc.min):'',km:lc&&lc.km?String(lc.km).replace('.',','):'',des:lc&&lc.des?String(lc.des):''}}
+ if(id==='cmax'){const lc=lastOf('c');return{w:nextW(),lv:curLv(nextW()),feel:0,note:'',alt:false,min:lc&&lc.min?String(lc.min):'',km:lc&&lc.km?String(lc.km).replace('.',','):'',des:lc&&lc.des?String(lc.des):''}}
  if(id==='walk'){const l=lastOf('walk');return{min:l&&l.min?String(l.min):'',km:l&&l.km?String(l.km).replace('.',','):'',st:l&&l.st?String(l.st):'',v:l&&l.kg===0?0:1}}
  if(id==='c'){const l=lastOf('c');return{min:l&&l.min?String(l.min):'',km:l&&l.km?String(l.km).replace('.',','):'',des:l&&l.des?String(l.des):'',feel:0,note:''}}
  return{rt:'full',chk:[],min:15,note:''}}
@@ -749,11 +752,11 @@ function renderForm(){const c=cur();$('allg').hidden=!G[step];
   d.ex.forEach((_,i)=>mark(i));paintDone();return}
  const feel=`<div class="lb">Sensaciones</div><div class="feel">${[1,2,3,4,5].map(x=>`<button data-feel="${x}" aria-pressed="${c.feel===x}">${['Muy mal','Mal','Normal','Bien','Genial'][x-1]}</button>`).join('')}</div>`;
  const note=`<label class="lb" for="fNote">Notas ${step==='cmax'?'(tiempos de cada repetición, etc.)':''}</label><input class="txt" id="fNote" data-k="note" value="${esc(c.note)}" style="margin:4px 0 12px">`;
- if(step==='cmax'){c.lv=curLv();const l=LV[c.lv],nw=nextW(),tg='';c.alt=false;
+ if(step==='cmax'){c.lv=curLv(c.w);const l=LV[c.lv],nw=nextW(),tg='';c.alt=false;
   $('stTitle').textContent=c.alt?'Carrera de fondo':INFO.cmax;
   if(c.alt){if(c.min===undefined)c.min='';if(c.km===undefined)c.km='';$('form').innerHTML=tg+`<div class="f2 f4"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fDes">Desnivel m</label><input class="in" id="fDes" data-k="des" inputmode="numeric" value="${esc(c.des)}"></div><div><div class="lb">Ritmo</div><div class="out" id="pace"></div></div></div>`;paceOut();return}
   if(!Array.isArray(c.sp))c.sp=['','','','','',''];const rdl=runDl();
-  $('form').innerHTML=tg+(rdl?`<div class="msb dl"><b>Descarga</b><span>${esc(DLTXT[c.w]||'')}</span></div>`:'')+`<div class="lvl"><div class="v"><b>${l[0]}</b><span>Tu nivel · ritmo 1500 m (min/km) · lo ajusto según tus tiempos</span></div></div>
+  $('form').innerHTML=tg+(rdl?`<div class="msb dl"><b>Descarga</b><span>${esc(DLTXT[c.w]||'')}</span></div>`:'')+`<div class="lvl"><div class="v"><b>${c.w===4?'—':'Nivel '+(c.lv+1)}</b><span>${c.w===1?'2 × 1500 m · '+l[0]+' min/km':c.w===2?'6 × 400 m · '+l[3]+' cada uno':c.w===3?'5 km · '+l[4]+' min/km ('+mmss(sec(l[4])*5)+')':'30" a tope · sin nivel'}${c.w===4?'':' · cada distancia tiene su nivel y lo ajusto según tus tiempos'}</span></div></div>
   ${WORD.map(n=>[W[n-1],n-1]).map(([w,i])=>`<button class="wo" data-w="${i+1}" aria-pressed="${c.w===i+1}"><b>${esc(w.t)}${i+1===nw?'<em>siguiente en la rotación</em>':''}</b><span>${esc(w.d(l))}</span></button>${i===c.w-1&&(SPN[c.w]||c.w===4)?`${c.w===2||c.w===4?`<button class="tmb" data-run="1">⏱ 1 h · calentamiento ${mmss(warmUp(c.w,l))} · enfriamiento ${mmss(COOL)}</button>`:`<p class="note" style="margin:2px 0 6px">1 h con Strava · calentamiento ${mmss(warmUp(c.w,l))} · enfriamiento ${mmss(COOL)}</p>`}${i===1?`<div class="r4">${R4}</div><p class="r4n">Tu recorrido de 400 m junto al río: las líneas rojas marcan las referencias. Desliza para verlo entero.</p>`:''}${c.w===4?mxBlock(c):spBlock(l,c)}`:''}`).join('')}`;if(SPN[c.w])spOut();return}
  if(step==='walk'){$('form').innerHTML=`<p class="note" style="margin:0 0 10px">Con chaleco de 20 kg</p><div class="f2"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fSt">Pasos</label><input class="in" id="fSt" data-k="st" inputmode="numeric" value="${esc(c.st)}"></div></div>`;return}
  if(step==='c'){$('form').innerHTML=`<div class="f2 f4"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fDes">Desnivel m</label><input class="in" id="fDes" data-k="des" inputmode="numeric" value="${esc(c.des)}"></div><div><div class="lb">Ritmo</div><div class="out" id="pace"></div></div></div>`;paceOut();return}
@@ -810,7 +813,7 @@ $('save').addEventListener('click',async()=>{const c=cur();PV=null;let xtra=fals
   const rr=v.rp?v.rp.r.map((x,j)=>rb[j]?Math.round(num(x)):0):[];const rp=v.rp&&rr.some(x=>x>0)?{kg:num(v.rp.kg),r:rr}:null;return sets.length||rp?{n,sets,rp}:null}).filter(Boolean);
   if(!items.length){toast('No hay series marcadas: usa el temporizador o toca S1, S2, S3 en las que hayas hecho');return}doc.day=step;doc.items=items;const ms=mesoAt(step);if(ms)doc.ms={k:ms.k,micro:ms.micro,dl:ms.dl};if(items.some(it=>BWEX.has(it.n)))doc.bw=bwNow()}
  else if(step==='cmax'&&c.alt){const m=Math.round(num(c.min));if(!m){toast('Apunta los minutos');return}Object.assign(doc,{step:'c',slot:'cmax',min:m,km:num(c.km)});{const ds=Math.round(num(c.des));if(ds)doc.des=ds}}
- else if(step==='cmax'){Object.assign(doc,{w:c.w,lvl:LV[c.lv][0]});if(runDl())doc.ms={dl:true};if(SPN[c.w]){const a=spArr(c).map(psec),mk=spMk(c);if(a.some(v=>v>0))doc.sp=a;doc.rh=[a.filter((v,j)=>v>0||mk[j]).length,a.length]}if(c.w===4&&Array.isArray(c.mx))doc.mx=c.mx.filter(Boolean).length;}
+ else if(step==='cmax'){Object.assign(doc,{w:c.w,lvl:LV[c.lv][0],lv:c.lv});if(runDl())doc.ms={dl:true};if(SPN[c.w]){const a=spArr(c).map(psec),mk=spMk(c);if(a.some(v=>v>0))doc.sp=a;doc.rh=[a.filter((v,j)=>v>0||mk[j]).length,a.length]}if(c.w===4&&Array.isArray(c.mx))doc.mx=c.mx.filter(Boolean).length;}
  else{const m=Math.round(num(c.min));const ps=step==='walk'?Math.round(num(c.st))||0:0;if(!m&&!ps){toast(step==='walk'?'Apunta los minutos o los pasos':'Apunta los minutos');return}Object.assign(doc,{min:m,note:String(c.note||'').slice(0,500)});if(step==='c'){doc.km=num(c.km);const ds=Math.round(num(c.des));if(ds)doc.des=ds;delete doc.note}if(step==='walk'){doc.kg=20;doc.km=num(c.km);if(ps)doc.st=ps;delete doc.note}if(step==='est'){const a=rtN(c.rt);Object.assign(doc,{rt:c.rt,done:a.filter(n=>c.chk.includes(n)).length,tot:a.length})}}
  const b=$('save');b.disabled=true;
  if(c.t0)doc.t0=c.t0;
@@ -835,7 +838,7 @@ function aiDoc(x,i){if(!x||typeof x!=='object')return null;const st=String(x.ste
  if(st==='c'){d.min=Math.round(num(x.min));d.km=n1(num(x.km)*100)/100;const ds=Math.round(num(x.des));if(ds)d.des=ds;if(!d.min)return null}
  else if(st==='walk'){d.min=Math.round(num(x.min));d.km=num(x.km);const p=Math.round(num(x.st));if(p)d.st=p;d.kg=20;if(!d.min&&!p)return null}
  else if(st==='est'){d.min=Math.round(num(x.min));if(!d.min)return null}
- else if(st==='cmax'){const w=Math.round(num(x.w));if(!(w>=1&&w<=4))return null;d.w=w;d.lvl=LV[curLv()][0];if(SPN[w]){const a=Array.isArray(x.sp)?x.sp.map(num).slice(0,SPN[w]):[];while(a.length<SPN[w])a.push(0);if(a.some(v=>v>0))d.sp=a;d.rh=[a.filter(v=>v>0).length,a.length]}if(w===4)d.mx=Math.max(0,Math.min(6,Math.round(num(x.mx))))}
+ else if(st==='cmax'){const w=Math.round(num(x.w));if(!(w>=1&&w<=4))return null;d.w=w;d.lvl=LV[curLv(w)][0];d.lv=curLv(w);if(SPN[w]){const a=Array.isArray(x.sp)?x.sp.map(num).slice(0,SPN[w]):[];while(a.length<SPN[w])a.push(0);if(a.some(v=>v>0))d.sp=a;d.rh=[a.filter(v=>v>0).length,a.length]}if(w===4)d.mx=Math.max(0,Math.min(6,Math.round(num(x.mx))))}
  else if(G[st]){const names=G[st].ex.map(e=>e[0]);const items=(Array.isArray(x.items)?x.items:[]).map(it=>{if(!it||!names.includes(it.n))return null;const sets=(Array.isArray(it.sets)?it.sets:[]).map(s=>[num(s&&s[0]),Math.round(num(s&&s[1]))]).filter(s=>s[1]>0).slice(0,6);const rr=it.rp&&Array.isArray(it.rp.r)?it.rp.r.map(v=>Math.round(num(v))).slice(0,6):[];const rp=rr.some(v=>v>0)?{kg:num(it.rp.kg),r:rr}:null;return sets.length||rp?{n:it.n,sets,rp}:null}).filter(Boolean);if(!items.length)return null;d.day=st;d.items=items}
  else return null;return d}
 
@@ -926,7 +929,7 @@ function openPlan(ds,st,plan){const d=pd(ds),ms=G[st]?mesoOnDate(ds,plan):null;l
  if(G[st]){const bl=[];G[st].ex.forEach((e,i)=>{const g=e[2],t=bl[bl.length-1];if(g&&t&&t.g===g)t.ix.push(i);else bl.push({g,ix:[i]})});
   body=planForm(ds,st,ms);if(false)body=(ms?`<div class="msb${ms.dl?' dl':''}"><b>${esc(ms.n)}${ms.dl?' · Descarga':''}</b><span>Micro ${ms.micro} de ${ms.len}</span></div>`:'')+bl.map(b=>{const pair=b.ix.length>1,hasRp=pair?b.ix.some(i=>G[st].ex[i][1]):(MESO?rxOf(G[st].ex[b.ix[0]][0],st,ms||undefined).rp:!!G[st].ex[b.ix[0]][1]);const ph=phases(hasRp,b.ix,st,ms||undefined),tot=ph.reduce((a,x)=>a+x.d,0);
   return `<div class="pv${pair?' ss':''}">${pair?'<div class="sst">Superserie</div>':''}${b.ix.map(i=>{const n=G[st].ex[i][0],x=rxOf(n,st,ms||undefined);const sr=MAIN.has(n)&&sdv&&sdv[n]?sdv[n].s.filter(q=>q[0]!==''&&q[1]!==''):[];return `<div class="pvr"><b>${esc(n)}</b><span>${esc(x.txt||'3 series')}</span>${sr.length?`<span class="pvs">${sr.map(q=>esc(kgs(+q[0]))+' × '+esc(q[1])).join(' · ')}</span>`:''}</div>`}).join('')}<details class="pvt"><summary>⏱ Temporizador ${mmss(tot)}</summary><ol>${ph.map(x=>`<li class="k${x.k}"><span>${esc(x.t)}</span><b>${mmss(x.d)}</b></li>`).join('')}</ol></details></div>`}).join('')+'<p class="note">Pesos calculados con lo que mueves ahora; se ajustan según lo que vayas haciendo.</p>'}
- else if(st==='cmax'){let k=0;for(const q of Object.keys(plan||{}).sort())if(q<ds&&plan[q]==='cmax')k++;const w=wAfter(nextW(),k),l=LV[curLv()],W1=W[w-1],pdl=runDl(mesoOnDate(ds,plan));
+ else if(st==='cmax'){let k=0;for(const q of Object.keys(plan||{}).sort())if(q<ds&&plan[q]==='cmax')k++;const w=wAfter(nextW(),k),l=LV[curLv(w)],W1=W[w-1],pdl=runDl(mesoOnDate(ds,plan));
   body=(pdl?`<div class="msb dl"><b>Descarga</b><span>${esc(DLTXT[w])}</span></div>`:'')+`<div class="pv"><div class="pvr"><b>${esc(W1.t)}</b><span>${esc(W1.d(l))}</span></div><div class="pvr"><b>1 h en total</b><span>Calentamiento ${mmss(warmUp(w,l,pdl))} · enfriamiento ${mmss(COOL)}</span></div><div class="pvr"><b>Nivel</b><span>${esc(l[0])} min/km en 1500 m</span></div></div>`}
  else if(st==='c'){const l=lastOf('c');body=`<div class="pv"><div class="pvr"><b>Carrera de fondo · 1 h</b><span>${l?`Última: ${l.min||'–'} min${l.km?' · '+kgs(l.km)+' km':''}${l.des?' · +'+l.des+' m':''}`:'Ritmo suave'}</span></div></div>`}
  else body=`<div class="pv"><div class="pvr"><b>Estiramientos</b><span>Rutina completa de tu PDF</span></div></div>`;
@@ -971,7 +974,7 @@ $('calDet').addEventListener('change',e=>{const t=e.target.closest('.edd');if(t)
 function sdBody(s){return (s.extra?'<p class="note" style="margin:2px 0">Sesión extra · no cuenta en la secuencia</p>':'')+sdBody0(s)}
 function sdBody0(s){const t=stepOf(s);
  if(G[t])return `<p class="note" style="margin:2px 0">${(s.items||[]).length} ejercicios</p><ul>${(s.items||[]).map(i=>`<li><b>${esc(i.n)}</b>: ${esc(fmtSets(i))}</li>`).join('')}</ul>`;
- const L=[];if(t==='cmax'){L.push((W[(s.w||1)-1]||W[0]).d(LV[Math.max(0,LV.findIndex(r=>r[0]===s.lvl))]));if(s.lvl)L.push('Nivel '+s.lvl);if(spAvg(s.sp))L.push(spLab(s.w)+': '+spList(s.sp));if(Array.isArray(s.rh)&&s.rh[1]>1)L.push('Repeticiones hechas: '+s.rh[0]+' de '+s.rh[1]);if(s.w===4&&s.mx!==undefined)L.push('Sprints hechos: '+s.mx+' de 6')}
+ const L=[];if(t==='cmax'){L.push((W[(s.w||1)-1]||W[0]).d(LV[Math.max(0,lvOf(s))]));if(lvOf(s)>=0)L.push('Nivel '+(lvOf(s)+1));if(spAvg(s.sp))L.push(spLab(s.w)+': '+spList(s.sp));if(Array.isArray(s.rh)&&s.rh[1]>1)L.push('Repeticiones hechas: '+s.rh[0]+' de '+s.rh[1]);if(s.w===4&&s.mx!==undefined)L.push('Sprints hechos: '+s.mx+' de 6')}
  else if(t==='walk'){L.push((s.min?s.min+' min':'')+(s.kg?(s.min?' · ':'')+'chaleco '+n1(s.kg)+' kg':''));if(s.km)L.push(n1(s.km)+' km');if(s.st)L.push(s.st.toLocaleString('es-ES')+' pasos')}
  else if(t==='c'){L.push((s.min||0)+' min'+(s.slot==='cmax'?' (en lugar de CMax)':''));if(s.km)L.push(n1(s.km)+' km · ritmo '+mmss(s.min*60/s.km)+' min/km');if(s.des)L.push('Desnivel +'+s.des+' m')}
  else if(t==='est'){L.push((s.min||0)+' min');if(s.tot)L.push('Estiramientos: '+(s.done||0)+' de '+s.tot)}
@@ -990,7 +993,7 @@ $('sd').addEventListener('click',async e=>{if(e.target===$('sd')||e.target.close
 $('sd').addEventListener('change',e=>{const t=e.target.closest('.edd');if(t)moveSession(t.dataset.id,t.value)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sd').hidden)closeSd()});
 /* ---- Guía ---- */
-function renderGuia(){const ci=curLv();$('lvTbl').innerHTML=LV.map((r,i)=>`<tr class="${i===ci?'cur':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[3]} (${r[2]})</td><td>${r[4]}</td></tr>`).join('')}
+function renderGuia(){const c3=curLv(3),c1=curLv(1),c2=curLv(2),cl=(a,b)=>a===b?' class="cur"':'';$('lvTbl').innerHTML=LV.map((r,i)=>`<tr><td>${i+1}</td><td${cl(i,c3)}>${r[4]} · ${mmss(sec(r[4])*5)}</td><td${cl(i,c1)}>${r[0]} · ${mmss(Math.round(sec(r[0])*1.5))}</td><td${cl(i,c2)}>${r[3]}</td><td>${r[1]}</td></tr>`).join('')}
 $('r4g').innerHTML=R4;
 $('estG').innerHTML=Object.values(RT).map(r=>`<div class="tq">${r.g.map(([h,l])=>`${r.g.length>1?`<p class="lb" style="margin:6px 0 0">${h}</p>`:''}<ul>${l.map(n=>`<li>${n}. ${esc(ST[n])}${esc(subTxt(n))}</li>`).join('')}</ul>`).join('')}</div>`).join('');
 $('tec').innerHTML=Object.values(T).map(([h,l])=>`<div class="tq"><h3>${esc(h)}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
