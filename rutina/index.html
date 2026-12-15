@@ -96,8 +96,9 @@ function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.c
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
 window.goTab=tab;
+async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
 function start(){const u=sbUser();if(!u){showLogin();return}$('accE').textContent=u.email||'';TABS=(u.id===OWNER?['entreno']:[]).concat(['plato','hablar']);
- $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('');$('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+ $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('');$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='hablar'&&cur!=='entreno'){platoVoz();return}tab(b.dataset.t)};
  tab(LS.get('rut.tab',TABS[0]));TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
 /* ---- Hablar ---- */
 let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=err?'err':''};
