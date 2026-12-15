@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi rutina</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--red:#e5484d;--ok:#16a34a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
+.pane{position:relative;overflow:hidden}.pane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.pane>[data-p]{position:absolute;inset:0}.pane>[data-p][hidden]{display:none}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mut);min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px}
+nav button svg{width:22px;height:22px}nav button[aria-current=true]{color:var(--ink)}
+#hab{overflow:auto;padding:22px 18px 30px;max-width:620px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px}.mut{color:var(--mut);font-size:14px;margin:0 0 16px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:16px;background:var(--card);resize:vertical}
+.row{display:flex;gap:10px;margin-top:12px;align-items:center}.ib{flex:none;width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.ib svg{width:24px;height:24px}.ib.on{background:var(--red);border-color:var(--red);color:#fff}
+.go{flex:1;height:52px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-weight:600;font-size:16px}.go:disabled{opacity:.5}
+#msg{margin-top:14px;min-height:22px;font-size:15px}#msg.err{color:var(--red)}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ex{margin-top:22px;font-size:14px;color:var(--mut);line-height:1.6}.ex b{color:var(--ink);font-weight:600}
+.acc{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.acc button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;color:var(--ink)}
+#lgn{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+#lgn form{width:100%;max-width:380px;display:grid;gap:12px}#lgn h1{font-size:30px}
+#lgn input{height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:var(--card)}
+#lgn .sec{height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-weight:600}
+#updB{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px}
+#updB button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="pane" id="pane">
+    <div data-p="entreno" hidden></div>
+    <div data-p="plato" hidden></div>
+    <div data-p="hablar" hidden><div id="hab">
+      <h1>Hablar</h1>
+      <p class="mut">Cuéntame qué has entrenado o comido, o manda una foto o captura. Yo lo pongo en su sitio para que lo revises.</p>
+      <textarea id="hT" placeholder="Ej.: «Hoy 10 km en 52 minutos» · «200 g de arroz y una pechuga» · «Peso 90,8»"></textarea>
+      <div class="thumbs" id="hTh"></div>
+      <div class="row">
+        <button class="ib" id="hMic" aria-label="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="ib" id="hCam" aria-label="Hacer foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <button class="ib" id="hGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></button>
+        <button class="go" id="hGo">Enviar</button>
+      </div>
+      <input type="file" id="hCamIn" accept="image/*" capture="environment" hidden><input type="file" id="hGalIn" accept="image/*" multiple hidden>
+      <div id="msg" role="status"></div>
+      <div class="ex">Ejemplos:<br><b>Entreno</b> · «Ayer corrí 8 km en 45 min con 80 m de desnivel» · captura de Strava<br><b>Plato</b> · «Desayuno: 2 tostadas con aceite y un café con leche» · foto del plato o de la etiqueta<br><b>Peso</b> · «Hoy peso 90,8»</div>
+      <div class="acc"><span id="accE"></span><button id="out">Cerrar sesión</button></div>
+    </div></div>
+  </div>
+  <nav id="nav"></nav>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',OWNER='3854aeb9-0e9d-4ede-9c70-0d11a65ff967';
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+let AUTH=LS.get('sb.auth',null),REF=null;
+/* ---- sesión (una sola para las tres pestañas) ---- */
+window.sbUser=()=>AUTH&&AUTH.user?AUTH.user:null;
+window.sbTok=async()=>{if(!AUTH)return null;if((AUTH.expires_at||0)*1000>Date.now()+60000)return AUTH.access_token;
+ if(!REF)REF=(async()=>{try{const r=await tmo(fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.refresh_token})}),15000);
+   if(r.ok){AUTH=await r.json();LS.set('sb.auth',AUTH)}else if(r.status>=400&&r.status<500){logout(true);return null}else throw new Error('net')}finally{REF=null}return AUTH&&AUTH.access_token})();
+ return REF};
+window.addEventListener('storage',e=>{if(e.key==='sb.auth'){AUTH=LS.get('sb.auth',null)}});
+function showLogin(){if($('lgn'))return;const d=document.createElement('div');d.id='lgn';d.innerHTML=`<form><h1>Mi rutina</h1><p class="mut" style="margin:0">Entra con tu correo y contraseña. Si es la primera vez, pulsa «Crear cuenta».</p><input id="lgE" type="email" autocomplete="email" placeholder="Correo" required><input id="lgP" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 6)" minlength="6" required><button class="go" type="submit">Entrar</button><button class="sec" type="button" id="lgS">Crear cuenta</button><p class="mut" id="lgM" style="margin:0"></p></form>`;document.body.appendChild(d);
+ const go=async su=>{const e=$('lgE').value.trim(),p=$('lgP').value;if(!e||p.length<6){$('lgM').textContent='Pon tu correo y una contraseña de al menos 6 caracteres.';return}$('lgM').textContent='Un momento…';
+  try{const r=await fetch(SB+(su?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});const j=await r.json().catch(()=>({}));
+   if(!r.ok){const m=j.msg||j.error_description||j.error||'';$('lgM').textContent=/confirm/i.test(m)?'Aún no has confirmado el correo: abre el enlace que te enviamos y vuelve a entrar.':su?(/already|registered/i.test(m)?'Ese correo ya tiene cuenta: pulsa «Entrar».':'No se pudo crear la cuenta.'):'Correo o contraseña incorrectos.';return}
+   if(j.access_token){AUTH=j;LS.set('sb.auth',AUTH);d.remove();start()}else $('lgM').textContent='Te hemos enviado un correo. Abre el enlace para confirmar (aunque la página que se abra dé error) y luego vuelve aquí y pulsa «Entrar».'}
+  catch(err){$('lgM').textContent='Sin conexión. Inténtalo cuando tengas internet.'}};
+ d.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();go(false)});$('lgS').onclick=()=>go(true)}
+window.logout=function(silent){const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
+ AUTH=null;const keep=['rut.tab'];Object.keys(localStorage).forEach(k=>{if(!keep.includes(k))try{localStorage.removeItem(k)}catch(e){}});location.reload()};
+$('out').onclick=()=>{const p=pendingCount();if(p&&!confirm(`Tienes ${p} cambio${p>1?'s':''} sin subir. Si cierras sesión ahora se perderán. ¿Cerrar igualmente?`))return;logout()};
+function pendingCount(){let n=0;try{n+=(LS.get('ent.pend',[])||[]).length;n+=Object.keys(LS.get('plato.dirty',{})||{}).length}catch(e){}return n}
+/* ---- IA (Gemini a través de Supabase) ---- */
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=new Error('offline');e.code='offline';throw e}const t=await sbTok();if(!t){const e=new Error('noauth');e.code='noauth';throw e}
+ const images=[];for(const im of (opt.images||[]))images.push({mime:im.type||'image/jpeg',data:await b64(im)});
+ const r=await tmo(fetch(SB+'/functions/v1/ia',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({prompt,images,json:!!opt.json,tier:opt.tier||'default'})}),60000);
+ const j=await r.json().catch(()=>({}));if(!r.ok||j.code){const e=new Error(j.msg||j.code||('http '+r.status));e.code=j.code||'upstream';e.text=j.text;throw e}return opt.json?j.json:{text:j.text}};
+/* ---- pestañas ---- */
+const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
+const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
+function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
+function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
+window.goTab=tab;
+function start(){const u=sbUser();if(!u){showLogin();return}$('accE').textContent=u.email||'';TABS=(u.id===OWNER?['entreno']:[]).concat(['plato','hablar']);
+ $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('');$('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+ tab(LS.get('rut.tab',TABS[0]));TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
+/* ---- Hablar ---- */
+let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=err?'err':''};
+function thumbs(){$('hTh').innerHTML='';PICS.forEach((f,i)=>{const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Foto '+(i+1);im.onclick=()=>{PICS.splice(i,1);thumbs()};$('hTh').appendChild(im)})}
+async function shrink(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
+$('hCam').onclick=()=>$('hCamIn').click();$('hGal').onclick=()=>$('hGalIn').click();
+$('hCamIn').onchange=$('hGalIn').onchange=async e=>{for(const f of [...e.target.files].slice(0,4-PICS.length))PICS.push(await shrink(f));e.target.value='';thumbs()};
+let rec=null;$('hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say('Tu navegador no permite dictar aquí: usa el 🎤 de tu teclado.',true);$('hT').focus();return}
+ if(rec){rec.stop();return}const r=new SR();r.lang='es-ES';r.interimResults=true;r.continuous=true;const base=$('hT').value.trim();
+ r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;$('hT').value=(base?base+' ':'')+s.trim()};r.onerror=e=>{say(e.error==='not-allowed'?'Da permiso al micrófono o usa el 🎤 del teclado.':'No te he oído bien; prueba otra vez.',true)};
+ r.onend=()=>{rec=null;$('hMic').classList.remove('on')};rec=r;$('hMic').classList.add('on');say('Te escucho… toca el micro otra vez para terminar.');try{r.start()}catch(e){rec=null;$('hMic').classList.remove('on')}};
+const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"nada"}.
+"entreno": ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.
+"plato": comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).
+"nada": otra cosa.`;
+$('hGo').onclick=async()=>{const text=$('hT').value.trim();if(!text&&!PICS.length){say('Escribe, dicta o añade una foto.',true);return}if(rec)rec.stop();
+ if(navigator.onLine===false){say('Sin conexión: Hablar necesita internet. Apúntalo a mano en su pestaña.',true);return}
+ $('hGo').disabled=true;say('Pensando…');
+ try{let app='plato';if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|camin|strava|repes|reps)\b/i;
+   if(!PICS.length&&kw.test(text))app='entreno';else{const r=await IA(CLS+(text?`\n\nTexto: «${text}»`:''),{images:PICS,json:true,tier:'lite'});app=r&&r.app||'nada'}}
+  if(app==='nada'){say('No sé si es un entreno o una comida. Dilo de otra forma, por ejemplo «he comido…» o «he corrido…».',true);return}
+  const w=await waitApp(app);tab(app);const pics=PICS.slice();$('hT').value='';PICS=[];thumbs();say('');await w.hablar(text,pics)}
+ catch(e){say(e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':'No he podido procesarlo. Prueba otra vez.',true)}
+ finally{$('hGo').disabled=false}};
+/* ---- actualizaciones ---- */
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{const ask=w=>{if(!w||$('updB'))return;const b=document.createElement('div');b.id='updB';b.innerHTML='<span>Nueva versión disponible</span><button>Actualizar</button>';b.querySelector('button').onclick=()=>{if(pendingCount()&&navigator.onLine===false){alert('Tienes cambios sin subir y no hay conexión. Actualiza cuando vuelva.');return}w.postMessage('skip')};document.body.appendChild(b)};
+ if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});setInterval(()=>reg.update().catch(()=>{}),3600000)}).catch(()=>{});
+ let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})}
+start();
+</script>
+</body>
+</html>
