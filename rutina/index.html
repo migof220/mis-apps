@@ -32,7 +32,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 #lgn .sec{height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-weight:600}
 #updB{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;background:#dc2626;color:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(220,38,38,.35);padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px}
 #updB button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;background:#fff;color:#b91c1c}
-#ver{position:fixed;left:6px;top:calc(2px + env(safe-area-inset-top,0px));z-index:70;font-size:14px;font-weight:700;line-height:1;color:#c3cad6;pointer-events:none}
+#ver{position:absolute;right:6px;top:5px;font-size:13px;font-weight:700;line-height:1;color:#fff;background:rgba(17,24,39,.85);padding:4px 7px;border-radius:8px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -92,7 +92,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  const j=await r.json().catch(()=>({}));if(!r.ok||j.code){const e=new Error(j.msg||j.code||('http '+r.status));e.code=j.code||'upstream';e.text=j.text;throw e}return opt.json?j.json:{text:j.text}};
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=7;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=8;const NAME={entreno:'Entreno',plato:'Plato',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
