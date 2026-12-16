@@ -72,7 +72,10 @@ li.drag{z-index:5;box-shadow:0 8px 24px rgba(17,24,39,.22);border-radius:10px}
 #nn{padding-top:8px;padding-bottom:10px}#nn button{width:100%}
 .dn .tx{color:var(--mut)}.dn .tx>span{text-decoration:line-through}
 .tx small{font-size:12.5px;line-height:17px;color:var(--mut)}.tx small.ev{color:var(--blue);font-weight:600}.tx small.old{color:var(--red);font-weight:600}
-.hd{flex:none;width:44px;display:flex;justify-content:center;padding-top:10px;color:#9ca3af;touch-action:none;cursor:grab}
+.st{flex:none;width:40px;display:flex;justify-content:center;padding-top:9px;color:#9ca3af}.st svg{width:20px;height:20px}.st[aria-pressed=true]{color:#d99a00}.st[aria-pressed=true] path{fill:#ffc933}
+li.lb{min-height:32px;align-items:center;padding:0 12px;font-size:13px;font-weight:700;background:#fff6d1;justify-content:space-between}li.lb.s2{background:#f3f4f6;color:var(--mut)}li.lb span{font-weight:600}
+li.hi{padding:9px 12px;color:var(--mut);font-size:14px}
+.hd{flex:none;width:40px;display:flex;justify-content:center;padding-top:10px;color:#9ca3af;touch-action:none;cursor:grab}
 .hd svg{width:18px;height:18px}
 .emp{padding:30px 20px;text-align:center;color:var(--mut);margin:0}
 #cal{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;font-size:15px}
@@ -135,9 +138,10 @@ const plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ymd(d)};
 const today=()=>ymd(new Date());
 const hm=s=>new Date(s).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const CK='<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i>';
+const ST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>';
 const HD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
 
-/* Datos: docs['t/<id>']={txt,date,pos,done} (con note:1 es una nota, sin día) · docs['ev/<id>@<día>']={pos,done} */
+/* Datos: docs['t/<id>']={txt,date,pos,done} (con note:1 es una nota, sin día) · docs['ev/<id>@<día>']={pos,done}. pri=1: prioritaria (las citas lo son salvo pri=0) */
 let docs=LS.get('tar.docs',{}),dirty=LS.get('tar.dirty',{}),last=LS.get('tar.last','1970-01-01T00:00:00Z');
 let EV=LS.get('tar.ev',null),calSt=EV?'ok':'?',calErr=false;
 let day=today(),seen=day,openDone=false,view=LS.get('tar.view','t'),dragging=false,n=0;
@@ -174,9 +178,9 @@ function got(j,a,b){if(j&&j.events){const E={from:a,to:b,at:Date.now(),ev:j.even
 /* ---- qué toca cada día ---- */
 function evs(d){const E=cov(EV,d)?EV:cov(EX,d)?EX:EV;if(!E)return[];return E.ev.filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
 function items(d){const T=today(),r=[];
- evs(d).forEach(e=>{const k='ev/'+e.id+'@'+d,m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d?0:s.getHours()*60+s.getMinutes()+1)})});
- for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,old:!t.done&&t.date<T,pos:t.pos})}
- return r.sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
+ evs(d).forEach(e=>{const k='ev/'+e.id+'@'+d,m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:m.pri!==0,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d?0:s.getHours()*60+s.getMinutes()+1)})});
+ for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
+ return r.sort((a,b)=>b.pri-a.pri||a.pos-b.pos||(a.k<b.k?-1:1))}
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function notas(){const q=fold($('bT').value.trim());return Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&(!q||fold(docs[k].txt).includes(q))).map(k=>({k,t:docs[k],txt:docs[k].txt,pos:docs[k].pos})).sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
 const cur=()=>view==='n'?notas():items(day);
@@ -190,7 +194,7 @@ const name=d=>{const T=today();const c=d===T||d===plus(T,1),l=dt(d).toLocaleDate
 function sub(i){if(i.ev){const e=i.ev;let s;if(e.allDay){const z=plus(e.end,-1);s='Todo el día'+(z>e.start?' · hasta el '+dt(z).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'')}else s=hm(e.start)+(e.end>e.start?'–'+hm(e.end):'');
   return `<small class="ev">${esc(s)}</small>`+(e.loc?`<small>${esc(e.loc)}</small>`:'')}
  if(i.old){const k=Math.round((dt(today())-dt(i.t.date))/864e5);return `<small class="old">${k===1?'De ayer':'De hace '+k+' días'}</small>`}return ''}
-const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.t&&i.t.note?' class="nt"':i.done?' class="dn"':''}>${i.t&&i.t.note?'':`<button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${i.done?'Hecha':'Marcar como hecha'}: ${esc(i.txt)}">${CK}</button>`}${i.t?txt(i):`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
+const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.t&&i.t.note?' class="nt"':i.done?' class="dn"':''}>${i.t&&i.t.note?'':`<button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${i.done?'Hecha':'Marcar como hecha'}: ${esc(i.txt)}">${CK}</button>`}${i.t?txt(i):`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h&&!(i.t&&i.t.note)?`<button class="st" aria-pressed="${i.pri}" aria-label="${i.pri?'Quitar de prioritarias':'Poner en prioritarias'}: ${esc(i.txt)}">${ST}</button>`:''}${h?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
 function render(){if(dragging)return;rMes();const T=today();if(seen!==T){if(day===seen)day=T;seen=T}
  const f=document.activeElement,fk=f&&f.closest&&f.closest('li[data-k]')?[f.closest('li').dataset.k,f.dataset.s?'[data-s="'+f.dataset.s+'"]':f.className?'.'+f.className:'a']:null;
  const N=view==='n';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
@@ -202,7 +206,7 @@ function render(){if(dragging)return;rMes();const T=today();if(seen!==T){if(day=
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
  $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+'<button data-w="-7" aria-label="Semana anterior">‹</button>'+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),o=items(d).filter(i=>!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${o.some(i=>i.ev)?'<span class="c"></span>':''}</i></button>`}).join('')+'<button data-w="7" aria-label="Semana siguiente">›</button>';
  $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=!D.length;$('cnt').textContent=D.length?(openDone?'Ocultar hechas':D.length+' de '+I.length+' hechas')+(openDone?' ▴':' ▾'):I.length?'0 de '+I.length:'';$('cnt').setAttribute('aria-expanded',openDone&&!!D.length);
- $('L').innerHTML=O.map(i=>li(i,1)).join('');
+ {const A=O.filter(i=>i.pri),B=O.filter(i=>!i.pri);$('L').innerHTML=O.length?`<li class="lb s1">Prioritarias<span>${A.length||''}</span></li>${A.map(i=>li(i,1)).join('')||'<li class="hi">Toca la estrella de una tarea, o arrástrala aquí, para ponerla la primera.</li>'}<li class="lb s2">El resto<span>${B.length||''}</span></li>${B.map(i=>li(i,1)).join('')}`:''}
  $('emp').hidden=!!O.length;$('emp').textContent=D.length?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';
  $('D').hidden=!openDone||!D.length;$('D').innerHTML=D.map(i=>li(i,0)).join('');
  $('nT').placeholder=day===T?'Nueva tarea para hoy':'Nueva tarea para el '+dt(day).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});
@@ -219,10 +223,12 @@ $('to').lastElementChild.onclick=()=>{$('to').hidden=true;if(undo){undo();undo=n
 const endPos=()=>Math.max(Date.now(),...items(day).map(i=>i.pos+1000));
 $('add').onsubmit=e=>{e.preventDefault();const x=$('nT').value.trim();if(!x)return;if(day<today())day=today();
  put('t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{txt:x,date:day,pos:endPos()});$('nT').value='';render();$('L').lastElementChild.scrollIntoView({block:'nearest'});$('nT').focus()};
+function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!i)return;const o=docs[k],ps=I.filter(x=>x.pri!==i.pri).map(x=>x.pos);
+ put(k,Object.assign({},o,{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',()=>put(k,o||{}))}
 function tick(k){const i=items(day).find(x=>x.k===k);if(!i)return;const old=docs[k],v=Object.assign({},old);
  if(i.done){delete v.done;if(i.t&&day!==today())v.date=day}else v.done=i.t?today():1;
  put(k,v);render();if(!i.done)toast('Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;put(k,o)})}
-document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(BU,(_,a,b)=>(a==='✓'?'• ':'✓ ')+(b||''))).join('\n')}));render()}else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx'))edit(l.dataset.k)};
+document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(BU,(_,a,b)=>(a==='✓'?'• ':'✓ ')+(b||''))).join('\n')}));render()}else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx'))edit(l.dataset.k)};
 $('cnt').onclick=()=>{openDone=!openDone;render();if(openDone)document.querySelector('main').scrollTop=0};
 $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d||plus(day,+b.dataset.w);render();loadCal()};
 $('hoy').onclick=()=>{day=today();render();loadCal()};
@@ -262,9 +268,9 @@ document.querySelector('main').addEventListener('pointerdown',e=>{const l=e.targ
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
 
 /* ---- ordenar ---- */
-function place(k){const ks=[...$('L').children].map(x=>x.dataset.k),I=cur(),pos=x=>I.find(i=>i.k===x).pos,j=ks.indexOf(k);
+function place(k){const all=[...$('L').children],sp=all.findIndex(x=>x.classList.contains('s2')),up=x=>all.indexOf(x)<sp,me=all.find(x=>x.dataset.k===k),pr=up(me),ks=all.filter(x=>x.dataset.k&&up(x)===pr).map(x=>x.dataset.k),I=cur(),pos=x=>I.find(i=>i.k===x).pos,j=ks.indexOf(k);
  const a=j>0?pos(ks[j-1]):null,b=j<ks.length-1?pos(ks[j+1]):null;let p=a==null&&b==null?pos(k):a==null?b-1000:b==null?a+1000:(a+b)/2;
- const set=(x,v)=>put(x,Object.assign({},docs[x],{pos:v}));
+ const set=(x,v)=>put(x,Object.assign({},docs[x],{pos:v},sp>=0&&x===k?{pri:pr?1:0}:{}));
  if(a!=null&&b!=null&&(p-a<1e-3||b-p<1e-3)){const z=Date.now();ks.forEach((x,i)=>set(x,z+i*1000))}else set(k,p)}
 $('L').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||e.button||dragging)return;e.preventDefault();
  const el=h.closest('li'),ul=$('L'),mn=document.querySelector('main');let y=e.clientY,y0=y+mn.scrollTop,raf=0,mv=false;dragging=true;h.setPointerCapture(e.pointerId);el.classList.add('drag');
@@ -273,7 +279,7 @@ $('L').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h|
   for(let p;(p=el.previousElementSibling)&&el.offsetTop+d<mid(p);)go(p,el.nextElementSibling);
   for(let q;(q=el.nextElementSibling)&&el.offsetTop+el.offsetHeight+d>mid(q);)go(q,el);
   const lo=-el.offsetTop-8,hi=ul.offsetHeight-el.offsetTop-el.offsetHeight+8;el.style.transform=`translateY(${Math.max(lo,Math.min(hi,d))}px)`};
- const loop=()=>{const r=mn.getBoundingClientRect(),s=y<r.top+50?-8:y>r.bottom-50?8:0;if(s)mn.scrollTop+=s;step();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ const loop=()=>{const r=mn.getBoundingClientRect(),s=y<r.top+50?-14:y>r.bottom-50?14:0;if(s)mn.scrollTop+=s;step();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
  const move=v=>{y=v.clientY};
  const end=()=>{cancelAnimationFrame(raf);step();h.removeEventListener('pointermove',move);['pointerup','pointercancel','lostpointercapture'].forEach(t=>h.removeEventListener(t,end));el.classList.remove('drag');el.style.transform='';dragging=false;if(mv)place(el.dataset.k);render()};
  h.addEventListener('pointermove',move);['pointerup','pointercancel','lostpointercapture'].forEach(t=>h.addEventListener(t,end))});
