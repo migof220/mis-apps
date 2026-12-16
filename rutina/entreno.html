@@ -27,6 +27,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .wl2{display:block;font-style:normal}
+.sum3 button{display:grid;font-size:11px;color:var(--mut);line-height:1.2;border:0;background:none;padding:0;font-family:inherit;cursor:pointer}.sum3 .w b{color:#0f766e}.sum3{gap:10px!important}.lsl{display:grid;gap:6px;margin-top:6px}.lsr{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card,#fff);border-radius:12px;padding:8px 10px;font:inherit;color:inherit}.lsr>span:nth-child(2){flex:1;display:grid}.lsr small{color:var(--mut);font-size:12px}.lsr i{color:var(--mut);font-style:normal}.pill.skx{background:none;border:1px dashed var(--line);color:var(--mut)}.skb{margin-top:8px}
 </style>
 </head>
 <body>
@@ -750,7 +751,7 @@ function renderTrack(){const nx=nextStep();$('track').innerHTML=STEPS.map(x=>`<b
  const b=$('save');b.className='big '+(CLS[step]==='g'?'':CLS[step]);
  {const pn=$('pvN');if(EDID){const es=S.find(x=>x.id===EDID);const d=es?pd(es.date):null;pn.textContent=d?`Editando la sesión del ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`:'Editando sesión';pn.hidden=false}else if(PV&&PV.st===step){const d=pd(PV.ds);pn.textContent=`Previsto para el ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;pn.hidden=false}else pn.hidden=true}
  $('hint').textContent=G[step]?'':step==='cmax'?'El objetivo es igualar tu mejor ritmo. Si lo superas, ese pasa a ser el objetivo de la próxima vez.':step==='est'?'Rutina de tu PDF de estiramientos. Toca cada uno al terminarlo.':''}
-function renderForm(){const c=cur();$('allg').hidden=!G[step];
+function renderForm(){const c=cur();$('allg').hidden=!G[step];setTimeout(()=>{try{skipPaint()}catch(e){}},0);
  if(G[step]){const d=G[step],bl=[];d.ex.forEach((e,i)=>{const g=e[2],t=bl[bl.length-1];if(g&&t&&t.g===g)t.ix.push(i);else bl.push({g,ix:[i]})});
   const exB=(i,first,b,hasRp)=>{const n=d.ex[i][0],v=c[n],tk=TIP[n],pair=b.ix.length>1,x=rxOf(n),J=[...v.s.keys()],showRp=v.rp&&(MESO?x.rp:true);
    const tmb=first?`<button class="tmb" data-tm="${b.ix.join(',')}" data-rp="${hasRp?1:''}" aria-label="Temporizador">⏱ ${mmss(phases(hasRp,b.ix).reduce((a,x)=>a+x.d,0))}</button>`:'';
@@ -890,18 +891,18 @@ function improv(s){const p=prevOf(s);if(!p)return{p:null,l:[],dn:[]};const t=ste
  return{p,l,dn}}
 const OFFN={d1:0,est:1,cmax:2,d2:4,c:5,d3:6},OFFT={d1:0,d2:2,d3:4},PORD=['d1','d2','d3','cmax','c','est'];
 function planUntil(endYmd){const out={},PM={};Object.defineProperty(out,'_m',{value:PM,enumerable:false});
- const mx=(a,b)=>a>b?a:b,td=ymd(new Date()),R=real().filter(inCyc),ld=R[0]?R[0].date:'';let S=ld&&addD(ld,1)>td?addD(ld,1):td;if(skipD()===td)S=mx(S,addD(td,1));
+ const mx=(a,b)=>a>b?a:b,td=ymd(new Date()),R=real().filter(inCyc),ld=R[0]?R[0].date:'';let S=ld&&addD(ld,1)>td?addD(ld,1):td;const SK=new Set(skipDays());if(SK.has(td))S=mx(S,addD(td,1));
  const isT=g=>!!MESO&&g>0&&msOf(g).k==='T';
- const put=(q,k,g)=>{if(q<=endYmd&&q>=S){out[q]=k;PM[q]=Math.max(1,g)}};
+ const put=(q,k,g)=>{if(q<=endYmd&&q>=S&&!SK.has(q)){out[q]=k;PM[q]=Math.max(1,g)}};
  const dlw=(DS,g)=>{for(let o=0;o<7;o++){const q=addD(DS,o);if(q<=endYmd)PM[q]=g}DLO.forEach((o,i)=>put(addD(DS,o),DLS[i],g))};
  const place=(A,done,dd,g)=>{const T=isT(g),off=T?OFFT:OFFN,len=T?6:8,DL=T?{d1:0,d2:3,d3:5}:{d1:0,est:3,cmax:3,d2:5,c:7,d3:7};
   if(!done.d2&&S>addD(A,DL.d2))A=addD(S,-off.d2);
   if(dd.d2&&addD(dd.d2,-off.d2)>A)A=addD(dd.d2,-off.d2);if(dd.d3&&addD(dd.d3,-off.d3)>A)A=addD(dd.d3,-off.d3);
-  const used=new Set(Object.values(dd)),res={},free=(k,q)=>{const lim=addD(A,DL[k]);if(k==='d3'&&(res.d2||dd.d2))q=mx(q,addD(res.d2||dd.d2,1));while(q<=lim&&used.has(q))q=addD(q,1);if(q>lim)return;used.add(q);res[k]=q;put(q,k,g)};
+  const used=new Set([...Object.values(dd),...SK]),res={},free=(k,q)=>{const lim=addD(A,DL[k]);if(k==='d3'&&(res.d2||dd.d2))q=mx(q,addD(res.d2||dd.d2,1));while(q<=lim&&used.has(q))q=addD(q,1);if(q>lim)return;used.add(q);res[k]=q;put(q,k,g)};
   const pend=PORD.filter(k=>(k in off)&&!done[k]);
   pend.filter(isGs).forEach(k=>free(k,mx(addD(A,off[k]),S)));
   const ng=pend.filter(k=>!isGs(k));ng.forEach(k=>{const q=addD(A,off[k]);if(q>=S&&!used.has(q)){used.add(q);res[k]=q;put(q,k,g)}});
-  ng.filter(k=>!res[k]).forEach(k=>free(k,S));
+  ng.filter(k=>!res[k]).forEach(k=>free(k,mx(addD(A,off[k]),S)));
   return addD(A,len)};
  let g=rep().g,A;const st0=rep();
  if(st0.dS){dlw(st0.dS,g);A=mx(addD(st0.dS,7),S)}
@@ -913,10 +914,10 @@ function planUntil(endYmd){const out={},PM={};Object.defineProperty(out,'_m',{va
  return out}
 let WKOFF=0;
 function renderWeek(){const t=new Date();t.setHours(0,0,0,0);const off=(t.getDay()+6)%7,mon=new Date(t);mon.setDate(t.getDate()-off+WKOFF*7);const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
- const plan=planUntil(ymd(days[6])),by={};S.forEach(s=>{if(stepOf(s)==='walk'&&s.kg===0)return;(by[s.date]=by[s.date]||[]).push(s)});const today=ymd(t);
+ const plan=planUntil(ymd(days[6])),by={},SKD=new Set(skipDays());S.forEach(s=>{if(stepOf(s)==='walk'&&s.kg===0)return;(by[s.date]=by[s.date]||[]).push(s)});const today=ymd(t);
  $('week').innerHTML=(WKOFF?`<div class="wkl">${days[0].getDate()} ${MESES[days[0].getMonth()].slice(0,3)} – ${days[6].getDate()} ${MESES[days[6].getMonth()].slice(0,3)} <span data-wk0>· volver a hoy</span></div>`:'')+days.map((d,i)=>{const ds=ymd(d),L=(by[ds]||[]).slice().sort((a,b)=>(a.ts||0)-(b.ts||0));let inner=L.map(s=>{const st=stepOf(s);return `<span class="pill ${CLS[st]||'g'}${s.extra?' ex':''}" data-wsid="${esc(s.id)}">${esc(CODE[st]||st)}</span>`}).join('');
   if(plan[ds]){const st=STEPS.find(x=>x.id===plan[ds]);inner+=`<span class="pill plan ${st.c}" data-ws="${st.id}">${esc(CODE[st.id]||st.k)}</span>`}
-  if(!inner)inner=ds>=today?'<span class="wrest">D</span>':'<span class="wrest">–</span>';
+  if(!inner&&ds>=today&&SKD.has(ds))inner=`<span class="pill skx" data-unsk="${ds}" aria-label="No entreno: toca para deshacer">✕</span>`;if(!inner)inner=ds>=today?'<span class="wrest">D</span>':'<span class="wrest">–</span>';
   return `<div class="wd${ds===today?' t':''}${ds===window.__SELD?' sel':''}" data-d="${ds}"><span class="wl">${'LMXJVSD'[i]}</span><span class="wn">${d.getDate()}</span>${inner}</div>`}).join('')}
 {let x0=null,y0=null,sw=false;const wk=$('week');
  wk.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;sw=false},{passive:true});
@@ -945,7 +946,7 @@ function openPlan(ds,st,plan){const d=pd(ds),ms=G[st]?mesoOnDate(ds,plan):null;l
   body=(pdl?`<div class="msb dl"><b>Descarga</b><span>${esc(DLTXT[w])}</span></div>`:'')+`<div class="pv"><div class="pvr"><b>${esc(W1.t)}</b><span>${wLines(W1.d(l))}</span></div><div class="pvr"><b>1 h en total</b><span>Calentamiento ${mmss(warmUp(w,l,pdl))} · enfriamiento ${mmss(COOL)}</span></div><div class="pvr"><b>Nivel</b><span>${esc(l[0])} min/km en 1500 m</span></div></div>`}
  else if(st==='c'){const l=lastOf('c');body=`<div class="pv"><div class="pvr"><b>Carrera de fondo · 1 h</b><span>${l?`Última: ${l.min||'–'} min${l.km?' · '+kgs(l.km)+' km':''}${l.des?' · +'+l.des+' m':''}`:'Ritmo suave'}</span></div></div>`}
  else body=`<div class="pv"><div class="pvr"><b>Estiramientos</b><span>Rutina completa de tu PDF</span></div></div>`;
- if(!G[st]){let w=0;if(st==='cmax'){let k=0;for(const q of Object.keys(plan||{}).sort())if(q<ds&&plan[q]==='cmax')k++;w=wAfter(nextW(),k)}const pms=st==='cmax'?mesoOnDate(ds,plan):null;body=planForm(ds,st,pms,w)}if(!SDIN)$('sd').dataset.sid='';else $('calDet').dataset.sid='';sdTarget().innerHTML=`<div class="exh"><h3 id="sdT">${esc(CODE[st]||st)} · ${esc(INFO[st]||'')}</h3><button class="mb" id="sdX" aria-label="Cerrar">✕</button></div><p class="note" style="margin:2px 0 8px">Previsto · ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}</p>${body}${SDIN?`<button class="big edb" data-edp="${ds}" data-eds="${st}">Editar y guardar</button>`:''}`;sdShow();if(!SDIN)$('sdX').focus()}
+ if(!G[st]){let w=0;if(st==='cmax'){let k=0;for(const q of Object.keys(plan||{}).sort())if(q<ds&&plan[q]==='cmax')k++;w=wAfter(nextW(),k)}const pms=st==='cmax'?mesoOnDate(ds,plan):null;body=planForm(ds,st,pms,w)}if(!SDIN)$('sd').dataset.sid='';else $('calDet').dataset.sid='';sdTarget().innerHTML=`<div class="exh"><h3 id="sdT">${esc(CODE[st]||st)} · ${esc(INFO[st]||'')}</h3><button class="mb" id="sdX" aria-label="Cerrar">✕</button></div><p class="note" style="margin:2px 0 8px">Previsto · ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}</p>${body}${SDIN?`<button class="big edb" data-edp="${ds}" data-eds="${st}">Editar y guardar</button>`:''}<button class="ghost skb" data-skp="${ds}" data-sks="${st}">No entreno ${esc(CODE[st]||st)}</button>`;sdShow();if(!SDIN)$('sdX').focus()}
 let PG=null;const MZF={H:'#8b6fd6',F:'#7c8797',T:'#d9a400',M:'#e0679f'};
 function pgSeries(k){if(k==='run'){return real().filter(s=>stepOf(s)==='cmax'&&s.lvl&&!(s.ms&&s.ms.dl)).map(s=>({d:s.date,v:LV.findIndex(r=>r[0]===s.lvl)+1,k:''})).filter(x=>x.v>0).reverse()}
  return histFor(k).map(h=>({d:h.s.date,v:e1S(k,h.it,h.s),k:h.s.ms&&h.s.ms.k||''})).filter(x=>x.v>0).reverse()}
@@ -972,8 +973,8 @@ function renderHist(){const y=calM.getFullYear(),m=calM.getMonth();$('mTit').tex
  const by={};S.forEach(s=>{if(stepOf(s)==='walk'&&s.kg===0)return;(by[s.date]=by[s.date]||[]).push(s)});const plan=planUntil(y+'-'+pad(m+1)+'-'+pad(new Date(y,m+1,0).getDate()));
  let h=['L','M','X','J','V','S','D'].map(d=>`<div class="dh">${d}</div>`).join('');
  for(let k=0;k<off;k++)h+='<div class="dc o"></div>';
- for(let d=1;d<=days;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),L=(by[ds]||[]).slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
-  const mz=mesoOnDate(ds,ds>=today?plan:null);h+=`<div class="dc${ds===today?' t':''}${mz?' mz '+mz.k+(mz.dl?' dl':''):''}"><div class="dn2">${d}</div>${L.map(s=>{const t=stepOf(s),im=improv(s),up=im.l.length>im.dn.length,dw=im.dn.length>im.l.length;return `<button class="pill ${CLS[t]||'g'}${s.extra?' ex':''}" data-sid="${esc(s.id)}" aria-label="${esc((INFO[t]||t)+' el '+fd(s.date)+(up?', mejora':dw?', empeora':''))}">${esc(CODE[t]||t)}${up?'<span class="up2">▲</span>':dw?'<span class="up2 dw">▼</span>':''}</button>`}).join('')}${plan[ds]?(()=>{const st=STEPS.find(x=>x.id===plan[ds]);return `<button class="pill plan ${st.c}" data-pd="${ds}" data-ps="${st.id}" aria-label="${esc('Previsto: '+(INFO[st.id]||st.k)+' el '+fd(ds))}">${esc(CODE[st.id]||st.k)}</button>`})():''}</div>`}
+ for(let d=1;d<=days;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d),SKX=ds>=today&&skipDays().includes(ds)&&!plan[ds]&&!(by[ds]||[]).length,L=(by[ds]||[]).slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const mz=mesoOnDate(ds,ds>=today?plan:null);h+=`<div class="dc${ds===today?' t':''}${mz?' mz '+mz.k+(mz.dl?' dl':''):''}"><div class="dn2">${d}</div>${L.map(s=>{const t=stepOf(s),im=improv(s),up=im.l.length>im.dn.length,dw=im.dn.length>im.l.length;return `<button class="pill ${CLS[t]||'g'}${s.extra?' ex':''}" data-sid="${esc(s.id)}" aria-label="${esc((INFO[t]||t)+' el '+fd(s.date)+(up?', mejora':dw?', empeora':''))}">${esc(CODE[t]||t)}${up?'<span class="up2">▲</span>':dw?'<span class="up2 dw">▼</span>':''}</button>`}).join('')}${plan[ds]?(()=>{const st=STEPS.find(x=>x.id===plan[ds]);return `<button class="pill plan ${st.c}" data-pd="${ds}" data-ps="${st.id}" aria-label="${esc('Previsto: '+(INFO[st.id]||st.k)+' el '+fd(ds))}">${esc(CODE[st.id]||st.k)}</button>`})():''}${SKX?`<button class="pill skx" data-unsk="${ds}" aria-label="No entreno: toca para deshacer">✕</button>`:''}</div>`}
  const tail=(7-(off+days)%7)%7;for(let k=0;k<tail;k++)h+='<div class="dc o"></div>';
  $('cal').innerHTML=h;$('cal')._plan=plan;try{renderRecs()}catch(e){}{const cd=$('calDet');if(!cd.hidden&&cd.dataset.sid){if(S.find(x=>x.id===cd.dataset.sid)){SDIN=true;try{openSd(cd.dataset.sid,true)}finally{SDIN=false}}else cd.hidden=true}}if(!$('sd').hidden&&$('sd').dataset.sid)openSd($('sd').dataset.sid,true)}
 $('mPrev').addEventListener('click',()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderHist()});
@@ -1103,10 +1104,22 @@ function show(){const v=views.includes(location.hash.slice(1))?location.hash.sli
 window.addEventListener('hashchange',show);
 let picked=false;$('track').addEventListener('click',()=>picked=true);$('skip').addEventListener('click',()=>picked=true);
 let tmRest=false;
-function skipD(){const l=LS.get('ent.skip',null),r=(()=>{try{return DOCS['config/skip']}catch(e){return null}})();const a=[l,r].filter(x=>x&&x.d).sort((x,y)=>(x.t||0)-(y.t||0)).pop();return a&&a.on?a.d:''}
-function skipPaint(){const b=$('skipT');if(!b)return;const td=ymd(new Date()),has=real().some(x=>x.date===td),on=skipD()===td;b.hidden=has&&!on;b.textContent=on?'Hoy sí entreno':'Hoy no entreno';b.classList.toggle('cf',on)}
-$('skipT').addEventListener('click',()=>{const td=ymd(new Date()),on=skipD()!==td,o={d:td,on,t:Date.now()};LS.set('ent.skip',o);DOCS['config/skip']=o;LS.set('ent.docs',DOCS);sbUp('config','skip',o).catch(()=>{});picked=false;step=null;renderAll();toast(on?'Hoy descansas: calendario recolocado':'Vuelve el plan de hoy')});
-function renderAll(){if(!tmRest&&(col||S.length)){tmRest=true;setTimeout(()=>{try{tmRestore()}catch(e){}},50)}tmp={};if(!picked||!step){step=nextStep();PV=null}{const R=real().filter(x=>!(x.extra&&false)),cnt=f=>R.filter(x=>f(stepOf(x))).length;$('sumN').innerHTML=`<span class="g"><b>${cnt(t=>!!G[t])}</b>Gym</span><span class="r"><b>${cnt(t=>t==='c'||t==='cmax')}</b>Correr</span><span class="e"><b>${cnt(t=>t==='est')}</b>Estirar</span>`}renderTrack();renderWeek();renderForm();renderHist();renderGuia();try{skipPaint()}catch(e){}}
+function skipObj(){const l=LS.get('ent.skip',null);let r=null;try{r=DOCS['config/skip']}catch(e){}const a=[l,r].filter(Boolean).sort((x,y)=>(x.t||0)-(y.t||0)).pop();if(!a)return{days:[],t:0};if(!a.days)return{days:a.on&&a.d?[a.d]:[],t:a.t||0};return a}
+function skipDays(){return skipObj().days||[]}
+function skipSet(ds,on){const td=ymd(new Date()),y=addD(td,-1);let d=skipDays().filter(x=>x>=y&&x!==ds);if(on)d.push(ds);d.sort();const o={days:d,t:Date.now()};LS.set('ent.skip',o);try{DOCS['config/skip']=o;LS.set('ent.docs',DOCS)}catch(e){}sbUp('config','skip',o).catch(()=>{})}
+function planDateOf(st){const td=ymd(new Date()),p=planUntil(addD(td,40)),sel=window.__SELD;if(sel&&p[sel]===st)return sel;return Object.keys(p).sort().find(d=>p[d]===st)||''}
+function skipPaint(){const b=$('skipT');if(!b)return;const ds=(step&&!EDID&&STEPS.some(x=>x.id===step))?planDateOf(step):'';b.hidden=!ds;b.dataset.d=ds;b.textContent='No entreno '+(CODE[step]||'')}
+function doSkip(ds,on,st){skipSet(ds,on);picked=false;step=null;window.__SELD='';renderAll();const d=pd(ds);toast(on?`${CODE[st]||'Entreno'} del ${DIAS[d.getDay()]} ${d.getDate()} quitado: calendario recolocado`:`Vuelve el plan del ${DIAS[d.getDay()]} ${d.getDate()}`)}
+$('skipT').addEventListener('click',()=>{const b=$('skipT');if(!b.dataset.d)return;doSkip(b.dataset.d,true,step)});
+document.addEventListener('click',e=>{const k=e.target.closest('[data-skp]');if(k){e.stopPropagation();try{closeSd()}catch(x){}$('calDet').hidden=true;doSkip(k.dataset.skp,true,k.dataset.sks);return}const u=e.target.closest('[data-unsk]');if(u){e.stopPropagation();doSkip(u.dataset.unsk,false)}},true);
+
+const CAT={g:{n:'Gym',f:s=>!!G[stepOf(s)]},r:{n:'Correr',f:s=>['c','cmax'].includes(stepOf(s))},e:{n:'Estirar',f:s=>stepOf(s)==='est'},w:{n:'Caminar',f:s=>stepOf(s)==='walk'&&s.kg>0}};
+function catLine(s){const t=stepOf(s),a=[];if(t==='walk'||t==='c'||t==='cmax'){if(s.min)a.push(s.min+' min');if(s.km)a.push(kgs(s.km)+' km')}if(G[t]&&s.ms&&s.ms.k)a.push(({H:'Hipertrofia',F:'Fuerza',M:'Mixto',T:'Test'})[s.ms.k]||'');if(s.extra)a.push('extra');return a.filter(Boolean).join(' · ')}
+function openCat(k){const c=CAT[k],L=real().filter(c.f).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));SDIN=false;$('sd').dataset.sid='';
+ $('sdb').innerHTML=`<div class="exh"><h3 id="sdT">${esc(c.n)} · ${L.length} ${L.length===1?'sesión':'sesiones'}</h3><button class="mb" id="sdX" aria-label="Cerrar">✕</button></div>${L.length?`<div class="lsl">${L.map(s=>{const d=pd(s.date),t=stepOf(s);return `<button class="lsr" data-lsid="${esc(s.id)}"><span class="pill ${CLS[t]||'g'}">${esc(CODE[t]||t)}</span><span><b>${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}</b><small>${esc(catLine(s))}</small></span><i>›</i></button>`}).join('')}</div>`:'<p class="note">Aún no hay sesiones.</p>'}`;$('sd').hidden=false}
+$('sumN').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)openCat(b.dataset.cat)});
+$('sd').addEventListener('click',e=>{const b=e.target.closest('[data-lsid]');if(b){e.stopPropagation();openSd(b.dataset.lsid)}},true);
+function renderAll(){if(!tmRest&&(col||S.length)){tmRest=true;setTimeout(()=>{try{tmRestore()}catch(e){}},50)}tmp={};if(!picked||!step){step=nextStep();PV=null}{const R=real().filter(x=>!(x.extra&&false)),cnt=f=>R.filter(x=>f(stepOf(x))).length;$('sumN').innerHTML=Object.entries(CAT).map(([k,c])=>`<button class="${k}" data-cat="${k}"><b>${R.filter(c.f).length}</b>${c.n}</button>`).join('')}renderTrack();renderWeek();renderForm();renderHist();renderGuia();try{skipPaint()}catch(e){}}
 let dMode='0';function setDate(m){dMode=m;const d=new Date();if(m==='1')d.setDate(d.getDate()-1);if(m!=='x')$('fecha').value=ymd(d);$('fecha').hidden=m!=='x';$('dch').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===m))}
 $('dch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='x'){const d=new Date();d.setDate(d.getDate()-2);$('fecha').value=ymd(d)}setDate(b.dataset.d);if(b.dataset.d==='x')try{$('fecha').showPicker()}catch(err){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dMode!=='x')setDate(dMode)});
