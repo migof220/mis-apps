@@ -37,7 +37,9 @@ h2{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em}h2::first-lette
 .sh span{font-size:14px;color:var(--mut);white-space:nowrap}
 ul{list-style:none;margin:0;padding:0;position:relative}
 li{display:flex;align-items:stretch;background:var(--card);border-bottom:1px solid var(--line);min-height:56px}
-li.drag{position:relative;z-index:5;box-shadow:0 8px 24px rgba(17,24,39,.22);border-radius:10px}
+li[data-k]{position:relative;touch-action:pan-y}li.back{transition:transform .18s}
+li.sw::after{content:'Borrar';position:absolute;left:100%;top:0;bottom:0;width:100%;background:#b91c1c;color:#fff;font-weight:700;display:flex;align-items:center;padding-left:18px}
+li.drag{z-index:5;box-shadow:0 8px 24px rgba(17,24,39,.22);border-radius:10px}
 .ck{flex:none;width:50px;display:grid;place-items:center}
 .ck i{width:26px;height:26px;border-radius:8px;border:2px solid #9ca3af;display:grid;place-items:center}
 .ck svg{width:16px;height:16px;display:none}
@@ -189,7 +191,20 @@ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>$('eD').value=plu
 $('eC').onclick=()=>$('ed').close();
 $('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=$('eT').value.trim(),d=$('eD').value;if(!x||!d||!docs[ek]){$('eT').focus();return}
  const o=docs[ek],moved=d!==o.date&&!(o.date<today()&&d===today());put(ek,Object.assign({},o,{txt:x,date:moved?d:o.date}));$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),()=>put(ek,o))};
-$('eX').onclick=()=>{const k=ek,o=docs[k];$('ed').close();put(k,Object.assign({},o,{del:1}));render();toast('Borrada',()=>put(k,o))};
+function borrar(k){const o=docs[k];if(!o)return;put(k,Object.assign({},o,{del:1}));render();toast('Borrada',()=>put(k,o))}
+$('eX').onclick=()=>{$('ed').close();borrar(ek)};
+/* deslizar a la izquierda = borrar (solo tareas, no citas) */
+let noClick=0;
+document.querySelector('main').addEventListener('click',e=>{if(Date.now()<noClick){e.stopPropagation();e.preventDefault()}},true);
+document.querySelector('main').addEventListener('pointerdown',e=>{const l=e.target.closest('li[data-k^="t/"]');if(!l||e.button||dragging||e.target.closest('.hd'))return;
+ const x0=e.clientX,y0=e.clientY,id=e.pointerId;let on=false,d=0;
+ const move=v=>{if(v.pointerId!==id)return;const dx=v.clientX-x0,dy=v.clientY-y0;
+  if(!on){if(dragging||Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)||dx>10){off();return}if(dx>-10)return;on=dragging=true;l.classList.add('sw');try{l.setPointerCapture(id)}catch(_){}}
+  d=Math.min(0,dx);l.style.transform=`translateX(${d}px)`};
+ const off=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+ const end=v=>{if(v.pointerId!==id)return;off();if(!on)return;noClick=Date.now()+350;const del=v.type==='pointerup'&&-d>Math.min(130,l.offsetWidth*.35);
+  l.classList.add('back');l.style.transform=del?'translateX(-100%)':'translateX(0)';setTimeout(()=>{dragging=false;if(del)borrar(l.dataset.k);else render()},180)};
+ addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
 
 /* ---- ordenar ---- */
 function place(k){const ks=[...$('L').children].map(x=>x.dataset.k),I=items(day),pos=x=>I.find(i=>i.k===x).pos,j=ks.indexOf(k);
