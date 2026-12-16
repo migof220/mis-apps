@@ -18,10 +18,10 @@ button:active{filter:brightness(.9)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .w{width:100%;max-width:640px;margin:0 auto;padding:0 12px}
-header{display:flex;align-items:center;gap:4px;padding-top:8px!important}
-h1{font-size:20px;font-weight:800;margin:0 auto 0 4px;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:4px;padding-top:8px!important;padding-bottom:8px!important}
 .ib{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none}
 .ib svg{width:20px;height:20px}
+.seg{display:flex;gap:4px;margin-right:auto;background:rgba(17,24,39,.09);border-radius:14px;padding:3px}.seg button{min-height:44px;padding:0 16px;border-radius:11px;font-weight:700;font-size:16px;color:var(--mut2)}.seg [aria-selected=true]{background:var(--ink);color:#fff}
 #hoy{height:44px;padding:0 12px;font-weight:600;font-size:14px}
 .wk{display:grid;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px;align-items:center;margin-bottom:10px}
 .wk>button{min-height:66px;display:grid;justify-items:center;align-content:center;gap:3px}
@@ -45,6 +45,10 @@ li.drag{z-index:5;box-shadow:0 8px 24px rgba(17,24,39,.22);border-radius:10px}
 .ck svg{width:16px;height:16px;display:none}
 .dn .ck i{background:var(--ink);border-color:var(--ink);color:#fff}.dn .ck svg{display:block}
 .tx{flex:1;text-align:left;padding:10px 0;display:grid;align-content:center;gap:1px;overflow-wrap:anywhere;white-space:pre-line}
+.bx{flex:1;display:flex;flex-direction:column;align-items:stretch}.bx .tx{flex:1 0 auto;width:100%}.nt .bx{padding-left:14px}.nt .tx>span{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.lk{color:var(--blue);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+#bq{margin-bottom:12px}#bq input{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
+#nn{padding-top:8px;padding-bottom:10px}#nn button{width:100%}
 .dn .tx{color:var(--mut)}.dn .tx>span{text-decoration:line-through}
 .tx small{font-size:13px;color:var(--mut)}.tx small.ev{color:var(--blue);font-weight:600}.tx small.old{color:var(--red);font-weight:600}
 .hd{flex:none;width:48px;display:grid;place-items:center;color:#9ca3af;touch-action:none;cursor:grab}
@@ -63,7 +67,7 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(calc(100% - 24px),460p
 dialog::backdrop{background:rgba(17,24,39,.5)}
 dialog h3{margin:0 0 12px;font-size:20px;font-weight:800}
 dialog label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-dialog textarea{min-height:96px;resize:vertical;display:block}
+dialog.not textarea{min-height:min(46vh,320px)}dialog textarea{min-height:96px;resize:vertical;display:block}
 .q,.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.q .sec{min-height:44px;font-size:14px}.r{margin-top:18px}.r .pri{flex:1}
 .del{color:var(--red)}
 dialog ol{padding-left:20px;margin:0;font-size:15px}dialog li{display:list-item;border:0;min-height:0;margin-bottom:8px;background:none}
@@ -76,8 +80,8 @@ dialog a{color:var(--blue);font-weight:600}
 </head>
 <body>
 <div>
-  <header class="w"><h1>Tareas</h1><button id="hoy" hidden>Ir a hoy</button><button class="ib" id="calB" aria-label="Google Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></header>
-  <div class="w"><div class="wk" id="wk"></div></div>
+  <header class="w"><div class="seg" role="tablist" aria-label="Vista"><button role="tab" data-v="t">Tareas</button><button role="tab" data-v="n">Notas</button></div><button id="hoy" hidden>Ir a hoy</button><button class="ib" id="calB" aria-label="Google Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></header>
+  <div class="w"><div class="wk" id="wk"></div><div id="bq" hidden><input type="search" id="bT" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas" autocomplete="off"></div></div>
 </div>
 <main><div class="w">
   <div id="cal" hidden><p id="calT"></p><button class="pri" id="calGo"></button></div>
@@ -86,8 +90,11 @@ dialog a{color:var(--blue);font-weight:600}
 </div></main>
 <form id="add" class="w"><input id="nT" placeholder="Nueva tarea" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done" maxlength="2000"><button class="pri" aria-label="Añadir tarea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
 
-<dialog id="ed" aria-labelledby="edH"><form method="dialog"><h3 id="edH">Editar tarea</h3><textarea id="eT" aria-label="Texto de la tarea" maxlength="2000"></textarea><label for="eD">Día</label><input type="date" id="eD" required>
-<div class="q"><button type="button" class="sec" data-m="0">Hoy</button><button type="button" class="sec" data-m="1">Mañana</button><button type="button" class="sec" data-m="7">En una semana</button></div>
+<div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
+
+<dialog id="ed" aria-labelledby="edH"><form method="dialog"><h3 id="edH">Editar tarea</h3><textarea id="eT" aria-label="Texto de la tarea" maxlength="2000"></textarea><div id="eF"><label for="eD">Día</label><input type="date" id="eD" required>
+<div class="q"><button type="button" class="sec" data-m="0">Hoy</button><button type="button" class="sec" data-m="1">Mañana</button><button type="button" class="sec" data-m="7">En una semana</button></div></div>
+<div class="q"><button type="button" class="sec" id="eV"></button></div>
 <div class="r"><button type="button" class="sec del" id="eX">Borrar</button><button type="button" class="sec" id="eC">Cancelar</button><button class="pri">Guardar</button></div></form></dialog>
 
 <dialog id="cd" aria-labelledby="cdH"><h3 id="cdH">Google Calendar</h3>
@@ -110,10 +117,10 @@ const hm=s=>new Date(s).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-dig
 const CK='<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i>';
 const HD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
 
-/* Datos: docs['t/<id>']={txt,date,pos,done} · docs['ev/<id>@<día>']={pos,done} */
+/* Datos: docs['t/<id>']={txt,date,pos,done} (con note:1 es una nota, sin día) · docs['ev/<id>@<día>']={pos,done} */
 let docs=LS.get('tar.docs',{}),dirty=LS.get('tar.dirty',{}),last=LS.get('tar.last','1970-01-01T00:00:00Z');
 let EV=LS.get('tar.ev',null),calSt=EV?'ok':'?',calErr=false;
-let day=today(),seen=day,openDone=false,dragging=false,n=0;
+let day=today(),seen=day,openDone=false,view=LS.get('tar.view','t'),dragging=false,n=0;
 const keep=()=>{LS.set('tar.docs',docs);LS.set('tar.dirty',dirty)};
 function put(k,v){docs[k]=v;dirty[k]=Date.now()+'.'+(++n);keep();flush()}
 
@@ -147,15 +154,25 @@ function got(j,a,b){if(j&&j.events){EV={from:a,to:b,at:Date.now(),ev:j.events};L
 function evs(d){if(!EV)return[];return EV.ev.filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
 function items(d){const T=today(),r=[];
  evs(d).forEach(e=>{const k='ev/'+e.id+'@'+d,m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d?0:s.getHours()*60+s.getMinutes()+1)})});
- for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,old:!t.done&&t.date<T,pos:t.pos})}
+ for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,old:!t.done&&t.date<T,pos:t.pos})}
  return r.sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function notas(){const q=fold($('bT').value.trim());return Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&(!q||fold(docs[k].txt).includes(q))).map(k=>({k,t:docs[k],txt:docs[k].txt,pos:docs[k].pos})).sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
+const cur=()=>view==='n'?notas():items(day);
+const UR=/https:\/\/[^\s<>"']+/g;
+const links=x=>(x.match(UR)||[]).map(u=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">Abrir ${esc(u.slice(8).split(/[\/?#]/)[0].replace(/^www\./,''))}</a>`).join('');
+const vis=x=>x.replace(UR,'').replace(/[ \t]+$/gm,'').trim()||x;
 const name=d=>{const T=today();const c=d===T||d===plus(T,1),l=dt(d).toLocaleDateString('es-ES',c?{weekday:'long',day:'numeric'}:{weekday:'long',day:'numeric',month:'long'});return d===T?'Hoy, '+l:d===plus(T,1)?'Mañana, '+l:l};
 function sub(i){if(i.ev){const e=i.ev;let s;if(e.allDay){const z=plus(e.end,-1);s='Todo el día'+(z>e.start?' · hasta el '+dt(z).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'')}else s=hm(e.start)+(e.end>e.start?'–'+hm(e.end):'');
   return `<small class="ev">${esc(s)}</small>`+(e.loc?`<small>${esc(e.loc)}</small>`:'')}
  if(i.old){const k=Math.round((dt(today())-dt(i.t.date))/864e5);return `<small class="old">${k===1?'De ayer':'De hace '+k+' días'}</small>`}return ''}
-const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.done?' class="dn"':''}><button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${i.done?'Hecha':'Marcar como hecha'}: ${esc(i.txt)}">${CK}</button>${i.t?`<button class="tx"><span>${esc(i.txt)}</span>${sub(i)}</button>`:`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
+const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.t&&i.t.note?' class="nt"':i.done?' class="dn"':''}>${i.t&&i.t.note?'':`<button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${i.done?'Hecha':'Marcar como hecha'}: ${esc(i.txt)}">${CK}</button>`}${i.t?`<div class="bx"><button class="tx"><span>${esc(vis(i.txt))}</span>${sub(i)}</button>${links(i.txt)}</div>`:`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
 function render(){if(dragging)return;const T=today();if(seen!==T){if(day===seen)day=T;seen=T}
  const f=document.activeElement,fk=f&&f.closest&&f.closest('li[data-k]')?[f.closest('li').dataset.k,f.className]:null;
+ const N=view==='n';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+ $('wk').hidden=$('calB').hidden=N;$('bq').hidden=$('nn').hidden=!N;
+ if(N){const O=notas(),q=$('bT').value.trim();$('hoy').hidden=$('cal').hidden=$('dT').hidden=$('D').hidden=$('add').hidden=true;$('dia').textContent=q?'Resultados':'Notas';$('cnt').textContent=O.length?O.length+(O.length===1?' nota':' notas'):'';
+  $('L').innerHTML=O.map(i=>li(i,!q)).join('');$('emp').hidden=!!O.length;$('emp').textContent=q?'Ninguna nota contiene «'+q+'».':'Guarda aquí lo que quieras conservar y consultar, sin día ni casilla.';foc(fk);return}
  const I=items(day),O=I.filter(i=>!i.done),D=I.filter(i=>i.done);
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  $('wk').innerHTML='<button data-w="-7" aria-label="Semana anterior">‹</button>'+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),o=items(d).filter(i=>!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${o.some(i=>i.ev)?'<span class="c"></span>':''}</i></button>`}).join('')+'<button data-w="7" aria-label="Semana siguiente">›</button>';
@@ -168,7 +185,8 @@ function render(){if(dragging)return;const T=today();if(seen!==T){if(day===seen)
  $('add').hidden=day<T;
  const c=calSt==='no'?['Conecta tu Google Calendar para ver aquí tus citas.','Conectar']:calSt==='bad'?['La dirección de tu Google Calendar ya no funciona.','Cambiar']:calErr?[EV?'No se pudo actualizar el calendario. Ves la última copia.':'No se pudo leer tu calendario.','Reintentar']:null;
  $('cal').hidden=!c;if(c){$('calT').textContent=c[0];$('calGo').textContent=c[1]}
- if(fk){const e=[...document.querySelectorAll('li[data-k]')].find(x=>x.dataset.k===fk[0]);const b=e&&e.querySelector('.'+fk[1]);if(b)b.focus({preventScroll:true})}}
+ foc(fk)}
+function foc(fk){if(fk){const e=[...document.querySelectorAll('li[data-k]')].find(x=>x.dataset.k===fk[0]);const b=e&&e.querySelector('.'+fk[1]);if(b)b.focus({preventScroll:true})}}
 
 /* ---- acciones ---- */
 let undo=null;
@@ -186,10 +204,18 @@ $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.datase
 $('hoy').onclick=()=>{day=today();render();loadCal()};
 
 let ek=null;
-function edit(k){ek=k;$('eT').value=docs[k].txt;$('eD').value=docs[k].date<today()&&!docs[k].done?today():docs[k].date;$('ed').showModal()}
+function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?'Nueva nota':n?'Nota':'Editar tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=n;$('eD').value=!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eV').hidden=!k;$('eV').textContent=n?'Pasar a tareas de hoy':'Guardar en Notas';$('ed').showModal();$('eT').scrollTop=0}
+$('nB').onclick=()=>edit(null);
+const top0=()=>Math.min(Date.now(),...Object.keys(docs).filter(k=>docs[k].note).map(k=>docs[k].pos))-1000;
+$('eV').onclick=()=>{const k=ek,o=docs[k],x=$('eT').value.trim()||o.txt;$('ed').close();let v;
+ if(o.note){v={txt:x,date:today(),pos:Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}}else v={txt:x,note:1,pos:top0()};
+ put(k,v);render();toast(o.note?'Pasada a Tareas':'Guardada en Notas',()=>put(k,o))};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;LS.set('tar.view',view);$('bT').value='';document.querySelector('main').scrollTop=0;render()});
+$('bT').oninput=render;
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>$('eD').value=plus(today(),+b.dataset.m));
 $('eC').onclick=()=>$('ed').close();
-$('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=$('eT').value.trim(),d=$('eD').value;if(!x||!d||!docs[ek]){$('eT').focus();return}
+$('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=$('eT').value.trim(),d=$('eD').value;if(x&&(!ek||docs[ek]&&docs[ek].note)){put(ek||'t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),ek?Object.assign({},docs[ek],{txt:x}):{txt:x,note:1,pos:top0()});$('ed').close();if(!ek)$('bT').value='';render();return}
+ if(!x||!d||!docs[ek]){$('eT').focus();return}
  const o=docs[ek],moved=d!==o.date&&!(o.date<today()&&d===today());put(ek,Object.assign({},o,{txt:x,date:moved?d:o.date}));$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),()=>put(ek,o))};
 function borrar(k){const o=docs[k];if(!o)return;put(k,Object.assign({},o,{del:1}));render();toast('Borrada',()=>put(k,o))}
 $('eX').onclick=()=>{$('ed').close();borrar(ek)};
@@ -207,7 +233,7 @@ document.querySelector('main').addEventListener('pointerdown',e=>{const l=e.targ
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
 
 /* ---- ordenar ---- */
-function place(k){const ks=[...$('L').children].map(x=>x.dataset.k),I=items(day),pos=x=>I.find(i=>i.k===x).pos,j=ks.indexOf(k);
+function place(k){const ks=[...$('L').children].map(x=>x.dataset.k),I=cur(),pos=x=>I.find(i=>i.k===x).pos,j=ks.indexOf(k);
  const a=j>0?pos(ks[j-1]):null,b=j<ks.length-1?pos(ks[j+1]):null;let p=a==null&&b==null?pos(k):a==null?b-1000:b==null?a+1000:(a+b)/2;
  const set=(x,v)=>put(x,Object.assign({},docs[x],{pos:v}));
  if(a!=null&&b!=null&&(p-a<1e-3||b-p<1e-3)){const z=Date.now();ks.forEach((x,i)=>set(x,z+i*1000))}else set(k,p)}
