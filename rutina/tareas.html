@@ -36,7 +36,7 @@ main{overflow-y:auto;overscroll-behavior:contain}
 .sheet{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:6px}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px 0 12px;min-height:34px;border-bottom:1px solid var(--line)}
 h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.01em}h2::first-letter{text-transform:uppercase}
-#cnt{font-size:13px;font-weight:600;min-height:34px;padding:0 8px;white-space:nowrap}#cnt svg{vertical-align:-3px;margin-right:5px}#cnt:disabled{color:var(--mut);font-weight:400;cursor:default}
+#cnt{font-size:13px;font-weight:600;min-height:34px;padding:0 8px;white-space:nowrap}#arT{font-size:13px;font-weight:600;min-height:34px;padding:0 8px;white-space:nowrap}.sh h2{margin-right:auto}.sh{gap:2px!important}#arT svg,#cnt svg{vertical-align:-3px;margin-right:5px}#cnt:disabled{color:var(--mut);font-weight:400;cursor:default}
 #D{border-bottom:6px solid var(--bg)}#D li{background:#f7f7f5}
 ul{list-style:none;margin:0;padding:0;position:relative}
 li{display:flex;align-items:stretch;background:var(--card);border-bottom:1px solid var(--line);min-height:29px;font-size:14.5px;line-height:18px}
@@ -132,7 +132,7 @@ dialog ol,.no,.er{font-size:13.5px}
 </div>
 <main><div class="w">
   <div id="cal" hidden><p id="calT"></p><button class="pri" id="calGo"></button></div>
-  <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="D" hidden aria-label="Hechas"></ul><ul id="L"></ul><p class="emp" id="emp" hidden></p></section>
+  <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="arT" hidden></button><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="D" hidden aria-label="Hechas"></ul><ul id="L"></ul><p class="emp" id="emp" hidden></p></section>
 </div></main>
 <section id="pap" hidden aria-label="Papelera"><div class="mh"><h2>Papelera</h2><button id="pV" hidden></button><button class="ib" id="pC" aria-label="Cerrar papelera" style="font-size:18px">✕</button></div><div class="pl"><ul id="pL"></ul><p class="emp" id="pE" role="status"></p></div></section>
 <section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior">‹</button><button class="ib" id="mN" aria-label="Mes siguiente">›</button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:18px">✕</button></div><div class="mg" id="mG"></div><button id="gB">Conexión con Google Calendar</button></section>
@@ -168,7 +168,7 @@ const AR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 const FO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2.5h10V19H3z"/></svg>';
 const HD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
 
-/* Datos: docs['t/<id>']={txt,date,pos,done} (con note:1 es una nota, sin día; tit = su título, opcional; exp = explicación que se abre al tocarla, opcional) · docs['ev/<id>@<día>']={pos,done}. pri=1: prioritaria (las citas lo son salvo pri=0) */
+/* Datos: docs['t/<id>']={txt,date,pos,done} (arch:1 = archivada; una tarea archivada no tiene date) (con note:1 es una nota, sin día; tit = su título, opcional; exp = explicación que se abre al tocarla, opcional) · docs['ev/<id>@<día>']={pos,done}. pri=1: prioritaria (las citas lo son salvo pri=0) */
 let docs=LS.get('tar.docs',{}),dirty=LS.get('tar.dirty',{}),last=LS.get('tar.last','1970-01-01T00:00:00Z');
 let EV=LS.get('tar.ev',null),calSt=EV?'ok':'?',calErr=false;
 let day=today(),seen=day,openDone=false,arcV=false,view=LS.get('tar.view','t'),dragging=false,n=0;
@@ -209,12 +209,13 @@ function evs(d){const r=evG(d),md=d.slice(5),y=+d.slice(0,4),feb=md==='02-28'&&!
 function evG(d){const E=cov(EV,d)?EV:cov(EX,d)?EX:EV;if(!E)return[];return E.ev.filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
 function items(d){const T=today(),r=[];
  evs(d).forEach(e=>{const k='ev/'+e.id+'@'+d,m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:m.pri!==0,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d?0:s.getHours()*60+s.getMinutes()+1)})});
- for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
+ for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note||t.arch)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
  return r.sort((a,b)=>b.pri-a.pri||a.pos-b.pos||(a.k<b.k?-1:1))}
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const nom=o=>[o.tit,o.txt].filter(Boolean).join('\n');
 function notas(){const q=fold($('bT').value.trim());return Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&(q?fold(nom(docs[k])).includes(q):!!docs[k].arch===arcV)).map(k=>({k,t:docs[k],txt:docs[k].txt,tit:docs[k].tit,pos:docs[k].pos})).sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
-const cur=()=>view==='n'?notas():items(day);
+const archT=()=>Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].arch&&!docs[k].note&&!docs[k].del).map(k=>({k,t:docs[k],txt:docs[k].txt,done:false,pri:false,pos:docs[k].pos})).sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1));
+const cur=()=>view==='n'?notas():arcV?archT():items(day);
 const UR=/https:\/\/[^\s<>"']+/g;
 const links=x=>(x.match(UR)||[]).map(u=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">Abrir ${esc(u.slice(8).split(/[\/?#]/)[0].replace(/^www\./,''))}</a>`).join('');
 const BU=/^\s*([•✓-])(?:\s+(.*))?$/,limpia=x=>x.replace(/\n[ \t]*[•✓][ \t]*(?=\n|$)/g,'').trim();
@@ -235,13 +236,16 @@ const name=d=>{const T=today();const c=d===T||d===plus(T,1),l=dt(d).toLocaleDate
 function sub(i){if(i.ev){const e=i.ev;let s;if(e.bd)s='Cumpleaños';else if(e.allDay){const z=plus(e.end,-1);s='Todo el día'+(z>e.start?' · hasta el '+dt(z).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'')}else s=hm(e.start)+(e.end>e.start?'–'+hm(e.end):'');
   return `<small class="ev">${esc(s)}</small>`+(e.loc?`<small>${esc(e.loc)}</small>`:'')}
  if(i.old){const k=Math.round((dt(today())-dt(i.t.date))/864e5);return `<small class="old">${k===1?'De ayer':'De hace '+k+' días'}</small>`}return i.t.arch&&!arcV?'<small>Archivada</small>':''}
-const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.t&&i.t.note?' class="nt"':i.done?' class="dn"':''}>${i.t&&i.t.note?'':`<button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${i.done?'Hecha':'Marcar como hecha'}: ${esc(i.txt)}">${CK}</button>`}${i.t?txt(i):`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h&&!(i.t&&i.t.note)?`<button class="st" aria-pressed="${i.pri}" aria-label="${i.pri?'Quitar de prioritarias':'Poner en prioritarias'}: ${esc(i.txt)}">${ST}</button>`:''}${i.t&&i.t.note?`<button class="st" data-ar aria-label="${i.t.arch?'Sacar de archivadas':'Archivar'}: ${esc((i.tit||i.txt).slice(0,60))}">${i.t.arch?UA:AR}</button>`:''}${h?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
+const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.t&&i.t.note?' class="nt"':i.done?' class="dn"':''}>${i.t&&i.t.note?'':`<button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${i.done?'Hecha':'Marcar como hecha'}: ${esc(i.txt)}">${CK}</button>`}${i.t?txt(i):`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h&&!(i.t&&(i.t.note||i.t.arch))?`<button class="st" aria-pressed="${i.pri}" aria-label="${i.pri?'Quitar de prioritarias':'Poner en prioritarias'}: ${esc(i.txt)}">${ST}</button>`:''}${i.t&&(i.t.note||i.t.arch)?`<button class="st" data-ar aria-label="${i.t.arch?i.t.note?'Sacar de archivadas':'Pasar a hoy':'Archivar'}: ${esc((i.tit||i.txt).slice(0,60))}">${i.t.arch?UA:AR}</button>`:''}${h?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
 function render(){if(dragging)return;rMes();const T=today();if(seen!==T){if(day===seen)day=T;seen=T}
  const f=document.activeElement,fk=f&&f.closest&&f.closest('li[data-k]')?[f.closest('li').dataset.k,f.dataset.s?'[data-s="'+f.dataset.s+'"]':f.className?'.'+f.className:'a']:null;
  const N=view==='n';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
- $('wk').hidden=$('calB').hidden=N;$('bq').hidden=$('nn').hidden=!N;
+ $('arT').hidden=N||arcV;$('wk').hidden=$('calB').hidden=N||arcV;$('bq').hidden=$('nn').hidden=!N;
  if(N){const O=notas(),q=$('bT').value.trim();$('hoy').hidden=$('cal').hidden=$('D').hidden=$('cnt').disabled=$('add').hidden=true;$('dia').textContent=q?'Resultados':arcV?'Archivadas':'Notas';$('cnt').disabled=false;if(q)$('cnt').textContent='';else $('cnt').innerHTML=arcV?'‹ Volver a Notas':FO+'Archivadas';$('nB').textContent=arcV&&!q?'Nueva nota en Archivadas':'Nueva nota';$('cnt').removeAttribute('aria-expanded');
   $('L').innerHTML=O.map(i=>li(i,!q)).join('');$('emp').hidden=!!O.length;$('emp').textContent=q?'Ninguna nota contiene «'+q+'».':arcV?'La carpeta está vacía. Crea aquí una nota o archiva una de Notas.':'Guarda aquí lo que quieras conservar y consultar, sin día ni casilla.';foc(fk);return}
+ if(arcV){const O=archT();$('hoy').hidden=$('cal').hidden=$('D').hidden=true;$('add').hidden=$('cnt').disabled=false;$('dia').textContent='Tareas archivadas';$('cnt').textContent='‹ Volver';$('cnt').removeAttribute('aria-expanded');$('nT').placeholder='Nueva tarea archivada';
+  $('L').innerHTML=O.map(i=>li(i,1)).join('');$('emp').hidden=!!O.length;$('emp').textContent='No hay tareas archivadas. Aquí van las que no tienen día.';foc(fk);return}
+ {const c=archT().length;$('arT').innerHTML=FO+'Archivadas'+(c?' '+c:'')}
  const I=items(day),O=I.filter(i=>!i.done),D=I.filter(i=>i.done);
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
@@ -262,16 +266,17 @@ let undo=null;
 function toast(m,fn){undo=fn;$('to').firstElementChild.textContent=m;$('to').lastElementChild.hidden=!fn;$('to').hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>$('to').hidden=true,5000)}
 $('to').lastElementChild.onclick=()=>{$('to').hidden=true;if(undo){undo();undo=null;render()}};
 const endPos=()=>Math.max(Date.now(),...items(day).map(i=>i.pos+1000));
-$('add').onsubmit=e=>{e.preventDefault();const x=$('nT').value.trim();if(!x)return;if(day<today())day=today();
+$('add').onsubmit=e=>{e.preventDefault();const x=$('nT').value.trim();if(!x)return;if(arcV){put('t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{txt:x,arch:1,pos:Math.max(Date.now(),...archT().map(i=>i.pos+1000))});$('nT').value='';render();$('L').lastElementChild.scrollIntoView({block:'nearest'});$('nT').focus();return}if(day<today())day=today();
  put('t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{txt:x,date:day,pos:endPos()});$('nT').value='';render();$('L').lastElementChild.scrollIntoView({block:'nearest'});$('nT').focus()};
 function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!i)return;const o=docs[k],ps=I.filter(x=>x.pri!==i.pri).map(x=>x.pos);
  put(k,Object.assign({},o,{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',()=>put(k,o||{}))}
 /* tarea hecha = a la papelera (data.done + data.del); las citas hechas se quedan en su día */
-function tick(k){const i=items(day).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k];put(k,Object.assign({},o,{done:today(),del:1}));render();toast('Hecha, en la papelera',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
+function tick(k){const i=(docs[k]&&docs[k].arch?archT():items(day)).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k];put(k,Object.assign({},o,{done:today(),del:1}));render();toast('Hecha, en la papelera',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
  if(i.done){delete v.done;if(i.t&&day!==today())v.date=day}else v.done=i.t?today():1;
  put(k,v);render();if(!i.done)toast('Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;put(k,o)})}
 document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(BU,(_,a,b)=>(a==='✓'?'• ':'✓ ')+(b||''))).join('\n')}));render()}else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx,[data-exp]')){const k=l.dataset.k;docs[k]&&docs[k].exp?ver(k):edit(k)}};
-$('cnt').onclick=()=>{if(view==='n'){arcV=!arcV;document.querySelector('main').scrollTop=0;render();return}openDone=!openDone;render();if(openDone)document.querySelector('main').scrollTop=0};
+$('arT').onclick=()=>{arcV=true;document.querySelector('main').scrollTop=0;render()};
+$('cnt').onclick=()=>{if(view==='n'||arcV){arcV=!arcV;document.querySelector('main').scrollTop=0;render();return}openDone=!openDone;render();if(openDone)document.querySelector('main').scrollTop=0};
 $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d||plus(day,+b.dataset.w);render();loadCal()};
 $('hoy').onclick=()=>{day=today();render();loadCal()};
 
@@ -288,10 +293,11 @@ $('vw').onclick=e=>{if(e.target===$('vw'))$('vw').close()};
 $('vB').onclick=async e=>{const b=e.target.closest('.cp button');if(!b)return;const s=b.previousElementSibling;try{await navigator.clipboard.writeText(s.textContent);b.textContent='Copiado'}catch(x){getSelection().selectAllChildren(s);b.textContent='Texto seleccionado: cópialo'}};
 
 let ek=null;
-function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').value=!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eV').hidden=!k;$('eA').hidden=!k||!n;$('eA').textContent=o.arch?'Desarchivar':'Archivar';$('eV').textContent=n?'A tareas':'A Notas';$('ed').showModal();$('eT').scrollTop=0}
+function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').required=!o.arch;$('eD').value=o.arch?'':!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eV').hidden=!k;$('eA').hidden=!k;$('eA').textContent=o.arch?n?'Desarchivar':'A hoy':'Archivar';$('eV').textContent=n?'A tareas':'A Notas';$('ed').showModal();$('eT').scrollTop=0}
 const conT=(v,t)=>{if(t)v.tit=t;else delete v.tit;return v},tN=()=>$('eN').value.trim();
-function archivar(k,x,t){const o=docs[k],v=x||t?conT(Object.assign({},o,{txt:x}),t):Object.assign({},o);if(o.arch)delete v.arch;else v.arch=1;put(k,v);render();toast(o.arch?'De vuelta en Notas':'Archivada',()=>put(k,o))}
-$('eA').onclick=()=>{$('ed').close();archivar(ek,limpia($('eT').value),tN())};
+function archivar(k,x,t,ed){if(!docs[k].note){const o=docs[k],v=Object.assign({},o,{txt:x||o.txt});if(ed)conP(v);if(o.arch){delete v.arch;v.date=today();v.pos=Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}else{v.arch=1;delete v.date;delete v.pri;v.pos=Math.min(Date.now(),...archT().map(i=>i.pos))-1000}put(k,v);render();toast(o.arch?'Pasada a hoy':'Archivada',()=>put(k,o));return}
+ const o=docs[k],v=x||t?conT(Object.assign({},o,{txt:x}),t):Object.assign({},o);if(o.arch)delete v.arch;else v.arch=1;put(k,v);render();toast(o.arch?'De vuelta en Notas':'Archivada',()=>put(k,o))}
+$('eA').onclick=()=>{$('ed').close();archivar(ek,limpia($('eT').value),tN(),1)};
 $('nB').onclick=()=>edit(null);
 const top0=()=>Math.min(Date.now(),...Object.keys(docs).filter(k=>docs[k].note).map(k=>docs[k].pos))-1000;
 $('eL').onclick=()=>{const t=$('eT'),L=t.value.replace(/\s+$/,'').split('\n');
@@ -308,7 +314,8 @@ $('bT').oninput=render;
 $('eN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('eT').focus()}};
 $('eC').onclick=()=>$('ed').close();
 $('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=limpia($('eT').value),d=$('eD').value;const t=tN();if((x||t)&&(!ek||docs[ek]&&docs[ek].note)){put(ek||'t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),conT(ek?Object.assign({},docs[ek],{txt:x}):Object.assign({txt:x,note:1,pos:top0()},arcV&&!$('bT').value.trim()?{arch:1}:{}),t));$('ed').close();if(!ek)$('bT').value='';render();return}
- if(!x||!d||!docs[ek]){$('eT').focus();return}
+ if(!x||!docs[ek]||!d&&!docs[ek].arch){$('eT').focus();return}
+ if(docs[ek].arch){const o=docs[ek],v=conP(Object.assign({},o,{txt:x}));if(d){delete v.arch;v.date=d;v.pos=Date.now()}put(ek,v);$('ed').close();render();if(d)toast('Pasada a '+name(d).toLowerCase(),()=>put(ek,o));return}
  const o=docs[ek],moved=d!==o.date&&!(o.date<today()&&d===today());put(ek,conP(Object.assign({},o,{txt:x,date:moved?d:o.date})));$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),()=>put(ek,o))};
 function borrar(k){const o=docs[k];if(!o)return;put(k,Object.assign({},o,{del:1}));render();toast('En la papelera',()=>put(k,o))}
 $('eX').onclick=()=>{$('ed').close();borrar(ek)};
@@ -336,7 +343,7 @@ async function papelera(){sure=null;pErr=false;TR=null;$('to').hidden=true;$('pa
 $('papB').onclick=papelera;$('pC').onclick=()=>{$('pap').hidden=true;$('papB').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pap').hidden)$('pC').click()});
 $('pL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.r||b.dataset.x,r=TR.find(x=>x.k===k);if(!r)return;
- if(b.dataset.r){const v=Object.assign({},r.data);delete v.del;delete v.done;put(k,v);toast('Recuperada en '+(v.note?v.arch?'Archivadas':'Notas':'Tareas'))}else if(sure!==k){sure=k;rPap();return}else put(k,{del:1,gone:1});
+ if(b.dataset.r){const v=Object.assign({},r.data);delete v.del;delete v.done;put(k,v);toast('Recuperada en '+(v.arch?'Archivadas':v.note?'Notas':'Tareas'))}else if(sure!==k){sure=k;rPap();return}else put(k,{del:1,gone:1});
  sure=null;TR=TR.filter(x=>x!==r);render();rPap()};
 $('pV').onclick=()=>{if(sure!=='*'){sure='*';rPap();return}TR.forEach(r=>put(r.k,{del:1,gone:1}));TR=[];sure=null;render();rPap()};
 
