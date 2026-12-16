@@ -133,7 +133,7 @@ button.sl2.hecho::after,button.sl.hecho::after{content:' ✓';color:#f5b800;font
   <button class="wks" id="week" aria-label="Esta semana"></button>
   <div class="today"><h2 id="stTitle"></h2><span style="display:flex;gap:4px"><button class="extra" id="skip" hidden>Saltar</button><button class="walkb" id="walkB">+ Caminar</button></span></div>
   <p class="pvn" id="pvN" hidden></p>
-  <div class="drow"><div class="dch" id="dch"><button data-d="0" aria-pressed="true">Hoy</button><button data-d="x" aria-pressed="false">Otro día</button></div><input type="date" id="fecha" aria-label="Fecha del entreno" hidden><button class="ghost" id="allg">Marcar todo</button><button class="ghost" id="reset">Poner a cero</button></div>
+  <div class="drow"><div class="dch" id="dch"><button data-d="0" aria-pressed="true">Hoy</button><button data-d="x" aria-pressed="false">Otro día</button></div><input type="date" id="fecha" aria-label="Fecha del entreno" hidden><button class="ghost" id="allg">Marcar todo</button><button class="ghost" id="reset">Poner a cero</button><button class="ghost" id="skipT" hidden>Hoy no entreno</button></div>
   <div id="form"></div>
   <div class="savebar"><button class="big" id="save">Guardar sesión</button></div>
   <p class="note" id="hint"></p>
@@ -890,7 +890,7 @@ function improv(s){const p=prevOf(s);if(!p)return{p:null,l:[],dn:[]};const t=ste
  return{p,l,dn}}
 const OFFN={d1:0,est:1,cmax:2,d2:4,c:5,d3:6},OFFT={d1:0,d2:2,d3:4},PORD=['d1','d2','d3','cmax','c','est'];
 function planUntil(endYmd){const out={},PM={};Object.defineProperty(out,'_m',{value:PM,enumerable:false});
- const mx=(a,b)=>a>b?a:b,td=ymd(new Date()),R=real().filter(inCyc),ld=R[0]?R[0].date:'';const S=ld&&addD(ld,1)>td?addD(ld,1):td;
+ const mx=(a,b)=>a>b?a:b,td=ymd(new Date()),R=real().filter(inCyc),ld=R[0]?R[0].date:'';let S=ld&&addD(ld,1)>td?addD(ld,1):td;if(skipD()===td)S=mx(S,addD(td,1));
  const isT=g=>!!MESO&&g>0&&msOf(g).k==='T';
  const put=(q,k,g)=>{if(q<=endYmd&&q>=S){out[q]=k;PM[q]=Math.max(1,g)}};
  const dlw=(DS,g)=>{for(let o=0;o<7;o++){const q=addD(DS,o);if(q<=endYmd)PM[q]=g}DLO.forEach((o,i)=>put(addD(DS,o),DLS[i],g))};
@@ -1102,7 +1102,11 @@ const views=['entrenar','historial'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'entrenar';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('main').scrollTop=0;if(v==='progreso')renderProg()}
 window.addEventListener('hashchange',show);
 let picked=false;$('track').addEventListener('click',()=>picked=true);$('skip').addEventListener('click',()=>picked=true);
-let tmRest=false;function renderAll(){if(!tmRest&&(col||S.length)){tmRest=true;setTimeout(()=>{try{tmRestore()}catch(e){}},50)}tmp={};if(!picked||!step){step=nextStep();PV=null}{const R=real().filter(x=>!(x.extra&&false)),cnt=f=>R.filter(x=>f(stepOf(x))).length;$('sumN').innerHTML=`<span class="g"><b>${cnt(t=>!!G[t])}</b>Gym</span><span class="r"><b>${cnt(t=>t==='c'||t==='cmax')}</b>Correr</span><span class="e"><b>${cnt(t=>t==='est')}</b>Estirar</span>`}renderTrack();renderWeek();renderForm();renderHist();renderGuia();}
+let tmRest=false;
+function skipD(){const l=LS.get('ent.skip',null),r=(()=>{try{return DOCS['config/skip']}catch(e){return null}})();const a=[l,r].filter(x=>x&&x.d).sort((x,y)=>(x.t||0)-(y.t||0)).pop();return a&&a.on?a.d:''}
+function skipPaint(){const b=$('skipT');if(!b)return;const td=ymd(new Date()),has=real().some(x=>x.date===td),on=skipD()===td;b.hidden=has&&!on;b.textContent=on?'Hoy sí entreno':'Hoy no entreno';b.classList.toggle('cf',on)}
+$('skipT').addEventListener('click',()=>{const td=ymd(new Date()),on=skipD()!==td,o={d:td,on,t:Date.now()};LS.set('ent.skip',o);DOCS['config/skip']=o;LS.set('ent.docs',DOCS);sbUp('config','skip',o).catch(()=>{});picked=false;step=null;renderAll();toast(on?'Hoy descansas: calendario recolocado':'Vuelve el plan de hoy')});
+function renderAll(){if(!tmRest&&(col||S.length)){tmRest=true;setTimeout(()=>{try{tmRestore()}catch(e){}},50)}tmp={};if(!picked||!step){step=nextStep();PV=null}{const R=real().filter(x=>!(x.extra&&false)),cnt=f=>R.filter(x=>f(stepOf(x))).length;$('sumN').innerHTML=`<span class="g"><b>${cnt(t=>!!G[t])}</b>Gym</span><span class="r"><b>${cnt(t=>t==='c'||t==='cmax')}</b>Correr</span><span class="e"><b>${cnt(t=>t==='est')}</b>Estirar</span>`}renderTrack();renderWeek();renderForm();renderHist();renderGuia();try{skipPaint()}catch(e){}}
 let dMode='0';function setDate(m){dMode=m;const d=new Date();if(m==='1')d.setDate(d.getDate()-1);if(m!=='x')$('fecha').value=ymd(d);$('fecha').hidden=m!=='x';$('dch').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===m))}
 $('dch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='x'){const d=new Date();d.setDate(d.getDate()-2);$('fecha').value=ymd(d)}setDate(b.dataset.d);if(b.dataset.d==='x')try{$('fecha').showPicker()}catch(err){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dMode!=='x')setDate(dMode)});
