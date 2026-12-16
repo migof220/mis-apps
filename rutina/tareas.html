@@ -110,6 +110,7 @@ dialog textarea{min-height:66px}dialog.not textarea{min-height:min(42vh,260px)}
 #ed{margin-top:6px;padding:8px 10px 10px;width:calc(100% - 12px);max-width:640px}
 .eh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.eh h3{flex:1;margin:0;font-size:15px}#eF input{min-height:32px;width:auto;padding:2px 8px;font-size:14px}
 #eN{flex:1;font-weight:700;font-size:16px;min-height:34px;padding:4px 10px}.tx .ti{font-weight:700}.tx .ti+span:empty{display:none}
+#eP{margin-top:6px;min-height:84px;max-height:38vh}dialog:not(.not) #eT{min-height:42px;font-weight:600}
 #eC{flex:none;width:34px;height:34px;font-size:16px;color:var(--mut)}#ed .r{margin-top:8px;flex-wrap:wrap}#ed .r button{padding:0 9px}
 dialog .sec,dialog .pri,.q .sec{min-height:36px;padding:0 11px;border-radius:10px;font-size:13.5px}
 .q,.r{gap:6px;margin-top:7px}.r{margin-top:10px}
@@ -139,7 +140,7 @@ dialog ol,.no,.er{font-size:13.5px}
 
 <div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
 
-<dialog id="ed" aria-labelledby="edH"><form method="dialog"><div class="eh"><h3 id="edH">Editar tarea</h3><input id="eN" placeholder="Título" aria-label="Título de la nota" autocomplete="off" enterkeyhint="next" maxlength="200" hidden><div id="eF"><input type="date" id="eD" aria-label="Día" required></div><button type="button" id="eC" aria-label="Cancelar">✕</button></div><textarea id="eT" autofocus aria-label="Texto de la tarea" maxlength="20000"></textarea>
+<dialog id="ed" aria-labelledby="edH"><form method="dialog"><div class="eh"><h3 id="edH">Editar tarea</h3><input id="eN" placeholder="Título" aria-label="Título de la nota" autocomplete="off" enterkeyhint="next" maxlength="200" hidden><div id="eF"><input type="date" id="eD" aria-label="Día" required></div><button type="button" id="eC" aria-label="Cancelar">✕</button></div><textarea id="eT" autofocus aria-label="Texto de la tarea" maxlength="20000"></textarea><textarea id="eP" placeholder="Descripción (opcional)" aria-label="Descripción de la tarea" maxlength="20000"></textarea>
 <div class="r"><button type="button" class="sec del" id="eX">Borrar</button><button type="button" class="sec" id="eV"></button><button type="button" class="sec" id="eA"></button><button type="button" class="sec" id="eL">Casillas</button><button class="pri">Guardar</button></div></form></dialog>
 
 <dialog id="vw" aria-labelledby="vH"><div class="eh"><h3 id="vH"></h3><button type="button" id="vC" aria-label="Cerrar">✕</button></div><div id="vB" tabindex="-1"></div><div class="r"><button type="button" class="sec" id="vE">Editar</button><button type="button" class="pri" id="vD">Marcar como hecha</button></div></dialog>
@@ -221,7 +222,7 @@ const part=x=>{const t=[],s=[];x.split('\n').forEach((l,n)=>{const m=BU.exec(l);
 /* Con casillas, cada línea se queda donde está escrita (títulos, totales y líneas en blanco). Solo una tarea que es título + lista va en filas compactas */
 const lineas=x=>x.split('\n').map((l,n)=>{const m=BU.exec(l);return m?(m[2]||'').trim()?{n,ok:m[1]==='✓',x:m[2]}:null:{t:l}}).filter(Boolean);
 const enOrden=(L,note)=>{const f=L.findIndex(l=>l.x);return f>=0&&(note||L.slice(f).some(l=>l.t&&l.t.trim()))};
-const ABR=new Set(),mas=i=>i.t.exp?'<button class="vt" data-exp>Ver explicación</button>':'';
+const ABR=new Set(),mas=i=>i.t.exp?'<button class="vt" data-exp>Ver descripción</button>':'';
 function formato(i,L){const lim=10,larga=L.length>lim+3&&!$('bT').value.trim(),ab=!larga||ABR.has(i.k),S=ab?L:L.slice(0,lim),out=[];let ini=1;if(!S[0].x&&!S[0].t.trim()&&!i.tit)while(S.length&&!S[0].x&&!S[0].t.trim())S.shift();
  const cab=()=>{const c=ini?(i.tit?`<b class="ti">${esc(i.tit)}</b>`:''):'',z=ini?sub(i):'';ini=0;return[c,z]};
  for(let a=0;a<S.length;){const b=a,cs=!!S[a].x;while(a<S.length&&!!S[a].x===cs)a++;const G=S.slice(b,a);
@@ -287,7 +288,7 @@ $('vw').onclick=e=>{if(e.target===$('vw'))$('vw').close()};
 $('vB').onclick=async e=>{const b=e.target.closest('.cp button');if(!b)return;const s=b.previousElementSibling;try{await navigator.clipboard.writeText(s.textContent);b.textContent='Copiado'}catch(x){getSelection().selectAllChildren(s);b.textContent='Texto seleccionado: cópialo'}};
 
 let ek=null;
-function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=n;$('eD').value=!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eV').hidden=!k;$('eA').hidden=!k||!n;$('eA').textContent=o.arch?'Desarchivar':'Archivar';$('eV').textContent=n?'A tareas':'A Notas';$('ed').showModal();$('eT').scrollTop=0}
+function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').value=!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eV').hidden=!k;$('eA').hidden=!k||!n;$('eA').textContent=o.arch?'Desarchivar':'Archivar';$('eV').textContent=n?'A tareas':'A Notas';$('ed').showModal();$('eT').scrollTop=0}
 const conT=(v,t)=>{if(t)v.tit=t;else delete v.tit;return v},tN=()=>$('eN').value.trim();
 function archivar(k,x,t){const o=docs[k],v=x||t?conT(Object.assign({},o,{txt:x}),t):Object.assign({},o);if(o.arch)delete v.arch;else v.arch=1;put(k,v);render();toast(o.arch?'De vuelta en Notas':'Archivada',()=>put(k,o))}
 $('eA').onclick=()=>{$('ed').close();archivar(ek,limpia($('eT').value),tN())};
@@ -297,9 +298,10 @@ $('eL').onclick=()=>{const t=$('eT'),L=t.value.replace(/\s+$/,'').split('\n');
  if(L.filter(x=>x.trim()).length>1&&!L.some(x=>BU.test(x)))t.value=L.map((x,i)=>i&&x.trim()?'• '+x.trim():x).join('\n');else t.value=(L.join('\n')?L.join('\n')+'\n':'')+'• ';t.focus();t.setSelectionRange(t.value.length,t.value.length);t.scrollTop=t.scrollHeight};
 $('eT').addEventListener('input',e=>{if(e.inputType!=='insertLineBreak'&&!(e.inputType==='insertText'&&e.data===null)&&e.inputType!=='insertParagraph')return;const t=$('eT'),p=t.selectionStart,a=t.value.slice(0,p-1),n=a.lastIndexOf('\n')+1,l=a.slice(n);if(t.value[p-1]!=='\n')return;
  if(/^\s*[•✓]\s*$/.test(l))t.setRangeText('',n,p,'end');else if(/^\s*[•✓]\s/.test(l))t.setRangeText('• ',p,p,'end')});
-$('eV').onclick=()=>pasar(ek,limpia($('eT').value),tN());
-function pasar(k,nx,t){const o=docs[k],x=o.note?nom(nx||t?{tit:t,txt:nx}:o):nx||o.txt;if($('ed').open)$('ed').close();let v;
- if(o.note){v={txt:x,date:today(),pos:Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}}else v={txt:x,note:1,pos:top0()};if(o.exp)v.exp=o.exp;
+const conP=v=>{const p=$('eP').value.trim();if(p)v.exp=p;else delete v.exp;return v};
+$('eV').onclick=()=>pasar(ek,limpia($('eT').value),tN(),1);
+function pasar(k,nx,t,ed){const o=docs[k],x=o.note?nom(nx||t?{tit:t,txt:nx}:o):nx||o.txt;if($('ed').open)$('ed').close();let v;
+ if(o.note){v={txt:x,date:today(),pos:Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}}else v={txt:x,note:1,pos:top0()};if(ed&&!o.note)conP(v);else if(o.exp)v.exp=o.exp;
  put(k,v);render();toast(o.note?'Pasada a tareas de hoy':'Guardada en Notas',()=>put(k,o))}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;arcV=false;LS.set('tar.view',view);$('bT').value='';document.querySelector('main').scrollTop=0;render()});
 $('bT').oninput=render;
@@ -307,7 +309,7 @@ $('eN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('
 $('eC').onclick=()=>$('ed').close();
 $('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=limpia($('eT').value),d=$('eD').value;const t=tN();if((x||t)&&(!ek||docs[ek]&&docs[ek].note)){put(ek||'t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),conT(ek?Object.assign({},docs[ek],{txt:x}):Object.assign({txt:x,note:1,pos:top0()},arcV&&!$('bT').value.trim()?{arch:1}:{}),t));$('ed').close();if(!ek)$('bT').value='';render();return}
  if(!x||!d||!docs[ek]){$('eT').focus();return}
- const o=docs[ek],moved=d!==o.date&&!(o.date<today()&&d===today());put(ek,Object.assign({},o,{txt:x,date:moved?d:o.date}));$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),()=>put(ek,o))};
+ const o=docs[ek],moved=d!==o.date&&!(o.date<today()&&d===today());put(ek,conP(Object.assign({},o,{txt:x,date:moved?d:o.date})));$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),()=>put(ek,o))};
 function borrar(k){const o=docs[k];if(!o)return;put(k,Object.assign({},o,{del:1}));render();toast('En la papelera',()=>put(k,o))}
 $('eX').onclick=()=>{$('ed').close();borrar(ek)};
 /* deslizar: izquierda = borrar, derecha = pasar de Tareas a Notas o al revés (las citas no se deslizan) */
