@@ -101,6 +101,19 @@ dialog a{color:var(--blue);font-weight:600}
 .no{font-size:14px;color:var(--mut);margin:10px 0 0}
 #to{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;font-size:15px;z-index:20;width:max-content;max-width:calc(100% - 24px)}
 #to span:not(:has(+button:not([hidden]))){padding-right:10px}#to button{font-weight:700;color:#ffe992;min-height:40px;padding:0 10px}
+/* Emergentes compactos (v43) */
+dialog{border-radius:14px;padding:12px;width:min(calc(100% - 20px),400px);max-height:calc(100% - 12px);font-size:14px}
+dialog h3{font-size:16px;margin-bottom:8px}
+dialog textarea,dialog input{font-size:15px;padding:8px 10px;border-radius:10px;border-width:1px}
+dialog textarea{min-height:66px}dialog.not textarea{min-height:min(42vh,260px)}
+#ed{margin-top:6px;padding:8px 10px 10px;width:calc(100% - 12px);max-width:640px}
+.eh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.eh h3{flex:1;margin:0;font-size:15px}#eF input{min-height:32px;width:auto;padding:2px 8px;font-size:14px}
+#eC{flex:none;width:34px;height:34px;font-size:16px;color:var(--mut)}#ed .r{margin-top:8px;flex-wrap:wrap}#ed .r button{padding:0 9px}
+dialog .sec,dialog .pri,.q .sec{min-height:36px;padding:0 11px;border-radius:10px;font-size:13.5px}
+.q,.r{gap:6px;margin-top:7px}.r{margin-top:10px}
+dialog ol,.no,.er{font-size:13.5px}
+.emp{padding:18px 16px;font-size:14px}#cal{padding:8px 12px;margin-bottom:8px;font-size:14px}#cal .pri{min-height:38px;font-size:14px}
+#to{min-height:40px;font-size:14px;padding:2px 4px 2px 14px}#to button{min-height:36px}
 </style>
 </head>
 <body>
@@ -118,10 +131,8 @@ dialog a{color:var(--blue);font-weight:600}
 
 <div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
 
-<dialog id="ed" aria-labelledby="edH"><form method="dialog"><h3 id="edH">Editar tarea</h3><textarea id="eT" aria-label="Texto de la tarea" maxlength="2000"></textarea><div id="eF"><label for="eD">Día</label><input type="date" id="eD" required>
-<div class="q"><button type="button" class="sec" data-m="0">Hoy</button><button type="button" class="sec" data-m="1">Mañana</button><button type="button" class="sec" data-m="7">En una semana</button></div></div>
-<div class="q"><button type="button" class="sec" id="eV"></button><button type="button" class="sec" id="eA"></button><button type="button" class="sec" id="eL">Añadir casillas</button></div>
-<div class="r"><button type="button" class="sec del" id="eX">Borrar</button><button type="button" class="sec" id="eC">Cancelar</button><button class="pri">Guardar</button></div></form></dialog>
+<dialog id="ed" aria-labelledby="edH"><form method="dialog"><div class="eh"><h3 id="edH">Editar tarea</h3><div id="eF"><input type="date" id="eD" aria-label="Día" required></div><button type="button" id="eC" aria-label="Cancelar">✕</button></div><textarea id="eT" autofocus aria-label="Texto de la tarea" maxlength="2000"></textarea>
+<div class="r"><button type="button" class="sec del" id="eX">Borrar</button><button type="button" class="sec" id="eV"></button><button type="button" class="sec" id="eA"></button><button type="button" class="sec" id="eL">Casillas</button><button class="pri">Guardar</button></div></form></dialog>
 
 <dialog id="cd" aria-labelledby="cdH"><h3 id="cdH">Google Calendar</h3>
 <form id="cF"><ol><li>En un ordenador, abre <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener">los ajustes de Google Calendar</a>.</li><li>A la izquierda, en «Configuración de mis calendarios», elige <b>Mi Calendario</b>.</li><li>Baja hasta <b>Dirección secreta en formato iCal</b> y cópiala.</li><li>Pégala aquí:</li></ol>
@@ -243,7 +254,7 @@ $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.datase
 $('hoy').onclick=()=>{day=today();render();loadCal()};
 
 let ek=null;
-function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=n;$('eD').value=!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eV').hidden=!k;$('eA').hidden=!k||!n;$('eA').textContent=o.arch?'Sacar de archivadas':'Archivar';$('eV').textContent=n?'Pasar a tareas de hoy':'Guardar en Notas';$('ed').showModal();$('eT').scrollTop=0}
+function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=n;$('eD').value=!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eV').hidden=!k;$('eA').hidden=!k||!n;$('eA').textContent=o.arch?'Desarchivar':'Archivar';$('eV').textContent=n?'A tareas':'A Notas';$('ed').showModal();$('eT').scrollTop=0}
 function archivar(k,x){const o=docs[k],v=Object.assign({},o,{txt:x||o.txt});if(o.arch)delete v.arch;else v.arch=1;put(k,v);render();toast(o.arch?'De vuelta en Notas':'Archivada',()=>put(k,o))}
 $('eA').onclick=()=>{$('ed').close();archivar(ek,limpia($('eT').value))};
 $('nB').onclick=()=>edit(null);
@@ -258,7 +269,6 @@ function pasar(k,nx){const o=docs[k],x=nx||o.txt;if($('ed').open)$('ed').close()
  put(k,v);render();toast(o.note?'Pasada a tareas de hoy':'Guardada en Notas',()=>put(k,o))}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;arcV=false;LS.set('tar.view',view);$('bT').value='';document.querySelector('main').scrollTop=0;render()});
 $('bT').oninput=render;
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>$('eD').value=plus(today(),+b.dataset.m));
 $('eC').onclick=()=>$('ed').close();
 $('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=limpia($('eT').value),d=$('eD').value;if(x&&(!ek||docs[ek]&&docs[ek].note)){put(ek||'t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),ek?Object.assign({},docs[ek],{txt:x}):Object.assign({txt:x,note:1,pos:top0()},arcV&&!$('bT').value.trim()?{arch:1}:{}));$('ed').close();if(!ek)$('bT').value='';render();return}
  if(!x||!d||!docs[ek]){$('eT').focus();return}

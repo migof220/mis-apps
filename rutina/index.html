@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mi rutina</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -52,6 +52,18 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
 #prfM .pe{margin:0;color:var(--mut);word-break:break-all}#prfM #balP{font-size:14px;color:var(--mut)}#prfM #balP b{color:var(--ink)}#prfM #balP a{color:inherit;margin-left:6px}
 #prfM button{height:48px;border-radius:12px;border:0;font:inherit;font-weight:600}#prfM .o{background:#e5484d;color:#fff}#prfM .c{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 #nav .av.low{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.25)}#prfM #balP.low,#bal.low{color:#e5484d}
+/* Compacto (v43): en el móvil toda la app va al 90 %, y se ajusta al hueco que deja el teclado */
+#hab{padding:12px 14px 20px}#hab h1{font-size:20px;margin-bottom:6px}
+#hT{min-height:76px;padding:10px 12px;border-radius:12px}
+#hab .row{gap:8px;margin-top:8px}#hab .ib{width:42px;height:42px;border-radius:12px}#hab .ib svg{width:20px;height:20px}#hab .go{height:42px;border-radius:12px;font-size:15px}
+#msg{margin-top:8px;min-height:0;font-size:14px}.ex{margin-top:12px;font-size:13px;line-height:1.5}
+.hbt{margin:12px 0 6px;font-size:14px}.hbi{padding:7px 12px;margin-bottom:5px;font-size:14px}
+nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;height:20px}
+#app.kb nav{display:none}
+#prfM{padding:12px 12px calc(64px + env(safe-area-inset-bottom))}#prfM>div{padding:14px;gap:8px;max-width:360px;font-size:14px}#prfM #balP{font-size:13px}#prfM button{height:40px;font-size:14px}
+#lgn form{max-width:340px;gap:10px;font-size:14px}#lgn h1{font-size:24px}#lgn input,#lgn .go{height:44px}#lgn .sec{height:42px}
+#updB{padding:8px 10px 8px 14px;font-size:14px}#updB button{padding:7px 12px}
+@media(max-width:700px){#app{right:auto;bottom:auto;width:calc(100% / .9);height:calc(var(--vh,100%) / .9);transform:scale(.9);transform-origin:0 0}}
 </style>
 </head>
 <body>
@@ -111,9 +123,13 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  const images=[];for(const im of (opt.images||[]))images.push({mime:im.type||'image/jpeg',data:await b64(im)});
  const r=await tmo(fetch(SB+'/functions/v1/ia',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({prompt,images,json:!!opt.json,tier:opt.tier||'default'})}),60000);
  const j=await r.json().catch(()=>({}));if(!r.ok||j.code){const e=new Error(j.msg||j.code||('http '+r.status));e.code=j.code||'upstream';e.text=j.text;throw e}return opt.json?j.json:{text:j.text}};
+/* ---- teclado: la app ocupa solo lo que se ve ---- */
+{const v=window.visualViewport;let mx=0,mw=0;const fit=()=>{if(v&&v.scale>1.01)return;const h=Math.round(v?v.height:innerHeight),w=innerWidth;if(w!==mw){mw=w;mx=0}mx=Math.max(mx,h);
+ const a=$('app');a.style.setProperty('--vh',h+'px');a.style.top=(v?Math.round(v.offsetTop):0)+'px';a.classList.toggle('kb',mx-h>150)};
+ (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=42;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=43;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
