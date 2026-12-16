@@ -165,7 +165,7 @@ let PL=false;
 async function pull(){if(PL||navigator.onLine===false)return;PL=true;
  try{const rows=await req('/rest/v1/docs?app=eq.tareas&col=in.(t,ev)&updated_at=gte.'+encodeURIComponent(last)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=1000');
   let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.updated_at>last)last=r.updated_at;if(dirty[k])return;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true});
-  if(ch){keep();LS.set('tar.last',last);render()}}catch(e){}finally{PL=false}}
+  if(ch){keep();LS.set('tar.last',last);let h=0;for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del){docs[k]=Object.assign({},docs[k],{del:1});dirty[k]=Date.now()+'.'+(++n);h=1}if(h){keep();flush()}render()}}catch(e){}finally{PL=false}}
 
 /* ---- calendario ---- */
 const range=()=>{if(mes)return[plus(ymd(mes),-7),plus(ymd(mes),40)];const a=[plus(today(),-7),plus(day,-7)].sort()[0],b=[plus(today(),45),plus(day,14)].sort()[1];
@@ -208,7 +208,7 @@ function render(){if(dragging)return;rMes();const T=today();if(seen!==T){if(day=
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
  $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+'<button data-w="-7" aria-label="Semana anterior">‹</button>'+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),o=items(d).filter(i=>!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${o.some(i=>i.ev)?'<span class="c"></span>':''}</i></button>`}).join('')+'<button data-w="7" aria-label="Semana siguiente">›</button>';
- $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=!D.length;$('cnt').textContent=D.length?(openDone?'Ocultar hechas':D.length+' de '+I.length+' hechas')+(openDone?' ▴':' ▾'):I.length?'0 de '+I.length:'';$('cnt').setAttribute('aria-expanded',openDone&&!!D.length);
+ $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=!D.length;$('cnt').textContent=D.length?(openDone?'Ocultar hechas ▴':D.length+(D.length===1?' cita hecha ▾':' citas hechas ▾')):O.length?O.length+(O.length===1?' pendiente':' pendientes'):'';$('cnt').setAttribute('aria-expanded',openDone&&!!D.length);
  {const A=O.filter(i=>i.pri),B=O.filter(i=>!i.pri);$('L').innerHTML=O.length?`<li class="lb s1">Prioritarias<span>${A.length||''}</span></li>${A.map(i=>li(i,1)).join('')||'<li class="hi">Toca la estrella de una tarea, o arrástrala aquí, para ponerla la primera.</li>'}<li class="lb s2">El resto<span>${B.length||''}</span></li>${B.map(i=>li(i,1)).join('')}`:''}
  $('emp').hidden=!!O.length;$('emp').textContent=D.length?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';
  $('D').hidden=!openDone||!D.length;$('D').innerHTML=D.map(i=>li(i,0)).join('');
@@ -228,7 +228,8 @@ $('add').onsubmit=e=>{e.preventDefault();const x=$('nT').value.trim();if(!x)retu
  put('t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{txt:x,date:day,pos:endPos()});$('nT').value='';render();$('L').lastElementChild.scrollIntoView({block:'nearest'});$('nT').focus()};
 function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!i)return;const o=docs[k],ps=I.filter(x=>x.pri!==i.pri).map(x=>x.pos);
  put(k,Object.assign({},o,{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',()=>put(k,o||{}))}
-function tick(k){const i=items(day).find(x=>x.k===k);if(!i)return;const old=docs[k],v=Object.assign({},old);
+/* tarea hecha = a la papelera (data.done + data.del); las citas hechas se quedan en su día */
+function tick(k){const i=items(day).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k];put(k,Object.assign({},o,{done:today(),del:1}));render();toast('Hecha, en la papelera',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
  if(i.done){delete v.done;if(i.t&&day!==today())v.date=day}else v.done=i.t?today():1;
  put(k,v);render();if(!i.done)toast('Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;put(k,o)})}
 document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(BU,(_,a,b)=>(a==='✓'?'• ':'✓ ')+(b||''))).join('\n')}));render()}else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx'))edit(l.dataset.k)};
@@ -273,7 +274,7 @@ document.querySelector('main').addEventListener('pointerdown',e=>{const l=e.targ
 /* ---- papelera: lo borrado sigue en la base de datos (deleted, data.del) hasta que se borra para siempre (data.gone, sin texto) ---- */
 let TR=null,pErr=false,sure=null;
 const cuando=s=>{const d=new Date(s),x=ymd(d),T=today();return(x===T?'hoy':x===plus(T,-1)?'ayer':'el '+d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))+', '+hm(s)};
-function rPap(){const L=TR||[];$('pL').innerHTML=L.map(r=>`<li><div><span>${esc(r.data.txt)}</span><small>${r.data.note?'Nota':'Tarea'} borrada ${esc(cuando(r.at))}</small></div><button data-r="${esc(r.k)}" aria-label="Recuperar: ${esc(r.data.txt)}">Recuperar</button><button data-x="${esc(r.k)}" aria-label="Borrar para siempre: ${esc(r.data.txt)}">${sure===r.k?'¿Seguro?':'Borrar'}</button></li>`).join('');
+function rPap(){const L=TR||[];$('pL').innerHTML=L.map(r=>`<li><div><span>${esc(r.data.txt)}</span><small>${r.data.done?'Hecha':r.data.note?'Nota borrada':'Tarea borrada'} ${esc(cuando(r.at))}</small></div><button data-r="${esc(r.k)}" aria-label="Recuperar: ${esc(r.data.txt)}">Recuperar</button><button data-x="${esc(r.k)}" aria-label="Borrar para siempre: ${esc(r.data.txt)}">${sure===r.k?'¿Seguro?':'Borrar'}</button></li>`).join('');
  $('pV').hidden=L.length<2;$('pV').textContent=sure==='*'?'¿Borrar las '+L.length+' para siempre?':'Vaciar';$('pE').hidden=!!L.length;$('pE').textContent=pErr?'La papelera necesita internet. Prueba otra vez cuando tengas conexión.':TR?'La papelera está vacía.':'Cargando…'}
 async function papelera(){sure=null;pErr=false;TR=null;$('to').hidden=true;$('pap').hidden=false;rPap();
  try{await flush();const r=await req('/rest/v1/docs?app=eq.tareas&col=eq.t&deleted=is.true&data-%3E%3Edel=eq.1&data-%3E%3Egone=is.null&select=id,data,updated_at&order=updated_at.desc&limit=500');
@@ -281,7 +282,7 @@ async function papelera(){sure=null;pErr=false;TR=null;$('to').hidden=true;$('pa
 $('papB').onclick=papelera;$('pC').onclick=()=>{$('pap').hidden=true;$('papB').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pap').hidden)$('pC').click()});
 $('pL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.r||b.dataset.x,r=TR.find(x=>x.k===k);if(!r)return;
- if(b.dataset.r){const v=Object.assign({},r.data);delete v.del;put(k,v);toast('Recuperada en '+(v.note?'Notas':v.done?'hechas':'Tareas'))}else if(sure!==k){sure=k;rPap();return}else put(k,{del:1,gone:1});
+ if(b.dataset.r){const v=Object.assign({},r.data);delete v.del;delete v.done;put(k,v);toast('Recuperada en '+(v.note?'Notas':'Tareas'))}else if(sure!==k){sure=k;rPap();return}else put(k,{del:1,gone:1});
  sure=null;TR=TR.filter(x=>x!==r);render();rPap()};
 $('pV').onclick=()=>{if(sure!=='*'){sure='*';rPap();return}TR.forEach(r=>put(r.k,{del:1,gone:1}));TR=[];sure=null;render();rPap()};
 
@@ -338,7 +339,7 @@ $('cR').onclick=async()=>{const b=$('cR');b.disabled=true;$('cE2').textContent='
 $('cX').onclick=async()=>{try{await req('/functions/v1/calendario',{disconnect:true});calSt='no';EV=EX=null;LS.set('tar.ev',null);$('cd').close();render()}catch(x){$('cE2').textContent='No se pudo desconectar. Prueba otra vez.'}};
 
 /* ---- arranque ---- */
-const sync=()=>{render();flush().then(pull);loadCal()};
+const sync=()=>{for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del)put(k,Object.assign({},docs[k],{del:1}));render();flush().then(pull);loadCal()};
 window.pullNow=sync;
 render();sync();
 window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},60000);
