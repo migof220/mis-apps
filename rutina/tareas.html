@@ -163,7 +163,7 @@ async function flush(){if(FL||navigator.onLine===false)return;FL=true;
    ks.forEach(k=>{if(dirty[k]===v[k]){delete dirty[k];if(docs[k]&&docs[k].del)delete docs[k]}});keep()}}catch(e){}finally{FL=false}}
 let PL=false;
 async function pull(){if(PL||navigator.onLine===false)return;PL=true;
- try{const rows=await req('/rest/v1/docs?app=eq.tareas&col=in.(t,ev)&updated_at=gte.'+encodeURIComponent(last)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=1000');
+ try{const rows=await req('/rest/v1/docs?app=eq.tareas&col=in.(t,ev,cum)&updated_at=gte.'+encodeURIComponent(last)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=1000');
   let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.updated_at>last)last=r.updated_at;if(dirty[k])return;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true});
   if(ch){keep();LS.set('tar.last',last);let h=0;for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del){docs[k]=Object.assign({},docs[k],{del:1});dirty[k]=Date.now()+'.'+(++n);h=1}if(h){keep();flush()}render()}}catch(e){}finally{PL=false}}
 
@@ -179,7 +179,10 @@ function got(j,a,b){if(j&&j.events){const E={from:a,to:b,at:Date.now(),ev:j.even
  if(j&&j.code==='no_url'){calSt='no';EV=EX=null;calErr=false;LS.set('tar.ev',null)}else if(j&&j.code==='bad_url'){calSt='bad'}return false}
 
 /* ---- qué toca cada día ---- */
-function evs(d){const E=cov(EV,d)?EV:cov(EX,d)?EX:EV;if(!E)return[];return E.ev.filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
+/* cumpleaños: Google no los incluye en la dirección iCal; la web los copia a docs['cum/<id>']={n,md} y se repiten cada año */
+function evs(d){const r=evG(d),md=d.slice(5),y=+d.slice(0,4),feb=md==='02-28'&&!(y%4===0&&(y%100||y%400===0));
+ for(const k in docs)if(k.startsWith('cum/')){const c=docs[k];if((c.md===md||feb&&c.md==='02-29')&&!r.some(e=>e.allDay&&e.title===c.n))r.push({id:'cum-'+k.slice(4),title:c.n,loc:'',allDay:true,bd:1,start:d,end:plus(d,1)})}return r}
+function evG(d){const E=cov(EV,d)?EV:cov(EX,d)?EX:EV;if(!E)return[];return E.ev.filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
 function items(d){const T=today(),r=[];
  evs(d).forEach(e=>{const k='ev/'+e.id+'@'+d,m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:m.pri!==0,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d?0:s.getHours()*60+s.getMinutes()+1)})});
  for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
@@ -194,7 +197,7 @@ const part=x=>{const t=[],s=[];x.split('\n').forEach((l,n)=>{const m=BU.exec(l);
 function txt(i){const q=part(i.txt);return `<div class="bx"><button class="tx"><span>${esc(vis(q.t))}</span>${sub(i)}</button>${q.s.length?`<div class="sb">${q.s.map(x=>`<button role="checkbox" aria-checked="${x.ok}" data-s="${x.n}">${CK}<span>${esc(vis(x.x))}</span></button>`).join('')}</div>`:''}${links(i.txt)}</div>`}
 const vis=x=>x.replace(UR,'').replace(/[ \t]+$/gm,'').trim()||x;
 const name=d=>{const T=today();const c=d===T||d===plus(T,1),l=dt(d).toLocaleDateString('es-ES',c?{weekday:'long',day:'numeric'}:{weekday:'long',day:'numeric',month:'long'});return d===T?'Hoy, '+l:d===plus(T,1)?'Mañana, '+l:l};
-function sub(i){if(i.ev){const e=i.ev;let s;if(e.allDay){const z=plus(e.end,-1);s='Todo el día'+(z>e.start?' · hasta el '+dt(z).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'')}else s=hm(e.start)+(e.end>e.start?'–'+hm(e.end):'');
+function sub(i){if(i.ev){const e=i.ev;let s;if(e.bd)s='Cumpleaños';else if(e.allDay){const z=plus(e.end,-1);s='Todo el día'+(z>e.start?' · hasta el '+dt(z).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'')}else s=hm(e.start)+(e.end>e.start?'–'+hm(e.end):'');
   return `<small class="ev">${esc(s)}</small>`+(e.loc?`<small>${esc(e.loc)}</small>`:'')}
  if(i.old){const k=Math.round((dt(today())-dt(i.t.date))/864e5);return `<small class="old">${k===1?'De ayer':'De hace '+k+' días'}</small>`}return ''}
 const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.t&&i.t.note?' class="nt"':i.done?' class="dn"':''}>${i.t&&i.t.note?'':`<button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${i.done?'Hecha':'Marcar como hecha'}: ${esc(i.txt)}">${CK}</button>`}${i.t?txt(i):`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h&&!(i.t&&i.t.note)?`<button class="st" aria-pressed="${i.pri}" aria-label="${i.pri?'Quitar de prioritarias':'Poner en prioritarias'}: ${esc(i.txt)}">${ST}</button>`:''}${h?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
