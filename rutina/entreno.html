@@ -896,7 +896,8 @@ function planUntil(endYmd){const out={},PM={};Object.defineProperty(out,'_m',{va
  const put=(q,k,g)=>{if(q<=endYmd&&q>=S&&!SK.has(q)){out[q]=k;PM[q]=Math.max(1,g)}};
  const dlw=(DS,g)=>{for(let o=0;o<7;o++){const q=addD(DS,o);if(q<=endYmd)PM[q]=g}DLO.forEach((o,i)=>put(addD(DS,o),DLS[i],g))};
  const place=(A,done,dd,g)=>{const T=isT(g),off=T?OFFT:OFFN,len=T?6:8,DL=T?{d1:0,d2:3,d3:5}:{d1:0,est:3,cmax:3,d2:5,c:7,d3:7};
-  if(!done.d2&&S>addD(A,DL.d2))A=addD(S,-off.d2);
+  if(!done.d1){while(SK.has(A))A=addD(A,1)}
+  if(!done.d2&&!dd.d2){const hi=addD(A,DL.d2),bz=new Set(Object.values(dd));let ok=false;for(let q=mx(addD(A,off.d2),S);q<=hi;q=addD(q,1))if(!SK.has(q)&&!bz.has(q)){ok=true;break}if(!ok){let q=mx(addD(hi,1),S);while(SK.has(q))q=addD(q,1);A=addD(q,-off.d2)}}
   if(dd.d2&&addD(dd.d2,-off.d2)>A)A=addD(dd.d2,-off.d2);if(dd.d3&&addD(dd.d3,-off.d3)>A)A=addD(dd.d3,-off.d3);
   const used=new Set([...Object.values(dd),...SK]),res={},free=(k,q)=>{const lim=addD(A,DL[k]);if(k==='d3'&&(res.d2||dd.d2))q=mx(q,addD(res.d2||dd.d2,1));while(q<=lim&&used.has(q))q=addD(q,1);if(q>lim)return;used.add(q);res[k]=q;put(q,k,g)};
   const pend=PORD.filter(k=>(k in off)&&!done[k]);
