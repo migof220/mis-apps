@@ -51,6 +51,7 @@ li.drag{z-index:5;box-shadow:0 8px 24px rgba(17,24,39,.22);border-radius:10px}
 .tx{flex:1;text-align:left;padding:5px 0;display:grid;align-content:start;gap:0;overflow-wrap:anywhere;white-space:pre-line}
 .bx{flex:1;display:flex;flex-direction:column;align-items:stretch}.bx .tx{flex:1 0 auto;width:100%}.nt .bx{padding-left:12px}.nt .tx>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sb{display:flex;flex-wrap:wrap;gap:0 14px;padding-bottom:3px;margin-top:-3px}
+.sb.col{flex-direction:column;flex-wrap:nowrap;margin:0;padding:0}.nt .tx.fm>span,.tx.fm>span{display:block}.tx.fm{padding:3px 0;flex:none}.bx>.tx.fm:first-child{padding-top:5px}.tx .bl{height:9px}.vt{color:var(--blue);font-size:13.5px;font-weight:700;text-align:left;min-height:32px}
 .sb button{display:flex;align-items:flex-start;gap:7px;text-align:left;min-height:24px;padding:3px 0;font-size:14px;line-height:18px;overflow-wrap:anywhere}
 .sb i{flex:none;width:17px;height:17px;margin-top:1px;border-radius:5px;border:1.5px solid #9ca3af;display:grid;place-items:center}.sb svg{width:11px;height:11px;display:none}
 .sb [aria-checked=true]{color:var(--mut);text-decoration:line-through}.sb [aria-checked=true] i{background:var(--ink);border-color:var(--ink);color:#fff}.sb [aria-checked=true] svg{display:block}
@@ -128,11 +129,11 @@ dialog ol,.no,.er{font-size:13.5px}
 </div></main>
 <section id="pap" hidden aria-label="Papelera"><div class="mh"><h2>Papelera</h2><button id="pV" hidden></button><button class="ib" id="pC" aria-label="Cerrar papelera" style="font-size:18px">✕</button></div><div class="pl"><ul id="pL"></ul><p class="emp" id="pE" role="status"></p></div></section>
 <section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior">‹</button><button class="ib" id="mN" aria-label="Mes siguiente">›</button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:18px">✕</button></div><div class="mg" id="mG"></div><button id="gB">Conexión con Google Calendar</button></section>
-<form id="add" class="w"><input id="nT" placeholder="Nueva tarea" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done" maxlength="2000"><button class="pri" aria-label="Añadir tarea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
+<form id="add" class="w"><input id="nT" placeholder="Nueva tarea" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done" maxlength="20000"><button class="pri" aria-label="Añadir tarea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
 
 <div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
 
-<dialog id="ed" aria-labelledby="edH"><form method="dialog"><div class="eh"><h3 id="edH">Editar tarea</h3><input id="eN" placeholder="Título" aria-label="Título de la nota" autocomplete="off" enterkeyhint="next" maxlength="200" hidden><div id="eF"><input type="date" id="eD" aria-label="Día" required></div><button type="button" id="eC" aria-label="Cancelar">✕</button></div><textarea id="eT" autofocus aria-label="Texto de la tarea" maxlength="2000"></textarea>
+<dialog id="ed" aria-labelledby="edH"><form method="dialog"><div class="eh"><h3 id="edH">Editar tarea</h3><input id="eN" placeholder="Título" aria-label="Título de la nota" autocomplete="off" enterkeyhint="next" maxlength="200" hidden><div id="eF"><input type="date" id="eD" aria-label="Día" required></div><button type="button" id="eC" aria-label="Cancelar">✕</button></div><textarea id="eT" autofocus aria-label="Texto de la tarea" maxlength="20000"></textarea>
 <div class="r"><button type="button" class="sec del" id="eX">Borrar</button><button type="button" class="sec" id="eV"></button><button type="button" class="sec" id="eA"></button><button type="button" class="sec" id="eL">Casillas</button><button class="pri">Guardar</button></div></form></dialog>
 
 <dialog id="cd" aria-labelledby="cdH"><h3 id="cdH">Google Calendar</h3>
@@ -209,7 +210,17 @@ const UR=/https:\/\/[^\s<>"']+/g;
 const links=x=>(x.match(UR)||[]).map(u=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">Abrir ${esc(u.slice(8).split(/[\/?#]/)[0].replace(/^www\./,''))}</a>`).join('');
 const BU=/^\s*([•✓-])(?:\s+(.*))?$/,limpia=x=>x.replace(/\n[ \t]*[•✓][ \t]*(?=\n|$)/g,'').trim();
 const part=x=>{const t=[],s=[];x.split('\n').forEach((l,n)=>{const m=BU.exec(l);m?(m[2]||'').trim()&&s.push({n,ok:m[1]==='✓',x:m[2]}):t.push(l)});return{t:t.join('\n').trim()||'Lista',s}};
-function txt(i){const q=part(i.txt);return `<div class="bx"><button class="tx">${i.tit?`<b class="ti">${esc(i.tit)}</b>`:''}<span>${esc(i.tit&&q.t==='Lista'&&!/^Lista$/m.test(i.txt)?'':vis(q.t))}</span>${sub(i)}</button>${q.s.length?`<div class="sb">${q.s.map(x=>`<button role="checkbox" aria-checked="${x.ok}" data-s="${x.n}">${CK}<span>${esc(vis(x.x))}</span></button>`).join('')}</div>`:''}${links(i.txt)}</div>`}
+/* Con casillas, cada línea se queda donde está escrita (títulos, totales y líneas en blanco). Solo una tarea que es título + lista va en filas compactas */
+const lineas=x=>x.split('\n').map((l,n)=>{const m=BU.exec(l);return m?(m[2]||'').trim()?{n,ok:m[1]==='✓',x:m[2]}:null:{t:l}}).filter(Boolean);
+const enOrden=(L,note)=>{const f=L.findIndex(l=>l.x);return f>=0&&(note||L.slice(f).some(l=>l.t&&l.t.trim()))};
+const ABR=new Set();
+function formato(i,L){const lim=10,larga=L.length>lim+3&&!$('bT').value.trim(),ab=!larga||ABR.has(i.k),S=ab?L:L.slice(0,lim),out=[];let ini=1;if(!S[0].x&&!S[0].t.trim()&&!i.tit)while(S.length&&!S[0].x&&!S[0].t.trim())S.shift();
+ const cab=()=>{const c=ini?(i.tit?`<b class="ti">${esc(i.tit)}</b>`:''):'',z=ini?sub(i):'';ini=0;return[c,z]};
+ for(let a=0;a<S.length;){const b=a,cs=!!S[a].x;while(a<S.length&&!!S[a].x===cs)a++;const G=S.slice(b,a);
+  if(cs){if(ini){const[c,z]=cab();if(c||z)out.push(`<button class="tx">${c}${z}</button>`)}out.push(`<div class="sb col">${G.map(x=>`<button role="checkbox" aria-checked="${x.ok}" data-s="${x.n}">${CK}<span>${esc(vis(x.x))}</span></button>`).join('')}</div>`)}
+  else{const[c,z]=cab();out.push(`<button class="tx fm">${c}${G.map(x=>x.t.trim()?`<span>${esc(vis(x.t))}</span>`:'<span class="bl"></span>').join('')}${z}</button>`)}}
+ return `<div class="bx">${out.join('')}${larga?`<button class="vt" data-vt>${ab?'Ver menos':'Ver toda la nota'}</button>`:''}${links(i.txt)}</div>`}
+function txt(i){const L=lineas(i.txt);if(enOrden(L,!!i.t.note))return formato(i,L);const q=part(i.txt);return `<div class="bx"><button class="tx">${i.tit?`<b class="ti">${esc(i.tit)}</b>`:''}<span>${esc(i.tit&&q.t==='Lista'&&!/^Lista$/m.test(i.txt)?'':vis(q.t))}</span>${sub(i)}</button>${q.s.length?`<div class="sb">${q.s.map(x=>`<button role="checkbox" aria-checked="${x.ok}" data-s="${x.n}">${CK}<span>${esc(vis(x.x))}</span></button>`).join('')}</div>`:''}${links(i.txt)}</div>`}
 const vis=x=>x.replace(UR,'').replace(/[ \t]+$/gm,'').trim()||x;
 const name=d=>{const T=today();const c=d===T||d===plus(T,1),l=dt(d).toLocaleDateString('es-ES',c?{weekday:'long',day:'numeric'}:{weekday:'long',day:'numeric',month:'long'});return d===T?'Hoy, '+l:d===plus(T,1)?'Mañana, '+l:l};
 function sub(i){if(i.ev){const e=i.ev;let s;if(e.bd)s='Cumpleaños';else if(e.allDay){const z=plus(e.end,-1);s='Todo el día'+(z>e.start?' · hasta el '+dt(z).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'')}else s=hm(e.start)+(e.end>e.start?'–'+hm(e.end):'');
@@ -250,7 +261,7 @@ function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!
 function tick(k){const i=items(day).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k];put(k,Object.assign({},o,{done:today(),del:1}));render();toast('Hecha, en la papelera',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
  if(i.done){delete v.done;if(i.t&&day!==today())v.date=day}else v.done=i.t?today():1;
  put(k,v);render();if(!i.done)toast('Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;put(k,o)})}
-document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(BU,(_,a,b)=>(a==='✓'?'• ':'✓ ')+(b||''))).join('\n')}));render()}else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx'))edit(l.dataset.k)};
+document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(BU,(_,a,b)=>(a==='✓'?'• ':'✓ ')+(b||''))).join('\n')}));render()}else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx'))edit(l.dataset.k)};
 $('cnt').onclick=()=>{if(view==='n'){arcV=!arcV;document.querySelector('main').scrollTop=0;render();return}openDone=!openDone;render();if(openDone)document.querySelector('main').scrollTop=0};
 $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d||plus(day,+b.dataset.w);render();loadCal()};
 $('hoy').onclick=()=>{day=today();render();loadCal()};
