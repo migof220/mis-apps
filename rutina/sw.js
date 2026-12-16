@@ -1,4 +1,4 @@
-const V='rutina-35',CORE=['./','./index.html','./entreno.html','./plato.html','./tareas.html','./manifest.json','./icon-192.png','./icon-512.png'];
+const V='rutina-36',CORE=['./','./index.html','./entreno.html','./plato.html','./tareas.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith('rutina-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
