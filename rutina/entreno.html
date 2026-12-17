@@ -741,9 +741,9 @@ const runTxt=s=>{const t=stepOf(s);if(t==='cmax')return (W[(s.w||1)-1]||W[0]).t+
 function seed(id){if(G[id]){const o={};G[id].ex.forEach(([n,rp])=>{const l=lastFor(n),x=rxOf(n,id),N=x.sets;let s=x.sk?x.sk.map(q=>[q[0],q[1]]):[...Array(N).keys()].map(j=>{const v=l&&l.sets&&l.sets[j];return v?[v[0],v[1]]:['','']});
   if(x.ms&&x.kg!=null&&!(x.acc&&BWEX.has(n))&&!x.sk){const hh=histFor(n),tol=BWEX.has(n)?1.5:0.01,eq=a=>Math.abs(a-x.kg)<tol,same=bestOf(n,x.ms.k,!!x.acc)||hh[0],ss=same&&same.it.sets?same.it.sets.filter(q=>q[1]>0):[];
    if(x.ms.dl||!ss.length)s=s.map(()=>[x.kg,x.hi||'']);
-   else if(ss.every(q=>eq(q[0])))s=s.map((v,j)=>[x.kg,ss[j]?Math.min(x.hi,ss[j][1]):'']);
-   else{const e1=e1Of(n),al=ALT.has(n)?2:1;let r1=Math.round(al*30*(e1/x.kg-1));r1=Math.max(1,Math.min(x.hi,r1));
-    s=s.map((v,j)=>{if(x.keep)return[x.kg,Math.min(r1,x.hi)];const f=ss[j]&&ss[0][1]?ss[j][1]/ss[0][1]:1;return[x.kg,Math.max(1,Math.round(r1*f))]})}}
+   else if(ss.every(q=>eq(q[0])))s=s.map((v,j)=>[x.kg,ss[j]?Math.min(x.hi,ALT.has(n)?2*Math.round(ss[j][1]/2):ss[j][1]):'']);
+   else{const e1=e1Of(n),al=ALT.has(n)?2:1;let r1=al*Math.round(30*(e1/x.kg-1));r1=Math.max(al,Math.min(x.hi,r1));
+    s=s.map((v,j)=>{if(x.keep)return[x.kg,Math.min(r1,x.hi)];const f=ss[j]&&ss[0][1]?ss[j][1]/ss[0][1]:1;return[x.kg,Math.max(al,al*Math.round(r1*f/al))]})}}
   else if(BWEX.has(n)&&l&&l.sets){const lb=(histFor(n)[0]||{}).s;const lst=Math.max(0,(l.sets[0]?l.sets[0][0]:0)-(lb&&lb.bw||90));s=s.map(v=>[bwNow()+lst,v[1]])}
   const rpo=rp?(l&&l.rp?{kg:l.rp.kg,r:l.rp.r.slice()}:{kg:'',r:['','','','']}):null;if(rpo&&BWEX.has(n)&&s[0]&&s[0][0]!=='')rpo.kg=s[0][0];o[n]={s,rp:rpo}});return o}
  if(id==='cmax'){const lc=lastOf('c');return{w:nextW(),lv:curLv(nextW()),feel:0,note:'',alt:false,min:lc&&lc.min?String(lc.min):'',km:lc&&lc.km?String(lc.km).replace('.',','):'',des:lc&&lc.des?String(lc.des):''}}
