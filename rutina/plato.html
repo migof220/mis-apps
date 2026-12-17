@@ -944,7 +944,7 @@ function applyCmd(acts,text){leaveSample();const D=day(cur);const snap={day:JSON
       if(ix>=0){done.push(`quitado ${D.items[ix].n}`);D.items.splice(ix,1)}}}}
   diag('cmdDone',{acts:acts.length,done});
   if(!done.length){vState('err');cmdSay(notes.length?notes.join(' · ')+'. Dime el nombre como aparece en la lista.':'No he encontrado nada que hacer con eso. Prueba a decirlo de otra forma.');return}
-  save(cur);if(wChanged){save('prof');renderTrkEd()}render();$('cmd').value='';$('cmd').blur();vState('ok');cmdSay('✓ '+done.join(' · ')+(notes.length?' · ⚠ '+notes.join(' · '):''));clearTimeout(cmdT);cmdT=setTimeout(()=>{if(document.activeElement!==$('cmd'))closeCmd()},5000);
+  save(cur);if(wChanged){save('prof');renderTrkEd()}render();$('cmd').value='';$('cmd').blur();vState('ok');cmdSay('✓ '+done.join(' · ')+(notes.length?' · ⚠ '+notes.join(' · '):''));clearTimeout(cmdT);cmdT=setTimeout(()=>{if(document.activeElement!==$('cmd'))closeCmd()},notes.length?3000:400);
   }
 $('cmdGo').innerHTML=I.send;
 $('cmdGo').onclick=()=>runCmd($('cmd').value);
