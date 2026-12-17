@@ -744,8 +744,9 @@ function seed(id){if(G[id]){const o={};G[id].ex.forEach(([n,rp])=>{const l=lastF
  if(id==='walk'){const l=lastOf('walk');return{min:l&&l.min?String(l.min):'',km:l&&l.km?String(l.km).replace('.',','):'',st:l&&l.st?String(l.st):'',v:l&&l.kg===0?0:1}}
  if(id==='c'){const l=lastOf('c');return{min:l&&l.min?String(l.min):'',km:l&&l.km?String(l.km).replace('.',','):'',des:l&&l.des?String(l.des):'',feel:0,note:''}}
  return{rt:'full',chk:[],min:15,note:''}}
-function cur(){const c=(PV&&PV.st===step?null:draft[step])||tmp[step]||(tmp[step]=seed(step));if(G[step]&&MESO)G[step].ex.forEach(([n])=>{const v=c[n];if(!v)return;const N=rxOf(n).sets;while(v.s.length<N)v.s.push([v.s.length?v.s[v.s.length-1][0]:'','']);if(v.s.length>N)v.s.length=N});return c}
-function touch(){if(PV&&PV.st===step)return;if(!draft[step])draft[step]=cur();if(!draft[step].t0)draft[step].t0=Date.now();saveDraft()}
+const DK=()=>(typeof EDID!=='undefined'&&EDID)?'ed:'+EDID:step;
+function cur(){const c=(PV&&PV.st===step?null:draft[DK()])||tmp[step]||(tmp[step]=seed(step));if(G[step]&&MESO)G[step].ex.forEach(([n])=>{const v=c[n];if(!v)return;const N=rxOf(n).sets;while(v.s.length<N)v.s.push([v.s.length?v.s[v.s.length-1][0]:'','']);if(v.s.length>N)v.s.length=N});return c}
+function touch(){if(PV&&PV.st===step)return;const k=DK();if(!draft[k])draft[k]=cur();if(!draft[k].t0)draft[k].t0=Date.now();saveDraft()}
 function renderTrack(){const nx=nextStep();$('track').innerHTML=STEPS.map(x=>`<button class="stp ${x.c}${x.opt?' o':''}${x.id===nx?' nx':''}" data-s="${x.id}" aria-pressed="${x.id===step}"><b>${x.k}</b><span>${x.id===nx?'siguiente':x.opt?'opcional':esc(x.t)}</span></button>`+(['cmax','d3'].includes(x.id)?'<div class="rst" aria-label="Descanso"><b>D</b><span>Desc.</span></div>':'')).join('');
  $('stTitle').textContent=INFO[step];$('skip').hidden=true;$('walkB').hidden=step==='walk';
  const b=$('save');b.className='big '+(CLS[step]==='g'?'':CLS[step]);
@@ -831,7 +832,7 @@ $('save').addEventListener('click',async()=>{const c=cur();PV=null;let xtra=fals
  const b=$('save');b.disabled=true;
  if(c.t0)doc.t0=c.t0;
  try{if(eorig){doc.ts=eorig.ts||doc.ts;wr({t:'set',id:eorig.id,doc})}else{wr({t:'set',id:'l'+doc.ts+Math.random().toString(36).slice(2,6),doc})}
-  delete draft[step];tmp={};saveDraft();const si=STEPS.findIndex(x=>x.id===(doc.slot||doc.step));picked=false;renderAll();let nxs='';try{nxs=nextStep()}catch(e){}toast((eorig?'Sesión actualizada':doc.extra?'Guardado como sesión extra':'Guardado. Siguiente: '+(INFO[nxs]||''))+(col&&navigator.onLine!==false?'':' · se subirá al volver la conexión'));$('main').scrollTop=0;EDID=null;if(EDRET){EDRET=null;location.hash='#historial'}
+  delete draft[DK()];tmp={};saveDraft();const si=STEPS.findIndex(x=>x.id===(doc.slot||doc.step));picked=false;renderAll();let nxs='';try{nxs=nextStep()}catch(e){}toast((eorig?'Sesión actualizada':doc.extra?'Guardado como sesión extra':'Guardado. Siguiente: '+(INFO[nxs]||''))+(col&&navigator.onLine!==false?'':' · se subirá al volver la conexión'));$('main').scrollTop=0;EDID=null;if(EDRET){EDRET=null;location.hash='#historial'}
  }catch(e){toast(e&&e.code==='quota_exceeded'?'No queda espacio: borra sesiones antiguas':'No se pudo guardar. Prueba otra vez.')}
  b.disabled=false});
 
@@ -869,7 +870,7 @@ function aiFill(d){const st=d.step;picked=true;step=st;tmp={};const c=seed(st);c
  else if(st==='est'){c.min=d.min||''}
  else if(st==='cmax'){c.w=d.w;const a=spArr(c);if(a&&Array.isArray(d.sp))d.sp.forEach((v,j)=>{if(v>0&&j<a.length)a[j]=mmss(v)})}
  else if(G[st]){(d.items||[]).forEach(it=>{const v=c[it.n];if(!v)return;const ss=(it.sets||[]).slice(0,3);v.s=[0,1,2].map(j=>ss[j]?[ss[j][0],ss[j][1]]:['','']);v.d=[0,1,2].map(j=>!!ss[j]);if(v.rp&&it.rp){v.rp={kg:it.rp.kg,r:[0,1,2,3].map(j=>it.rp.r[j]!=null&&it.rp.r[j]!==''?it.rp.r[j]:'')};v.rd=v.rp.r.map(x=>x!==''?1:0)}})}
- c.t0=Date.now();draft[st]=c;saveDraft();
+ c.t0=Date.now();draft[DK()]=c;saveDraft();
  const t=ymd(new Date());if(d.date===t)setDate('0');else{setDate('x');$('fecha').value=d.date}
  renderTrack();renderForm();$('main').scrollTop=0}
 function askExtra(){return new Promise(res=>{const st=STEPS.find(x=>x.id===step),nx=STEPS.find(x=>x.id===nextStep());const d=document.createElement('div');d.className='xq';d.innerHTML=`<div class="xqb" role="dialog" aria-modal="true" aria-label="Tipo de sesión"><b>${esc(CODE[step]||st.k)} no es lo que toca</b><p>Te tocaba ${esc(CODE[nx.id]||nx.k)}. ¿Cómo lo guardo?</p><button data-a="x" class="xq1">Sesión extra<span>La secuencia sigue igual: mañana lo previsto</span></button><button data-a="s" class="xq2">Seguir la secuencia desde aquí<span>Lo siguiente pasa a ser lo que va después de ${esc(CODE[step]||st.k)}</span></button><button data-a="" class="xq3">Cancelar</button></div>`;
@@ -994,7 +995,7 @@ function sdBody0(s){const t=stepOf(s);
  else if(t==='est'){L.push((s.min||0)+' min');if(s.tot)L.push('Estiramientos: '+(s.done||0)+' de '+s.tot)}
  if(s.note)L.push(s.note);return `<ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
 let SDIN=false;const sdTarget=()=>SDIN?$('calDet'):$('sdb');function sdShow(){if(SDIN){const c=$('calDet');c.hidden=false;setTimeout(()=>{try{c.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},30)}else $('sd').hidden=false}
-function editSession(id,ret){const s0=S.find(x=>x.id===id);if(!s0)return;const st=stepOf(s0);picked=true;pick(st==='c'&&s0.slot==='cmax'?'cmax':st,null);EDID=s0.id;EDRET=ret||null;tmp={};delete draft[step];aiFill(Object.assign({},s0,{step:st}));renderTrack();if(location.hash!=='#entrenar')location.hash='#entrenar';$('main').scrollTop=0}
+function editSession(id,ret){const s0=S.find(x=>x.id===id);if(!s0)return;const st=stepOf(s0);picked=true;pick(st==='c'&&s0.slot==='cmax'?'cmax':st,null);EDID=s0.id;EDRET=ret||null;tmp={};delete draft['ed:'+s0.id];aiFill(Object.assign({},s0,{step:st}));renderTrack();if(location.hash!=='#entrenar')location.hash='#entrenar';$('main').scrollTop=0}
 function openSd(id,keep){const s=S.find(x=>x.id===id);if(!s){closeSd();return}const t=stepOf(s),d=pd(s.date),im=improv(s);if(SDIN)$('calDet').dataset.sid=id;else $('sd').dataset.sid=id;
  sdTarget().innerHTML=`<div class="exh"><h3 id="sdT">${esc(CODE[t]||t)} · ${esc(INFO[t]||'')}</h3><button class="mb" id="sdX" aria-label="Cerrar">✕</button></div>
  <p class="note" style="margin:2px 0 6px">${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}</p>${sdBody(s)}
