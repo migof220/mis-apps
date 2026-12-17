@@ -703,6 +703,10 @@ function rxOf(n,st,msx){const ms=msx||mesoAt(st||step),main=MAIN.has(n),gRp=!!(G
  return o}
 function e1Line(n){const h=histFor(n).filter(x=>e1S(n,x.it,x.s)>0);if(!h.length)return'';const e=x=>e1S(n,x.it,x.s);const now=e(h[0]);const base=h.find(x=>(x.s.ts||0)<MESO.ts)||h[h.length-1];const b0=e(base),d=Math.round((now-b0)*10)/10;
  return base!==h[0]&&d?`<div class="tgt e1">1RM desde el inicio: <b class="${d>0?'up':'dn'}">${d>0?'+':''}${kgs(d)} kg</b></div>`:''}
+function predReps(n,j,kg){const x=rxOf(n),al=ALT.has(n)?2:1,e=e1Set(n,j)||e1Of(n);if(!(e>0)||!(kg>0))return null;let r=al*Math.round(30*(e/kg-1));const hi=x.hi||(x.acc?30:0);if(hi)r=Math.min(hi,r);return Math.max(al,r)}
+function repredict(i,j,v){const n=G[step].ex[i][0],kg=num(v.s[j][0]);if(!(kg>0))return;const put=(k,w)=>{if(w!=null){v.s[k][0]=w;['k-','tk-'].forEach(p=>{const e=$(p+i+'-'+k);if(e&&document.activeElement!==e)e.value=w})}const r=predReps(n,k,kg);if(r==null)return;v.s[k][1]=r;['r-','tr-'].forEach(p=>{const e2=$(p+i+'-'+k);if(e2&&document.activeElement!==e2)e2.value=r})};
+ if(!(v.ru&&v.ru[j]))put(j,null);
+ for(let k=j+1;k<v.s.length;k++){if((v.d||[])[k]||(v.ku&&v.ku[k])||(v.ru&&v.ru[k]))continue;put(k,v.s[j][0])}}
 function e1Set(n,j){for(const h of histFor(n)){const ss=h.s;if(ss&&ss.ms&&(ss.ms.dl||(ss.ms.k==='T'&&TESTL.includes(n))))continue;const q=(h.it.sets||[])[j];if(!q||!(q[0]>0)||!(q[1]>0))continue;const rir=ss&&ss.ms&&ss.ms.k==='F'&&MAIN.has(n)?2:0;const r=ALT.has(n)?q[1]/2:q[1];return epley(q[0],Math.min(r+rir,15))}return 0}
 function e1S(n,it,ss){if(ss&&ss.ms&&ss.ms.dl)return 0;const rir=ss&&ss.ms&&ss.ms.k==='F'&&MAIN.has(n)?2:0;let b=0;(it.sets||[]).slice(ss&&ss.ms&&ss.ms.k==='T'&&TESTL.includes(n)?4:0,n==='Rueda'?2:9).forEach(([kg,r])=>{if(ALT.has(n))r=r/2;if(kg>0&&r>0)b=Math.max(b,epley(kg,Math.min(r+rir,15)))});return b}
 function rmBadge(n){const h=histFor(n).filter(x=>e1S(n,x.it,x.s)>0);if(!h.length)return'';const now=e1S(n,h[0].it,h[0].s),pv=h[1]?e1S(n,h[1].it,h[1].s):null,d=pv==null?0:Math.round((now-pv)*10)/10;
@@ -807,7 +811,7 @@ $('form').addEventListener('input',e=>{const t=e.target,c=cur();
  if(t.dataset.k){c[t.dataset.k]=t.value;touch();if($('pace'))paceOut();return}
  if(t.dataset.sp!==undefined){const a=spArr(c);if(a)a[+t.dataset.sp]=t.value;touch();spOut();return}
  if(!t.dataset.i)return;const i=+t.dataset.i,v=c[G[step].ex[i][0]];
- if(t.dataset.rp!==undefined){if(t.dataset.rp==='kg')v.rp.kg=t.value;else{const j=+t.dataset.rp;v.rp.r[j]=t.value;if(!Array.isArray(v.rd))v.rd=rdArr(v).slice();v.rd[j]=t.value!==''?1:0}}else{const j=+t.dataset.j;v.s[j][+t.dataset.f]=t.value;const sj=v.s[j];if(sj[0]!==''&&sj[1]!==''&&num(sj[1])>0){v.d=v.d||[];v.d[j]=1}}
+ if(t.dataset.rp!==undefined){if(t.dataset.rp==='kg')v.rp.kg=t.value;else{const j=+t.dataset.rp;v.rp.r[j]=t.value;if(!Array.isArray(v.rd))v.rd=rdArr(v).slice();v.rd[j]=t.value!==''?1:0}}else{const j=+t.dataset.j,f=+t.dataset.f;v.s[j][f]=t.value;if(f===1){v.ru=v.ru||[];v.ru[j]=1}else{v.ku=v.ku||[];v.ku[j]=1;try{repredict(i,j,v)}catch(e){}}const sj=v.s[j];if(sj[0]!==''&&sj[1]!==''&&num(sj[1])>0){v.d=v.d||[];v.d[j]=1}}
  touch();mark(i);paintDone(i)});
 $('form').addEventListener('click',e=>{const c=cur(),b=e.target.closest('button');if(!b)return;
  if(b.dataset.rx!==undefined){const n=G[step].ex[+b.dataset.rx][0];c[n]=seed(step)[n];touch();renderForm();toast('«'+n+'» vuelve a lo de la última vez');return}
@@ -1053,7 +1057,7 @@ function tmSets(){if(tm.runw){runSets();return}const d=G[step];if(!d||!tm.ix||tm
  tm.ix.forEach(i=>{const n=d.ex[i][0],v=c[n];if(!v.rp||!tm.rp)return;h+=`<div class="trp"><span class="tl" data-row="rp">RP</span>`+inp(`trk-${i}`,`data-i="${i}" data-rp="kg" data-row="rp"`,v.rp.kg,n+' rest-pause kg','decimal')+v.rp.r.map((x,j)=>inp(`trr-${i}-${j}`,`data-i="${i}" data-rp="${j}" data-row="rp${j}"`,x,n+' rest-pause bloque '+(j+1),'numeric')).join('')+'</div>'});
  $('tmSets').innerHTML=h;paintDone()}
 $('tmSets').addEventListener('input',e=>{const t=e.target;if(!t.dataset.i)return;const c=cur(),i=+t.dataset.i,v=c[G[step].ex[i][0]];
- if(t.dataset.rp!==undefined){if(t.dataset.rp==='kg')v.rp.kg=t.value;else v.rp.r[+t.dataset.rp]=t.value}else v.s[+t.dataset.j][+t.dataset.f]=t.value;
+ if(t.dataset.rp!==undefined){if(t.dataset.rp==='kg')v.rp.kg=t.value;else v.rp.r[+t.dataset.rp]=t.value}else{const j=+t.dataset.j,f=+t.dataset.f;v.s[j][f]=t.value;if(f===1){v.ru=v.ru||[];v.ru[j]=1}else{v.ku=v.ku||[];v.ku[j]=1;try{repredict(i,j,v)}catch(e){}}}
  touch();const fid=t.dataset.rp!==undefined?(t.dataset.rp==='kg'?'rk-'+i:'rr-'+i+'-'+t.dataset.rp):(t.dataset.f==='0'?'k-':'r-')+i+'-'+t.dataset.j,f=$(fid);if(f){f.value=t.value;mark(i)}});
 function beep(f,ms,ty){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.7,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+ms/1000);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
