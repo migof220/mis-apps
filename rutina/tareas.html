@@ -410,6 +410,15 @@ $('cX').onclick=async()=>{try{await req('/functions/v1/calendario',{disconnect:t
 /* ---- arranque ---- */
 const sync=()=>{for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del)put(k,Object.assign({},docs[k],{del:1}));render();flush().then(pull);loadCal()};
 window.pullNow=sync;
+/* v59: Hablar también apunta tareas: la IA las separa y pone el día; se añaden al final de ese día */
+window.hablar=async(text,pics)=>{const IA=P&&P.IA;if(!IA){toast('La IA no está disponible');return}toast('Leyendo…');
+ const T=today(),dn=dt(T).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ let r;try{r=await IA(`Hoy es ${dn} (${T}). La persona quiere apuntar tareas o recordatorios en su lista. Sepáralos (uno por cosa que hacer) y responde SOLO JSON {"tareas":[{"txt":"texto corto en español, con la hora si la dice","date":"AAAA-MM-DD","pri":0|1}],"msg":"frase corta opcional"}. "date": el día que dice («mañana», «el lunes», «el 3»), y si no dice día, hoy. Un día de la semana sin más es el próximo (si es hoy, hoy). "pri":1 solo si dice que es importante, urgente o prioritario. Si en la foto hay una lista, una tarea por línea. Si no hay nada que apuntar: {"tareas":[],"msg":"…"}.`+(text?`\n\nTexto: «${text}»`:''),{images:pics||[],json:true})}catch(e){toast(e&&e.code==='no_key'?'La IA aún no está configurada':'No he podido leerlo. Prueba otra vez.');return}
+ const L=(r&&Array.isArray(r.tareas)?r.tareas:[]).map(x=>({txt:String(x&&x.txt||'').trim().slice(0,500),date:/^\d{4}-\d\d-\d\d$/.test(x&&x.date)?x.date:T,pri:x&&x.pri?1:0})).filter(x=>x.txt).slice(0,20);
+ if(!L.length){toast((r&&r.msg)||'No he entendido qué apuntar.');return}
+ L.forEach((x,i)=>{const ps=items(x.date).map(it=>it.pos+1000);const v={txt:x.txt,date:x.date<T?T:x.date,pos:Math.max(Date.now()+i,...ps)};if(x.pri)v.pri=1;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v)});
+ day=L[0].date<T?T:L[0].date;render();try{loadCal()}catch(e){}
+ toast(L.length===1?'Apuntada: '+name(day).toLowerCase():L.length+' tareas apuntadas')};
 render();sync();
 window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},60000);
 }

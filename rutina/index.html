@@ -142,7 +142,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=58;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=59;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
@@ -178,16 +178,17 @@ let rec=null;$('hMic').onclick=()=>{const SR=window.SpeechRecognition||window.we
  if(rec){rec.stop();return}const r=new SR();r.lang='es-ES';r.interimResults=true;r.continuous=true;const base=$('hT').value.trim();
  r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;$('hT').value=(base?base+' ':'')+s.trim()};r.onerror=e=>{say(e.error==='not-allowed'?'Da permiso al micrófono o usa el 🎤 del teclado.':'No te he oído bien; prueba otra vez.',true)};
  r.onend=()=>{rec=null;$('hMic').classList.remove('on')};rec=r;$('hMic').classList.add('on');say('Te escucho… toca el micro otra vez para terminar.');try{r.start()}catch(e){rec=null;$('hMic').classList.remove('on')}};
-const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"nada"}.
+const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"tareas"|"nada"}.
 "entreno": ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.
 "plato": comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).
+"tareas": algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), o una foto de una lista de cosas por hacer.
 "nada": otra cosa.`;
 $('hGo').onclick=async()=>{const text=$('hT').value.trim();if(!text&&!PICS.length){say('Escribe, dicta o añade una foto.',true);return}if(rec)rec.stop();
  if(navigator.onLine===false){say('Sin conexión: Hablar necesita internet. Apúntalo a mano en su pestaña.',true);return}
  $('hGo').disabled=true;say('Pensando…');
  try{let app='plato';if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|camin|strava|repes|reps)\b/i;
    if(!PICS.length&&kw.test(text))app='entreno';else{const r=await IA(CLS+(text?`\n\nTexto: «${text}»`:''),{images:PICS,json:true,tier:'lite'});app=r&&r.app||'nada'}}
-  if(app==='nada'){say('No sé si es un entreno o una comida. Dilo de otra forma, por ejemplo «he comido…» o «he corrido…».',true);return}
+  if(app==='tareas'&&!TABS.includes('tareas'))app='nada';if(app==='nada'){say('No sé dónde apuntarlo. Dilo de otra forma, por ejemplo «he comido…», «he corrido…» o «recuérdame…».',true);return}
   const w=await waitApp(app);tab(app);const pics=PICS.slice();$('hT').value='';PICS=[];thumbs();say('');await w.hablar(text,pics)}
  catch(e){say(e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':'No he podido procesarlo. Prueba otra vez.',true)}
  finally{$('hGo').disabled=false}};
