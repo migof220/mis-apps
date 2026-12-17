@@ -1063,7 +1063,8 @@ function beep(f,ms,ty){try{if(!ac||(document.hidden&&BG.length))return;const o=a
 let BG=[];function bgCancel(){BG.forEach(o=>{try{o.onended=null;o.stop()}catch(e){}});BG=[]}
 function tone(f,ms,ty,at){const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.setValueAtTime(.7,at);g.gain.exponentialRampToValueAtTime(.001,at+ms/1000);o.start(at);o.stop(at+ms/1000+.02);BG.push(o)}
 function bgSchedule(){bgCancel();try{if(!ac||!tm.run)return;if(ac.state!=='running')ac.resume();const ph=tm.ph;let i=tm.i;if(!ph[i]||isOpen(ph[i]))return;let end=tm.end;const now=Date.now(),t0=ac.currentTime,at=ms=>t0+(ms-now)/1000;let n=0;
- while(i<ph.length&&n<400){for(const k of [3,2,1]){const t=end-k*1000;if(t>now+50){tone(880,220,'square',at(t));n++}}const nx=ph[i+1];if(!nx){if(end>now)tone(660,700,'sine',at(end));break}if(end>now){tone(nx.k==='r'?520:1040,450,'sine',at(end));n++}if(isOpen(nx))break;end+=nx.d*1000;i++}}catch(e){}}
+ {const ka=ac.createOscillator(),kg=ac.createGain();ka.frequency.value=40;kg.gain.value=.003;ka.connect(kg);kg.connect(ac.destination);ka.start();BG.push(ka);var KA=ka}
+ while(i<ph.length&&n<400){for(const k of [3,2,1]){const t=end-k*1000;if(t>now+50){tone(880,220,'square',at(t));n++}}const nx=ph[i+1];if(!nx){if(end>now)tone(660,700,'sine',at(end));try{KA.stop(at(end)+1)}catch(e){}break}if(end>now){tone(nx.k==='r'?520:1040,450,'sine',at(end));n++}if(isOpen(nx)){try{KA.stop(at(end)+1)}catch(e){}break}end+=nx.d*1000;i++}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tm&&tm.run)bgSchedule()}else bgCancel()});
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 const isOpen=ph=>ph&&ph.d==null;const elapsed=()=>tm.run?(Date.now()-tm.st)/1000:tm.el;const pd2=x=>x.d==null?(x.tg||0):x.d;
