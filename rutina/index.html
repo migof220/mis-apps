@@ -38,7 +38,9 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 [data-p=hablar].dk{--bg:#0b1630;--card:#1b2232;--ink:#e8ecf3;--mut:#9aa3b2;--line:#2a3345;background:linear-gradient(180deg,#0d2a6b 0%,#0b1630 220px,#0b1020 100%);color:var(--ink)}
 [data-p=hablar].dk textarea{color:var(--ink)}[data-p=hablar].dk textarea::placeholder{color:#7b8496}
 [data-p=hablar].dk .go{background:#3d8bff;color:#fff}
-[data-p=hablar].tk{--bg:#ffe992;--card:#fff;--line:#ecd25e;--mut:#6a5a14;background:#ffe992}[data-p=hablar].tk .hbi{cursor:default;display:block}[data-p=hablar].tk .hbi b{font-weight:600}
+[data-p=hablar].tk{--bg:#ffe992;--card:#fff;--line:#ecd25e;--mut:#6a5a14;background:#ffe992}#hab .go{display:grid;place-items:center}#hStar{display:none!important}[data-p=hablar].tk:not(.nt) #hStar{display:grid!important}#hStar[aria-pressed=true]{color:#b77f00;border-color:#d99a00}#hStar[aria-pressed=true] path{fill:#ffc933}
+#bgP{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#111827;color:#fff;border-radius:14px;padding:6px 8px 6px 14px;min-height:42px;display:flex;align-items:center;gap:8px;font-size:14px;width:max-content;max-width:calc(100% - 20px);box-shadow:0 6px 20px rgba(0,0,0,.25)}#bgP button{border:0;background:none;color:#ffe992;font:inherit;font-weight:700;min-height:34px;padding:0 8px;flex:none}#bgP .bx{color:#cbd0d8}#bgP.err{background:#9f1d1d}.spn{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spn .8s linear infinite;flex:none}@keyframes spn{to{transform:rotate(360deg)}}
+[data-p=hablar].tk .hbi{cursor:default;display:block}[data-p=hablar].tk .hbi b{font-weight:600}
 .hbt{margin:20px 0 8px;font-weight:700;font-size:15px;color:var(--mut)}
 .hbi{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px;margin:0 0 6px;font:inherit;font-size:15px}
 .hbi small{display:block;color:var(--mut);font-size:12px}.hbi b{white-space:nowrap;font-weight:600}.hbn{color:var(--mut);font-size:14px}
@@ -83,7 +85,8 @@ nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;heig
         <button class="ib" id="hMic" aria-label="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="ib" id="hCam" aria-label="Hacer foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button class="ib" id="hGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></button>
-        <button class="go" id="hGo">Enviar</button>
+        <button class="ib" id="hStar" aria-label="Prioritaria" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></button>
+        <button class="go" id="hGo" aria-label="Listo, apúntalo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
       </div>
       <input type="file" id="hCamIn" accept="image/*" capture="environment" hidden><input type="file" id="hGalIn" accept="image/*" multiple hidden>
       <div id="msg" role="status"></div>
@@ -143,7 +146,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=61;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=62;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
@@ -161,11 +164,11 @@ const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let HF=LS.get('rut.hf','plato');
 async function renderHab(from,n){const el=$('habL');if(!el)return;if(from==='hablar'||!from)from=HF;HF=from;LS.set('rut.hf',from);
  const K=from==='tareas'&&TABS.includes('tareas'),pn=document.querySelector('[data-p=hablar]');pn.classList.toggle('tk',K);
- if(K){let nt=false;try{nt=!!(await Promise.race([waitApp('tareas'),new Promise(r=>setTimeout(()=>r(null),1500))])).enNotas()}catch(e){}if(HF!=='tareas')return;pn.classList.remove('dk');document.querySelector('#hab .ex').hidden=true;$('hH').textContent=nt?'Apuntar una nota':'Apuntar tareas';
-  $('hT').placeholder=nt?'Ej.: «La clave del garaje está en el cajón»':'Ej.: «Mañana llamar al banco y comprar pilas»';
-  el.innerHTML='<div class="hbt">Puedes decir</div>'+[['Varias tareas a la vez','«Comprar pan, llamar al dentista y pagar la factura»'],['Con día','«El lunes recoger el paquete»'],['Importante','«Urgente: enviar el contrato»'],['Una nota para guardar','«Nota: ideas para el viaje a Mallorca»'],['Con una foto','De una lista escrita a mano o de un cartel']].map(x=>`<div class="hbi"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');return}
+ if(K){let nt=false;try{nt=!!(await Promise.race([waitApp('tareas'),new Promise(r=>setTimeout(()=>r(null),1500))])).enNotas()}catch(e){}if(HF!=='tareas')return;pn.classList.remove('dk');pn.classList.toggle('nt',nt);document.querySelector('#hab .ex').hidden=true;$('hH').textContent=nt?'Apuntar una nota':'Apuntar tareas';
+  ph(nt?'Ej.: «La clave del garaje está en el cajón»':'Ej.: «Mañana llamar al banco y comprar pilas»');
+  el.innerHTML='<div class="hbt">Puedes decir</div>'+[['Varias tareas a la vez','«Comprar pan, llamar al dentista y pagar la factura»'],['Con día','«El lunes recoger el paquete»'],['Prioritaria','Activa la estrella antes de darle al ✓'],['Una nota para guardar','«Nota: ideas para el viaje a Mallorca»'],['Con una foto','De una lista escrita a mano o de un cartel']].map(x=>`<div class="hbi"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');return}
  $('hH').textContent='Hablar';const P=!(from==='entreno'&&TABS.includes('entreno'));document.querySelector('[data-p=hablar]').classList.toggle('dk',P);
- document.querySelector('#hab .ex').hidden=P;$('hT').placeholder=P?'Ej.: «200 g de arroz y una pechuga» · «Un plátano» · «Peso 90,8»':'Ej.: «Hoy 10 km en 52 minutos» · «Peso 90,8»';
+ document.querySelector('#hab .ex').hidden=P;ph(P?'Ej.: «200 g de arroz y una pechuga» · «Un plátano» · «Peso 90,8»':'Ej.: «Hoy 10 km en 52 minutos» · «Peso 90,8»');
  
  if(!P){el.innerHTML='';return}if(!n)el.innerHTML='';
  try{const w=await waitApp('plato');if(HF!==from)return;const L=w.habList?w.habList():[];if(!L.length&&(n||0)<6){setTimeout(()=>{if(cur==='hablar'&&HF===from)renderHab(from,(n||0)+1)},1200)}el.innerHTML='<div class="hbt">Tus habituales</div>'+(L.length?L.map((x,i)=>`<button class="hbi" data-hi="${i}"><span>${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'<p class="hbn">Aquí aparecerán los alimentos que más apuntas.</p>')}catch(e){}}
@@ -177,10 +180,11 @@ function start(){const u=sbUser();if(!u){showLogin();return}TABS=(u.id===OWNER?[
  tab(LS.get('rut.tab',TABS[0]));if(cur==='hablar')renderHab(HF);if(u.id===OWNER)setTimeout(()=>{showBal().then(()=>{const b=$('bal');if(b)b.hidden=true})},2500);TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
 /* ---- Hablar ---- */
 let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=err?'err':''};
-function thumbs(){$('hTh').innerHTML='';PICS.forEach((f,i)=>{const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Foto '+(i+1);im.onclick=()=>{PICS.splice(i,1);thumbs()};$('hTh').appendChild(im)})}
+let PH='';function ph(t){if(t!=null)PH=t;$('hT').placeholder=PICS.length?'Añade algo si quieres: gramos, qué es, una nota…':PH}
+function thumbs(){ph();$('hTh').innerHTML='';PICS.forEach((f,i)=>{const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Foto '+(i+1);im.onclick=()=>{PICS.splice(i,1);thumbs()};$('hTh').appendChild(im)})}
 async function shrink(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
 $('hCam').onclick=()=>$('hCamIn').click();$('hGal').onclick=()=>$('hGalIn').click();
-$('hCamIn').onchange=$('hGalIn').onchange=async e=>{for(const f of [...e.target.files].slice(0,4-PICS.length))PICS.push(await shrink(f));e.target.value='';thumbs()};
+$('hCamIn').onchange=$('hGalIn').onchange=async e=>{const fs=[...e.target.files].slice(0,4-PICS.length);e.target.value='';if(!fs.length)return;$('hGo').disabled=true;say('Preparando la foto…');try{for(const f of fs)PICS.push(await shrink(f))}finally{$('hGo').disabled=false;say('');thumbs()}};
 let rec=null;$('hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say('Tu navegador no permite dictar aquí: usa el 🎤 de tu teclado.',true);$('hT').focus();return}
  if(rec){rec.stop();return}const r=new SR();r.lang='es-ES';r.interimResults=true;r.continuous=true;const base=$('hT').value.trim();
  r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;$('hT').value=(base?base+' ':'')+s.trim()};r.onerror=e=>{say(e.error==='not-allowed'?'Da permiso al micrófono o usa el 🎤 del teclado.':'No te he oído bien; prueba otra vez.',true)};
@@ -190,17 +194,32 @@ const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOL
 "plato": comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).
 "tareas": algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), o una foto de una lista de cosas por hacer.
 "nada": otra cosa.`;
-$('hGo').onclick=async()=>{const text=$('hT').value.trim();if(!text&&!PICS.length){say('Escribe, dicta o añade una foto.',true);return}if(rec)rec.stop();
+/* v62: se compone con calma; al dar al ✓ se vuelve en el acto a la pestaña de origen y la IA trabaja por detrás */
+let BGN=0,pilT;
+function pil(t,o){o=o||{};let d=$('bgP');if(!d){d=document.createElement('div');d.id='bgP';d.setAttribute('role','status');$('app').appendChild(d)}clearTimeout(pilT);d.className=o.err?'err':'';d.innerHTML=(o.spin?'<i class="spn"></i>':'')+'<span></span>'+(o.b?'<button class="b1"></button>':'')+(o.spin?'':'<button class="bx" aria-label="Cerrar">✕</button>');d.querySelector('span').textContent=t;
+ if(o.b){const b=d.querySelector('.b1');b.textContent=o.b;b.onclick=()=>{pilOff();o.f()}}const x=d.querySelector('.bx');if(x)x.onclick=pilOff;if(o.ms)pilT=setTimeout(pilOff,o.ms)}
+function pilOff(){clearTimeout(pilT);const d=$('bgP');if(d)d.remove()}
+function rehacer(j){tab('hablar');const t=$('hT').value.trim();$('hT').value=j.text+(t&&t!==j.text?'\n'+t:'');PICS=j.pics.concat(PICS).slice(0,4);HF=j.from;LS.set('rut.hf',HF);renderHab(HF);thumbs();estrella(j.pri)}
+async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
+ try{const text=j.text,otra=/\b(he (comido|cenado|desayunado|merendado|bebido|tomado|corrido|entrenado|hecho \d|caminado)|me he pesado|(hoy )?peso \d|calor[ií]as|kcal|strava)\b/i;app='plato';
+  if(j.from==='tareas'&&!otra.test(text))app='tareas';
+  else if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|camin|strava|repes|reps)\b/i;
+   if(!j.pics.length&&kw.test(text))app='entreno';else{const r=await IA(CLS+`\n\nLa persona está en la pestaña «${NAME[j.from]||'Plato'}»; tenlo en cuenta si hay duda.`+(text?`\n\nTexto: «${text}»`:''),{images:j.pics,json:true,tier:'lite'});app=r&&r.app||'nada'}}
+  if(app==='tareas'&&!TABS.includes('tareas')||!['entreno','plato','tareas'].includes(app))throw{msg:'No sé dónde apuntarlo. Dilo de otra forma.'};
+  const w=await waitApp(app),r=await w.hablar(text,j.pics,{pri:j.pri})||{};
+  if(r.ok===false)throw{msg:r.msg};
+  if(r.ver){if(cur===app)pilOff();else if(cur===j.from){pilOff();tab(app)}else pil(r.msg||'Falta que lo revises',{b:'Ver',f:()=>tab(app)})}
+  else if(cur===app)pilOff();else pil('✓ '+(r.msg||'Apuntado en '+NAME[app]),{b:'Ver',f:()=>tab(app),ms:5000})}
+ catch(e){pil(e&&e.msg?String(e.msg).slice(0,180):e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':e&&e.code==='offline'?'Te has quedado sin conexión.':'No he podido leerlo.',{err:1,b:'Corregir',f:()=>rehacer(j)})}
+ finally{BGN--}}
+const estrella=on=>$('hStar').setAttribute('aria-pressed',!!on);$('hStar').onclick=()=>estrella($('hStar').getAttribute('aria-pressed')!=='true');
+$('hGo').onclick=()=>{const text=$('hT').value.trim();if(!text&&!PICS.length){say('Escribe, dicta o añade una foto.',true);return}
  if(navigator.onLine===false){say('Sin conexión: Hablar necesita internet. Apúntalo a mano en su pestaña.',true);return}
- $('hGo').disabled=true;say('Pensando…');
- try{let app='plato';const otra=/\b(he (comido|cenado|desayunado|merendado|bebido|tomado|corrido|entrenado|hecho \d|caminado)|me he pesado|(hoy )?peso \d|calor[ií]as|kcal|strava)\b/i;if(HF==='tareas'&&TABS.includes('tareas')&&!otra.test(text))app='tareas';else if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|camin|strava|repes|reps)\b/i;
-   if(!PICS.length&&kw.test(text))app='entreno';else{const r=await IA(CLS+(text?`\n\nTexto: «${text}»`:''),{images:PICS,json:true,tier:'lite'});app=r&&r.app||'nada'}}
-  if(app==='tareas'&&!TABS.includes('tareas'))app='nada';if(app==='nada'){say('No sé dónde apuntarlo. Dilo de otra forma, por ejemplo «he comido…», «he corrido…» o «recuérdame…».',true);return}
-  const w=await waitApp(app);tab(app);const pics=PICS.slice();$('hT').value='';PICS=[];thumbs();say('');await w.hablar(text,pics)}
- catch(e){say(e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':'No he podido procesarlo. Prueba otra vez.',true)}
- finally{$('hGo').disabled=false}};
+ if(rec){const r=rec;rec=null;r.onresult=null;r.onerror=null;try{r.stop()}catch(e){}$('hMic').classList.remove('on')}
+ const from=TABS.includes(HF)&&HF!=='hablar'?HF:TABS[0],j={text,pics:PICS.slice(),from,pri:from==='tareas'&&$('hStar').getAttribute('aria-pressed')==='true'};
+ $('hT').value='';$('hT').blur();PICS=[];thumbs();say('');estrella(false);tab(from);homeOf(from);enviar(j)};
 /* ---- actualizaciones ---- */
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const safeNow=()=>{try{if(navigator.onLine===false&&pendingCount())return false;if(JSON.parse(localStorage.getItem('ent.tm')||'null'))return false;if($('prfM'))return false;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const safeNow=()=>{try{if(navigator.onLine===false&&pendingCount())return false;if(JSON.parse(localStorage.getItem('ent.tm')||'null'))return false;if($('prfM')||BGN||$('bgP')||PICS.length||$('hT').value.trim())return false;
  const busy=d=>{if(!d)return false;const a=d.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;return !!d.querySelector('dialog[open]')};if(busy(document))return false;
  for(const f of document.querySelectorAll('iframe')){try{if(busy(f.contentDocument))return false}catch(e){}}return true}catch(e){return false}};
 let WAITW=null;const autoUp=()=>{if(WAITW&&safeNow()){const w=WAITW;WAITW=null;w.postMessage('skip')}};

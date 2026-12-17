@@ -88,6 +88,7 @@ li.hi{padding:5px 12px;color:var(--mut);font-size:14px}
 .pri:disabled{opacity:.5}
 #add{display:flex;gap:6px;padding-top:5px;padding-bottom:6px}#add input{padding:8px 12px}#add .pri{min-height:42px}
 #nT,dialog textarea,dialog input{width:100%;border:1.5px solid #d1d5db;border-radius:12px;background:var(--card);padding:12px 14px;font-size:16px}
+#nS{flex:none;width:42px;border-radius:12px;background:var(--card);border:1.5px solid #d1d5db;display:grid;place-items:center;color:#6b7280}#nS[aria-pressed=true]{color:#b77f00;border-color:#d99a00}#nS[aria-pressed=true] path{fill:#ffc933}
 #add .pri{width:52px;padding:0;display:grid;place-items:center}#add svg{width:22px;height:22px}
 dialog{border:0;border-radius:18px;padding:18px;width:min(calc(100% - 24px),460px);color:var(--ink);max-height:calc(100% - 24px)}
 dialog::backdrop{background:rgba(17,24,39,.5)}
@@ -138,7 +139,7 @@ dialog ol,.no,.er{font-size:13.5px}
 </div></main>
 <section id="pap" hidden aria-label="Papelera"><div class="mh"><h2>Papelera</h2><button id="pV" hidden></button><button class="ib" id="pC" aria-label="Cerrar papelera" style="font-size:18px">✕</button></div><div class="pl"><ul id="pL"></ul><p class="emp" id="pE" role="status"></p></div></section>
 <section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior">‹</button><button class="ib" id="mN" aria-label="Mes siguiente">›</button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:18px">✕</button></div><div class="mg" id="mG"></div><button id="gB">Conexión con Google Calendar</button></section>
-<form id="add" class="w"><input id="nT" placeholder="Nueva tarea" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done" maxlength="20000"><button class="pri" aria-label="Añadir tarea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
+<form id="add" class="w"><input id="nT" placeholder="Nueva tarea" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done" maxlength="20000"><button type="button" id="nS" aria-label="Prioritaria" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></button><button class="pri" aria-label="Añadir tarea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
 
 <div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
 
@@ -274,8 +275,9 @@ let undo=null;
 function toast(m,fn){undo=fn;$('to').firstElementChild.textContent=m;$('to').lastElementChild.hidden=!fn;$('to').hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>$('to').hidden=true,5000)}
 $('to').lastElementChild.onclick=()=>{$('to').hidden=true;if(undo){undo();undo=null;render()}};
 const endPos=()=>Math.max(Date.now(),...items(day).map(i=>i.pos+1000));
+const nS=on=>$('nS').setAttribute('aria-pressed',!!on);$('nS').onclick=()=>{nS($('nS').getAttribute('aria-pressed')!=='true');$('nT').focus()};
 $('add').onsubmit=e=>{e.preventDefault();const x=$('nT').value.trim();if(!x)return;if(arcV){put('t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{txt:x,arch:1,pos:Math.max(Date.now(),...archT().map(i=>i.pos+1000))});$('nT').value='';render();$('L').lastElementChild.scrollIntoView({block:'nearest'});$('nT').focus();return}if(day<today())day=today();
- put('t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{txt:x,date:day,pos:endPos()});$('nT').value='';render();$('L').lastElementChild.scrollIntoView({block:'nearest'});$('nT').focus()};
+ put('t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),Object.assign({txt:x,date:day,pos:endPos()},$('nS').getAttribute('aria-pressed')==='true'?{pri:1}:{}));$('nT').value='';const pq=$('nS').getAttribute('aria-pressed')==='true';nS(false);render();(pq&&$('L').querySelector('.s2').previousElementSibling||$('L').lastElementChild).scrollIntoView({block:'nearest'});$('nT').focus()};
 function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!i)return;const o=docs[k],ps=I.filter(x=>x.pri!==i.pri).map(x=>x.pos);
  put(k,Object.assign({},o,{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',()=>put(k,o||{}))}
 /* tarea hecha = a la papelera (data.done + data.del); las citas hechas se quedan en su día */
@@ -412,14 +414,14 @@ const sync=()=>{for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k
 window.pullNow=sync;
 window.enNotas=()=>view==='n';
 /* v59: Hablar también apunta tareas: la IA las separa y pone el día; se añaden al final de ese día */
-window.hablar=async(text,pics)=>{const IA=P&&P.IA;if(!IA){toast('La IA no está disponible');return}toast('Leyendo…');
+window.hablar=async(text,pics,opt)=>{const IA=P&&P.IA,no=m=>({ok:false,msg:m}),PRI=opt&&opt.pri?1:0;if(!IA)return no('La IA no está disponible');
  const T=today(),dn=dt(T).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- let r;try{r=await IA(`Hoy es ${dn} (${T}). La persona quiere apuntar tareas o recordatorios en su lista. Sepáralos (uno por cosa que hacer) y responde SOLO JSON {"tareas":[{"txt":"texto corto en español, con la hora si la dice","date":"AAAA-MM-DD","pri":0|1,"nota":0|1,"tit":"título, solo si es nota"}],"msg":"frase corta opcional"}. "date": el día que dice («mañana», «el lunes», «el 3»), y si no dice día, hoy. Un día de la semana sin más es el próximo (si es hoy, hoy). "pri":1 solo si dice que es importante, urgente o prioritario. "nota":1 si pide guardar una nota o es información para conservar y consultar, no algo que hacer; en una nota, "txt" lleva todo el contenido sin resumir, con sus saltos de línea (los puntos de una lista, con «• »), y "tit" un título de pocas palabras.${view==='n'?' Ahora está en su apartado de Notas: guárdalo como UNA nota salvo que diga claramente que es una tarea o un recordatorio.':''} Si en la foto hay una lista, una tarea por línea. Si no hay nada que apuntar: {"tareas":[],"msg":"…"}.`+(text?`\n\nTexto: «${text}»`:''),{images:pics||[],json:true})}catch(e){toast(e&&e.code==='no_key'?'La IA aún no está configurada':'No he podido leerlo. Prueba otra vez.');return}
- const L=(r&&Array.isArray(r.tareas)?r.tareas:[]).map(x=>({nota:!!(x&&x.nota),tit:String(x&&x.tit||'').trim().slice(0,200),txt:String(x&&x.txt||'').trim().slice(0,x&&x.nota?20000:500),date:/^\d{4}-\d\d-\d\d$/.test(x&&x.date)?x.date:T,pri:x&&x.pri?1:0})).filter(x=>x.txt).slice(0,20);
- if(!L.length){toast((r&&r.msg)||'No he entendido qué apuntar.');return}
+ let r;try{r=await IA(`Hoy es ${dn} (${T}). La persona quiere apuntar tareas o recordatorios en su lista. Sepáralos (uno por cosa que hacer) y responde SOLO JSON {"tareas":[{"txt":"texto corto en español, con la hora si la dice","date":"AAAA-MM-DD","nota":0|1,"tit":"título, solo si es nota"}],"msg":"frase corta opcional"}. "date": el día que dice («mañana», «el lunes», «el 3»), y si no dice día, hoy. Un día de la semana sin más es el próximo (si es hoy, hoy). "nota":1 si pide guardar una nota o es información para conservar y consultar, no algo que hacer; en una nota, "txt" lleva todo el contenido sin resumir, con sus saltos de línea (los puntos de una lista, con «• »), y "tit" un título de pocas palabras.${view==='n'?' Ahora está en su apartado de Notas: guárdalo como UNA nota salvo que diga claramente que es una tarea o un recordatorio.':''} Si en la foto hay una lista, una tarea por línea. Si no hay nada que apuntar: {"tareas":[],"msg":"…"}.`+(text?`\n\nTexto: «${text}»`:''),{images:pics||[],json:true})}catch(e){return no(e&&e.code==='no_key'?'La IA aún no está configurada':e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA':'No he podido leerlo')}
+ const L=(r&&Array.isArray(r.tareas)?r.tareas:[]).map(x=>({nota:!!(x&&x.nota),tit:String(x&&x.tit||'').trim().slice(0,200),txt:String(x&&x.txt||'').trim().slice(0,x&&x.nota?20000:500),date:/^\d{4}-\d\d-\d\d$/.test(x&&x.date)?x.date:T,pri:PRI})).filter(x=>x.txt).slice(0,20);
+ if(!L.length)return no((r&&r.msg)||'No he entendido qué apuntar.');
  L.forEach((x,i)=>{if(x.nota){const v={txt:x.txt,note:1,pos:top0()};if(x.tit&&x.tit!==x.txt)v.tit=x.tit;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v);return}const ps=items(x.date).map(it=>it.pos+1000);const v={txt:x.txt,date:x.date<T?T:x.date,pos:Math.max(Date.now()+i,...ps)};if(x.pri)v.pri=1;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v)});
  const tr=L.filter(x=>!x.nota),nn=L.length-tr.length;view=tr.length?'t':'n';arcV=false;LS.set('tar.view',view);if(tr.length)day=tr[0].date<T?T:tr[0].date;render();try{loadCal()}catch(e){}
- toast(!tr.length?(nn===1?'Nota guardada':'Notas guardadas'):tr.length===1&&!nn?'Apuntada: '+name(day).toLowerCase():nn?'Tareas y notas guardadas':'Tareas apuntadas')};
+ const m=!tr.length?(nn===1?'Nota guardada':'Notas guardadas'):tr.length===1&&!nn?'Apuntada: '+name(day).toLowerCase():nn?'Tareas y notas guardadas':'Tareas apuntadas';toast(m);return{ok:true,msg:m}};
 render();sync();
 window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},60000);
 }

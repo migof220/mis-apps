@@ -855,12 +855,12 @@ function aiDoc(x,i){if(!x||typeof x!=='object')return null;const st=String(x.ste
  else if(G[st]){const names=G[st].ex.map(e=>e[0]);const items=(Array.isArray(x.items)?x.items:[]).map(it=>{if(!it||!names.includes(it.n))return null;const sets=(Array.isArray(it.sets)?it.sets:[]).map(s=>[num(s&&s[0]),Math.round(num(s&&s[1]))]).filter(s=>s[1]>0).slice(0,6);const rr=it.rp&&Array.isArray(it.rp.r)?it.rp.r.map(v=>Math.round(num(v))).slice(0,6):[];const rp=rr.some(v=>v>0)?{kg:num(it.rp.kg),r:rr}:null;return sets.length||rp?{n:it.n,sets,rp}:null}).filter(Boolean);if(!items.length)return null;d.day=st;d.items=items}
  else return null;return d}
 
-window.hablar=async(text,pics)=>{const IA=window.parent&&window.parent.IA;if(!IA){toast('La IA no está disponible');return}toast('Leyendo…');
- let r;try{r=await IA(aiPrompt(text),{images:pics||[],json:true})}catch(e){toast(e&&e.code==='no_key'?'La IA aún no está configurada':'No he podido leerlo. Prueba otra vez.');return}
+window.hablar=async(text,pics)=>{const IA=window.parent&&window.parent.IA;const no=m=>({ok:false,msg:m});if(!IA)return no('La IA no está disponible');
+ let r;try{r=await IA(aiPrompt(text),{images:pics||[],json:true})}catch(e){return no(e&&e.code==='no_key'?'La IA aún no está configurada':e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA':'No he podido leerlo')}
  const docs=(r&&Array.isArray(r.sessions)?r.sessions:[]).map(aiDoc).filter(Boolean).slice(0,10);
- if(!docs.length){toast((r&&r.msg)||'No he entendido qué apuntar.');return}
- if(docs.length===1){location.hash='#entrenar';aiFill(docs[0]);toast((r&&r.msg)||'Revisa y pulsa «Guardar sesión»');return}
- docs.forEach((d,i)=>wr({t:'set',id:'l'+d.ts+Math.random().toString(36).slice(2,6),doc:d}));toast('Guardadas '+docs.length+' sesiones'+((r&&r.msg)?' · '+r.msg:''))};
+ if(!docs.length)return no((r&&r.msg)||'No he entendido qué apuntar.');
+ if(docs.length===1){location.hash='#entrenar';aiFill(docs[0]);toast((r&&r.msg)||'Revisa y pulsa «Guardar sesión»');return{ver:1,msg:'Entreno listo para revisar'}}
+ docs.forEach((d,i)=>wr({t:'set',id:'l'+d.ts+Math.random().toString(36).slice(2,6),doc:d}));toast('Guardadas '+docs.length+' sesiones'+((r&&r.msg)?' · '+r.msg:''));return{ok:true,msg:'Guardadas '+docs.length+' sesiones'}};
 /* ---- Rellenar al editar ---- */
 let logCol=null;
 function aiFill(d){const st=d.step;picked=true;step=st;tmp={};const c=seed(st);const cs=v=>v?String(v).replace('.',','):'';
