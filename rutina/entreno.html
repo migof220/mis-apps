@@ -348,7 +348,7 @@ nav a{min-height:46px;font-size:13px}
 #tm .cfg input{width:5.5em;min-height:44px;border-radius:10px;border:0;text-align:center;font-size:16px;color:#141414;background:#fff}
 </style>
 <div id="tm" role="dialog" aria-modal="true" aria-label="Temporizador de intervalos">
- <div class="top"><div><b id="tmEx"></b><div id="tmTot" class="tot"></div></div><div style="display:flex;gap:8px"><button class="cl" id="tmClose" aria-label="Cerrar temporizador">✕</button></div></div>
+ <div class="top"><div><b id="tmEx"></b><div id="tmMs" class="tot"></div><div id="tmTot" class="tot"></div></div><div style="display:flex;gap:8px"><button class="cl" id="tmClose" aria-label="Cerrar temporizador">✕</button></div></div>
  <div class="mid"><div class="ph" id="tmPh"></div><div class="big2" id="tmT">0:40</div><div class="nx" id="tmNx"></div></div>
  <div id="tmSets"></div>
  <div class="bar"><div id="tmBar" style="width:0"></div></div>
@@ -652,7 +652,7 @@ const capTxt=(n,c)=>c?` · para en ${c}${ALT.has(n)?` (${c/2} por brazo)`:''}`:'
 const bwNow=()=>BW&&BW.w>0?BW.w:90;
 const DLS=['c','est','c','est','c'],DLO=[0,1,2,4,5];const SIX=id=>STEPS.findIndex(x=>x.id===id);const isGs=x=>x==='d1'||x==='d2'||x==='d3';const GAPS={d1:1,est:1,d2:1,c:1};
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
-const msOf=g=>{let p=(Math.max(1,g)-1)%MSTOT,i=0;while(p>=MS[i].len){p-=MS[i].len;i++}return{k:MS[i].k,n:MS[i].n,micro:p+1,len:MS[i].len,dl:MS[i].k!=='T'&&p+1===MS[i].len}};
+const msOf=g=>{let p=(Math.max(1,g)-1)%MSTOT,i=0;while(p>=MS[i].len){p-=MS[i].len;i++}return{k:MS[i].k,n:MS[i].n,ix:i+1,micro:p+1,len:MS[i].len,dl:MS[i].k!=='T'&&p+1===MS[i].len}};
 function rep(upTo,ex){const o={g:0,dS:null,prev:null,pd:null,end:false,a1:null,w:[]};if(!MESO)return o;const L=real().filter(s=>inCyc(s)&&s.id!==ex&&(s.ts||0)>=MESO.ts&&(!upTo||s.date<=upTo)).reverse();
  for(const s of L){const sl=slotOf(s),sd=s.date;
   if(o.dS){if(sd<addD(o.dS,7)&&!isGs(sl)){o.prev=sl;o.pd=sd;continue}o.dS=null;o.end=true}
@@ -760,7 +760,7 @@ function renderForm(){const c=cur();$('allg').hidden=!G[step];setTimeout(()=>{tr
    <span class="xl">kg</span>${J.map(j=>`<input class="in" inputmode="decimal" id="k-${i}-${j}" data-i="${i}" data-j="${j}" data-f="0" value="${esc(v.s[j][0])}" aria-label="${esc(n)} serie ${j+1} kg">`).join('')}
    <span class="xl">reps</span>${J.map(j=>`<input class="in" inputmode="numeric" id="r-${i}-${j}" data-i="${i}" data-j="${j}" data-f="1" value="${esc(v.s[j][1])}" aria-label="${esc(n)} serie ${j+1} reps">`).join('')}</div>
    ${showRp?`<div class="rp"><button class="sl" id="dr-${i}" data-dr="${i}" aria-label="Marcar rest-pause de ${esc(n)} como hecho">RP</button><input class="in" inputmode="decimal" id="rk-${i}" data-i="${i}" data-rp="kg" value="${esc(v.rp.kg)}" aria-label="${esc(n)} rest-pause kg">${v.rp.r.map((x,j)=>`<input class="in" inputmode="numeric" id="rr-${i}-${j}" data-i="${i}" data-rp="${j}" value="${esc(x)}" aria-label="${esc(n)} rest-pause bloque ${j+1} reps">`).join('')}</div>`:''}`};
-  $('form').innerHTML=(()=>{const ms=mesoAt(step);return ms?`<div class="msb${ms.dl?' dl':''}"><b>${esc(ms.n)}${ms.dl?' · Descarga':''}</b><span>Micro ${ms.micro} de ${ms.len}${ms.dl?' · metabólico: 6 series ligeras (~50 %), descansos cortos':''}</span></div>`:''})()+bl.map(b=>{const pair=b.ix.length>1,hasRp=pair?b.ix.some(i=>d.ex[i][1]):(MESO?rxOf(d.ex[b.ix[0]][0]).rp:!!d.ex[b.ix[0]][1]);
+  $('form').innerHTML=(()=>{const ms=mesoAt(step);return ms?`<div class="msb${ms.dl?' dl':''}"><b>${esc(ms.n)}${ms.dl?' · Descarga':''}</b><span>${esc(msTxt(ms,step))}${ms.dl?' · metabólico: 6 series ligeras (~50 %), descansos cortos':''}</span></div>`:''})()+bl.map(b=>{const pair=b.ix.length>1,hasRp=pair?b.ix.some(i=>d.ex[i][1]):(MESO?rxOf(d.ex[b.ix[0]][0]).rp:!!d.ex[b.ix[0]][1]);
    return `<div class="ex${pair?' ss':''}">${pair?'<div class="sst">Superserie</div>':''}${b.ix.map((i,q)=>exB(i,q===0,b,hasRp)).join(pair?'<div class="sep"></div>':'')}</div>`}).join('');
   d.ex.forEach((_,i)=>mark(i));paintDone();return}
  const feel=`<div class="lb">Sensaciones</div><div class="feel">${[1,2,3,4,5].map(x=>`<button data-feel="${x}" aria-pressed="${c.feel===x}">${['Muy mal','Mal','Normal','Bien','Genial'][x-1]}</button>`).join('')}</div>`;
@@ -1051,7 +1051,7 @@ function beep(f,ms,ty){try{if(!ac)return;const o=ac.createOscillator(),g=ac.crea
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 const isOpen=ph=>ph&&ph.d==null;const elapsed=()=>tm.run?(Date.now()-tm.st)/1000:tm.el;const pd2=x=>x.d==null?(x.tg||0):x.d;
 let tmSaved='';function tmSave(){const o=$('tm').classList.contains('on')?{name:tm.name,rp:tm.rp,ix:tm.ix,est:tm.est,runw:tm.runw,step,i:tm.i,end:tm.end,left:tm.left,run:tm.run,started:tm.started,st:tm.st,el:tm.el}:null;const k=JSON.stringify(o&&Object.assign({},o,{left:Math.round(o.left||0)}));if(k!==tmSaved){tmSaved=k;LS.set('ent.tm',o?Object.assign(o,{at:Date.now()}):null)}}
-function tmRestore(){const t=LS.get('ent.tm',null);if(!t||!t.step||Date.now()-(t.at||0)>4*3600e3)return;if(!STEPS.some(x=>x.id===t.step)&&t.step!=='walk')return;picked=true;pick(t.step);Object.assign(tm,{name:t.name,rp:t.rp,ix:t.ix,est:!!t.est,runw:t.runw||0});try{tmSets()}catch(e){}$('tmEx').textContent=t.name||'';tm.ph=phases(tm.rp);tm.i=Math.min(t.i||0,tm.ph.length);tm.end=t.end;tm.left=t.left;tm.st=t.st;tm.el=t.el;tm.started=t.started;tm.run=!!t.run;lastSec=-1;$('tm').classList.add('on');if(tm.run){clearInterval(tick);tick=setInterval(tmStep,200);getWake()}tmPaint()}
+function tmRestore(){const t=LS.get('ent.tm',null);if(!t||!t.step||Date.now()-(t.at||0)>4*3600e3)return;if(!STEPS.some(x=>x.id===t.step)&&t.step!=='walk')return;picked=true;pick(t.step);Object.assign(tm,{name:t.name,rp:t.rp,ix:t.ix,est:!!t.est,runw:t.runw||0});try{tmSets()}catch(e){}setTimeout(tmMsPaint,0);$('tmEx').textContent=t.name||'';tm.ph=phases(tm.rp);tm.i=Math.min(t.i||0,tm.ph.length);tm.end=t.end;tm.left=t.left;tm.st=t.st;tm.el=t.el;tm.started=t.started;tm.run=!!t.run;lastSec=-1;$('tm').classList.add('on');if(tm.run){clearInterval(tick);tick=setInterval(tmStep,200);getWake()}tmPaint()}
 function tmPaint(){setTimeout(tmSave,0);const ph=tm.ph[tm.i],done=tm.i>=tm.ph.length,el=$('tm'),op=isOpen(ph);
  el.className='on '+(done?'d':ph.k);const left=done?0:op?0:tm.run?Math.max(0,(tm.end-Date.now())/1000):tm.left;
  $('tmPh').textContent=done?'¡Hecho!':ph.t;$('tmT').textContent=op?mmss(Math.floor(elapsed())):mmss(Math.ceil(left));
@@ -1070,7 +1070,7 @@ function tmStep(){if(!tm.run)return;if(isOpen(tm.ph[tm.i])){tmPaint();return}con
 async function getWake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
 function relWake(){try{wl&&wl.release()}catch(e){}wl=null}
 function tmReset(){clearInterval(tick);tm.ph=phases(tm.rp);tm.i=0;tm.left=tm.ph[0]?tm.ph[0].d:0;tm.el=0;tm.started=false;tm.run=false;lastSec=-1;relWake();tmPaint()}
-function tmOpen(name,rp,ix,est,runw){tm.name=name;tm.rp=rp;tm.ix=ix;tm.est=!!est;tm.runw=runw||0;tmSets();$('tmEx').textContent=name;renderCfg();tmReset();$('tm').classList.add('on');$('tmGo').focus()}
+function tmOpen(name,rp,ix,est,runw){tm.name=name;tm.rp=rp;tm.ix=ix;tm.est=!!est;tm.runw=runw||0;tmSets();setTimeout(tmMsPaint,0);$('tmEx').textContent=name;renderCfg();tmReset();$('tm').classList.add('on');$('tmGo').focus()}
 function renderCfg(){return;$('tmCfg').innerHTML=Object.keys(TDEF).filter(k=>tm.est?['hold','chg'].includes(k):['hold','chg'].includes(k)?false:tm.ix&&tm.ix.length>1?(isRueda(tm.ix)?['rprep','rw1','sets','ssw','ssr2']:['prep','sets','ssw','ssr']).includes(k):!['ssw','ssr','ssr2','rprep','rw1'].includes(k)&&(tm.rp||!['gap','rpn','rpw','rpr'].includes(k))).map(k=>`<label>${TLAB[k]}<input id="tc-${k}" data-tc="${k}" inputmode="numeric" value="${TC[k]}"></label>`).join('')}
 false&&$('tmCfg').addEventListener('change',e=>{const k=e.target.dataset.tc;if(!k)return;const v=Math.max(0,Math.round(num(e.target.value)));TC[k]=k==='sets'||k==='rpn'?Math.max(1,v):v;LS.set('ent.timer3',TC);tmReset()});
 $('tmGo').addEventListener('click',()=>{if(tm.i===0&&!tm.run)touch();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
@@ -1087,7 +1087,7 @@ $('tmClose').addEventListener('click',()=>{clearInterval(tick);tm.run=false;relW
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm.run){tmStep();getWake()}});
 function tmPreview(args){const [name,rp,ix,est,runw]=args;const sv={rp:tm.rp,ix:tm.ix,est:tm.est,runw:tm.runw};Object.assign(tm,{rp,ix,est:!!est,runw:runw||0});let ph=[];try{ph=phases(rp)}catch(e){}Object.assign(tm,sv);
  const tot=ph.reduce((a,x)=>a+(x.d==null?(x.tg||0):x.d),0);
- $('sd').dataset.sid='';$('sdb').innerHTML=`<div class="exh"><h3 id="sdT">⏱ ${esc(name)}</h3><button class="mb" id="sdX" aria-label="Cerrar">✕</button></div><p class="note" style="margin:2px 0 8px">Total ${runw&&runw!==4?'aprox. ':''}${mmss(tot)}</p><div class="pvt"><ol>${ph.map(x=>`<li class="k${x.k}"><span>${esc(x.t)}</span><b>${x.d==null?(x.tg?'~'+mmss(x.tg):'libre'):mmss(x.d)}</b></li>`).join('')}</ol></div><button class="big tmgo" id="tmStart">Empezar temporizador</button>`;
+ $('sd').dataset.sid='';$('sdb').innerHTML=`<div class="exh"><h3 id="sdT">⏱ ${esc(name)}</h3><button class="mb" id="sdX" aria-label="Cerrar">✕</button></div><p class="note" style="margin:2px 0 8px">${(()=>{let m=null;try{m=mesoAt(step)}catch(e){}return m?esc(`${m.n}${m.dl?' · Descarga':''} · ${msTxt(m,step)}`)+'<br>':''})()}Total ${runw&&runw!==4?'aprox. ':''}${mmss(tot)}</p><div class="pvt"><ol>${ph.map(x=>`<li class="k${x.k}"><span>${esc(x.t)}</span><b>${x.d==null?(x.tg?'~'+mmss(x.tg):'libre'):mmss(x.d)}</b></li>`).join('')}</ol></div><button class="big tmgo" id="tmStart">Empezar temporizador</button>`;
  $('sd').hidden=false;$('tmStart').onclick=()=>{closeSd();tmOpen(...args)};$('tmStart').focus()}
 $('form').addEventListener('click',e=>{const b=e.target.closest('.tmb');if(!b)return;let a;if(b.dataset.run){const c=cur();a=[(W[c.w-1]||W[0]).t,false,null,false,c.w]}else if(b.dataset.est)a=['Estiramientos',false,null,true];else{const d=G[step],ix=b.dataset.tm.split(',').map(Number);a=[ix.map(i=>SH[d.ex[i][0]]||d.ex[i][0]).join(' + '),!!b.dataset.rp,ix]}tmPreview(a)});
 
@@ -1121,6 +1121,8 @@ function openCat(k){const c=CAT[k],L=real().filter(c.f).sort((a,b)=>a.date<b.dat
 $('sumN').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)openCat(b.dataset.cat)});
 $('sd').addEventListener('click',e=>{const b=e.target.closest('[data-lsid]');if(b){e.stopPropagation();openSd(b.dataset.lsid)}},true);
 function isTestNow(){try{const m=mesoAt(step);return !!(m&&m.k==='T')}catch(e){return false}}
+function msTxt(ms,st){return `Meso ${ms.ix} de ${MS.length} · Semana ${ms.micro} de ${ms.len}${CODE[st]?' · '+CODE[st]:''}`}
+function tmMsPaint(){const e=$('tmMs');if(!e)return;let m=null;try{m=mesoAt(step)}catch(x){}e.textContent=m?`${m.n}${m.dl?' · Descarga':''} · ${msTxt(m,step)}`:'';e.hidden=!m}
 function renderAll(){if(!tmRest&&(col||S.length)){tmRest=true;setTimeout(()=>{try{tmRestore()}catch(e){}},50)}tmp={};if(!picked||!step){step=nextStep();PV=null}{const R=real().filter(x=>!(x.extra&&false)),cnt=f=>R.filter(x=>f(stepOf(x))).length;$('sumN').innerHTML=Object.entries(CAT).map(([k,c])=>`<button class="${k}" data-cat="${k}"><b>${R.filter(c.f).length}</b>${c.n}</button>`).join('')}renderTrack();renderWeek();renderForm();renderHist();renderGuia();try{skipPaint()}catch(e){}}
 let dMode='0';function setDate(m){dMode=m;const d=new Date();if(m==='1')d.setDate(d.getDate()-1);if(m!=='x')$('fecha').value=ymd(d);$('fecha').hidden=m!=='x';$('dch').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===m))}
 $('dch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='x'){const d=new Date();d.setDate(d.getDate()-2);$('fecha').value=ymd(d)}setDate(b.dataset.d);if(b.dataset.d==='x')try{$('fecha').showPicker()}catch(err){}});
