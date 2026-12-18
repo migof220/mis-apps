@@ -68,7 +68,7 @@ nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;heig
 #lgn form{max-width:340px;gap:10px;font-size:14px}#lgn h1{font-size:24px}#lgn input,#lgn .go{height:44px}#lgn .sec{height:42px}
 #updB{padding:8px 10px 8px 14px;font-size:14px}#updB button{padding:7px 12px}
 @media(max-width:700px){#app{right:auto;bottom:auto;width:calc(100% / .9);height:calc(var(--vh,100%) / .9);transform:scale(.9);transform-origin:0 0}}
-</style>
+#ansV{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}#ansV .ansb{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px;max-height:75vh;overflow:auto}#ansV button{height:42px;border-radius:12px;border:0;font:inherit;font-weight:600;font-size:14px}#ansV .xq1{background:var(--ink);color:var(--card)}#ansV .xq3{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.ansq{margin:0;color:var(--mut);font-size:14px}.ansa{white-space:pre-wrap;font-size:15px;line-height:1.45;margin:6px 0 8px}</style>
 </head>
 <body>
 <div id="app">
@@ -146,7 +146,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=73;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=74;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
@@ -189,10 +189,11 @@ let rec=null;$('hMic').onclick=()=>{const SR=window.SpeechRecognition||window.we
  if(rec){rec.stop();return}const r=new SR();r.lang='es-ES';r.interimResults=true;r.continuous=true;const base=$('hT').value.trim();
  r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;$('hT').value=(base?base+' ':'')+s.trim()};r.onerror=e=>{say(e.error==='not-allowed'?'Da permiso al micrófono o usa el 🎤 del teclado.':'No te he oído bien; prueba otra vez.',true)};
  r.onend=()=>{rec=null;$('hMic').classList.remove('on')};rec=r;$('hMic').classList.add('on');say('Te escucho… toca el micro otra vez para terminar.');try{r.start()}catch(e){rec=null;$('hMic').classList.remove('on')}};
-const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"tareas"|"nada"}.
+const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"tareas"|"pregunta"|"nada"}.
 "entreno": ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.
 "plato": comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).
 "tareas": algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), o una foto de una lista de cosas por hacer.
+"pregunta": una pregunta o consulta (sobre sus datos, calorías, entreno, tareas o cualquier otra cosa), no algo que apuntar.
 "nada": otra cosa.`;
 /* v62: se compone con calma; al dar al ✓ se vuelve en el acto a la pestaña de origen y la IA trabaja por detrás */
 let BGN=0,pilT;
@@ -200,12 +201,19 @@ function pil(t,o){o=o||{};let d=$('bgP');if(!d){d=document.createElement('div');
  if(o.b){const b=d.querySelector('.b1');b.textContent=o.b;b.onclick=()=>{pilOff();o.f()}}const x=d.querySelector('.bx');if(x)x.onclick=pilOff;if(o.ms)pilT=setTimeout(pilOff,o.ms)}
 function pilOff(){clearTimeout(pilT);const d=$('bgP');if(d)d.remove()}
 function rehacer(j){tab('hablar');const t=$('hT').value.trim();$('hT').value=j.text+(t&&t!==j.text?'\n'+t:'');PICS=j.pics.concat(PICS).slice(0,4);HF=j.from;LS.set('rut.hf',HF);renderHab(HF);thumbs();estrella(j.pri)}
+const PREG=/\?\s*$|^\s*¿|^\s*(qu[eé]|cu[aá]nt[oa]s?|cómo|por\s?qu[eé]|cu[aá]l(es)?|d[oó]nde|cu[aá]ndo|deber[ií]a|puedo|me (recomiendas|aconsejas)|expl[ií]ca(me)?|dime)(?=[\s,.:;!?]|$)/i,PREG2=/\?\s*$|^\s*¿/;
+/* v74: si es una pregunta, la IA contesta con los datos de la pestaña de origen */
+async function responder(j){let ctx='';try{const w=await Promise.race([waitApp(j.from),new Promise(r=>setTimeout(()=>r(null),3000))]);if(w&&w.ctxQ)ctx=w.ctxQ()||''}catch(e){}
+ const r=await IA(`Eres el asistente de «Mi rutina», la app personal de entreno, comidas y tareas de quien te escribe. Contesta en español, claro y breve (como mucho unas 120 palabras, sin títulos), usando sus datos si hacen falta y sin inventar ninguno. Si un dato no está, dilo. En temas de salud, da consejo general y prudente.\n\nDatos de la pestaña «${NAME[j.from]||j.from}» (JSON):\n${ctx.slice(0,12000)}\n\nPregunta: «${j.text}»`,{images:j.pics});
+ const t=(r&&r.text||'').trim();if(!t)throw{msg:'No he sabido contestar. Prueba a preguntarlo de otra forma.'};pilOff();ansShow(j,t)}
+function ansShow(j,t){let d=$('ansV');if(d)d.remove();d=document.createElement('div');d.id='ansV';d.className='xq';d.innerHTML='<div class="xqb ansb" role="dialog" aria-modal="true" aria-label="Respuesta"><p class="ansq"></p><div class="ansa"></div><button class="xq1" data-a="otra">Preguntar otra cosa</button><button class="xq3" data-a="">Cerrar</button></div>';
+ d.querySelector('.ansq').textContent=j.text;d.querySelector('.ansa').textContent=t;d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.a==='otra'){HF=j.from;tab('hablar');renderHab(j.from);setTimeout(()=>$('hT').focus(),50)}});$('app').appendChild(d)}
 async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
- try{const text=j.text,otra=/\b(he (comido|cenado|desayunado|merendado|bebido|tomado|corrido|entrenado|hecho \d|caminado)|me he pesado|(hoy )?peso \d|calor[ií]as|kcal|strava)\b/i;app='plato';
+ try{const text=j.text;if(!j.pics.length&&(PREG2.test(text)||PREG.test(text)&&!/\b(he (comido|cenado|desayunado|bebido|tomado|corrido|entrenado|hecho)|me he pesado)\b/i.test(text))){await responder(j);return}const otra=/\b(he (comido|cenado|desayunado|merendado|bebido|tomado|corrido|entrenado|hecho \d|caminado)|me he pesado|(hoy )?peso \d|calor[ií]as|kcal|strava)\b/i;app='plato';
   if(j.from==='tareas'&&!otra.test(text))app='tareas';
   else if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|camin|strava|repes|reps)\b/i;
    if(!j.pics.length&&kw.test(text))app='entreno';else{const r=await IA(CLS+`\n\nLa persona está en la pestaña «${NAME[j.from]||'Plato'}»; tenlo en cuenta si hay duda.`+(text?`\n\nTexto: «${text}»`:''),{images:j.pics,json:true,tier:'lite'});app=r&&r.app||'nada'}}
-  if(app==='tareas'&&!TABS.includes('tareas')||!['entreno','plato','tareas'].includes(app))throw{msg:'No sé dónde apuntarlo. Dilo de otra forma.'};
+  if(app==='pregunta'){await responder(j);return}if(app==='tareas'&&!TABS.includes('tareas')||!['entreno','plato','tareas'].includes(app))throw{msg:'No sé dónde apuntarlo. Dilo de otra forma.'};
   const w=await waitApp(app),r=await w.hablar(text,j.pics,{pri:j.pri})||{};
   if(r.ok===false)throw{msg:r.msg};
   if(r.ver){if(cur===app)pilOff();else if(cur===j.from){pilOff();tab(app)}else pil(r.msg||'Falta que lo revises',{b:'Ver',f:()=>tab(app)})}
