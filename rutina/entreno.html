@@ -131,7 +131,7 @@ button.sl2.hecho::after,button.sl.hecho::after{content:' ✓';color:#f5b800;font
 </style>
 <div class="wrap">
 <section class="view" id="v-entrenar">
-  <button class="wks" id="week" aria-label="Esta semana"></button>
+  <button class="wks mini" id="week" aria-label="Esta semana · toca el fondo para abrir el calendario"></button>
   <div class="today"><h2 id="stTitle"></h2><span style="display:flex;gap:4px"><button class="extra" id="skip" hidden>Saltar</button><button class="walkb" id="walkB">+ Caminar</button></span></div>
   <p class="pvn" id="pvN" hidden></p>
   <div class="drow"><div class="dch" id="dch"><button data-d="0" aria-pressed="true">Hoy</button><button data-d="x" aria-pressed="false">Otro día</button></div><input type="date" id="fecha" aria-label="Fecha del entreno" hidden><button class="ghost" id="allg">Marcar todo</button><button class="ghost" id="reset">Poner a cero</button><button class="ghost" id="skipT" hidden>Hoy no entreno</button></div>
@@ -569,7 +569,7 @@ table.rec td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align
 /* Respuesta al tocar */
 button,a,[role=button],summary,label[for],.lr,.nv,.hbi{-webkit-tap-highlight-color:transparent;transition:scale .09s ease,filter .09s ease,opacity .09s ease}
 button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[for]:active,.lr:active,.nv:active,.hbi:active{scale:.95;filter:brightness(.88)}
-</style>
+#calI{display:none!important}.mini.pr{transform:scale(.97);filter:brightness(.93)}.mini{transition:transform .12s,filter .12s}</style>
 
 <script>
 {
@@ -940,6 +940,7 @@ function renderWeek(){const t=new Date();t.setHours(0,0,0,0);const off=(t.getDay
 $('week').addEventListener('click',e=>{if(e.target.closest('[data-wk0]')){WKOFF=0;renderWeek();return}{const wd=e.target.closest('.wd');if(wd&&e.target.closest('[data-wsid],[data-ws]')){window.__SELD=wd.dataset.d;document.querySelectorAll('#week .wd.sel').forEach(x=>x.classList.remove('sel'));wd.classList.add('sel')}}const a=e.target.closest('[data-wsid]');if(a){openSd(a.dataset.wsid);return}const b=e.target.closest('[data-ws]');if(b){picked=true;pick(b.dataset.ws);$('main').scrollTop=0;return}});
 
 $('calI').onclick=()=>{location.hash=location.hash==='#historial'?'#entrenar':'#historial'};
+/* v78: tocar el fondo de la semana abre el calendario */(()=>{const el=$('week');if(!el)return;const isBg=t=>!t.closest('[data-wsid],[data-ws],[data-wk0]');el.addEventListener('pointerdown',e=>{if(isBg(e.target))el.classList.add('pr')});['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>el.classList.remove('pr')));el.addEventListener('click',e=>{if(isBg(e.target)){e.stopPropagation();location.hash='#historial'}},true)})();
 
 function mesoOnDate(ds,plan){if(!MESO||ds<MESO.start)return null;const pm=plan&&plan._m;{const w=rep().w.find(x=>ds>=x[0]&&ds<x[1]);if(w)return msOf(w[2])}if(pm){if(pm[ds])return msOf(pm[ds]);const ks=Object.keys(pm).filter(k=>k<=ds).sort();if(ks.length)return msOf(pm[ks[ks.length-1]])}const r=rep(ds);return msOf(Math.max(1,r.g))}
 function planForm(ds,st,ms,w){const sv=[step,PV,tmp];let html='',ex=null;try{step=st;PV={ds,st,ms};tmp={};const c=cur();if(w)c.w=w;renderForm();html=$('form').innerHTML;if(st==='cmax')ex=[(W[c.w-1]||W[0]).t,false,null,false,c.w];if(st==='est')ex=['Estiramientos',false,null,true]}catch(e){}finally{step=sv[0];PV=sv[1];tmp=sv[2];try{renderTrack();renderForm()}catch(e){}}
