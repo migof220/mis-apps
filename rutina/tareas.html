@@ -212,7 +212,7 @@ async function pull(){if(PL||navigator.onLine===false)return;PL=true;
   if(ch){keep();LS.set('tar.last',last);let h=0;for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del){docs[k]=Object.assign({},docs[k],{del:1});dirty[k]=Date.now()+'.'+(++n);h=1}if(h){keep();flush()}render()}}catch(e){}finally{PL=false}}
 
 /* ---- calendario ---- */
-const range=()=>{if(mes)return[plus(ymd(mes),-7),plus(ymd(mes),40)];const a=[plus(today(),-7),plus(day,-7)].sort()[0],b=[plus(today(),45),plus(day,14)].sort()[1];
+const range=()=>{if(mes)return[plus(ymd(mes),-7),plus(ymd(mes),40)];const a=[plus(today(),-31),plus(day,-7)].sort()[0],b=[plus(today(),45),plus(day,14)].sort()[1];
  return dt(b)-dt(a)>115*864e5?[plus(day,-30),plus(day,45)]:[a,b]};
 let CB=null,EX=null,mes=null;
 const cov=(E,d)=>E&&E.from<=d&&d<E.to;
@@ -227,8 +227,18 @@ function got(j,a,b){if(j&&j.events){const E={from:a,to:b,at:Date.now(),ev:j.even
 function evs(d){const r=evG(d),md=d.slice(5),y=+d.slice(0,4),feb=md==='02-28'&&!(y%4===0&&(y%100||y%400===0));
  for(const k in docs)if(k.startsWith('cum/')){const c=docs[k];if((c.md===md||feb&&c.md==='02-29')&&!r.some(e=>e.allDay&&e.title===c.n))r.push({id:'cum-'+k.slice(4),title:c.n,loc:'',allDay:true,bd:1,start:d,end:plus(d,1)})}return r}
 function evG(d){const E=cov(EV,d)?EV:cov(EX,d)?EX:EV;if(!E)return[];return E.ev.filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
-function items(d){const T=today(),r=[];
- evs(d).forEach(e=>{const k='ev/'+e.id+'@'+d,m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:m.pri!==0,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d?0:s.getHours()*60+s.getMinutes()+1)})});
+/* v88: citas de un solo día: se pueden mover de día (ev.mv, solo en la app) y las de día entero sin hacer pasan a hoy, como las tareas */
+const ONE=e=>!e.bd&&(e.allDay?plus(e.start,1)>=e.end:ymd(new Date(e.start))===ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1))));
+const odOf=e=>e.allDay?e.start:ymd(new Date(e.start));
+let SM=null,SMk='';
+function sueltas(){const key=(EV&&EV.at)+'|'+(EX&&EX.at);if(SM&&SMk===key)return SM;const m=new Map();[EV,EX].forEach(E=>E&&E.ev.forEach(e=>{if(ONE(e)){const k='ev/'+e.id+'@'+odOf(e);if(!m.has(k))m.set(k,e)}}));SM=m;SMk=key;return m}
+const efe=(k,m)=>m.mv||k.slice(k.lastIndexOf('@')+1);
+function items(d){const T=today(),r=[],S=sueltas();
+ const pe=(k,e,d0,cv)=>{const m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:m.pri!==0,cv,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d0?0:s.getHours()*60+s.getMinutes()+1)})};
+ evs(d).forEach(e=>{if(!ONE(e))pe('ev/'+e.id+'@'+d,e,d,0)});
+ const C=new Map();
+ for(const[k,e]of S){const m=docs[k]||{},f=efe(k,m);if(f===d)pe(k,e,d,0);else if(d===T&&f<T&&!m.done&&e.allDay&&k.slice(k.lastIndexOf('@')+1)>=plus(T,-31)){const c=C.get(e.id);if(!c||c.f<f)C.set(e.id,{k,e,f})}}
+ C.forEach(c=>{for(const[k2,e2]of S)if(e2.id===c.e.id&&efe(k2,docs[k2]||{})>=T)return;pe(c.k,c.e,d,1)});
  for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note||t.arch)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
  return r.sort((a,b)=>b.pri-a.pri||a.pos-b.pos||(a.k<b.k?-1:1))}
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -299,7 +309,7 @@ function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!
  put(k,Object.assign({},o,{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',()=>put(k,o||{}))}
 /* tarea hecha = a la papelera (data.done + data.del); las citas hechas se quedan en su día */
 function tick(k){const i=(docs[k]&&docs[k].arch?archT():items(day)).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k];put(k,Object.assign({},o,{done:today(),del:1}));render();toast('Hecha, en la papelera',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
- if(i.done){delete v.done;if(i.t&&day!==today())v.date=day}else v.done=i.t?today():1;
+ if(i.done){delete v.done;if(i.t&&day!==today())v.date=day}else{v.done=i.t?today():1;if(i.cv)v.mv=today()}
  put(k,v);render();if(!i.done)toast('Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;put(k,o)})}
 document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(BU,(_,a,b)=>(a==='✓'?'• ':'✓ ')+(b||''))).join('\n')}));render()}else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx,[data-exp]')){const k=l.dataset.k;docs[k]&&(docs[k].exp||docs[k].note)?ver(k):edit(k)}};
 $('arT').onclick=()=>{arcV=true;document.querySelector('main').scrollTop=0;render()};
@@ -435,15 +445,30 @@ window.ctxQ=()=>{const T=today(),dias=[];for(let i=0;i<15;i++){const d=plus(T,i)
  const nts=Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&!docs[k].arch).map(k=>String(docs[k].tit||docs[k].txt||'').split('\n')[0].slice(0,80)).slice(0,40);
  return JSON.stringify({app:'Tareas',hoy:T,proximos_dias:dias,notas:nts})};
 window.enNotas=()=>view==='n';
-/* v59: Hablar también apunta tareas: la IA las separa y pone el día; se añaden al final de ese día */
+/* v59: Hablar también apunta tareas: la IA las separa y pone el día; se añaden al final de ese día.
+   v88: y hace cosas con lo que ya hay (cambiar de día, hecha, borrar, estrella), en tareas y citas */
+function lista(){const T=today(),R=[],vis=new Set();for(let i=0;i<=45;i++){const d=plus(T,i);items(d).forEach(x=>{if(x.done||vis.has(x.k)||x.ev&&!ONE(x.ev)||R.length>=300)return;vis.add(x.k);const o={n:R.length+1,dia:d,tipo:x.ev?'cita':'tarea',txt:String(x.txt||'').split('\n')[0].slice(0,100)};const og=x.ev?efe(x.k,docs[x.k]||{}):x.t.date;if(og&&og<d)o.era_del=og;if(x.pri)o.estrella=1;R.push(Object.assign(o,{_k:x.k,_x:x}))})}return R}
 window.hablar=async(text,pics,opt)=>{const IA=P&&P.IA,no=m=>({ok:false,msg:m}),PRI=opt&&opt.pri?1:0;if(!IA)return no('La IA no está disponible');
- const T=today(),dn=dt(T).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- let r;try{r=await IA(`Hoy es ${dn} (${T}). La persona quiere apuntar tareas o recordatorios en su lista. Sepáralos (uno por cosa que hacer) y responde SOLO JSON {"tareas":[{"txt":"texto corto en español, con la hora si la dice","date":"AAAA-MM-DD","nota":0|1,"tit":"título, solo si es nota"}],"msg":"frase corta opcional"}. "date": el día que dice («mañana», «el lunes», «el 3»), y si no dice día, hoy. Un día de la semana sin más es el próximo (si es hoy, hoy). "nota":1 si pide guardar una nota o es información para conservar y consultar, no algo que hacer; en una nota, "txt" lleva todo el contenido sin resumir, con sus saltos de línea (los puntos de una lista, con «• »), y "tit" un título de pocas palabras.${view==='n'?' Ahora está en su apartado de Notas: guárdalo como UNA nota salvo que diga claramente que es una tarea o un recordatorio.':''} Si en la foto hay una lista, una tarea por línea. Si no hay nada que apuntar: {"tareas":[],"msg":"…"}.`+(text?`\n\nTexto: «${text}»`:''),{images:pics||[],json:true})}catch(e){return no(e&&e.code==='no_key'?'La IA aún no está configurada':e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA':'No he podido leerlo')}
+ const T=today(),dn=dt(T).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),LI=lista();
+ let r;try{r=await IA(`Hoy es ${dn} (${T}). La persona te habla desde su lista de tareas. Puede pedir apuntar cosas nuevas o hacer algo con lo que ya tiene en la lista: cambiarlo de día («pásalo a mañana», «muévelo al lunes», «aplaza…»), marcarlo como hecho, borrarlo, o ponerle o quitarle la estrella de prioritaria. Responde SOLO JSON {"tareas":[{"txt":"texto corto en español, con la hora si la dice","date":"AAAA-MM-DD","nota":0|1,"tit":"título, solo si es nota"}],"acciones":[{"n":número de la lista,"hacer":"mover"|"hecha"|"borrar"|"estrella"|"sin_estrella","date":"AAAA-MM-DD, solo para mover"}],"msg":"frase corta en español que diga lo que has hecho"}.
+"tareas" es solo para cosas NUEVAS. "acciones" solo para elementos de la lista de abajo, por su número "n": nunca inventes uno ni apuntes como nuevo algo que pide cambiar. Si no está claro a cuál se refiere o no está en la lista, no hagas esa acción y dilo en "msg". «Las del jueves», «las de ayer» o «lo de hoy» son los elementos con ese "dia" o con ese "era_del" (lo que no se hizo pasa a hoy y conserva en "era_del" su día original). «Todo lo pendiente», «todo lo de hoy» = todos los de ese día.
+Fechas: «mañana», «el lunes», «el 3». Un día de la semana sin más es el próximo (si es hoy, hoy). Una tarea nueva sin día va a hoy. "nota":1 si pide guardar una nota o es información para conservar y consultar, no algo que hacer; en una nota, "txt" lleva todo el contenido sin resumir, con sus saltos de línea (los puntos de una lista, con «• »), y "tit" un título de pocas palabras.${view==='n'?' Ahora está en su apartado de Notas: si es algo nuevo, guárdalo como UNA nota salvo que diga claramente que es una tarea o un recordatorio.':''} Si en la foto hay una lista, una tarea por línea. Si no hay nada que hacer: {"tareas":[],"acciones":[],"msg":"…"}.
+
+Lista actual (JSON):
+${JSON.stringify(LI.map(x=>{const o=Object.assign({},x);delete o._k;delete o._x;return o})).slice(0,24000)}`+(text?`\n\nLo que dice: «${text}»`:''),{images:pics||[],json:true})}catch(e){return no(e&&e.code==='no_key'?'La IA aún no está configurada':e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA':'No he podido leerlo')}
  const L=(r&&Array.isArray(r.tareas)?r.tareas:[]).map(x=>({nota:!!(x&&x.nota),tit:String(x&&x.tit||'').trim().slice(0,200),txt:String(x&&x.txt||'').trim().slice(0,x&&x.nota?20000:500),date:/^\d{4}-\d\d-\d\d$/.test(x&&x.date)?x.date:T,pri:PRI})).filter(x=>x.txt).slice(0,20);
- if(!L.length)return no((r&&r.msg)||'No he entendido qué apuntar.');
+ const A=(r&&Array.isArray(r.acciones)?r.acciones:[]).filter(a=>a&&LI[(+a.n)-1]&&['mover','hecha','borrar','estrella','sin_estrella'].includes(a.hacer)&&(a.hacer!=='mover'||/^\d{4}-\d\d-\d\d$/.test(a.date))).slice(0,60);
+ if(!L.length&&!A.length)return no((r&&r.msg)||'No he entendido qué hacer.');
+ const OLD=new Map(),sv=k=>{if(!OLD.has(k))OLD.set(k,docs[k]?Object.assign({},docs[k]):null)};let dest=null;
+ A.forEach(a=>{const it=LI[a.n-1],k=it._k,x=it._x;sv(k);const o=Object.assign({},docs[k]||{});
+  if(a.hacer==='mover'){const d=a.date<T?T:a.date;dest=dest===null?d:dest===d?d:'';const ps=items(d).filter(y=>y.k!==k).map(y=>y.pos+1000);
+   if(x.ev){const od=k.slice(k.lastIndexOf('@')+1);if(d===od)delete o.mv;else o.mv=d;delete o.done}else o.date=d;o.pos=Math.max(Date.now(),...ps);put(k,o)}
+  else if(a.hacer==='hecha'||a.hacer==='borrar'){if(x.ev){o.done=1;if(x.cv)o.mv=T}else if(a.hacer==='hecha'){o.done=T;o.del=1}else o.del=1;put(k,o)}
+  else{o.pri=a.hacer==='estrella'?1:0;put(k,o)}});
  L.forEach((x,i)=>{if(x.nota){const v={txt:x.txt,note:1,pos:top0()};if(x.tit&&x.tit!==x.txt)v.tit=x.tit;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v);return}const ps=items(x.date).map(it=>it.pos+1000);const v={txt:x.txt,date:x.date<T?T:x.date,pos:Math.max(Date.now()+i,...ps)};if(x.pri)v.pri=1;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v)});
- const tr=L.filter(x=>!x.nota),nn=L.length-tr.length;view=tr.length?'t':'n';arcV=false;LS.set('tar.view',view);if(tr.length)day=tr[0].date<T?T:tr[0].date;render();try{loadCal()}catch(e){}
- const m=!tr.length?(nn===1?'Nota guardada':'Notas guardadas'):tr.length===1&&!nn?'Apuntada: '+name(day).toLowerCase():nn?'Tareas y notas guardadas':'Tareas apuntadas';toast(m);return{ok:true,msg:m}};
+ const tr=L.filter(x=>!x.nota),nn=L.length-tr.length;view=tr.length||A.length?'t':'n';arcV=false;LS.set('tar.view',view);if(tr.length)day=tr[0].date<T?T:tr[0].date;else if(A.length)day=dest||T;render();try{loadCal()}catch(e){}
+ let m=String(r&&r.msg||'').trim().slice(0,160);if(!m)m=A.length?'Hecho':!tr.length?(nn===1?'Nota guardada':'Notas guardadas'):tr.length===1&&!nn?'Apuntada: '+name(day).toLowerCase():nn?'Tareas y notas guardadas':'Tareas apuntadas';
+ toast(m,A.length?()=>OLD.forEach((o,k)=>put(k,o||{})):null);return{ok:true,msg:m}};
 render();sync();
 window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},60000);
 }
