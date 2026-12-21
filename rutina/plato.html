@@ -1027,7 +1027,7 @@ async function boot(){if(BOOTED||BOOTING)return;if(navigator.onLine===false){sta
   BOOTED=true;flushDirty();saveLocal();
   diag('boot',{ua:navigator.userAgent.slice(0,160),favs:state.favs.length,ai:!!ai,today});renderTrkEd();status('Sincronizado ✓');fetchWeek();render()}
   catch(e){db=null;status(OFFMSG,true)}finally{BOOTING=false}}
-boot();window.addEventListener('online',()=>{boot();flushDirty()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){boot();flushDirty()}});setInterval(()=>{boot();flushDirty()},30000);
+boot();window.addEventListener('online',()=>{boot();flushDirty()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){boot();flushDirty()}});window.pullNow=()=>{try{boot()}catch(e){}};setInterval(()=>{boot();flushDirty()},30000);
 }
 </script>
 <script>document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],summary,label[for],.lr,.nv,.hbi,[data-hi]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}},{passive:true,capture:true});</script></body>

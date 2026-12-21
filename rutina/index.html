@@ -146,7 +146,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=81;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=82;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
@@ -175,7 +175,20 @@ async function renderHab(from,n){const el=$('habL');if(!el)return;if(from==='hab
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hi]');if(!b)return;const w=await waitApp('plato');tab('plato');w.habPick(+b.dataset.hi)});
 
 async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
-function start(){const u=sbUser();if(!u){showLogin();return}TABS=(u.id===OWNER?['entreno']:[]).concat(['plato'],u.id===OWNER?['tareas']:[],['hablar']);
+
+/* ---- Tiempo real: avisa a cada pestaña cuando cambian sus datos en otro dispositivo ---- */
+(()=>{let ws=null,hb=null,ref=1,retry=1000,timers={},alive=false;
+ const ping=(app,d)=>{clearTimeout(timers[app]);timers[app]=setTimeout(()=>{try{const f=frames[app];const w=f&&f.contentWindow;if(!w||!w.pullNow)return;const a=w.document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ping(app,3000);return}w.pullNow()}catch(e){}},d||600)};
+ const send=o=>{try{ws&&ws.readyState===1&&ws.send(JSON.stringify(o))}catch(e){}};
+ async function open(){const u=sbUser();if(!u||navigator.onLine===false)return;if(ws&&ws.readyState<2)return;let t;try{t=await sbTok()}catch(e){}if(!t)return;
+  ws=new WebSocket(SB.replace('https','wss')+'/realtime/v1/websocket?apikey='+SBK+'&vsn=1.0.0');
+  ws.onopen=()=>{retry=1000;send({topic:'realtime:docs',event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+u.id}]},access_token:t},ref:String(ref++),join_ref:'1'});clearInterval(hb);hb=setInterval(async()=>{send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(ref++)});try{const t2=await sbTok();if(t2&&t2!==t){t=t2;send({topic:'realtime:docs',event:'access_token',payload:{access_token:t2},ref:String(ref++)})}}catch(e){}},25000)};
+  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data||{};const r=d.record||d.old_record||{};if(r.app)ping(r.app)}else if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok')alive=true}catch(e){}};
+  ws.onclose=()=>{clearInterval(hb);alive=false;ws=null;if(!sbUser())return;setTimeout(open,retry);retry=Math.min(retry*2,60000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+ window.rtOpen=open;window.rtAlive=()=>alive;
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)open()});addEventListener('online',open);
+})();
+function start(){const u=sbUser();if(!u){showLogin();return}setTimeout(()=>window.rtOpen&&window.rtOpen(),1500);TABS=(u.id===OWNER?['entreno']:[]).concat(['plato'],u.id===OWNER?['tareas']:[],['hablar']);
  $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('')+`<button data-t="perfil" aria-label="Mi perfil"><i class="av">${esc(((u.email||'?')[0]||'?').toUpperCase())}</i><span>v${APPV}</span></button>`;$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='perfil'){perfil();return}if(b.dataset.t==='hablar'){const from=cur;tab('hablar');renderHab(from);return}if(b.dataset.t===cur)homeOf(cur);tab(b.dataset.t)};
  tab(LS.get('rut.tab',TABS[0]));if(cur==='hablar')renderHab(HF);if(u.id===OWNER)setTimeout(()=>{showBal().then(()=>{const b=$('bal');if(b)b.hidden=true})},2500);TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
 /* ---- Hablar ---- */
