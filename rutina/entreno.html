@@ -928,6 +928,7 @@ function planUntil(endYmd){const out={},PM={};Object.defineProperty(out,'_m',{va
   pend.filter(isGs).forEach(k=>free(k,mx(addD(A,off[k]),S)));
   const ng=pend.filter(k=>!isGs(k));ng.forEach(k=>{const q=addD(A,off[k]);if(q>=S&&!used.has(q)){used.add(q);res[k]=q;put(q,k,g)}});
   ng.filter(k=>!res[k]).forEach(k=>free(k,mx(addD(A,off[k]),S)));
+  if(!('_drop' in out))Object.defineProperty(out,'_drop',{value:{g,k:pend.filter(k=>!res[k])},enumerable:false});
   return addD(A,len)};
  let g=rep().g,A;const st0=rep();
  if(st0.dS){dlw(st0.dS,g);A=mx(addD(st0.dS,7),S)}
@@ -1176,7 +1177,7 @@ function openCat(k){const c=CAT[k],L=real().filter(c.f).sort((a,b)=>a.date<b.dat
 $('sumN').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)openCat(b.dataset.cat)});
 $('sd').addEventListener('click',e=>{const b=e.target.closest('[data-lsid]');if(b){e.stopPropagation();openSd(b.dataset.lsid)}},true);
 function isTestNow(){try{const m=mesoAt(step);return !!(m&&m.k==='T')}catch(e){return false}}
-function msTxt(ms,st){let f='';try{if(!ms.dl){const r=rep();const n=mesoFails(r.done,r.g,r.g-1);f=` · Fallos ${n} de ${FMAX}${n>FMAX?' (sin descarga)':''}`}}catch(e){}return `Meso ${ms.ix} de ${MS.length} · Semana ${ms.micro} de ${ms.len}${CODE[st]?' · '+CODE[st]:''}${f}`}
+function msTxt(ms,st){let f='';try{if(!ms.dl){const r=rep();let n=mesoFails(r.done,r.g,r.g-1);/* v128: cuenta también lo de la semana en curso que ya no cabe en el plan (se pasó su plazo) */try{const dp=planUntil(ymd(new Date()))._drop;if(dp&&dp.g===r.g&&r.g>0&&!msOf(r.g).dl)n+=dp.k.filter(k=>FREQ.includes(k)).length}catch(e){}f=` · Fallos ${n} de ${FMAX}${n>FMAX?' (sin descarga)':''}`}}catch(e){}return `Meso ${ms.ix} de ${MS.length} · Semana ${ms.micro} de ${ms.len}${CODE[st]?' · '+CODE[st]:''}${f}`}
 function tmMsPaint(){const e=$('tmMs');if(!e)return;let m=null;try{m=mesoAt(step)}catch(x){}e.textContent=m?`${m.n}${m.dl?' · Descarga':''} · ${msTxt(m,step)}`:'';e.hidden=!m}
 function recPaint(){const f=$('form');if(!f||EDID||(PV&&PV.st===step))return;const b=BAK[step];if(!b||Date.now()-b.t>36*3600e3)return;if(anyVal(draft[step]||tmp[step]))return;if(f.querySelector('.recb'))return;const d=new Date(b.t),x=document.createElement('button');x.className='recb';x.textContent=`Recuperar lo apuntado (${pad(d.getHours())}:${pad(d.getMinutes())})`;x.onclick=()=>{draft[step]=JSON.parse(JSON.stringify(b.c));saveDraft();tmp={};renderForm();toast('Recuperado')};f.prepend(x)}
 let HX='';
