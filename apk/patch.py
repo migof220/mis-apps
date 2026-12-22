@@ -1,0 +1,57 @@
+"""Ajusta el proyecto Android que genera «npx cap add android»: código nativo, permisos, icono, pantalla de inicio y versión.
+Uso: python3 patch.py <versionCode> <versionName>"""
+import glob, os, re, shutil, sys
+
+code, name = sys.argv[1], sys.argv[2]
+A = 'android/app'
+MAIN = f'{A}/src/main'
+PKG = f'{MAIN}/java/ch/migof/rutina'
+
+# 1) código nativo
+os.makedirs(PKG, exist_ok=True)
+for f in glob.glob('native/*.java'):
+    shutil.copy(f, PKG)
+
+# 2) permisos y servicio en el manifiesto
+mf = f'{MAIN}/AndroidManifest.xml'
+s = open(mf, encoding='utf-8').read()
+perms = ['POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'WAKE_LOCK', 'VIBRATE',
+         'CAMERA', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'USE_BIOMETRIC']
+add = ''.join(f'    <uses-permission android:name="android.permission.{p}" />\n' for p in perms if f'permission.{p}"' not in s)
+s = s.replace('</manifest>', add + '</manifest>')
+svc = ('        <service android:name=".TimerService" android:exported="false" android:foregroundServiceType="specialUse">\n'
+       '            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Temporizador de descansos del entrenamiento" />\n'
+       '        </service>\n')
+s = s.replace('</application>', svc + '    </application>')
+open(mf, 'w', encoding='utf-8').write(s)
+
+# 3) dependencias y versión
+bg = f'{A}/build.gradle'
+s = open(bg, encoding='utf-8').read()
+s = re.sub(r'versionCode \d+', f'versionCode {code}', s)
+s = re.sub(r'versionName "[^"]*"', f'versionName "{name}"', s)
+s = re.sub(r'dependencies \{', 'dependencies {\n    implementation "androidx.biometric:biometric:1.1.0"', s, count=1)
+open(bg, 'w', encoding='utf-8').write(s)
+
+# 4) icono (sin icono adaptativo, para que use el de la web)
+shutil.rmtree(f'{MAIN}/res/mipmap-anydpi-v26', ignore_errors=True)
+for d in glob.glob('res/mipmap-*'):
+    dst = f'{MAIN}/res/{os.path.basename(d)}'
+    os.makedirs(dst, exist_ok=True)
+    for f in glob.glob(f'{d}/*.png'):
+        shutil.copy(f, dst)
+
+# 5) pantalla de inicio: fondo oscuro con el icono en el centro
+for f in glob.glob(f'{MAIN}/res/drawable*/splash.png'):
+    os.remove(f)
+os.makedirs(f'{MAIN}/res/drawable-nodpi', exist_ok=True)
+shutil.copy('res/drawable-nodpi/splash_icon.png', f'{MAIN}/res/drawable-nodpi/splash_icon.png')
+os.makedirs(f'{MAIN}/res/drawable', exist_ok=True)
+open(f'{MAIN}/res/drawable/splash.xml', 'w').write(
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+    '    <item><color android:color="#111827" /></item>\n'
+    '    <item android:gravity="center" android:width="144dp" android:height="144dp" android:drawable="@drawable/splash_icon" />\n'
+    '</layer-list>\n')
+
+print('ok', code, name)

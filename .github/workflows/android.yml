@@ -1,0 +1,73 @@
+name: App de Android
+
+# Fabrica la APK de Mi rutina cuando cambia la carpeta apk/ y la publica en
+# https://github.com/migof220/mis-apps/releases/latest/download/MiRutina.apk
+on:
+  push:
+    branches: [main]
+    paths: ['apk/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apk
+    env:
+      VCODE: ${{ github.run_number }}
+      VNAME: 1.${{ github.run_number }}
+      KS_PASS: ${{ secrets.ANDROID_KS_PASS }}
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Capacitor
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          python3 patch.py "$VCODE" "$VNAME"
+          npx cap sync android
+
+      - name: Compilar
+        working-directory: apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Firmar
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then echo "::error::Faltan los secretos ANDROID_KEYSTORE y ANDROID_KS_PASS"; exit 1; fi
+          echo "$KS_B64" | base64 -d > rutina.keystore
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          "$BT/zipalign" -f -p 4 "$IN" aligned.apk
+          "$BT/apksigner" sign --ks rutina.keystore --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias rutina --out MiRutina.apk aligned.apk
+          "$BT/apksigner" verify MiRutina.apk
+          rm -f rutina.keystore
+          ls -la MiRutina.apk
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-$VCODE" MiRutina.apk \
+            --title "Mi rutina para Android $VNAME" \
+            --notes "Descarga MiRutina.apk en el móvil y ábrela para instalar o actualizar." \
+            --latest

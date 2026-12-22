@@ -1,0 +1,14 @@
+{
+  "appId": "ch.migof.rutina",
+  "appName": "Mi rutina",
+  "webDir": "www",
+  "server": {
+    "url": "https://migof220.github.io/mis-apps/rutina/",
+    "androidScheme": "https",
+    "errorPath": "index.html"
+  },
+  "android": {
+    "appendUserAgent": "MiRutinaApp",
+    "backgroundColor": "#111827"
+  }
+}

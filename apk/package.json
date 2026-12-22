@@ -1,0 +1,11 @@
+{
+  "name": "mi-rutina-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "App de Android de Mi rutina: abre la web de GitHub Pages y añade el temporizador nativo y la huella",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}

@@ -1078,10 +1078,25 @@ function tmSets(){if(tm.runw){runSets();return}const d=G[step];if(!d||!tm.ix||tm
 $('tmSets').addEventListener('input',e=>{const t=e.target;if(!t.dataset.i)return;const c=cur(),i=+t.dataset.i,v=c[G[step].ex[i][0]];
  if(t.dataset.rp!==undefined){if(t.dataset.rp==='kg')v.rp.kg=t.value;else v.rp.r[+t.dataset.rp]=t.value}else{const j=+t.dataset.j,f=+t.dataset.f;v.s[j][f]=t.value;if(f===1){v.ru=v.ru||[];v.ru[j]=1}else{v.ku=v.ku||[];v.ku[j]=1;try{repredict(i,j,v)}catch(e){}}}
  touch();const fid=t.dataset.rp!==undefined?(t.dataset.rp==='kg'?'rk-'+i:'rr-'+i+'-'+t.dataset.rp):(t.dataset.f==='0'?'k-':'r-')+i+'-'+t.dataset.j,f=$(fid);if(f){f.value=t.value;mark(i)}});
-function beep(f,ms,ty){try{if(!ac||(document.hidden&&BG.length))return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.7,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+ms/1000);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+/* v113: app de Android (Capacitor). Si existe, el temporizador manda su plan al móvil: notificación fija con cuenta atrás y pitidos con la pantalla apagada */
+function CAPX(){try{const c=window.Capacitor||(window.parent!==window&&window.parent.Capacitor);return c&&c.isNativePlatform&&c.isNativePlatform()?c:null}catch(e){return null}}
+let natBad=false;function NATR(){return !natBad&&!!CAPX()}
+function natCall(m,o){const c=CAPX();if(!c)return Promise.reject('web');const P=c.Plugins&&c.Plugins.Rutina;return (P&&P[m])?P[m](o||{}):c.nativePromise('Rutina',m,o||{})}
+function natPlan(){const ph=tm.ph;let i=tm.i;const now=Date.now(),beeps=[],phs=[];if(!tm.run||!ph[i])return null;
+ if(isOpen(ph[i])){phs.push({t:ph[i].t||'',st:tm.st,end:0});return {beeps,phs,title:tm.name||'Entreno'}}
+ let end=tm.end;phs.push({t:ph[i].t||'',end});
+ while(i<ph.length&&beeps.length<400){for(const k of [3,2,1]){const t=end-k*1000;if(t>now+50)beeps.push({t,f:880,ms:220,sq:1})}const nx=ph[i+1];
+  if(!nx){if(end>now)beeps.push({t:end,f:660,ms:700});phs.push({t:'Fin',end:0,fin:true});break}
+  if(end>now)beeps.push({t:end,f:nx.k==='r'?520:1040,ms:450});
+  if(isOpen(nx)){phs.push({t:nx.t||'',st:end,end:0});break}
+  end+=nx.d*1000;phs.push({t:nx.t||'',end});i++}
+ return {beeps,phs,title:tm.name||'Entreno'}}
+let natSig='off';function natSync(){if(!NATR())return;const sig=tm.run&&tm.ph[tm.i]?[tm.i,tm.end,tm.st,tm.ph.length,tm.name].join('|'):'off';if(sig===natSig)return;natSig=sig;
+ if(sig==='off'){natCall('timerStop').catch(()=>{});return}const p=natPlan();if(p)natCall('timer',p).catch(()=>{natBad=true;natSig='off'})}
+function beep(f,ms,ty){try{if(!ac||(document.hidden&&(BG.length||NATR())))return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.7,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+ms/1000);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
 let BG=[];function bgCancel(){BG.forEach(o=>{try{o.onended=null;o.stop()}catch(e){}});BG=[]}
 function tone(f,ms,ty,at){const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.setValueAtTime(.7,at);g.gain.exponentialRampToValueAtTime(.001,at+ms/1000);o.start(at);o.stop(at+ms/1000+.02);BG.push(o)}
-function bgSchedule(){bgCancel();try{if(!ac||!tm.run)return;if(ac.state!=='running')ac.resume();const ph=tm.ph;let i=tm.i;if(!ph[i]||isOpen(ph[i]))return;let end=tm.end;const now=Date.now(),t0=ac.currentTime,at=ms=>t0+(ms-now)/1000;let n=0;
+function bgSchedule(){bgCancel();try{if(NATR()||!ac||!tm.run)return;if(ac.state!=='running')ac.resume();const ph=tm.ph;let i=tm.i;if(!ph[i]||isOpen(ph[i]))return;let end=tm.end;const now=Date.now(),t0=ac.currentTime,at=ms=>t0+(ms-now)/1000;let n=0;
  {const ka=ac.createOscillator(),kg=ac.createGain();ka.frequency.value=40;kg.gain.value=.003;ka.connect(kg);kg.connect(ac.destination);ka.start();BG.push(ka);var KA=ka}
  while(i<ph.length&&n<400){for(const k of [3,2,1]){const t=end-k*1000;if(t>now+50){tone(880,220,'square',at(t));n++}}const nx=ph[i+1];if(!nx){if(end>now)tone(660,700,'sine',at(end));try{KA.stop(at(end)+1)}catch(e){}break}if(end>now){tone(nx.k==='r'?520:1040,450,'sine',at(end));n++}if(isOpen(nx)){try{KA.stop(at(end)+1)}catch(e){}break}end+=nx.d*1000;i++}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(tm&&tm.run)bgSchedule()}else bgCancel()});
@@ -1089,7 +1104,7 @@ function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 const isOpen=ph=>ph&&ph.d==null;const elapsed=()=>tm.run?(Date.now()-tm.st)/1000:tm.el;const pd2=x=>x.d==null?(x.tg||0):x.d;
 let tmSaved='';function tmSave(){const o=($('tm').classList.contains('on')||TMMIN)?{name:tm.name,rp:tm.rp,ix:tm.ix,est:tm.est,runw:tm.runw,step:tm.st0||step,i:tm.i,end:tm.end,left:tm.left,run:tm.run,started:tm.started,st:tm.st,el:tm.el}:null;const k=JSON.stringify(o&&Object.assign({},o,{left:Math.round(o.left||0)}));if(k!==tmSaved){tmSaved=k;LS.set('ent.tm',o?Object.assign(o,{at:Date.now()}):null)}}
 function tmRestore(){const t=LS.get('ent.tm',null);if(!t||!t.step||Date.now()-(t.at||0)>4*3600e3)return;if(!STEPS.some(x=>x.id===t.step)&&t.step!=='walk')return;picked=true;pick(t.step);tm.st0=t.step;tm.ed0=null;Object.assign(tm,{name:t.name,rp:t.rp,ix:t.ix,est:!!t.est,runw:t.runw||0});try{tmSets()}catch(e){}setTimeout(tmMsPaint,0);$('tmEx').textContent=t.name||'';tm.ph=phases(tm.rp);tm.i=Math.min(t.i||0,tm.ph.length);tm.end=t.end;tm.left=t.left;tm.st=t.st;tm.el=t.el;tm.started=t.started;tm.run=!!t.run;lastSec=-1;TMMIN=false;$('tm').classList.add('on');if(tm.run){clearInterval(tick);tick=setInterval(tmStep,200);getWake()}tmPaint()}
-function tmPaint(){setTimeout(tmSave,0);const ph=tm.ph[tm.i],done=tm.i>=tm.ph.length,el=$('tm'),op=isOpen(ph);
+function tmPaint(){setTimeout(tmSave,0);try{natSync()}catch(e){}const ph=tm.ph[tm.i],done=tm.i>=tm.ph.length,el=$('tm'),op=isOpen(ph);
  el.className=(TMMIN?'':'on ')+(done?'d':ph.k);{const mi=$('tmMini');mi.hidden=!TMMIN;mi.className=done?'d':ph.k;}const left=done?0:op?0:tm.run?Math.max(0,(tm.end-Date.now())/1000):tm.left;
  $('tmPh').textContent=done?'¡Hecho!':ph.t;$('tmT').textContent=op?mmss(Math.floor(elapsed())):mmss(Math.ceil(left));if(TMMIN){$('tmMiP').textContent=(done?'¡Hecho!':ph.t);$('tmMiT').textContent=$('tmT').textContent}
  const nx=tm.ph[tm.i+1];$('tmNx').textContent=done?'Buen trabajo':op?`Objetivo ${mmss(ph.tg)} · toca «Hecho» al llegar`:nx?'Luego: '+nx.t+(nx.d!=null?' · '+mmss(nx.d):''):'Último intervalo';
