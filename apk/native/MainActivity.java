@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
             c.setAppearanceLightStatusBars(false);
             c.setAppearanceLightNavigationBars(false);
             ViewCompat.requestApplyInsets(box);
+            box.post(() -> ViewCompat.requestApplyInsets(box));
         } catch (Exception e) { /* sin ajuste */ }
     }
 

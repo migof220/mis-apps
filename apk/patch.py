@@ -46,6 +46,18 @@ for f in glob.glob('res/layout/*.xml'):
     os.makedirs(f'{MAIN}/res/layout', exist_ok=True)
     shutil.copy(f, f'{MAIN}/res/layout/')
 
+# 4c) sin «edge-to-edge»: la barra de estado y la de navegación tienen su franja propia (oscura)
+for st in glob.glob(f'{MAIN}/res/values/styles.xml'):
+    x = open(st, encoding='utf-8').read()
+    items = ('        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>\n'
+             '        <item name="android:statusBarColor">#111827</item>\n'
+             '        <item name="android:navigationBarColor">#111827</item>\n'
+             '        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>\n')
+    x = re.sub(r'(<style name="AppTheme[^"]*"[^>]*>\n)', lambda m: m.group(1) + items, x)
+    if 'xmlns:tools' not in x:
+        x = x.replace('<resources>', '<resources xmlns:tools="http://schemas.android.com/tools">', 1)
+    open(st, 'w', encoding='utf-8').write(x)
+
 # 5) pantalla de inicio: fondo oscuro con el icono en el centro
 for f in glob.glob(f'{MAIN}/res/drawable*/splash.png'):
     os.remove(f)
