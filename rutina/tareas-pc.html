@@ -70,7 +70,7 @@ li.h{display:flex;align-items:center;font-weight:800;padding:9px 0 1px 4px;borde
 li.hint,.no{color:var(--soft);padding:6px 4px;font-size:13.5px}
 .evl{padding:0}.evl .ev{grid-template-columns:78px minmax(0,1fr);margin:3px 0;padding:3px 8px;border-radius:6px;background:var(--evb);color:var(--evi);font-weight:600;font-size:14px}.evl .ev>span:first-child,.evl small{color:inherit;font-weight:500}.evl .cu2{background:var(--cub);color:var(--cui)}.evl .pas{opacity:.55}
 #hoyE:not(:empty){margin-bottom:4px}
-.evl{display:flex;align-items:center;gap:2px}.evl .ev{flex:1}.evl .ck{height:28px;width:30px}.evl .ck i{width:16px;height:16px;border-color:var(--evi)}.evl.hc .ev{text-decoration:line-through;opacity:.5}.evl.hc .ck i{background:var(--evi);border-color:var(--evi)}.evl .era{font-weight:500;font-size:12.5px;opacity:.8;margin-left:6px}
+.evl{display:flex;align-items:center;gap:2px}.evl .ev{flex:1}.evl .ck{height:28px;width:30px}.evl .ck i{width:16px;height:16px;border-color:var(--evi)}.evl.hc .ev{text-decoration:line-through;opacity:.5}.evl.hc .ck i{background:var(--evi);border-color:var(--evi)}.evl .vd{display:block;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:2px;color:inherit;padding:1px 0;text-align:left}.evl .era{font-weight:500;font-size:12.5px;opacity:.8;margin-left:6px}
 #hab{width:min(620px,calc(100vw - 24px));padding:0;display:flex;flex-direction:column;max-height:min(720px,calc(100vh - 40px))}#hab:not([open]){display:none}
 #hab .hd{padding:12px 14px 0 18px;margin:0}#hlog{flex:1;overflow-y:auto;padding:6px 18px 10px;display:flex;flex-direction:column;gap:8px;min-height:140px}
 #hlog .yo{align-self:flex-end;background:var(--sel);padding:6px 11px;border-radius:12px 12px 3px 12px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -140,6 +140,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <dialog id="hd" aria-labelledby="hh"><div class="hd"><h2 id="hh">Atajos de teclado</h2><button class="btn alt" id="hc">Cerrar</button></div>
 <dl><dt><kbd>T</kbd></dt><dd>Nueva tarea</dd><dt><kbd>N</kbd></dt><dd>Nueva nota</dd><dt><kbd>B</kbd> o <kbd>/</kbd></dt><dd>Buscar</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Tareas, Notas, Calendario, Papelera</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Moverse por la lista</dd><dt><kbd>Intro</kbd></dt><dd>Abrir la tarea o la nota</dd><dt><kbd>E</kbd></dt><dd>Editar lo que está abierto</dd><dt><kbd>H</kbd></dt><dd>Marcar la tarea como hecha</dd><dt><kbd>P</kbd></dt><dd>Poner o quitar prioritaria</dd><dt><kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Cambiar el orden</dd><dt><kbd>Supr</kbd></dt><dd>Mandar a la papelera</dd><dt><kbd>Ctrl</kbd> + <kbd>Intro</kbd></dt><dd>Guardar</dd><dt><kbd>C</kbd></dt><dd>Hablar</dd><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Deshacer lo último</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar</dd></dl>
 <p class="no">Con el ratón: arrastra una tarea para ordenarla, o suéltala en un día del calendario para cambiarla de día.</p></dialog>
+<dialog id="evd" aria-labelledby="evdh"><div class="hd"><h2 id="evdh"></h2><button class="btn alt" id="evdc">Cerrar</button></div><div id="evdb" class="bd" style="padding:4px 4px 8px"></div></dialog>
 <dialog id="hab" aria-labelledby="habh"><div class="hd"><h2 id="habh">Hablar</h2><button class="btn alt" id="habc">Cerrar</button></div>
 <div id="hlog" aria-live="polite"><p class="hint">Pregúntale lo que quieras sobre tus tareas o dale órdenes: «pasa lo del jueves a mañana», «marca hecha la de los papeles», «apunta llamar al banco el lunes», «ponle estrella a Pilas», «¿qué tengo esta semana?».</p></div>
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe o dicta…" aria-label="Mensaje para Claude"></textarea><button type="button" id="hmic" aria-pressed="false" title="Dictar" aria-label="Dictar" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="hgo">Enviar</button></form></dialog>
@@ -265,7 +266,10 @@ const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d),vivas=()=>items.filter(x=>!x.d.note&&!x
 const kd=x=>okD(x.d.date)?x.d.date<today()?today():x.d.date:'9999';
 const lab=(c,x,k,pr)=>{const h=el('li',c);h.append(el('span','',x));h.dataset.d=k;if(pr!=null)h.dataset.p=pr;return h};
 const uld=L=>{const u=el('ul','dl');u.append(...L);return u};
-function evs(d){return evOn(d).map(e=>{const l=el('li','evl');if(ONE(e)){const k=ekey(e),dn=!!(EVD[k]||{}).done;if(dn)l.classList.add('hc');const c=bt('ck',null,()=>evHecha(e),dn?'Desmarcar la cita':'Marcar la cita como hecha');c.setAttribute('aria-pressed',dn);c.append(el('i'));l.append(c)}const v=evDiv(hh(e),e);if(CV.has(ekey(e))||efe(e)!==odOf(e)&&ONE(e)){v.classList.remove('pas');const s=v.lastChild;s.append(el('span','era','del '+new Date(odOf(e)+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})))}l.append(v);return l})}
+/* v95: la descripción de una cita de Google se abre aquí */
+const dtxt=s=>{s=String(s||'');if(/<[a-z][\s\S]*>/i.test(s)){const d=new DOMParser().parseFromString(s.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'),'text/html');s=d.body.textContent||''}return s.replace(/\n{3,}/g,'\n\n').trim()};
+function evVer(e){$('evdh').textContent=e.summary||'Cita';$('evdb').replaceChildren(...expl(dtxt(e.description)));$('evd').showModal()}
+function evs(d){return evOn(d).map(e=>{const l=el('li','evl');if(ONE(e)){const k=ekey(e),dn=!!(EVD[k]||{}).done;if(dn)l.classList.add('hc');const c=bt('ck',null,()=>evHecha(e),dn?'Desmarcar la cita':'Marcar la cita como hecha');c.setAttribute('aria-pressed',dn);c.append(el('i'));l.append(c)}const v=evDiv(hh(e),e);if(e.description&&dtxt(e.description)){const b=bt('vd','Ver descripción',ev=>{ev.stopPropagation();evVer(e)});v.lastChild.append(b)}if(CV.has(ekey(e))||efe(e)!==odOf(e)&&ONE(e)){v.classList.remove('pas');const s=v.lastChild;s.append(el('span','era','del '+new Date(odOf(e)+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})))}l.append(v);return l})}
 /* guarda campos de una cita: s = poner, r = quitar */
 async function evSet(k,s,r){const was=EVD[k];const d=Object.assign({},was||{});for(const x of r||[])delete d[x];EVD[k]=Object.assign(d,s);draw();
   const ok=await write(Object.assign({accion:'evset'},{id:k,s:s||{},r:r||[]}),()=>{if(was)EVD[k]=was;else delete EVD[k];draw()});return ok}
@@ -468,7 +472,7 @@ let CUM=[];
 const list=async(a,b,t)=>{const T=t||TY,out=[];
   if(T.some(x=>x!=='BIRTHDAY')){const j=await req('/functions/v1/calendario',{from:new Date(a+'T00:00').toISOString(),to:new Date(b+'T00:00').toISOString()});
     if(!j||!Array.isArray(j.events)){const e=new Error('calendario');e.code=j&&j.code||'vacio';throw e}
-    for(const e of j.events)out.push({id:e.id,iCalUID:e.id,summary:e.title,location:e.loc||'',eventType:'DEFAULT',start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}})}
+    for(const e of j.events)out.push({id:e.id,iCalUID:e.id,summary:e.title,location:e.loc||'',description:e.desc||'',eventType:'DEFAULT',start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}})}
   if(T.includes('BIRTHDAY'))for(let d=a;d<b;d=add(d,1)){const md=d.slice(5);for(const c of CUM)if(c.d.md===md&&c.d.n)out.push({id:'cum-'+c.id+'-'+d,summary:c.d.n,eventType:'BIRTHDAY',start:{date:d},end:{date:add(d,1)}})}
   return out.sort((x,y)=>String(x.start.date||x.start.dateTime).localeCompare(String(y.start.date||y.start.dateTime)))};
 const on=(e,d)=>{const s=e.start||{},z=e.end||{};if(s.date)return s.date<=d&&(d<(z.date||'')||s.date===d);const a=new Date(s.dateTime),b=new Date(Math.max(+a,new Date(z.dateTime||s.dateTime)-1));return iso(a)<=d&&d<=iso(b)};
@@ -528,7 +532,7 @@ $('nn').onclick=()=>abrir(null);$('q').oninput=draw;$('qx').onclick=()=>{$('q').
 $('q').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('q').value='';$('q').blur();draw()}else if(e.key==='ArrowDown'||e.key==='Enter'){const g=document.querySelector('#lq .go');if(g&&Q()){e.preventDefault();e.stopPropagation();g.focus();if(e.key==='Enter')abrir(g.closest('li').dataset.id)}}};
 $('hp').onclick=()=>$('hd').showModal();$('hc').onclick=()=>$('hd').close();$('hd').onclick=e=>{if(e.target===$('hd'))$('hd').close()};
 document.addEventListener('keydown',e=>{
-  if($('hd').open||$('hab').open||drag||e.isComposing)return;const esc=e.target.closest('input,textarea'),k=e.key.length===1?e.key.toLowerCase():e.key,cm=e.ctrlKey||e.metaKey;
+  if($('hd').open||$('hab').open||$('evd').open||drag||e.isComposing)return;const esc=e.target.closest('input,textarea'),k=e.key.length===1?e.key.toLowerCase():e.key,cm=e.ctrlKey||e.metaKey;
   if(k==='Enter'&&cm&&open&&open.ed){e.preventDefault();guardar();return}
   if(k==='Enter'&&esc&&esc.tagName==='INPUT'&&open&&open.ed&&esc.closest('.bd')){e.preventDefault();$('edv').focus();return}
   if(k==='Escape'&&open){e.preventDefault();if(open.sig){open.sig=null;$('pn').children[3].dataset.m='';pie();$('edv').focus()}else if(open.ed&&!sucio())cancelar();else cerrar();return}
@@ -546,7 +550,7 @@ setInterval(()=>{if(!document.hidden)load()},15000);setInterval(()=>{if(!documen
 /* ---- Hablar: contesta preguntas y hace cosas con tus tareas y citas. Usa la IA de Mi rutina ---- */
 let SMP=null,DIC=null,HL=[],hBusy=false;
 const habOpen=()=>{if(!$('hab').open)$('hab').showModal();$('hti').focus()};
-$('hbtn').onclick=habOpen;$('habc').onclick=()=>$('hab').close();
+$('hbtn').onclick=habOpen;$('evdc').onclick=()=>$('evd').close();$('habc').onclick=()=>$('hab').close();
 const hmsg=(c,t)=>{const p=el('div',c,t);$('hlog').append(p);p.scrollIntoView({block:'nearest'});return p};
 const l1=s=>String(s||'').split('\n')[0].slice(0,100);
 function hlista(){const t=today(),R=[],vis=new Set();

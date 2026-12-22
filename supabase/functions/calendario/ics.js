@@ -23,7 +23,7 @@ export function expand(ICAL, text, from, to) {
     if (String(ev.component.getFirstPropertyValue("status") || "").toUpperCase() === "CANCELLED") return;
     const a = s.toJSDate(), b = e.toJSDate();
     if (!(a < to && (b > from || (+a === +b && a >= from)))) return;
-    out.push({ id: ev.uid + (rid ? "|" + rid : ""), title: ev.summary || "(Sin título)", loc: ev.location || "", allDay: s.isDate, start: iso(s), end: iso(e) });
+    out.push({ id: ev.uid + (rid ? "|" + rid : ""), title: ev.summary || "(Sin título)", loc: ev.location || "", desc: String(ev.description || "").replace(/\r/g, "").trim().slice(0, 3000), allDay: s.isDate, start: iso(s), end: iso(e) });
   };
   for (const comps of by.values()) {
     const master = comps.find((c) => !c.hasProperty("recurrence-id"));
