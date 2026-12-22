@@ -908,6 +908,22 @@ function openCode(code){const p=(state.codes||{})[code];if(p){go('detail',{x:{n:
   bcPending=code;$('dTitle').textContent='Producto nuevo';$('back').hidden=false;view='bcnew';
   body.innerHTML=`<div class="busy"><p>Código <b>${esc(code)}</b></p><p class="note">Aún no lo tienes guardado. Haz una foto de la <b>tabla nutricional</b> del envase y lo guardo con este código; la próxima vez bastará con escanearlo.</p><div class="add"><button class="btn red" id="bcCam">Foto de la etiqueta</button><button class="btn ghost" id="bcGal">Galería</button></div></div>`;
   $('bcCam').onclick=()=>$('galIn').click();$('bcGal').onclick=()=>$('picIn').click()}
+/* v114: cámara propia en Android: foto al pulsar el disparador, sin la pantalla de «aceptar» de la cámara del sistema.
+   inCam() → File (foto), undefined (cerrada sin foto) o null (no se puede: usar la cámara del sistema) */
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+function inCam(){return new Promise(async res=>{if(!IS_ANDROID||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){res(null);return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false})}catch(e){res(null);return}
+ const d=document.createElement('div');d.id='inCam';d.innerHTML='<video playsinline autoplay muted></video><button class="icX" aria-label="Cerrar la cámara">✕</button><button class="icS" aria-label="Hacer la foto"></button>';
+ if(!document.getElementById('inCamCss')){const s=document.createElement('style');s.id='inCamCss';s.textContent='#inCam{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center}#inCam video{width:100%;height:100%;object-fit:contain}#inCam .icX{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px}#inCam .icS{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.35)}#inCam .icS:active{background:#fff;transform:translateX(-50%) scale(.92)}';document.head.appendChild(s)}
+ document.body.appendChild(d);const v=d.querySelector('video');v.srcObject=st;
+ const end=f=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}d.remove();window.removeEventListener('popstate',back);res(f)};
+ const back=()=>end(undefined);history.pushState({inCam:1},'');window.addEventListener('popstate',back);
+ d.querySelector('.icX').onclick=()=>{history.back()};
+ d.querySelector('.icS').onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  window.removeEventListener('popstate',back);history.back();try{st.getTracks().forEach(t=>t.stop())}catch(e){}d.remove();
+  c.toBlob(b=>{res(b?new File([b],'foto-'+Date.now()+'.jpg',{type:'image/jpeg'}):null)},'image/jpeg',.9)}})}
+function inCamFeed(inp,f){try{const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){inp.click()}}
+document.addEventListener('click',async e=>{const l=e.target.closest&&e.target.closest('label[for="galIn"],label[for="bcIn"]');if(!l||!IS_ANDROID)return;e.preventDefault();const inp=$(l.getAttribute('for'));const f=await inCam();if(f===undefined)return;if(!f){inp.click();return}inCamFeed(inp,f)},true);
 $('bcIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!dlg.open){closeCmd();openDlg(1)}bcPending=null;busy('Leyendo el código…',f);const c=await readCode(f);if(view!=='busy')return;
   if(!c){fail('No he podido leer el código. Prueba más cerca, recto y con buena luz, o haz directamente una foto de la etiqueta.',[['Otra vez',()=>$('bcIn').click()],['Volver',()=>go('home')]]);return}openCode(c)};
 async function shrink(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}

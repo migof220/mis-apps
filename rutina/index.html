@@ -149,7 +149,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=113;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=114;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -230,7 +230,22 @@ let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=er
 let PH='';function ph(t){if(t!=null)PH=t;$('hT').placeholder=PICS.length?'Añade algo si quieres: gramos, qué es, una nota…':PH}
 function thumbs(){ph();$('hTh').innerHTML='';PICS.forEach((f,i)=>{const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Foto '+(i+1);im.onclick=()=>{PICS.splice(i,1);thumbs()};$('hTh').appendChild(im)})}
 async function shrink(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
-$('hCam').onclick=()=>$('hCamIn').click();$('hGal').onclick=()=>$('hGalIn').click();
+/* v114: cámara propia en Android: foto al pulsar el disparador, sin la pantalla de «aceptar» de la cámara del sistema.
+   inCam() → File (foto), undefined (cerrada sin foto) o null (no se puede: usar la cámara del sistema) */
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+function inCam(){return new Promise(async res=>{if(!IS_ANDROID||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){res(null);return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false})}catch(e){res(null);return}
+ const d=document.createElement('div');d.id='inCam';d.innerHTML='<video playsinline autoplay muted></video><button class="icX" aria-label="Cerrar la cámara">✕</button><button class="icS" aria-label="Hacer la foto"></button>';
+ if(!document.getElementById('inCamCss')){const s=document.createElement('style');s.id='inCamCss';s.textContent='#inCam{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center}#inCam video{width:100%;height:100%;object-fit:contain}#inCam .icX{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px}#inCam .icS{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.35)}#inCam .icS:active{background:#fff;transform:translateX(-50%) scale(.92)}';document.head.appendChild(s)}
+ document.body.appendChild(d);const v=d.querySelector('video');v.srcObject=st;
+ const end=f=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}d.remove();window.removeEventListener('popstate',back);res(f)};
+ const back=()=>end(undefined);history.pushState({inCam:1},'');window.addEventListener('popstate',back);
+ d.querySelector('.icX').onclick=()=>{history.back()};
+ d.querySelector('.icS').onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  window.removeEventListener('popstate',back);history.back();try{st.getTracks().forEach(t=>t.stop())}catch(e){}d.remove();
+  c.toBlob(b=>{res(b?new File([b],'foto-'+Date.now()+'.jpg',{type:'image/jpeg'}):null)},'image/jpeg',.9)}})}
+function inCamFeed(inp,f){try{const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){inp.click()}}
+$('hCam').onclick=async()=>{const f=await inCam();if(f===undefined)return;if(!f){$('hCamIn').click();return}inCamFeed($('hCamIn'),f)};$('hGal').onclick=()=>$('hGalIn').click();
 $('hCamIn').onchange=$('hGalIn').onchange=async e=>{const fs=[...e.target.files].slice(0,4-PICS.length);e.target.value='';if(!fs.length)return;$('hGo').disabled=true;say('Preparando la foto…');try{for(const f of fs)PICS.push(await shrink(f))}finally{$('hGo').disabled=false;say('');thumbs()}};
 let rec=null;$('hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say('Tu navegador no permite dictar aquí: usa el 🎤 de tu teclado.',true);$('hT').focus();return}
  if(rec){rec.stop();return}const r=new SR();r.lang='es-ES';r.interimResults=true;r.continuous=true;const base=$('hT').value.trim();
