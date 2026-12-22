@@ -1,5 +1,5 @@
 """Ajusta el proyecto Android que genera «npx cap add android»: código nativo, permisos, icono, pantalla de inicio y versión.
-Uso: python3 patch.py <versionCode> <versionName>"""
+Uso: python3 patch.py <versionCode> <versionName>  (primera APK firmada: 22/12/2026)"""
 import glob, os, re, shutil, sys
 
 code, name = sys.argv[1], sys.argv[2]
