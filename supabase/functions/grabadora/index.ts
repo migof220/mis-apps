@@ -1,20 +1,27 @@
-// Grabadora de reuniones. Autenticación propia: la tablet usa una llave (x-grab-token) y el transcriptor un pase temporal (x-grab-ticket).
+// Grabadora de reuniones. Autenticación propia: la tablet y la web usan una llave (x-grab-token) y el transcriptor un pase temporal (x-grab-ticket).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const B = 'grabaciones';
+const OWNER = '3854aeb9-0e9d-4ede-9c70-0d11a65ff967';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
+const CORS = { 'Access-Control-Allow-Origin': 'https://migof220.github.io', 'Access-Control-Allow-Headers': 'content-type,authorization,x-grab-token', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+const J = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...CORS } });
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const ok = <T>(r: { data: T; error: { message: string } | null }): T => { if (r.error) throw new Error(r.error.message); return r.data; };
 const iso = (ms: unknown) => { const n = Number(ms); if (!Number.isFinite(n) || n < 1.6e12 || n > 4e12) throw new Error('fecha'); return new Date(n).toISOString(); };
 
+async function newKey(user_id: string, name: string) {
+  const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  ok(await db.from('grab_devices').insert({ user_id, token_hash: await sha('dev:' + token), name }));
+  return token;
+}
 async function meeting(id: string, dev: { id: string; user_id: string }, start: unknown) {
   if (!UUID.test(id)) throw new Error('id');
   ok(await db.from('grab_meetings').upsert({ id, user_id: dev.user_id, device_id: dev.id, started_at: iso(start) }, { onConflict: 'id', ignoreDuplicates: true }));
   const m = ok(await db.from('grab_meetings').select('user_id').eq('id', id).single()) as { user_id: string };
   if (m.user_id !== dev.user_id) throw new Error('id');
 }
-// lista = la tablet la cerró y han llegado todos los trozos
+// lista = se cerró y han llegado todos los trozos
 async function ready(id: string) {
   const m = ok(await db.from('grab_meetings').select('chunks,ended_at,status').eq('id', id).single()) as { chunks: number | null; ended_at: string | null; status: string };
   if (!m.ended_at || m.status !== 'subiendo') return;
@@ -24,6 +31,7 @@ async function ready(id: string) {
 }
 
 Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return J({ error: 'metodo' }, 405);
   const a = new URL(req.url).searchParams.get('a') ?? '';
   try {
@@ -32,9 +40,15 @@ Deno.serve(async (req: Request) => {
       const h = await sha('pair:' + String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
       const t = ok(await db.from('grab_tickets').update({ used_at: new Date().toISOString() }).eq('hash', h).eq('kind', 'pair').is('used_at', null).gt('expires_at', new Date().toISOString()).select('user_id').maybeSingle()) as { user_id: string } | null;
       if (!t) return J({ error: 'codigo' }, 403);
-      const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
-      ok(await db.from('grab_devices').insert({ user_id: t.user_id, token_hash: await sha('dev:' + token), name: 'tablet' }));
-      return J({ token });
+      return J({ token: await newKey(t.user_id, 'tablet') });
+    }
+    if (a === 'pairuser') {
+      // web: con la sesión de Mi app; solo la cuenta del dueño
+      const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
+      const { data, error } = await db.auth.getUser(jwt);
+      if (error || !data.user) return J({ error: 'sesion' }, 401);
+      if (data.user.id !== OWNER) return J({ error: 'cuenta' }, 403);
+      return J({ token: await newKey(data.user.id, 'web') });
     }
 
     const tok = req.headers.get('x-grab-token');
@@ -42,7 +56,7 @@ Deno.serve(async (req: Request) => {
       const dev = ok(await db.from('grab_devices').update({ last_seen: new Date().toISOString() }).eq('token_hash', await sha('dev:' + tok)).eq('revoked', false).select('id,user_id').maybeSingle()) as { id: string; user_id: string } | null;
       if (!dev) return J({ error: 'llave' }, 401);
       if (a === 'chunk') {
-        // cuerpo: 4 bytes (longitud) + json {id,start,seq,idx} + audio AAC
+        // cuerpo: 4 bytes (longitud) + json {id,start,seq,idx} + audio (AAC de la tablet; webm o mp4 de la web)
         const buf = new Uint8Array(await req.arrayBuffer());
         const n = new DataView(buf.buffer).getUint32(0);
         if (n > 200000 || buf.length < n + 5 || buf.length > 20e6) return J({ error: 'cuerpo' }, 400);

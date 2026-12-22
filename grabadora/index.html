@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grabadora</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#e8e8e8;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#app{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;padding:20px}
+#clk{font-size:min(30vw,42vh);font-weight:200;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#st{min-height:30px;margin-top:14px;font-size:clamp(17px,2.4vw,22px);font-weight:300;letter-spacing:.1em;color:#9a9a9a}
+#inf{margin-top:18px;font-size:14px;line-height:1.7;color:#8a8a8a}
+form{width:min(320px,86vw);display:grid;gap:10px;margin-top:24px}
+input,form button{height:50px;border-radius:12px;border:1px solid #333;background:#111;color:#e8e8e8;padding:0 14px;font:inherit;font-size:16px}
+form button{background:#e8e8e8;color:#111;font-weight:600;border:0;transition:transform .08s}form button:active{transform:scale(.96)}
+input:focus-visible,form button:focus-visible{outline:2px solid #9a9a9a;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app">
+<div id="clk" role="timer"></div>
+<div id="st" role="status" aria-live="polite"></div>
+<div id="inf" hidden></div>
+<form id="lg" hidden><input id="em" type="email" name="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required><button>Entrar</button></form>
+</main>
+<script>
+// Grabadora web. Misma idea que la app de la tablet: un reloj y, siempre que el micrófono está abierto, «Transcribing».
+const V=1,TXT='Transcribing · 正在录音转写',SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',FN=SB+'/functions/v1/grabadora?a=';
+const PART=window.GRAB_PART||6e5,SPLIT=12*36e5,$=i=>document.getElementById(i);
+// ---- disco (IndexedDB): lo grabado se guarda cada 5 s y solo se borra cuando el servidor lo confirma ----
+const DB=new Promise((s,n)=>{const r=indexedDB.open('grabadora',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('meet',{keyPath:'id'});d.createObjectStore('chunk',{keyPath:['m','seq']});d.createObjectStore('part',{keyPath:['m','seq','k']})};r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)});
+const tx=async(st,mode,f)=>{const d=await DB;return new Promise((s,n)=>{const t=d.transaction(st,mode),q=f(...[].concat(st).map(x=>t.objectStore(x)));t.oncomplete=()=>s(q&&q.result);t.onerror=t.onabort=()=>n(t.error)})};
+const all=s=>tx(s,'readonly',o=>o.getAll()),put=(s,v,k)=>tx(s,'readwrite',o=>k===undefined?o.put(v):o.put(v,k)),get=(s,k)=>tx(s,'readonly',o=>o.get(k));
+const rng=(m,q)=>IDBKeyRange.bound([m,q,0],[m,q,Infinity]);
+let KEY=null,rec=null,busy=false,last='',msg='',wl=null,free=null;
+
+// ---- entrar: con la sesión de Mi app si la hay; si no, correo y contraseña. Se cambia por una llave que solo sirve para subir ----
+async function pairWith(jwt){const r=await fetch(FN+'pairuser',{method:'POST',headers:{Authorization:'Bearer '+jwt}});if(!r.ok)throw r.status;KEY=(await r.json()).token;await put('kv',KEY,'key')}
+async function login(){KEY=await get('kv','key');if(KEY)return;
+ try{const a=JSON.parse(localStorage.getItem('sb.auth')||'null');if(a&&a.access_token&&a.expires_at*1000>Date.now()+3e4)await pairWith(a.access_token)}catch(e){if(e===403)msg='Esta cuenta no tiene Grabadora'}
+ $('lg').hidden=!!KEY;paint()}
+$('lg').addEventListener('submit',async e=>{e.preventDefault();msg='Entrando…';paint();
+ try{const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})});if(!r.ok)throw 400;
+  const j=await r.json();await pairWith(j.access_token);fetch(SB+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+j.access_token}}).catch(()=>{});
+  msg='';$('pw').value='';$('lg').hidden=true}catch(x){msg=x===400?'Correo o contraseña incorrectos':x===403?'Esta cuenta no tiene Grabadora':'Sin conexión'}paint()});
+
+// ---- grabar ----
+const uuid=()=>crypto.randomUUID();
+const MT=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+function piece(R){const m=R.m,seq=R.seq++,t0=Date.now();let k=0,w=put('chunk',{m,seq,t0,done:false});
+ const mr=new MediaRecorder(R.stream,{mimeType:MT,audioBitsPerSecond:24000});
+ mr.ondataavailable=e=>{if(e.data.size){const b=e.data,i=k++;w=w.then(()=>put('part',{m,seq,k:i,b,t:Date.now()})).catch(()=>{msg='No queda espacio para grabar';paint()})}};
+ const end=new Promise(s=>mr.onstop=()=>w.then(()=>put('chunk',{m,seq,t0,done:true})).catch(()=>{}).then(s));
+ mr.start(5000);return{stop(){if(mr.state!=='inactive')mr.stop();return end}}}
+async function on(){if(rec||busy||!KEY)return;busy=true;msg='';
+ try{
+  if(!MT)throw{name:'MT'};
+  if(!(await lock())){msg='Ya está abierta en otra pestaña';return}
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  const R={stream,m:uuid(),seq:0,start:Date.now()};await put('meet',{id:R.m,start:R.start});
+  R.p=piece(R);R.iv=setInterval(()=>rotate(R),PART);
+  stream.getAudioTracks()[0].onended=()=>{if(rec===R)off('micro')};
+  rec=R;awake();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ }catch(e){unlock();msg=e&&e.name==='NotAllowedError'?'Falta el permiso del micrófono':e&&e.name==='NotFoundError'?'No hay micrófono':'Micrófono no disponible'}
+ finally{busy=false;paint()}}
+// el trozo nuevo empieza antes de cerrar el anterior: no se pierde nada en medio
+async function rotate(R){const old=R.p;
+ if(Date.now()-R.start>SPLIT){const m=R.m,start=R.start,chunks=R.seq;R.m=uuid();R.seq=0;R.start=Date.now();await put('meet',{id:R.m,start:R.start});R.p=piece(R);await old.stop();await put('meet',{id:m,start,end:Date.now(),chunks,reason:'sigue'})}
+ else{R.p=piece(R);await old.stop()}
+ flush()}
+async function off(why){const R=rec;if(!R||busy)return;busy=true;clearInterval(R.iv);
+ try{await R.p.stop();await put('meet',{id:R.m,start:R.start,end:Date.now(),chunks:R.seq,reason:why})}
+ finally{R.stream.getTracks().forEach(t=>t.stop());rec=null;busy=false;unlock();if(wl){wl.release().catch(()=>{});wl=null}paint();flush()}}
+// una sola pestaña graba a la vez
+const lock=()=>new Promise(s=>{if(free)return s(true);if(!navigator.locks)return s(true);navigator.locks.request('grabadora',{ifAvailable:true},l=>{if(!l){s(false);return}return new Promise(f=>{free=f;s(true)})})});
+const unlock=()=>{if(free){free();free=null}};
+async function awake(){try{if(rec&&!document.hidden&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+// si se cerró a mitad, rescata lo guardado
+async function recover(){if(!(await lock()))return;try{const cs=await all('chunk');for(const m of await all('meet')){if(m.end)continue;const mine=cs.filter(c=>c.m===m.id);let end=m.start;
+  for(const c of mine){const ps=await tx('part','readonly',o=>o.getAll(rng(c.m,c.seq)));ps.forEach(p=>end=Math.max(end,p.t));await put('chunk',{...c,done:true})}
+  await put('meet',{...m,end,chunks:mine.reduce((a,c)=>Math.max(a,c.seq+1),0),reason:'cerrada'})}}finally{unlock()}}
+
+// ---- subir ----
+let fl=null;
+const flush=()=>fl||(fl=up().catch(()=>{last='sin conexión'}).finally(()=>{fl=null}));
+async function send(a,body){const r=await fetch(FN+a,{method:'POST',headers:{'x-grab-token':KEY},body});if(r.status===401){KEY=null;await tx('kv','readwrite',o=>o.delete('key'));msg='Vuelve a entrar';$('lg').hidden=false;paint()}if(!r.ok)throw r.status}
+async function up(){if(!KEY)return;const ms=await all('meet');
+ for(const c of (await all('chunk')).filter(c=>c.done)){const m=ms.find(x=>x.id===c.m);if(!m)continue;
+  const ps=await tx('part','readonly',o=>o.getAll(rng(c.m,c.seq))),au=new Blob(ps.map(p=>p.b));
+  if(au.size){const j=new TextEncoder().encode(JSON.stringify({id:c.m,start:m.start,seq:c.seq,idx:[[0,c.t0]]})),h=new DataView(new ArrayBuffer(4));h.setUint32(0,j.length);await send('chunk',new Blob([h.buffer,j,au]))}
+  else if(c.seq===m.chunks-1){m.chunks--;await put('meet',m)}
+  await tx(['chunk','part'],'readwrite',(a,b)=>{a.delete([c.m,c.seq]);b.delete(rng(c.m,c.seq))})}
+ const left=await all('chunk');
+ for(const m of await all('meet'))if(m.end&&!left.some(c=>c.m===m.id)){if(m.chunks>0)await send('end',JSON.stringify(m));await tx('meet','readwrite',o=>o.delete(m.id))}
+ last='al día '+hm()}
+
+// ---- pantalla ----
+const hm=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+const set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+function paint(){set($('clk'),hm());set($('st'),rec?TXT+(msg?' · '+msg:''):msg);const t=rec?'● Transcribing':'Grabadora';if(document.title!==t)document.title=t}
+const toggle=()=>{if(navigator.vibrate&&!rec)navigator.vibrate(12);rec?off('a mano'):on()};
+let it=0;
+async function info(){const n=(await all('chunk')).length;$('inf').innerText='Por subir: '+n+'  ·  Subida: '+(last||'—')+'\nVersión web '+V;$('inf').hidden=false;clearTimeout(it);it=setTimeout(()=>$('inf').hidden=true,8000);flush()}
+let lp=0,lt=0,ld=false;const app=$('app'),inF=e=>e.target.closest('form');
+app.addEventListener('pointerdown',e=>{if(inF(e))return;ld=false;clearTimeout(lp);lp=setTimeout(()=>{ld=true;info()},700)});
+app.addEventListener('pointerup',e=>{clearTimeout(lp);if(inF(e)||ld)return;const n=Date.now();if(n-lt<400){lt=0;toggle()}else lt=n});
+app.addEventListener('pointercancel',()=>clearTimeout(lp));app.addEventListener('contextmenu',e=>{if(!inF(e))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!inF(e)&&!e.repeat){e.preventDefault();toggle()}});
+addEventListener('beforeunload',e=>{if(rec){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();paint()}});
+addEventListener('online',flush);setInterval(flush,6e4);setInterval(paint,1000);paint();
+recover().then(login).then(flush);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+</script>
+</body>
+</html>

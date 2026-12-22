@@ -4,7 +4,7 @@ name: Grabadora (tablet)
 on:
   push:
     branches: [main]
-    paths: ['grabadora/**', '!grabadora/*.py', '.github/workflows/grabadora.yml']
+    paths: ['grabadora/app/**', 'grabadora/*.gradle', 'grabadora/gradle.properties']
   workflow_dispatch:
 
 permissions:
