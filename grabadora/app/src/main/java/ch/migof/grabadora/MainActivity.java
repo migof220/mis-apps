@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
         boolean paired = Net.token(this) != null;
         int cv = paired ? View.GONE : View.VISIBLE;
         if (code.getVisibility() != cv) code.setVisibility(cv);
-        if (paired) put(line, en.micOn ? "Transcribing" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
+        if (paired) put(line, en.micOn ? "Transcribing · 正在录音转写" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float br = en.motion.state == Motion.DOWN ? 0.01f : 0.3f;
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }
