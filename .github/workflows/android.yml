@@ -38,6 +38,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - uses: gradle/actions/setup-gradle@v4
+
       - name: Capacitor
         run: |
           npm install --no-audit --no-fund
@@ -49,7 +51,7 @@ jobs:
         working-directory: apk/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          for i in 1 2 3; do ./gradlew --no-daemon assembleRelease && exit 0; echo "Reintento $i"; sleep 45; done; exit 1
 
       - name: Firmar
         run: |
