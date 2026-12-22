@@ -107,8 +107,12 @@ public class RutinaPlugin extends Plugin {
     @PluginMethod
     public void info(PluginCall call) {
         JSObject o = new JSObject();
-        o.put("version", BuildConfig.VERSION_NAME);
-        o.put("code", BuildConfig.VERSION_CODE);
+        try {
+            android.content.pm.PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            o.put("version", pi.versionName);
+        } catch (Exception e) {
+            o.put("version", "?");
+        }
         call.resolve(o);
     }
 }
