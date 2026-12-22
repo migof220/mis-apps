@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ch.migof.grabadora'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ch.migof.grabadora'
+        minSdk 26
+        targetSdk 29   // tablet con Android 10; se instala a mano, no va a Play
+        versionCode ((System.getenv('VCODE') ?: '1') as int)
+        versionName System.getenv('VNAME') ?: 'dev'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { buildConfig true }
+    lint { checkReleaseBuilds false }
+}
