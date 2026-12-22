@@ -146,7 +146,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=96;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=97;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -174,8 +174,10 @@ async function renderHab(from,n){const el=$('habL');if(!el)return;if(from==='hab
  document.querySelector('#hab .ex').hidden=P;ph(P?'Ej.: «200 g de arroz y una pechuga» · «Un plátano» · «Peso 90,8»':'Ej.: «Hoy 10 km en 52 minutos» · «Peso 90,8»');
  
  if(!P){el.innerHTML='';return}if(!n)el.innerHTML='';
- try{const w=await waitApp('plato');if(HF!==from)return;const L=w.habList?w.habList():[];if(!L.length&&(n||0)<6){setTimeout(()=>{if(cur==='hablar'&&HF===from)renderHab(from,(n||0)+1)},1200)}el.innerHTML='<div class="hbt">Tus habituales</div>'+(L.length?L.map((x,i)=>`<button class="hbi" data-hi="${i}"><span>${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'<p class="hbn">Aquí aparecerán los alimentos que más apuntas.</p>')}catch(e){}}
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hi]');if(!b)return;const w=await waitApp('plato');tab('plato');w.habPick(+b.dataset.hi)});
+ try{const w=await waitApp('plato');if(HF!==from)return;const q=$('hT').value.trim();HQ=q;const L=w.habList?w.habList(q):[];if(q){el.innerHTML=L.length?'<div class="hbt">Ya lo apuntaste antes</div>'+L.map((x,i)=>`<button class="hbi" data-hi="${i}"><span>${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'';return}if(!L.length&&(n||0)<6){setTimeout(()=>{if(cur==='hablar'&&HF===from)renderHab(from,(n||0)+1)},1200)}el.innerHTML='<div class="hbt">Tus habituales</div>'+(L.length?L.map((x,i)=>`<button class="hbi" data-hi="${i}"><span>${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'<p class="hbn">Aquí aparecerán los alimentos que más apuntas.</p>')}catch(e){}}
+let HQ='';document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hi]');if(!b)return;const q=HQ,w=await waitApp('plato');if(q){$('hT').value='';HQ=''}tab('plato');w.habPick(+b.dataset.hi,q)});
+/* v97: mientras escribes en Hablar, la lista filtra lo que ya apuntaste antes en Plato */
+let HQT;$('hT').addEventListener('input',()=>{clearTimeout(HQT);HQT=setTimeout(()=>{if(cur==='hablar'&&HF!=='tareas'&&HF!=='entreno')renderHab(HF,1)},120)});
 
 async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
 
