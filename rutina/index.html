@@ -146,7 +146,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=88;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=89;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=t+'.html';f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
@@ -208,6 +208,13 @@ const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOL
 "tareas": algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).
 "pregunta": una pregunta o consulta (sobre sus datos, calorías, entreno, tareas o cualquier otra cosa), no algo que apuntar.
 "nada": otra cosa.`;
+/* v89: Hablar genérico. Cada app puede declarar en su página window.hablarInfo={desc:'qué se apunta o se hace en ella'} y
+   exponer window.hablar(text,pics,opt) (acciones; puede devolver {answer:'texto'} para contestar) y window.ctxQ() (sus datos para responder).
+   Una app nueva solo tiene que añadir eso y entrar en TABS: Hablar la tendrá en cuenta para clasificar y para contestar. */
+const DESC0={};CLS.split('\n').forEach(l=>{const m=l.match(/^"([a-z]+)": (.*)$/);if(m&&m[1]!=='pregunta'&&m[1]!=='nada')DESC0[m[1]]=m[2]});
+const appsH=()=>TABS.filter(t=>t!=='hablar');
+function appDesc(t){try{const w=frames[t]&&frames[t].contentWindow;if(w&&w.hablarInfo&&w.hablarInfo.desc)return String(w.hablarInfo.desc)}catch(e){}return DESC0[t]||('algo para su app «'+(NAME[t]||t)+'»')}
+function clsPrompt(){const A=appsH();return `Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":${A.map(a=>'"'+a+'"').join('|')}|"pregunta"|"nada"}.\n`+A.map(a=>`"${a}": ${appDesc(a)}`).join('\n')+`\n"pregunta": una pregunta o consulta (sobre sus datos de cualquiera de sus apps o cualquier otra cosa), no algo que apuntar ni una orden.\n"nada": otra cosa.`}
 /* v62: se compone con calma; al dar al ✓ se vuelve en el acto a la pestaña de origen y la IA trabaja por detrás */
 let BGN=0,pilT;
 function pil(t,o){o=o||{};let d=$('bgP');if(!d){d=document.createElement('div');d.id='bgP';d.setAttribute('role','status');$('app').appendChild(d)}clearTimeout(pilT);d.className=o.err?'err':'';d.innerHTML=(o.spin?'<i class="spn"></i>':'')+'<span></span>'+(o.b?'<button class="b1"></button>':'')+(o.spin?'':'<button class="bx" aria-label="Cerrar">✕</button>');d.querySelector('span').textContent=t;
@@ -218,19 +225,23 @@ function rehacer(j){tab('hablar');const t=$('hT').value.trim();$('hT').value=j.t
 const ORD=/(^|[\s¿,])(p[aá]sa(me|la|lo|las|los|le)?|p[aá]s[aá]rmel[aoe]s?|p[aá]s[aá]l[aoe]s?|mueve|mu[eé]vel[aoe]s?|muev[eé]|cambia(la|lo|las|los)?|c[aá]mbial[aoe]s?|marca(la|lo|las|los)?|m[aá]rcal[aoe]s?|borra(la|lo|las|los)?|b[oó]rral[aoe]s?|elimina|quita(la|lo|le)?|aplaza|ap[aá]zal[aoe]s?|retrasa|adelanta|ponle|p[oó]nle|ponlas?|ponlos?|apunta|ap[uú]nta(me|lo|la)?|a[nñ]ade|recu[eé]rdame|(pasar|mover|cambiar|marcar|borrar|eliminar|quitar|aplazar|apuntar|a[nñ]adir|poner)(l[aoe]s?|me)?)(?=[\s,.:;!?]|$)/i;
 const PREG=/\?\s*$|^\s*¿|^\s*(qu[eé]|cu[aá]nt[oa]s?|cómo|por\s?qu[eé]|cu[aá]l(es)?|d[oó]nde|cu[aá]ndo|deber[ií]a|puedo|me (recomiendas|aconsejas)|expl[ií]ca(me)?|dime)(?=[\s,.:;!?]|$)/i,PREG2=/\?\s*$|^\s*¿/;
 /* v74: si es una pregunta, la IA contesta con los datos de la pestaña de origen */
-async function responder(j){let ctx='';try{const w=await Promise.race([waitApp(j.from),new Promise(r=>setTimeout(()=>r(null),3000))]);if(w&&w.ctxQ)ctx=w.ctxQ()||''}catch(e){}
- const r=await IA(`Eres el asistente de «Mi rutina», la app personal de entreno, comidas y tareas de quien te escribe. Contesta en español, claro y breve (como mucho unas 120 palabras, sin títulos), usando sus datos si hacen falta y sin inventar ninguno. Si un dato no está, dilo. En temas de salud, da consejo general y prudente.\n\nDatos de la pestaña «${NAME[j.from]||j.from}» (JSON):\n${ctx.slice(0,12000)}\n\nPregunta: «${j.text}»`,{images:j.pics});
+async function responder(j){const A=appsH(),from=A.includes(j.from)?j.from:A[0],ord=[from,...A.filter(a=>a!==from)];
+ const got=await Promise.all(ord.map(a=>Promise.race([waitApp(a).then(w=>{try{return w.ctxQ?String(w.ctxQ()||''):''}catch(e){return''}}).catch(()=>''),new Promise(r=>setTimeout(()=>r(''),3500))])));
+ const ctx=ord.map((a,i)=>got[i]?`Datos de «${NAME[a]||a}»${a===from?' (la pestaña desde la que pregunta)':''} (JSON):\n${got[i].slice(0,i?3500:9000)}`:'').filter(Boolean).join('\n\n');
+ const r=await IA(`Eres el asistente de «Mi rutina», la app personal de quien te escribe (sus apps: ${A.map(a=>NAME[a]||a).join(', ')}). Contesta en español, claro y breve (como mucho unas 120 palabras, sin títulos), usando sus datos si hacen falta y sin inventar ninguno. Si un dato no está, dilo. Si te pide hacer algo que no puedes hacer desde aquí, dile cómo pedírtelo (por ejemplo: «pasa las tareas de ayer a hoy», «he comido…», «he corrido 5 km»). En temas de salud, da consejo general y prudente.\n\n${ctx}\n\nPregunta: «${j.text}»`,{images:j.pics});
  const t=(r&&r.text||'').trim();if(!t)throw{msg:'No he sabido contestar. Prueba a preguntarlo de otra forma.'};pilOff();ansShow(j,t)}
 function ansShow(j,t){let d=$('ansV');if(d)d.remove();d=document.createElement('div');d.id='ansV';d.className='xq';d.innerHTML='<div class="xqb ansb" role="dialog" aria-modal="true" aria-label="Respuesta"><p class="ansq"></p><div class="ansa"></div><button class="xq1" data-a="otra">Preguntar otra cosa</button><button class="xq3" data-a="">Cerrar</button></div>';
  d.querySelector('.ansq').textContent=j.text;d.querySelector('.ansa').textContent=t;d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.a==='otra'){HF=j.from;tab('hablar');renderHab(j.from);setTimeout(()=>$('hT').focus(),50)}});$('app').appendChild(d)}
 async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
  try{const text=j.text;if(!j.pics.length&&!ORD.test(text)&&(PREG2.test(text)||PREG.test(text)&&!/\b(he (comido|cenado|desayunado|bebido|tomado|corrido|entrenado|hecho)|me he pesado)\b/i.test(text))){await responder(j);return}const otra=/\b(he (comido|cenado|desayunado|merendado|bebido|tomado|corrido|entrenado|hecho \d|caminado)|me he pesado|(hoy )?peso \d|calor[ií]as|kcal|strava)\b/i;app='plato';
   if(j.from==='tareas'&&!otra.test(text))app='tareas';
+  else if(appsH().length===1)app=appsH()[0];
   else if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|camin|strava|repes|reps)\b/i;
-   if(!j.pics.length&&kw.test(text))app='entreno';else{const r=await IA(CLS+`\n\nLa persona está en la pestaña «${NAME[j.from]||'Plato'}»; tenlo en cuenta si hay duda.`+(text?`\n\nTexto: «${text}»`:''),{images:j.pics,json:true,tier:'lite'});app=r&&r.app||'nada'}}
-  if(app==='pregunta'){await responder(j);return}if(app==='tareas'&&!TABS.includes('tareas')||!['entreno','plato','tareas'].includes(app))throw{msg:'No sé dónde apuntarlo. Dilo de otra forma.'};
+   if(!j.pics.length&&kw.test(text))app='entreno';else{const r=await IA(clsPrompt()+`\n\nLa persona está en la pestaña «${NAME[j.from]||'Plato'}»; tenlo en cuenta si hay duda.`+(text?`\n\nTexto: «${text}»`:''),{images:j.pics,json:true,tier:'lite'});app=r&&r.app||'nada'}}
+  if(app==='pregunta'){await responder(j);return}if(!appsH().includes(app))throw{msg:'No sé dónde apuntarlo. Dilo de otra forma.'};
   const w=await waitApp(app),r=await w.hablar(text,j.pics,{pri:j.pri})||{};
   if(r.ok===false)throw{msg:r.msg};
+  if(r.answer){pilOff();ansShow(j,String(r.answer));return}
   if(r.ver){if(cur===app)pilOff();else if(cur===j.from){pilOff();tab(app)}else pil(r.msg||'Falta que lo revises',{b:'Ver',f:()=>tab(app)})}
   else if(cur===app)pilOff();else pil('✓ '+(r.msg||'Apuntado en '+NAME[app]),{b:'Ver',f:()=>tab(app),ms:5000})}
  catch(e){pil(e&&e.msg?String(e.msg).slice(0,180):e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':e&&e.code==='offline'?'Te has quedado sin conexión.':'No he podido leerlo.',{err:1,b:'Corregir',f:()=>rehacer(j)})}

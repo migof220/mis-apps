@@ -441,6 +441,7 @@ $('cX').onclick=async()=>{try{await req('/functions/v1/calendario',{disconnect:t
 /* ---- arranque ---- */
 const sync=()=>{for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del)put(k,Object.assign({},docs[k],{del:1}));render();flush().then(pull);loadCal()};
 window.pullNow=sync;
+window.hablarInfo={desc:'algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).'};
 window.ctxQ=()=>{const T=today(),dias=[];for(let i=0;i<15;i++){const d=plus(T,i),L=items(d).filter(x=>!x.done).map(x=>(x.ev?'[cita] ':'')+(x.pri?'[prioritaria] ':'')+String(x.txt||'').split('\n')[0].slice(0,120));if(L.length)dias.push({dia:d,pendiente:L.slice(0,40)})}
  const nts=Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&!docs[k].arch).map(k=>String(docs[k].tit||docs[k].txt||'').split('\n')[0].slice(0,80)).slice(0,40);
  return JSON.stringify({app:'Tareas',hoy:T,proximos_dias:dias,notas:nts})};
