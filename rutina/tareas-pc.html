@@ -378,7 +378,7 @@ function panel(){
   const k1=JSON.stringify([x&&x.d,!!ed,today()]);if(k1!==K1&&!(pn.children[1].contains(document.activeElement)&&document.activeElement.type==='date'&&K1)){const h=el('div','ph1'),f=pn.children[0].contains(document.activeElement)||pn.children[1].contains(document.activeElement);
     if(x&&!note){const c=bt('ck',null,()=>borrar(x.id,1),'Marcar como hecha');c.append(el('i'));c.style.marginLeft='-9px';h.append(c)}
     h.append(el('h2','',!x?open.id?'Ya no está':arcV&&view==='n'?'Nueva nota en Archivadas':'Nueva nota':note?tit(x)||'Nota':ed?'Tarea':txt(x).split('\n').filter(l=>!BU.test(l)).join('\n').trim()||'Lista'));
-    if(!ed)h.append(bt('btn alt','Editar',()=>editar()));h.append(ib('ib','x','Cerrar (Esc)',cerrar));pn.children[0].replaceWith(h);pn.children[1].replaceWith(x?acciones(x):Object.assign(el('div','ac'),{hidden:true}));K1=k1;if(f)h.lastChild.focus()}
+    if(!ed)h.append(bt('btn alt','Editar',()=>editar()));pn.children[0].replaceWith(h);pn.children[1].replaceWith(x?acciones(x):Object.assign(el('div','ac'),{hidden:true}));K1=k1;if(f)h.lastChild.focus()}
   const bd=pn.children[2];
   if(ed){if(K2==='e')return;K2='e';const mk=(l,k,tag,ph)=>{const a=el(tag,'');a.value=ed[k];a.placeholder=ph;a.setAttribute('aria-label',l);if(tag==='textarea'){a.rows=1;a.addEventListener('input',lista)}a.addEventListener('input',()=>{ed[k]=a.value;if(tag==='textarea')crece(a);pie()});return a},L=[];
     let h;if(ed.note){h=mk('Título','t','input','Título (opcional)');h.maxLength=Math.max(200,ed.t.length);L.push(h)}
@@ -393,7 +393,7 @@ function panel(){
 function pie(){
   const f=$('pn').children[3];if(!f)return;const ed=open&&open.ed;f.hidden=!ed;if(!ed)return;f.classList.toggle('w',!!open.sig);
   if(open.sig){const g=open.sig;if(f.dataset.m==='w')return;f.dataset.m='w';f.replaceChildren(el('span','','Tienes cambios sin guardar.'),bt('btn','Guardar',async()=>{open.sig=null;f.dataset.m='';if(await guardar(1))g();else if(open)pie()}),bt('btn alt','No guardar',()=>{open.ed=null;open.sig=null;K1=K2='';g();draw()}),bt('btn alt','Seguir editando',()=>{open.sig=null;f.dataset.m='';pie();$('edv').focus()}));f.querySelector('button').focus();return}
-  if(f.dataset.m==='e')return;f.dataset.m='e';const li=bt('btn alt',null,casillas);li.append(ic('li'),'Casillas');f.replaceChildren(bt('btn','Guardar',()=>guardar()),bt('btn alt','Descartar cambios',cancelar),li,el('span','','Al cerrar se guarda solo'));
+  if(f.dataset.m==='e')return;f.dataset.m='e';const li=bt('btn alt',null,casillas);li.append(ic('li'),'Casillas');f.replaceChildren(li,el('span','','Se guarda solo al hacer clic fuera, con Esc o al abrir otra cosa'));
 }
 function cancelar(){const x=open.id&&cur(open.id);open.ed=null;K1=K2='';if(!x||!(conCas(x)||casX(x.d.exp)))open=null;draw()}
 /* al pulsar Intro dentro de una lista, sigue la lista */
@@ -559,7 +559,9 @@ setInterval(()=>{if(!document.hidden)load()},15000);setInterval(()=>{if(!documen
 /* ---- Hablar: contesta preguntas y hace cosas con tus tareas y citas. Usa la IA de Mi rutina ---- */
 let SMP=null,DIC=null,HL=[],hBusy=false;
 const habOpen=()=>{if(!$('hab').open)$('hab').showModal();$('hti').focus()};
-$('hbtn').onclick=habOpen;$('evdc').onclick=()=>$('evd').close();$('habc').onclick=()=>$('hab').close();
+$('hbtn').onclick=habOpen;
+/* v100: clic fuera de la tarea o nota abierta = guardar y cerrar */
+document.addEventListener('pointerdown',e=>{if(!open||drag||e.button)return;const t=e.target;if(!t.closest||t.closest('#S,li[data-id],button,a,input,textarea,select,label,dialog,#undo,#msg,[role=checkbox],.mv'))return;cerrar()},true);$('evdc').onclick=()=>$('evd').close();$('habc').onclick=()=>$('hab').close();
 const hmsg=(c,t)=>{const p=el('div',c,t);$('hlog').append(p);p.scrollIntoView({block:'nearest'});return p};
 const l1=s=>String(s||'').split('\n')[0].slice(0,100);
 function hlista(){const t=today(),R=[],vis=new Set();
