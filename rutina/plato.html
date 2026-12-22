@@ -116,6 +116,7 @@ h2{font-weight:700;font-size:26px;letter-spacing:-.01em;line-height:1.1;margin:0
 .col i.over{background:var(--warn)}
 .col i.today{outline:2px solid #fff;outline-offset:2px}
 .col b{font-size:12px;font-weight:600;margin-bottom:4px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.gm{position:absolute;left:4%;right:4%;border-top:2px dashed #fff;opacity:.7;pointer-events:none;text-decoration:none}
 .goal{position:absolute;left:0;right:0;border-top:2px dashed #fff;opacity:.6;pointer-events:none}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--mute);padding-top:6px}
 .stat{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}
@@ -614,12 +615,13 @@ function render(){MSC.clear();
   $('meals').innerHTML=[['Comidas',it=>it.m!==4,defaultMeal(),1],['Aperitivos',it=>it.m===4,4,4]].map(([m,fl,mi,ic])=>{const its=all.filter(fl),mt=totals(its);
     return `<div class="mcard"><div class="mrow">${MICON[ic]}<div><b>${m}</b><small>${its.length?`${fmt(mt.k)} kcal · P ${fmt(mt.p)} · C ${fmt(mt.c)} · G ${fmt(mt.f)}`:'Sin registrar'}</small></div><button class="pill" data-meal="${mi}" aria-label="Añadir a ${m}">+</button></div>${its.map(it=>it.trk?`<div class="it"><button class="n" data-binfo="${it.trk}">${esc(it.n)}<small>Básico del día · P ${fmt(it.p)} · C ${fmt(it.c)} · G ${fmt(it.f)}</small></button><span class="k">${fmt(it.k)}</span><button class="x" data-tk="${it.trk}" data-minus="1" aria-label="Quitar uno">−</button></div>`:`<div class="it"><button class="n" data-edit="${esc(it.id)}">${esc(it.n)}<small>${it.u?dd(it.u)+(it.u===1?' unidad':' unidades')+' · ':it.g?fmt(it.g)+' g · ':''}P ${fmt(it.p)} · C ${fmt(it.c)} · G ${fmt(it.f)}</small></button><span class="k">${fmt(it.k)}</span><button class="x" data-del="${esc(it.id)}" aria-label="Quitar ${esc(it.n)}">×</button></div>`).join('')}</div>`}).join('');
   // week
-  const ks=Array.from({length:7},(_,i)=>addDays(cur,i-6));const vals=ks.map(k=>totals(dayItems(S().days[k]||{items:[]})).k);const mx=Math.max(T.k*1.25,...vals);
-  $('week').innerHTML=ks.map((k,i)=>`<div class="col"><b>${vals[i]?fmt(vals[i]):''}</b><i class="${vals[i]>T.k*1.05?'over':''} ${k===cur?'today':''}" style="height:${vals[i]/mx*100}%"></i></div>`).join('')+`<div class="goal" style="bottom:${T.k/mx*100}%"></div>`;
+  // v95: cada barra con su meta (raya) y los colores del calendario (verde ≤ meta, amarillo ≤ gasto, rojo por encima); hoy no cuenta en la media hasta que acaba
+  const ks=Array.from({length:7},(_,i)=>addDays(cur,i-6)),vals=ks.map(k=>totals(dayItems(S().days[k]||{items:[]})).k),TS=ks.map(k=>dayT(k)),mx=Math.max(...TS.map(t=>t.k*1.25),...vals);
+  $('week').innerHTML=ks.map((k,i)=>`<div class="col"><b>${vals[i]?fmt(vals[i]):''}</b><i class="${k===cur?'today':''}" style="height:${vals[i]/mx*100}%;background:${vals[i]?kcol(vals[i],TS[i]):'var(--line)'}"></i><s class="gm" style="bottom:${TS[i].k/mx*100}%"></s></div>`).join('');
   $('days').innerHTML=ks.map(k=>`<span>${fromKey(k).toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')}</span>`).join('');
-  const logged=vals.filter(v=>v>0),avg=logged.length?logged.reduce((a,b)=>a+b,0)/logged.length:0,inG=logged.filter(v=>Math.abs(v-T.k)<=T.k*.1).length;
-  $('wkTitle').textContent=logged.length?(avg<=T.k?`Media de ${fmt(avg)} kcal: dentro de tu objetivo`:`Media de ${fmt(avg)} kcal: ${fmt(avg-T.k)} por encima`):'Tu semana';
-  $('wkStat').innerHTML=`<div><b>${fmt(avg)}</b>kcal de media</div><div><b>${fmt(T.k)}</b>objetivo (línea discontinua)</div><div><b>${inG}/${logged.length||0}</b>días en objetivo (±10%)</div><div><b>${fmt(T.tdee)}</b>gasto estimado</div>`;
+  const LI=ks.map((k,i)=>i).filter(i=>vals[i]>0&&ks[i]<today),n=LI.length,avg=n?LI.reduce((a,i)=>a+vals[i],0)/n:0,mAvg=n?LI.reduce((a,i)=>a+TS[i].k,0)/n:T.k,inG=LI.filter(i=>vals[i]<=TS[i].k+0.5).length,hoyF=ks.includes(today)&&vals[ks.indexOf(today)]>0;
+  $('wkTitle').textContent=n?(avg<=mAvg?`Media de ${fmt(avg)} kcal: dentro de tu objetivo`:`Media de ${fmt(avg)} kcal: ${fmt(avg-mAvg)} por encima`):'Tu semana';
+  $('wkStat').innerHTML=`<div><b>${fmt(avg)}</b>kcal consumidas de media${hoyF?' (sin hoy)':''}</div><div><b>${fmt(mAvg)}</b>objetivo medio (raya de cada día)</div><div><b>${inG}/${n}</b>días en objetivo (verdes)</div><div><b>${fmt(T.tdee)}</b>gasto medido hoy</div>`;
   drawWeight();renderProfile(T);
 }
 function drawMini(){const s=$('wMini');if(!s)return;const all=[...S().weights].sort((a,b)=>a.d<b.d?-1:1),ws=all,from=ws.length?ws[0].d:today;
