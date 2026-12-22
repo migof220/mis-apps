@@ -1239,7 +1239,7 @@ window.addEventListener('online',()=>{connect();flush()});document.addEventListe
 }
 </script>
 <script>document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],summary,label[for],.lr,.nv,.hbi,[data-hi]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}},{passive:true,capture:true});</script><style>
-/* v93: escritorio (pantalla ancha y ratón): tres columnas como Tareas. Calendario a la izquierda, el entreno en el centro, guía y progreso a la derecha */
+/* v94: escritorio (pantalla ancha y ratón): tres columnas como Tareas. Calendario a la izquierda, el entreno en el centro, guía y progreso a la derecha */
 #pcG{display:none}
 html.pc body{grid-template-rows:minmax(0,1fr) auto}
 html.pc #pcG{display:grid;grid-template-columns:400px minmax(0,1fr) minmax(0,440px);min-height:0;height:100%}
@@ -1249,7 +1249,7 @@ html.pc #pcL .wrap,html.pc #pcR .wrap{max-width:none;padding:10px 14px 24px}
 html.pc #main{min-height:0}html.pc #main .wrap{max-width:760px}
 html.pc #v-entrenar{display:block!important}html.pc #v-historial{display:none!important}
 html.pc .cal .dc{min-height:58px}
-</style><script>/* v93: diseño de escritorio. Mueve las piezas a tres columnas; en el móvil no hace nada */
+</style><script>/* v94: diseño de escritorio. Mueve las piezas a tres columnas; en el móvil no hace nada */
 (()=>{const pc=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches;let on=pc();
  addEventListener('resize',()=>{clearTimeout(pc.h);pc.h=setTimeout(()=>{if(pc()!==on)location.reload()},400)});if(!on)return;
  const g=id=>document.getElementById(id),hv=g('v-historial'),M=g('main'),hd=document.querySelector('body>header');if(!hv||!M||!hd)return;

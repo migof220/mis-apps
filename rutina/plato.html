@@ -360,11 +360,9 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
 .mesv .mcal .dn2{width:22px!important;height:20px!important;line-height:20px!important;border-radius:10px!important;font-size:11.5px!important;color:var(--mute)}
 .mesv .mcal .dc.t .dn2{background:#fff!important;color:#0b0f19!important}
 .mesv .mcal .ev{border-radius:8px!important;font-size:11px!important;padding:4px 2px!important;text-align:center!important;letter-spacing:-.01em}
-<<<<<<< Updated upstream
 .ghist{margin-top:14px}.ghh{font-size:15px;margin:0 0 4px}
-=======
 
-/* v93: escritorio (pantalla ancha y ratón): tres columnas como Tareas. Semana, peso y tu semana a la izquierda; el día en el centro; objetivos a la derecha */
+/* v94: escritorio (pantalla ancha y ratón): tres columnas como Tareas. Semana, peso y tu semana a la izquierda; el día en el centro; objetivos a la derecha */
 html.pc,html.pc body{height:100%;overflow:hidden}html.pc body{padding:0!important}
 html.pc .nav{display:none!important}
 #pcG{display:none}html.pc #pcG{display:grid;grid-template-columns:390px minmax(0,1fr) minmax(0,400px);height:100vh}
@@ -378,7 +376,6 @@ html.pc #pcL section{padding:6px 14px 0}html.pc #pcL section>h2{margin:8px 0 10p
 html.pc #pcL .card{padding:12px 14px;border-radius:14px}html.pc #pcL #spark{height:170px}
 html.pc #pcR .card{border-radius:14px;padding:14px 16px}html.pc #pcR .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 html.pc #pcC>.card.cal{margin-top:4px}
->>>>>>> Stashed changes
 </style>
 </head>
 <body data-view="hoy">
@@ -1081,7 +1078,7 @@ boot();window.addEventListener('online',()=>{boot();flushDirty()});document.addE
 </script>
 <script>document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,a,[role=button],summary,label[for],.lr,.nv,.hbi,[data-hi]');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(12)}catch(_){}}},{passive:true,capture:true});</script><script>(()=>{const v=document.getElementById('mesV');if(!v)return;const mh=v.querySelector('.mh'),t=document.getElementById('mTit'),p=document.getElementById('mPrev'),n=document.getElementById('mNext'),c=document.getElementById('mClose');
 const top=document.createElement('div');top.className='ctop';top.innerHTML='<h2>Calendario</h2>';top.appendChild(c);v.insertBefore(top,mh);mh.insertBefore(p,t);mh.appendChild(n);
-const card=document.createElement('div');card.className='ccard';const dh=v.querySelector('.mdh'),g=document.getElementById('mcal');v.insertBefore(card,dh);card.appendChild(dh);card.appendChild(g)})();</script><script>/* v93: diseño de escritorio. Mueve las piezas a tres columnas; en el móvil no hace nada */
+const card=document.createElement('div');card.className='ccard';const dh=v.querySelector('.mdh'),g=document.getElementById('mcal');v.insertBefore(card,dh);card.appendChild(dh);card.appendChild(g)})();</script><script>/* v94: diseño de escritorio. Mueve las piezas a tres columnas; en el móvil no hace nada */
 (()=>{const pc=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches;let on=pc();
  addEventListener('resize',()=>{clearTimeout(pc.h);pc.h=setTimeout(()=>{if(pc()!==on)location.reload()},400)});if(!on)return;
  const q=s=>document.querySelector(s),hd=q('.v-hoy>.hd'),cc=hd&&hd.querySelector('.card.cal'),mh=q('.v-hoy>main'),pr=q('main.v-prog'),s1=pr&&pr.querySelector('section'),gl=document.getElementById('goals');if(!hd||!cc||!mh||!pr||!s1||!gl)return;
