@@ -1,0 +1,44 @@
+#!/bin/bash
+# Prueba en emulador Android 10: la grabación aguanta el botón de apagar y salir de la app
+P=ch.migof.grabadora; F=0
+ok(){ if eval "$2"; then echo "OK    $1"; else echo "FALLO $1"; F=1; fi; }
+txt(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' | tr '\n' ' '; }
+size(){ adb shell run-as $P sh -c "'cat files/rec/*/*.part files/rec/*/*.aac 2>/dev/null | wc -c'" | tr -d '\r '; }
+wake(){ adb shell dumpsys power | grep -m1 mWakefulness= | tr -d '\r '; }
+dt(){ adb shell "input tap 300 300 & sleep 0.12; input tap 300 300"; }
+micr(){ adb shell dumpsys audio | grep -A12 -i "RecordActivityMonitor" | grep -c "$P\|src:VOICE" ; }
+adb install -r -g app/build/outputs/apk/debug/app-debug.apk
+adb shell run-as $P mkdir -p shared_prefs
+echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="token">prueba</string></map>' | adb shell run-as $P sh -c "'cat > shared_prefs/grab.xml'"
+adb logcat -c
+adb shell am start -W -n $P/.MainActivity; sleep 4
+ok "arranca sin grabar" '! txt | grep -q Transcribing'
+for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing && break; done
+ok "doble toque: pone Transcribing" 'txt | grep -q Transcribing'
+A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"; ok "graba" '[ "$B" -gt "$A" ]'
+T0=$(date +%s)
+adb shell input keyevent KEYCODE_POWER; sleep 0.2; echo "tras el botón: $(wake)"; sleep 6
+ok "la pantalla se vuelve a encender" 'wake | grep -q Awake'
+ok "con el reloj y Transcribing a la vista" 'txt | grep -q Transcribing'
+A=$(size); sleep 8; B=$(size); echo "bytes $A -> $B"; ok "sigue grabando tras bloquear" '[ "$B" -gt "$A" ]'
+adb shell input keyevent KEYCODE_POWER; sleep 6; adb shell input keyevent KEYCODE_POWER; sleep 6
+ok "aguanta dos bloqueos más" 'wake | grep -q Awake'
+adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 12
+A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"; ok "sigue grabando con otra app delante" '[ "$B" -gt "$A" ]'
+ok "aviso Transcribing en las notificaciones" 'adb shell dumpsys notification --noredact | grep -q "Transcribing"'
+adb shell input keyevent KEYCODE_POWER; sleep 7
+ok "otra app + bloqueo: pantalla encendida" 'wake | grep -q Awake'
+A=$(size); sleep 8; B=$(size); ok "otra app + bloqueo: sigue grabando" '[ "$B" -gt "$A" ]'
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
+ok "al volver sigue Transcribing" 'txt | grep -q Transcribing'
+for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing || break; done
+ok "doble toque: para" '! txt | grep -q Transcribing'
+T1=$(date +%s)
+ok "se quita el aviso" '! adb shell dumpsys activity services $P | grep -q KeepService'
+adb shell run-as $P ls -lR files/rec
+D=$(adb shell run-as $P ls files/rec | tr -d '\r' | head -1)
+ok "una sola reunión" '[ "$(adb shell run-as $P ls files/rec | wc -l)" = 1 ]'
+adb exec-out run-as $P cat files/rec/$D/0000.aac > a.aac; adb shell run-as $P cat files/rec/$D/end; echo; adb shell run-as $P cat files/rec/$D/0000.idx
+S=$(ffmpeg -i a.aac -f null - 2>&1 | grep -o 'time=[0-9:.]*' | tail -1); echo "audio $S; reloj desde el primer bloqueo: $((T1-T0)) s"
+adb logcat -d | grep -E "FATAL|E AndroidRuntime| grab " | tail -30
+exit $F

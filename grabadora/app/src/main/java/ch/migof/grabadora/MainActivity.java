@@ -65,11 +65,13 @@ public class MainActivity extends Activity {
             else line.setText(r);
         });
     }
+    private static void put(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }   // solo repinta si cambia
     private void paint() {
-        clock.setText(DateFormat.format("H:mm", new Date()));
+        put(clock, DateFormat.format("H:mm", new Date()).toString());
         boolean paired = Net.token(this) != null;
-        code.setVisibility(paired ? View.GONE : View.VISIBLE);
-        if (paired) line.setText(en.micOn ? "Transcribing" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
+        int cv = paired ? View.GONE : View.VISIBLE;
+        if (code.getVisibility() != cv) code.setVisibility(cv);
+        if (paired) put(line, en.micOn ? "Transcribing" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float br = en.motion.state == Motion.DOWN ? 0.01f : 0.3f;
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }
