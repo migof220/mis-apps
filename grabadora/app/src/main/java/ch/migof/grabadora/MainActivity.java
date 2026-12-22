@@ -157,7 +157,7 @@ public class MainActivity extends Activity implements SensorEventListener, Recor
     // ---- avisos del grabador (otro hilo) ----
     @Override public void mic(boolean on) { ui.post(() -> { micOn = on; paint(); }); }
     @Override public void closed(String why) {
-        ui.post(() -> { rec = null; if (why.equals("12h") || why.equals("silencio")) wait = true; if (why.equals("error")) micErr = true; paint(); });
+        ui.post(() -> { rec = null; if (why.equals("12h")) wait = true; if (why.equals("error")) micErr = true; paint(); });
     }
     @Override public void sealed() { if (netT.isAlive()) net.post(() -> Net.flush(getApplicationContext())); }
 

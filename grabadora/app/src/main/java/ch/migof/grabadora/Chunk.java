@@ -18,7 +18,7 @@ final class Chunk {
         String n = String.format(java.util.Locale.ROOT, "%04d", seq);
         MediaFormat f = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, Vad.RATE, 1);
         f.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
-        f.setInteger(MediaFormat.KEY_BIT_RATE, 32000);
+        f.setInteger(MediaFormat.KEY_BIT_RATE, 24000);
         f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 8192);
         codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
         codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);

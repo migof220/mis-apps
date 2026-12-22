@@ -3,7 +3,7 @@
 
   GRAB_TICKET=... python3 transcribir.py lista            qué hay pendiente
   GRAB_TICKET=... python3 transcribir.py una <id>         baja, transcribe, guarda las líneas y deja el texto en txt/<id>.txt
-  GRAB_TICKET=... python3 transcribir.py borrar <id>      borra el audio (solo si la transcripción está guardada)
+  GRAB_TICKET=... python3 transcribir.py purgar           borra los audios de hace más de 7 días ya transcritos
 
 El pase (GRAB_TICKET) es temporal: se crea con SQL en public.grab_tickets, guardando sha256('worker:'||pase).
 """
@@ -146,5 +146,5 @@ if __name__ == '__main__':
             a, b = (datetime.fromisoformat(m[k]).astimezone(TZ) for k in ('started_at', 'ended_at'))
             print(m['id'], f'{a:%Y-%m-%d %H:%M}-{b:%H:%M}', m['status'], f"{m['chunks']} trozos, {sum(x['bytes'] for x in m['grab_chunks']) / 1e6:.1f} MB")
     elif c == 'una' and re.fullmatch(r'[0-9a-f-]{36}', sys.argv[2]): one(sys.argv[2])
-    elif c == 'borrar': print(api('delete', {'id': sys.argv[2]}))
+    elif c == 'purgar': print(api('purge', {}))
     else: print(__doc__)

@@ -6,14 +6,13 @@ import android.os.SystemClock;
 import android.util.Log;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import org.json.JSONObject;
 
 /** Una sesión de micrófono: de cuando se posa la tablet a cuando se cierra la reunión. */
 final class Recorder extends Thread {
     interface Listener { void mic(boolean on); void closed(String reason); void sealed(); }
-    static final long MAX_MS = 12 * 3600_000L, QUIET_MS = 90 * 60_000L, CHUNK_WALL = 15 * 60_000L;
-    static final int CHUNK_S = 600, PRE = 2500 / 30;
+    static final long MAX_MS = 12 * 3600_000L;
+    static final int CHUNK_S = 600;
     private final Context ctx;
     private final Listener l;
     private volatile String stop = null;
@@ -36,42 +35,26 @@ final class Recorder extends Thread {
             ar.startRecording();
             if (ar.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException("mic");
             l.mic(true);
+            // graba todo seguido, haya voz o no; el detector solo sirve para elegir una pausa donde cortar el trozo
             Vad vad = new Vad();
-            ArrayDeque<short[]> pre = new ArrayDeque<>();
-            long t0 = SystemClock.elapsedRealtime(), lastVoice = t0;
-            boolean was = false;
-            while (stop == null) {
-                short[] f = new short[Vad.FRAME];
+            dir = new File(Store.root(ctx), java.util.UUID.randomUUID().toString());
+            dir.mkdirs();
+            Store.write(new File(dir, "start"), new JSONObject().put("start", System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8));
+            long t0 = SystemClock.elapsedRealtime();
+            short[] f = new short[Vad.FRAME];
+            for (int k = 0; stop == null; k++) {
                 for (int n = 0; n < f.length; ) {
                     int r = ar.read(f, n, f.length - n);
                     if (r <= 0) throw new IllegalStateException("read " + r);
                     n += r;
                 }
-                long now = SystemClock.elapsedRealtime();
                 wall = System.currentTimeMillis();
                 boolean v = vad.feed(f);
-                if (v) {
-                    lastVoice = now;
-                    if (dir == null) {
-                        dir = new File(Store.root(ctx), java.util.UUID.randomUUID().toString());
-                        dir.mkdirs();
-                        Store.write(new File(dir, "start"), new JSONObject().put("start", wall - (pre.size() + 1) * 30L).toString().getBytes(StandardCharsets.UTF_8));
-                    }
-                    if (ch == null) { ch = new Chunk(dir, seq++); was = false; }
-                    if (!was) {
-                        ch.mark(wall - (pre.size() + 1) * 30L);
-                        while (!pre.isEmpty()) ch.add(pre.poll());
-                    }
-                    ch.add(f);
-                } else { pre.add(f); if (pre.size() > PRE) pre.poll(); }
-                // corta en una pausa si puede; si no, a los 11 minutos
-                if (ch != null && ((!v && (ch.seconds() > CHUNK_S || now - ch.opened > CHUNK_WALL)) || ch.seconds() > CHUNK_S + 60)) {
-                    Chunk c = ch; ch = null; c.close(); l.sealed();
-                    if (v) was = false;
-                }
-                was = v && ch != null;
-                if (now - t0 > MAX_MS) stop = "12h";
-                else if (now - lastVoice > QUIET_MS) stop = "silencio";
+                if (ch == null) { ch = new Chunk(dir, seq++); k = 0; }
+                if (k % 2000 == 0) ch.mark(wall - 30);          // la hora, cada minuto
+                ch.add(f);
+                if (ch.seconds() > (v ? CHUNK_S + 60 : CHUNK_S)) { Chunk c = ch; ch = null; c.close(); l.sealed(); }
+                if (SystemClock.elapsedRealtime() - t0 > MAX_MS) stop = "12h";
             }
             why = stop;
         } catch (Throwable e) {

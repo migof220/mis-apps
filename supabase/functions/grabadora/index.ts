@@ -77,6 +77,18 @@ Deno.serve(async (req: Request) => {
       if (a === 'list') {
         return J(ok(await db.from('grab_meetings').select('id,started_at,ended_at,chunks,end_reason,status,grab_chunks(seq,bytes,idx,deleted_at)').eq('user_id', t.user_id).in('status', ['lista', 'transcrita']).order('started_at')));
       }
+      if (a === 'purge') {
+        // borra los audios de hace más de 7 días, solo de reuniones ya transcritas
+        const old = ok(await db.from('grab_meetings').select('id,grab_chunks!inner(path)').eq('user_id', t.user_id).in('status', ['transcrita', 'resumida']).lt('ended_at', new Date(Date.now() - 7 * 864e5).toISOString()).is('grab_chunks.deleted_at', null)) as { id: string; grab_chunks: { path: string }[] }[];
+        let n = 0;
+        for (const m of old) {
+          const p = m.grab_chunks.map((c) => c.path);
+          ok(await db.storage.from(B).remove(p));
+          ok(await db.from('grab_chunks').update({ deleted_at: new Date().toISOString() }).eq('meeting_id', m.id));
+          n += p.length;
+        }
+        return J({ ok: true, reuniones: old.length, borrados: n });
+      }
       if (!UUID.test(b.id ?? '')) return J({ error: 'id' }, 400);
       const mt = ok(await db.from('grab_meetings').select('id,status').eq('id', b.id).eq('user_id', t.user_id).maybeSingle()) as { id: string; status: string } | null;
       if (!mt) return J({ error: 'id' }, 404);
@@ -98,16 +110,6 @@ Deno.serve(async (req: Request) => {
         if (error || count !== b.lines.length) return J({ error: 'lineas' }, 500);
         ok(await db.from('grab_meetings').update({ status: 'transcrita' }).eq('id', b.id).eq('status', 'lista'));
         return J({ ok: true, count });
-      }
-      if (a === 'delete') {
-        // el audio solo se borra cuando la transcripción ya está guardada
-        if (mt.status !== 'transcrita' && mt.status !== 'resumida') return J({ error: 'sin transcribir' }, 409);
-        const paths = cs.filter((c) => !c.deleted_at).map((c) => c.path);
-        if (paths.length) {
-          ok(await db.storage.from(B).remove(paths));
-          ok(await db.from('grab_chunks').update({ deleted_at: new Date().toISOString() }).eq('meeting_id', b.id));
-        }
-        return J({ ok: true, borrados: paths.length });
       }
       return J({ error: 'accion' }, 400);
     }
