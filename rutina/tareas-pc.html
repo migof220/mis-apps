@@ -336,10 +336,11 @@ let K1='',K2='';
 const sucio=()=>{const e=open&&open.ed;return !!e&&(e.v!==e.v0||e.t!==e.ot||e.p!==e.p0)};
 const avisa=f=>{open.sig=f;pie()};
 /* si hay cambios sin guardar, pregunta antes de seguir */
-const guarda=f=>{if(sucio())avisa(f);else f()};
+/* v97: como Google Keep, al cerrar o ir a otra cosa se guarda solo */
+const guarda=f=>{if(sucio())guardar(1).then(ok=>{if(ok)f();else if(open)pie()});else f()};
 const limpio=async()=>!sucio()||await guardar(1);
 const conCas=x=>txt(x).split('\n').some(l=>BU.test(l));
-function abrir(id){if(open&&open.id===id&&id)return;guarda(()=>{const x=id&&cur(id);if(id&&!x)return;open={id:id||null,ed:null};K1=K2='';if(!x||!(x.d.note||x.d.exp||conCas(x)))editar();else draw()})}
+function abrir(id){if(open&&open.id===id&&id)return;guarda(()=>{const x=id&&cur(id);if(id&&!x)return;open={id:id||null,ed:null};K1=K2='';if(!x||!conCas(x))editar();else draw()})}
 function cerrar(){guarda(()=>{const id=open&&open.id;open=null;K1=K2='';draw();if(id)foco(id)})}
 function editar(n){
   const x=open.id?cur(open.id):{d:{note:1}},o=txt(x),n0=o.replace(/\r\n?/g,'\n'),p=String(x.d.exp||''),pn=p.replace(/\r\n?/g,'\n'),t=String(x.d.tit||'');
@@ -375,7 +376,7 @@ function panel(){
   if(ed){if(K2==='e')return;K2='e';const mk=(l,k,tag,ph)=>{const a=el(tag,'');a.value=ed[k];a.placeholder=ph;a.setAttribute('aria-label',l);if(tag==='textarea'){a.rows=1;a.addEventListener('input',lista)}a.addEventListener('input',()=>{ed[k]=a.value;if(tag==='textarea')crece(a);pie()});return a},L=[];
     let h;if(ed.note){h=mk('Título','t','input','Título (opcional)');h.maxLength=Math.max(200,ed.t.length);L.push(h)}
     const a=mk('Texto','v','textarea',ed.note?'Escribe aquí tu nota':'Tarea');a.id='edv';a.style.minHeight=ed.note?'240px':'42px';L.push(a);
-    if(!ed.note){const l=el('label','','Descripción'),p=mk('Descripción','p','textarea','Opcional');p.style.minHeight='92px';L.push(l,p)}
+    if(!ed.note){const l=el('label','','Descripción'),p=mk('Descripción','p','textarea','Opcional');p.style.minHeight='260px';L.push(l,p)}
     const s=bd.scrollTop;bd.replaceChildren(...L);$$('textarea',bd).forEach(crece);bd.scrollTop=s;pie();
     if(!open.id){(h||a).focus()}else{const T=ed.v.split('\n'),n=ed.n==null?-1:ed.n,p=n<0?(ed.note?0:ed.v.length):T.slice(0,n+1).join('\n').length;a.focus({preventScroll:true});a.setSelectionRange(p,p)}return}
   const k2='v'+JSON.stringify([open.id,x.d.txt,x.d.exp]);if(k2===K2)return;const s=K2?bd.scrollTop:0;K2=k2;
@@ -385,9 +386,9 @@ function panel(){
 function pie(){
   const f=$('pn').children[3];if(!f)return;const ed=open&&open.ed;f.hidden=!ed;if(!ed)return;f.classList.toggle('w',!!open.sig);
   if(open.sig){const g=open.sig;if(f.dataset.m==='w')return;f.dataset.m='w';f.replaceChildren(el('span','','Tienes cambios sin guardar.'),bt('btn','Guardar',async()=>{open.sig=null;f.dataset.m='';if(await guardar(1))g();else if(open)pie()}),bt('btn alt','No guardar',()=>{open.ed=null;open.sig=null;K1=K2='';g();draw()}),bt('btn alt','Seguir editando',()=>{open.sig=null;f.dataset.m='';pie();$('edv').focus()}));f.querySelector('button').focus();return}
-  if(f.dataset.m==='e')return;f.dataset.m='e';const li=bt('btn alt',null,casillas);li.append(ic('li'),'Casillas');f.replaceChildren(bt('btn','Guardar',()=>guardar()),bt('btn alt','Cancelar',cancelar),li,el('span','','Ctrl + Intro guarda'));
+  if(f.dataset.m==='e')return;f.dataset.m='e';const li=bt('btn alt',null,casillas);li.append(ic('li'),'Casillas');f.replaceChildren(bt('btn','Guardar',()=>guardar()),bt('btn alt','Descartar cambios',cancelar),li,el('span','','Al cerrar se guarda solo'));
 }
-function cancelar(){const x=open.id&&cur(open.id);open.ed=null;K1=K2='';if(!x||!(x.d.note||x.d.exp||conCas(x)))open=null;draw()}
+function cancelar(){const x=open.id&&cur(open.id);open.ed=null;K1=K2='';if(!x||!conCas(x))open=null;draw()}
 /* al pulsar Intro dentro de una lista, sigue la lista */
 function lista(e){if(e.inputType!=='insertLineBreak'&&!(e.inputType==='insertText'&&e.data===null)&&e.inputType!=='insertParagraph')return;const t=e.target,p=t.selectionStart,a=t.value.slice(0,p-1),n=a.lastIndexOf('\n')+1,l=a.slice(n);if(t.value[p-1]!=='\n')return;
   if(/^\s*[•✓]\s*$/.test(l))t.setRangeText('',n,p,'end');else if(/^\s*[•✓]\s/.test(l))t.setRangeText(/^\s*/.exec(l)[0]+'• ',p,p,'end')}
