@@ -206,7 +206,12 @@ const LK=/\[([^\]]+)\]\((https:\/\/[^\s)<>"']+)\)|https:\/\/[^\s<>"')]+/g;
 function enl(e,t,re){let i=0;for(const m of t.matchAll(re||LK)){e.append(t.slice(i,m.index));const a=el('a','',m[1]||m[0]);a.href=m[2]||m[0];a.target='_blank';a.rel='noopener noreferrer';e.append(a);i=m.index+m[0].length}e.append(t.slice(i));return e}
 const text=t=>enl(el('div','tx'),t,/https:\/\/[^\s<>"]+/g);
 /* explicación (data.exp): «## » título, «• » punto, [texto](https://…) enlace, y entre dos líneas ``` un texto para copiar */
-function expl(s){const out=[];let ul=null,cp=null;for(const l of String(s).split('\n')){
+/* v99: casillas también en la descripción: «• texto» / «✓ texto», o «- [ ] texto» / «- [x] texto» */
+const XB=/^(\s*)(?:([•✓])|-\s\[( |x|X)\])\s+(\S.*)$/,casX=x=>String(x||'').split('\n').some(l=>XB.test(l)),
+ togX=l=>l.replace(/^(\s*)(?:([•✓])|-\s\[( |x|X)\])/,(_,s,c,m)=>s+(c?(c==='✓'?'•':'✓'):(m===' '?'- [x]':'- [ ]')));
+function expX(id,n){const x=cur(id);if(!x||!x.d.exp)return;const L=String(x.d.exp).split('\n');if(!XB.test(L[n]||''))return;L[n]=togX(L[n]);const v=L.join('\n');if(open&&open.id===id&&open.ed&&!sucio())Object.assign(open.ed,{op:v,p0:v,p:v});return patch([{id,s:{exp:v}}])}
+function expl(s,id){const out=[];let ul=null,cp=null,n=-1;for(const l of String(s).split('\n')){n++;
+  if(id&&!cp){const m=XB.exec(l);if(m){ul=null;const k=n,c=bt('');c.setAttribute('role','checkbox');c.setAttribute('aria-checked',m[2]==='✓'||/x/i.test(m[3]||''));c.append(el('i'),enl(el('span'),m[4]));c.onclick=e=>{e.stopPropagation();expX(id,k)};const w=el('div','sb col');w.append(c);out.push(w);continue}}
   if(l.trim()==='```'){ul=null;if(cp){const d=el('div','cp'),t=el('span','',cp.join('\n')),b=bt('btn alt','Copiar',async()=>{try{await navigator.clipboard.writeText(t.textContent);b.textContent='Copiado'}catch(e){getSelection().selectAllChildren(t);b.textContent='Texto seleccionado: cópialo'}});d.append(t,b);out.push(d);cp=null}else cp=[];continue}
   if(cp){cp.push(l);continue}const m=/^\s*[•-]\s+(.*)/.exec(l);if(m){if(!ul)out.push(ul=el('ul'));ul.append(enl(el('li'),m[1]));continue}
   ul=null;if(l.startsWith('## '))out.push(el('h4','',l.slice(3)));else if(l.trim())out.push(enl(el('p'),l))}
@@ -340,7 +345,7 @@ const avisa=f=>{open.sig=f;pie()};
 const guarda=f=>{if(sucio())guardar(1).then(ok=>{if(ok)f();else if(open)pie()});else f()};
 const limpio=async()=>!sucio()||await guardar(1);
 const conCas=x=>txt(x).split('\n').some(l=>BU.test(l));
-function abrir(id){if(open&&open.id===id&&id)return;guarda(()=>{const x=id&&cur(id);if(id&&!x)return;open={id:id||null,ed:null};K1=K2='';if(!x||!conCas(x))editar();else draw()})}
+function abrir(id){if(open&&open.id===id&&id)return;guarda(()=>{const x=id&&cur(id);if(id&&!x)return;open={id:id||null,ed:null};K1=K2='';if(!x||!(conCas(x)||casX(x.d.exp)))editar();else draw()})}
 function cerrar(){guarda(()=>{const id=open&&open.id;open=null;K1=K2='';draw();if(id)foco(id)})}
 function editar(n){
   const x=open.id?cur(open.id):{d:{note:1}},o=txt(x),n0=o.replace(/\r\n?/g,'\n'),p=String(x.d.exp||''),pn=p.replace(/\r\n?/g,'\n'),t=String(x.d.tit||'');
@@ -380,7 +385,7 @@ function panel(){
     const s=bd.scrollTop;bd.replaceChildren(...L);$$('textarea',bd).forEach(crece);bd.scrollTop=s;pie();
     if(!open.id){(h||a).focus()}else{const T=ed.v.split('\n'),n=ed.n==null?-1:ed.n,p=n<0?(ed.note?0:ed.v.length):T.slice(0,n+1).join('\n').length;a.focus({preventScroll:true});a.setSelectionRange(p,p)}return}
   const k2='v'+JSON.stringify([open.id,x.d.txt,x.d.exp]);if(k2===K2)return;const s=K2?bd.scrollTop:0;K2=k2;
-  bd.replaceChildren(...(note||conCas(x)?lineas(x).filter((e,i)=>note||e.tagName==='BUTTON'):[]),...(x.d.exp?expl(x.d.exp):[]));bd.scrollTop=s;
+  bd.replaceChildren(...(note||conCas(x)?lineas(x).filter((e,i)=>note||e.tagName==='BUTTON'):[]),...(x.d.exp?expl(x.d.exp,x.id):[]));bd.scrollTop=s;
   bd.onclick=e=>{if(open&&!open.ed&&!e.target.closest('a,button,.cp')&&!String(getSelection())){const l=e.target.closest('[data-n]');editar(l?+l.dataset.n:null)}};pie();
 }
 function pie(){
@@ -388,12 +393,13 @@ function pie(){
   if(open.sig){const g=open.sig;if(f.dataset.m==='w')return;f.dataset.m='w';f.replaceChildren(el('span','','Tienes cambios sin guardar.'),bt('btn','Guardar',async()=>{open.sig=null;f.dataset.m='';if(await guardar(1))g();else if(open)pie()}),bt('btn alt','No guardar',()=>{open.ed=null;open.sig=null;K1=K2='';g();draw()}),bt('btn alt','Seguir editando',()=>{open.sig=null;f.dataset.m='';pie();$('edv').focus()}));f.querySelector('button').focus();return}
   if(f.dataset.m==='e')return;f.dataset.m='e';const li=bt('btn alt',null,casillas);li.append(ic('li'),'Casillas');f.replaceChildren(bt('btn','Guardar',()=>guardar()),bt('btn alt','Descartar cambios',cancelar),li,el('span','','Al cerrar se guarda solo'));
 }
-function cancelar(){const x=open.id&&cur(open.id);open.ed=null;K1=K2='';if(!x||!conCas(x))open=null;draw()}
+function cancelar(){const x=open.id&&cur(open.id);open.ed=null;K1=K2='';if(!x||!(conCas(x)||casX(x.d.exp)))open=null;draw()}
 /* al pulsar Intro dentro de una lista, sigue la lista */
 function lista(e){if(e.inputType!=='insertLineBreak'&&!(e.inputType==='insertText'&&e.data===null)&&e.inputType!=='insertParagraph')return;const t=e.target,p=t.selectionStart,a=t.value.slice(0,p-1),n=a.lastIndexOf('\n')+1,l=a.slice(n);if(t.value[p-1]!=='\n')return;
   if(/^\s*[•✓]\s*$/.test(l))t.setRangeText('',n,p,'end');else if(/^\s*[•✓]\s/.test(l))t.setRangeText(/^\s*/.exec(l)[0]+'• ',p,p,'end')}
 /* pone o quita casilla en las líneas elegidas */
-function casillas(){const t=$('edv'),a=t.value.lastIndexOf('\n',t.selectionStart-1)+1;let b=t.value.indexOf('\n',t.selectionEnd);if(b<0)b=t.value.length;const L=t.value.slice(a,b).split('\n'),q=L.every(l=>!l.trim()||/^\s*[•✓]\s/.test(l))&&L.some(l=>l.trim());
+let LTA=null;document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#pn .bd textarea'))LTA=e.target});
+function casillas(){const t=LTA&&LTA.isConnected?LTA:$('edv'),a=t.value.lastIndexOf('\n',t.selectionStart-1)+1;let b=t.value.indexOf('\n',t.selectionEnd);if(b<0)b=t.value.length;const L=t.value.slice(a,b).split('\n'),q=L.every(l=>!l.trim()||/^\s*[•✓]\s/.test(l))&&L.some(l=>l.trim());
   t.setRangeText(L.map(l=>q?l.replace(/^(\s*)[•✓]\s+/,'$1'):!l.trim()&&L.length>1||/^\s*[•✓]\s/.test(l)?l:l.replace(/^(\s*)(-\s+)?/,'$1• ')).join('\n'),a,b,L.length>1?'select':'end');t.focus();t.dispatchEvent(new Event('input'))}
 async function guardar(sigue){
   const ed=open&&open.ed;if(!ed||ed.busy)return false;const o=open,v=ed.v===ed.v0?ed.old:limpia(ed.v),tv=ed.note?ed.t===ed.ot?ed.ot:ed.t.trim():'';
