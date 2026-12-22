@@ -15,7 +15,7 @@ import java.util.Date;
 public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Engine en;
-    private TextView clock, line, info;
+    private TextView clock, line, info, upd;
     private EditText code;
 
     @Override protected void onCreate(Bundle b) {
@@ -32,7 +32,11 @@ public class MainActivity extends Activity {
         line.setLetterSpacing(0.12f);
         info = tv(14, 0xFF8A8A8A, "sans-serif");
         info.setVisibility(View.GONE);
-        v.addView(clock); v.addView(line); v.addView(info);
+        upd = tv(16, 0xFFD0D0D0, "sans-serif");
+        upd.setPadding(48, 28, 48, 28);
+        upd.setVisibility(View.GONE);
+        upd.setOnClickListener(x -> update());
+        v.addView(clock); v.addView(line); v.addView(info); v.addView(upd);
         code = new EditText(this);
         code.setHint("Código");
         code.setTextSize(24); code.setGravity(Gravity.CENTER); code.setEms(9); code.setSingleLine();
@@ -81,9 +85,17 @@ public class MainActivity extends Activity {
         BatteryManager bm = getSystemService(BatteryManager.class);
         info.setText("\nPor subir: " + Store.pending(this) + "  ·  Subida: " + (Net.last.isEmpty() ? "—" : Net.last)
                 + "\nBatería: " + bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + " %  ·  Versión " + BuildConfig.VERSION_NAME);
-        info.setVisibility(View.VISIBLE);
-        ui.postDelayed(() -> info.setVisibility(View.GONE), 8000);
+        upd.setText("Buscar actualización");
+        show(10000);
         en.flush();
+    }
+    private final Runnable hide = () -> { info.setVisibility(View.GONE); upd.setVisibility(View.GONE); };
+    private void show(long ms) { info.setVisibility(View.VISIBLE); upd.setVisibility(View.VISIBLE); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
+    private void update() {
+        show(60000);
+        if (en.recording()) { upd.setText("Está grabando: párala antes de actualizar"); return; }
+        upd.setText("Buscando…");
+        new Thread(() -> Update.run(getApplicationContext(), t -> ui.post(() -> { upd.setText(t); show(15000); }))).start();
     }
     private void hideBars() {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION

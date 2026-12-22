@@ -104,6 +104,7 @@ final class Engine implements SensorEventListener, Recorder.Listener {
     @Override public void onAccuracyChanged(Sensor s, int a) { }
 
     // ---- grabar ----
+    boolean recording() { return rec != null; }
     void toggle() {
         if (Net.token(c) == null) return;
         if (rec != null) { manual = false; off = true; stop("a mano"); }

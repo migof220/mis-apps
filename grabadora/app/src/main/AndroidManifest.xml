@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application android:label="Grabadora" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false" android:usesCleartextTraffic="false">
         <!-- HOME: si se elige como pantalla de inicio, la tablet arranca ya con el reloj -->
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape"
@@ -20,6 +21,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <receiver android:name=".Update" android:exported="false" />
         <service android:name=".KeepService" android:exported="false" android:foregroundServiceType="microphone" />
         <service android:name=".UploadJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>

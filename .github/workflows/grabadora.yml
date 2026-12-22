@@ -52,3 +52,5 @@ jobs:
         run: |
           gh release view grabadora >/dev/null 2>&1 || gh release create grabadora --title "Grabadora (tablet)" --notes "APK de la grabadora de reuniones." --latest=false
           gh release upload grabadora Grabadora.apk --clobber
+          echo "$VCODE" > version.txt
+          gh release upload grabadora version.txt --clobber

@@ -40,5 +40,13 @@ D=$(adb shell run-as $P ls files/rec | tr -d '\r' | head -1)
 ok "una sola reunión" '[ "$(adb shell run-as $P ls files/rec | wc -l)" = 1 ]'
 adb exec-out run-as $P cat files/rec/$D/0000.aac > a.aac; adb shell run-as $P cat files/rec/$D/end; echo; adb shell run-as $P cat files/rec/$D/0000.idx
 S=$(ffmpeg -i a.aac -f null - 2>&1 | grep -o 'time=[0-9:.]*' | tail -1); echo "audio $S; reloj desde el primer bloqueo: $((T1-T0)) s"
+# actualizar: la copia de prueba es la versión 1, así que tiene que descargar la publicada
+adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
+adb shell input swipe 300 300 300 300 1200; sleep 1.5
+echo "panel: $(txt)"; ok "mantener pulsado: Buscar actualización" 'txt | grep -q "Buscar actualización"'
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+read X Y < <(adb shell cat /sdcard/u.xml | grep -o 'text="Buscar[^>]*bounds="[^"]*"' | grep -o 'bounds=.*' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+adb shell input tap $X $Y; sleep 12
+echo "tras pulsar: $(txt)"; ok "descarga y llega al instalador" 'adb logcat -d | grep -q "grab.*install -1"'
 adb logcat -d | grep -E "FATAL|E AndroidRuntime| grab " | tail -30
 exit $F
