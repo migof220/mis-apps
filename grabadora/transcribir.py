@@ -86,7 +86,7 @@ def listen(rec, y, off=0, depth=0):
         if ts[a] - pos > G and depth < 4: out += listen(rec, y[pos:ts[a]], off + pos, depth + 1)
         end = min(len(y), ts[b - 1] + SR // 2)
         t = ''.join(r.tokens[a:b]).replace('\u2581', ' ').strip()
-        if t: out.append((off + max(0, ts[a] - SR // 10), off + end, t))
+        if re.search(r'\w', t): out.append((off + max(0, ts[a] - SR // 10), off + end, t))
         pos = end
     if len(y) - pos > G and depth < 4: out += listen(rec, y[pos:], off + pos, depth + 1)
     return out
