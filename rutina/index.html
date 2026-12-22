@@ -11,7 +11,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
 .pane{position:relative;overflow:hidden}.pane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
-.pane>[data-p]{position:absolute;inset:0}.pane>[data-p][hidden]{display:none}
+.pane>[data-p]{position:absolute;inset:0}.pane>[data-p][hidden]{display:none}[data-p=hablar]{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 nav{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mut);min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px}
 nav button svg{width:22px;height:22px}nav button span{white-space:nowrap}nav button[aria-current=true]{color:var(--ink)}
@@ -178,7 +178,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=121;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=122;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
