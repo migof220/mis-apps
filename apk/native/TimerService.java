@@ -16,6 +16,8 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
+import android.widget.RemoteViews;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import org.json.JSONArray;
@@ -159,6 +161,18 @@ public class TimerService extends Service {
             .setCategory(Notification.CATEGORY_STOPWATCH)
             .setVisibility(Notification.VISIBILITY_PUBLIC);
         if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(down);
+        // v2: cuenta atrás grande en un diseño propio
+        if (Build.VERSION.SDK_INT >= 24) {
+            try {
+                RemoteViews rv = new RemoteViews(getPackageName(), R.layout.notif_timer);
+                rv.setTextViewText(R.id.nt_title, fin ? "Entreno terminado" : (lab.isEmpty() ? title : lab));
+                rv.setTextViewText(R.id.nt_text, title);
+                long base = SystemClock.elapsedRealtime() + (when - now);
+                rv.setChronometer(R.id.nt_chrono, base, null, !fin);
+                rv.setChronometerCountDown(R.id.nt_chrono, down);
+                b.setCustomContentView(rv).setCustomBigContentView(rv).setStyle(new Notification.DecoratedCustomViewStyle()).setUsesChronometer(false).setShowWhen(false);
+            } catch (Exception e) { /* diseño estándar */ }
+        }
         return b.build();
     }
 

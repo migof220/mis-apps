@@ -1091,6 +1091,7 @@ function natPlan(){const ph=tm.ph;let i=tm.i;const now=Date.now(),beeps=[],phs=[
   if(isOpen(nx)){phs.push({t:nx.t||'',st:end,end:0});break}
   end+=nx.d*1000;phs.push({t:nx.t||'',end});i++}
  return {beeps,phs,title:tm.name||'Entreno'}}
+setTimeout(()=>{try{if(!tm.run&&NATR())natCall('timerStop').catch(()=>{})}catch(e){}},4000);/* si al abrir no hay temporizador en marcha, quita cualquier notificación que se quedara colgada */
 let natSig='off';function natSync(){if(!NATR())return;const sig=tm.run&&tm.ph[tm.i]?[tm.i,tm.end,tm.st,tm.ph.length,tm.name].join('|'):'off';if(sig===natSig)return;natSig=sig;
  if(sig==='off'){natCall('timerStop').catch(()=>{});return}const p=natPlan();if(p)natCall('timer',p).catch(()=>{natBad=true;natSig='off'})}
 function beep(f,ms,ty){try{if(!ac||(document.hidden&&(BG.length||NATR())))return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.7,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+ms/1000);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
@@ -1137,7 +1138,7 @@ $('tmRe').addEventListener('click',()=>{const b=$('tmRe');if(!b.dataset.ok){b.da
 $('tmRp').addEventListener('click',()=>{let ph=tm.ph[tm.i];if(!ph)return;{const op0=isOpen(ph),el=op0?(tm.run?(Date.now()-tm.st)/1000:tm.el||0):ph.d-(tm.run?(tm.end-Date.now())/1000:tm.left);if(el<2.5&&tm.i>0){tm.i--;ph=tm.ph[tm.i]}}if(isOpen(ph)){tm.el=0;tm.st=Date.now()}else{tm.left=ph.d;if(tm.run)tm.end=Date.now()+ph.d*1000}lastSec=-1;beep(780,150);tmPaint()});
 $('tmMin').addEventListener('click',()=>{TMMIN=true;$('tm').classList.remove('on');tmPaint()});
 $('tmMini').addEventListener('click',()=>{TMMIN=false;$('tmMini').hidden=true;tmPaint()});
-$('tmClose').addEventListener('click',()=>{TMMIN=false;$('tmMini').hidden=true;clearInterval(tick);tm.run=false;relWake();$('tm').classList.remove('on');tmSaved='';LS.set('ent.tm',null);renderForm()});
+$('tmClose').addEventListener('click',()=>{TMMIN=false;$('tmMini').hidden=true;clearInterval(tick);tm.run=false;relWake();try{bgCancel()}catch(e){}try{natSync()}catch(e){}$('tm').classList.remove('on');tmSaved='';LS.set('ent.tm',null);renderForm()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm.run){tmStep();getWake()}});
 function tmPreview(args){const [name,rp,ix,est,runw]=args;const sv={rp:tm.rp,ix:tm.ix,est:tm.est,runw:tm.runw};Object.assign(tm,{rp,ix,est:!!est,runw:runw||0});let ph=[];try{ph=phases(rp)}catch(e){}Object.assign(tm,sv);
  const tot=ph.reduce((a,x)=>a+(x.d==null?(x.tg||0):x.d),0);

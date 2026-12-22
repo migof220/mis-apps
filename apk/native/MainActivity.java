@@ -1,6 +1,13 @@
 package ch.migof.rutina;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -11,6 +18,22 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RutinaPlugin.class);
         super.onCreate(savedInstanceState);
+        // La web no se mete debajo de la barra de estado (hora, batería) ni de la barra de navegación
+        try {
+            View wv = getBridge().getWebView();
+            final View box = (View) wv.getParent();
+            box.setBackgroundColor(Color.parseColor("#111827"));
+            getWindow().getDecorView().setBackgroundColor(Color.parseColor("#111827"));
+            ViewCompat.setOnApplyWindowInsetsListener(box, (v, ins) -> {
+                Insets s = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                v.setPadding(s.left, s.top, s.right, s.bottom);
+                return ins;
+            });
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            c.setAppearanceLightStatusBars(false);
+            c.setAppearanceLightNavigationBars(false);
+            ViewCompat.requestApplyInsets(box);
+        } catch (Exception e) { /* sin ajuste */ }
     }
 
     @Override

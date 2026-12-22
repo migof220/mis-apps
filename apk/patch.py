@@ -41,6 +41,11 @@ for d in glob.glob('res/mipmap-*'):
     for f in glob.glob(f'{d}/*.png'):
         shutil.copy(f, dst)
 
+# 4b) diseños propios (notificación del temporizador)
+for f in glob.glob('res/layout/*.xml'):
+    os.makedirs(f'{MAIN}/res/layout', exist_ok=True)
+    shutil.copy(f, f'{MAIN}/res/layout/')
+
 # 5) pantalla de inicio: fondo oscuro con el icono en el centro
 for f in glob.glob(f'{MAIN}/res/drawable*/splash.png'):
     os.remove(f)
