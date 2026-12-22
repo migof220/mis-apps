@@ -51,13 +51,13 @@ button,a,[role=button],summary,label[for],.lr,.nv,.hbi{touch-action:pan-y;-webki
 button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[for]:active,.lr:active,.nv:active,.hbi:active{scale:.95;filter:brightness(.88)}
 
 #nav .av{font-style:normal;width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
-#prfM{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
-#prfM>div{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px}
-#prfM .pe{margin:0;color:var(--mut);word-break:break-all}#prfM #balP{font-size:14px;color:var(--mut)}#prfM #balP b{color:var(--ink)}#prfM #balP a{color:inherit;margin-left:6px}
-#prfM button{height:48px;border-radius:12px;border:0;font:inherit;font-weight:600}#prfM .o{background:#e5484d;color:#fff}#prfM .u{background:var(--ink);color:#fff}#prfM .u:disabled{opacity:.7}#prfM .aj{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bg);color:var(--ink);border:1px solid var(--line)!important;text-align:left}#prfM .aj span{flex:1}#prfM .aj i{font-style:normal;font-size:20px;transition:transform .15s}#prfM .aj[aria-expanded=true] i{transform:rotate(90deg)}#prfM .apk{display:block;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
-#prfM .ajs{display:grid;gap:8px;padding-left:12px;border-left:3px solid var(--line)}#prfM .ajs[hidden]{display:none}
-#prfM .c{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-#nav .av.low{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.25)}#prfM #balP.low,#bal.low{color:#e5484d}
+
+
+
+
+
+
+#nav .av.low{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.25)}
 /* Compacto (v43): en el móvil toda la app va al 90 %, y se ajusta al hueco que deja el teclado */
 #hab{padding:12px 14px 20px}#hab h1{font-size:20px;margin-bottom:6px}
 #hT{min-height:76px;padding:10px 12px;border-radius:12px}
@@ -66,11 +66,37 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
 .hbt{margin:12px 0 6px;font-size:14px}.hbi{padding:7px 12px;margin-bottom:5px;font-size:14px}
 nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;height:20px}
 #app.kb nav{display:none}
-#prfM{padding:12px 12px calc(64px + env(safe-area-inset-bottom))}#prfM>div{padding:14px;gap:8px;max-width:360px;font-size:14px}#prfM #balP{font-size:13px}#prfM button{height:40px;font-size:14px}
+
 #lgn form{max-width:340px;gap:10px;font-size:14px}#lgn h1{font-size:24px}#lgn input,#lgn .go{height:44px}#lgn .sec{height:42px}
 #updB{padding:8px 10px 8px 14px;font-size:14px}#updB button{padding:7px 12px}
 @media(max-width:700px){#app{right:auto;bottom:auto;width:calc(100% / .9);height:calc(var(--vh,100%) / .9);transform:scale(.9);transform-origin:0 0}}
 #ansV{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}#ansV .ansb{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px;max-height:75vh;overflow:auto}#ansV button{height:42px;border-radius:12px;border:0;font:inherit;font-weight:600;font-size:14px}#ansV .xq1{background:var(--ink);color:var(--card)}#ansV .xq3{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.ansq{margin:0;color:var(--mut);font-size:14px}.ansa{white-space:pre-wrap;font-size:15px;line-height:1.45;margin:6px 0 8px}#lockM{position:fixed;inset:0;z-index:999;background:var(--bg,#f5f6f8);display:grid;place-items:center;padding:24px;text-align:center}#lockM>div{display:grid;gap:10px;justify-items:center;width:min(320px,100%)}#lockM svg{width:64px;height:64px;color:#1d5fd1}#lockM b{font-size:22px}#lockM p{margin:0;color:#5b6472}#lockM .lu{width:100%;height:52px;border:0;border-radius:14px;background:#111827;color:#fff;font:inherit;font-weight:600;font-size:17px}#lockM .lw{border:0;background:none;color:#1d5fd1;font:inherit;padding:8px}#lockM .lp{display:grid;gap:8px;width:100%}#lockM .lp input{height:48px;border-radius:12px;border:1px solid #d6d9de;padding:0 12px;font:inherit;font-size:16px}#lockM .lp button{height:48px;border:0;border-radius:12px;background:#1d5fd1;color:#fff;font:inherit;font-weight:600}#lockM [hidden]{display:none!important}#lockM .ls{min-height:20px;font-size:14px;color:#b42318}
+
+/* v119: menú de perfil */
+#prfM{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:pfIn .18s ease}
+#prfM.out{opacity:0;transition:opacity .18s}
+#prfM .sh{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:8px 8px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:pfUp .2s ease}
+@keyframes pfIn{from{opacity:0}}@keyframes pfUp{from{transform:translateY(40px)}}
+#prfM .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+#prfM .phd{display:flex;align-items:center;gap:12px;padding:6px 12px 14px}
+#prfM .pav{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+#prfM .phd b{display:block;font-size:16px;word-break:break-all}
+#prfM .phd small{color:var(--mut);font-size:13px}
+#prfM #balP{margin:0 12px 10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13px;color:var(--mut)}
+#prfM #balP:empty{display:none}
+#prfM #balP b{color:var(--ink)}
+#prfM #balP a{color:inherit;margin-left:6px}
+#prfM #balP.low{color:#e5484d}
+#prfM .grp{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 6px}
+#prfM .row{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 14px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;text-decoration:none;border-radius:12px;-webkit-tap-highlight-color:transparent}
+#prfM .row:active{background:var(--bg)}
+#prfM .row[hidden]{display:none}
+#prfM .row svg{flex:none;color:var(--mut)}
+#prfM .row .lb{flex:1}
+#prfM .row em{font-style:normal;color:var(--mut);font-size:13px}
+#prfM .row.o,#prfM .row.o svg{color:#e5484d}
+#prfM .row:disabled{opacity:.6}
+#bal.low{color:#e5484d}
 </style>
 </head>
 <body>
@@ -152,7 +178,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=118;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=119;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -162,9 +188,27 @@ function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.en
 function homeOf(t){const f=frames[t];if(!f)return;try{const w=f.contentWindow,d=w.document;if(t==='plato'){if(w.closeOv)w.closeOv();const g=d.getElementById('dlg');if(g&&g.open)g.close();const cb=d.getElementById('cmdBox');if(cb)cb.hidden=true;if(w.location.hash!=='#hoy')w.location.hash='#hoy'}if(t==='entreno'){try{const cd=d.getElementById('calDet');if(cd)cd.hidden=true;const sd=d.getElementById('sd');if(sd&&!sd.hidden&&w.closeSd)w.closeSd();else if(sd)sd.hidden=true}catch(e){}if(w.location.hash!=='#entrenar')w.location.hash='#entrenar'}if(t==='tareas'){const m=d.getElementById('mes'),c=d.getElementById('mC');if(m&&!m.hidden&&c)c.click()}w.scrollTo(0,0);const m=d.scrollingElement;if(m)m.scrollTop=0}catch(e){}}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
 window.goTab=tab;
-function perfil(){if($('prfM'))return;const u=sbUser()||{};const d=document.createElement('div');d.id='prfM';d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Mi perfil"><b>Mi perfil · Mi rutina v'+APPV+' '+PLATN()+'</b><p class="pe"></p><div id="balP"></div><button class="o">Cerrar sesión</button><button class="aj" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span><i>›</i></button><div class="ajs" hidden><button class="u">Buscar actualización</button><button class="hu"></button>'+(/Android/i.test(navigator.userAgent)?'<a class="apk" href="https://github.com/migof220/mis-apps/releases/latest/download/MiRutina.apk">'+(CAPX()?'Actualizar la app de Android':'Descargar la app de Android')+'</a>':'')+'</div><button class="c">Cancelar</button></div>';d.querySelector('.pe').textContent=u.email||'';huPaint(d.querySelector('.hu'));
- if(CAPX()){natCall('info').then(r=>{const a=d.querySelector('.apk');if(a&&r&&r.version)a.textContent='Actualizar la app de Android (tienes la '+r.version+')'}).catch(()=>{})}
-d.onclick=ev=>{const aj=ev.target.closest&&ev.target.closest('.aj');if(aj){const x=d.querySelector('.ajs');x.hidden=!x.hidden;aj.setAttribute('aria-expanded',!x.hidden);return}if(ev.target.classList.contains('hu')){huToggle(ev.target);return}if(ev.target===d||ev.target.classList.contains('c')){d.remove();return}if(ev.target.classList.contains('u')){window.checkUpd&&window.checkUpd(ev.target);return}if(ev.target.classList.contains('o')){const n=pendingCount();if(n&&!confirm('Tienes '+n+' cambio'+(n>1?'s':'')+' sin subir. Si cierras sesión ahora se perderán. ¿Cerrar igualmente?'))return;d.remove();logout()}};document.body.appendChild(d);
+function perfil(){if($('prfM'))return;const u=sbUser()||{};const d=document.createElement('div');d.id='prfM';
+ /* v119: menú de perfil como en otras apps: panel desde abajo, cuenta arriba y una lista de opciones con iconos; se cierra tocando fuera */
+ const em=u.email||'',ini=esc((em[0]||'?').toUpperCase()),and=/Android/i.test(navigator.userAgent);
+ d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Mi perfil" class="sh"><i class="grab"></i>'
+  +'<div class="phd"><span class="pav">'+ini+'</span><div><b class="pe"></b><small>Mi rutina v'+APPV+' · '+PLATN()+'</small></div></div>'
+  +'<div id="balP"></div>'
+  +'<div class="grp">'
+  +'<button class="row u"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span class="lb">Buscar actualización</span></button>'
+  +'<button class="row hu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3"/><path d="M8.5 8.5a5 5 0 0 1 8.5 3.5v1a8 8 0 0 1-1 4"/><path d="M7 13c0 2-.4 3.6-1.2 5"/><path d="M12 7a5 5 0 0 0-5 5"/><path d="M10 17.5c.6-1.2 1-2.6 1-4"/><path d="M4.5 9A8 8 0 0 1 20 11.5"/></svg><span class="lb"></span></button>'
+  +(and?'<a class="row apk" href="https://github.com/migof220/mis-apps/releases/latest/download/MiRutina.apk"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span class="lb">'+(CAPX()?'Actualizar la app de Android':'Descargar la app de Android')+'</span><em class="apkv"></em></a>':'')
+  +'</div>'
+  +'<button class="row o"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span class="lb">Cerrar sesión</span></button></div>';
+ d.querySelector('.pe').textContent=em;
+ const hb=d.querySelector('.hu'),hl=hb.querySelector('.lb');Promise.resolve(huPaint(hl)).then(()=>{hb.hidden=hl.hidden;hl.hidden=false});
+ if(CAPX()){natCall('info').then(r=>{const e=d.querySelector('.apkv');if(e&&r&&r.version)e.textContent='tienes la '+r.version}).catch(()=>{})}
+ const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),180)};
+ d.onclick=ev=>{const t=ev.target;if(t===d){close();return}const r=t.closest&&t.closest('.row');if(!r)return;
+  if(r.classList.contains('hu')){huToggle(r.querySelector('.lb'));return}
+  if(r.classList.contains('u')){window.checkUpd&&window.checkUpd(r.querySelector('.lb'));return}
+  if(r.classList.contains('o')){const n=pendingCount();if(n&&!confirm('Tienes '+n+' cambio'+(n>1?'s':'')+' sin subir. Si cierras sesión ahora se perderán. ¿Cerrar igualmente?'))return;d.remove();logout()}};
+ document.body.appendChild(d);
  const b=$('bal');showBal().then(()=>{if(b&&!b.hidden&&$('balP')){$('balP').innerHTML=b.innerHTML;$('balP').classList.toggle('low',!!window.__low)}if(b)b.hidden=true})}
 
 async function showBal(){const el=$('bal');if(!el)return;const u=sbUser&&sbUser();if(!u||u.id!==OWNER||navigator.onLine===false){el.hidden=true;return}
