@@ -11,7 +11,7 @@ import org.json.JSONObject;
 /** Una sesión de micrófono: de cuando se posa la tablet a cuando se cierra la reunión. */
 final class Recorder extends Thread {
     interface Listener { void mic(boolean on); void closed(String reason); void sealed(); }
-    static final long MAX_MS = 12 * 3600_000L;
+    static final long PART_MS = 12 * 3600_000L;   // no es un tope: cada 12 h guarda lo grabado como una parte y sigue sin parar
     static final int CHUNK_S = 600;
     private final Context ctx;
     private final Listener l;
@@ -19,6 +19,13 @@ final class Recorder extends Thread {
 
     Recorder(Context c, Listener l) { super("rec"); ctx = c.getApplicationContext(); this.l = l; }
     void end(String reason) { stop = reason; }
+
+    private File open() throws Exception {
+        File d = new File(Store.root(ctx), java.util.UUID.randomUUID().toString());
+        d.mkdirs();
+        Store.write(new File(d, "start"), new JSONObject().put("start", System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8));
+        return d;
+    }
 
     @Override public void run() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
@@ -37,9 +44,7 @@ final class Recorder extends Thread {
             l.mic(true);
             // graba todo seguido, haya voz o no; el detector solo sirve para elegir una pausa donde cortar el trozo
             Vad vad = new Vad();
-            dir = new File(Store.root(ctx), java.util.UUID.randomUUID().toString());
-            dir.mkdirs();
-            Store.write(new File(dir, "start"), new JSONObject().put("start", System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8));
+            dir = open();
             long t0 = SystemClock.elapsedRealtime();
             short[] f = new short[Vad.FRAME];
             for (int k = 0; stop == null; k++) {
@@ -54,7 +59,12 @@ final class Recorder extends Thread {
                 if (k % 2000 == 0) ch.mark(wall - 30);          // la hora, cada minuto
                 ch.add(f);
                 if (ch.seconds() > (v ? CHUNK_S + 60 : CHUNK_S)) { Chunk c = ch; ch = null; c.close(); l.sealed(); }
-                if (SystemClock.elapsedRealtime() - t0 > MAX_MS) stop = "12h";
+                if (SystemClock.elapsedRealtime() - t0 > PART_MS) {
+                    if (ch != null) { Chunk c = ch; ch = null; c.close(); }
+                    Store.end(dir, wall, "sigue");
+                    dir = open(); seq = 0; t0 = SystemClock.elapsedRealtime();
+                    l.sealed();
+                }
             }
             why = stop;
         } catch (Throwable e) {

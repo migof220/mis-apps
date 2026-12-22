@@ -23,7 +23,8 @@ public class MainActivity extends Activity implements SensorEventListener, Recor
     private EditText code;
     private SensorManager sm;
     private Recorder rec;
-    private boolean visible = false, wait = false, micErr = false;   // wait: cerrada por tope, hay que levantarla antes de volver a grabar
+    private boolean visible = false, micErr = false;
+    private boolean manual = false, off = false;   // doble toque: encendida a mano (vale en cualquier postura) o apagada a mano (hasta otro doble toque u otra mesa)
     private float lux = -1;
     private HandlerThread netT;
     private Handler net;
@@ -50,7 +51,12 @@ public class MainActivity extends Activity implements SensorEventListener, Recor
         code.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         code.setOnEditorActionListener((t, a, e) -> { pair(); return true; });
         v.addView(code, new LinearLayout.LayoutParams(-2, -2));
-        clock.setOnLongClickListener(x -> { info(); return true; });
+        GestureDetector g = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onDown(MotionEvent e) { return true; }
+            @Override public boolean onDoubleTap(MotionEvent e) { toggle(); return true; }
+            @Override public void onLongPress(MotionEvent e) { info(); }
+        });
+        v.setOnTouchListener((x, e) -> g.onTouchEvent(e));
         setContentView(v);
 
         netT = new HandlerThread("net"); netT.start(); net = new Handler(netT.getLooper());
@@ -126,7 +132,7 @@ public class MainActivity extends Activity implements SensorEventListener, Recor
     @Override protected void onStop() {
         super.onStop();
         visible = false;
-        wait = false;
+        manual = off = false;
         sm.unregisterListener(this);
         ui.removeCallbacks(tick);
         stopRec("pantalla");       // sin la pantalla a la vista no se graba
@@ -141,14 +147,21 @@ public class MainActivity extends Activity implements SensorEventListener, Recor
     @Override public void onSensorChanged(SensorEvent e) {
         if (e.sensor.getType() == Sensor.TYPE_LIGHT) { lux = e.values[0]; return; }
         int s = motion.feed(e.timestamp / 1000000L, e.values[0], e.values[1], e.values[2]);
-        if (s == Motion.LIFT || s == Motion.DOWN) { wait = false; micErr = false; stopRec(s == Motion.DOWN ? "boca abajo" : "levantada"); paint(); }
+        if (s == Motion.REST) off = false;                       // otra mesa: vuelve lo automático
+        if (s == Motion.DOWN) { manual = off = micErr = false; stopRec("boca abajo"); paint(); }
+        else if (s == Motion.LIFT && !manual || manual && motion.walking()) { manual = off = micErr = false; stopRec("levantada"); paint(); }
         else arm();
     }
     @Override public void onAccuracyChanged(Sensor s, int a) { }
 
+    private void toggle() {
+        if (Net.token(this) == null) return;
+        if (rec != null) { manual = false; off = true; stopRec("a mano"); }
+        else { manual = true; off = micErr = false; arm(); }
+    }
     private void arm() {
-        if (rec != null || !visible || wait || micErr || motion.state != Motion.REST || !mic() || Net.token(this) == null) return;
-        if (lux >= 0 && lux < 1) return;       // a oscuras: dentro de una mochila o un cajón
+        if (rec != null || !visible || off || micErr || !manual && motion.state != Motion.REST || motion.state == Motion.DOWN || !mic() || Net.token(this) == null) return;
+        if (!manual && lux >= 0 && lux < 1) return;       // a oscuras: dentro de una mochila o un cajón
         rec = new Recorder(this, this);
         rec.start();
     }
@@ -157,7 +170,7 @@ public class MainActivity extends Activity implements SensorEventListener, Recor
     // ---- avisos del grabador (otro hilo) ----
     @Override public void mic(boolean on) { ui.post(() -> { micOn = on; paint(); }); }
     @Override public void closed(String why) {
-        ui.post(() -> { rec = null; if (why.equals("12h")) wait = true; if (why.equals("error")) micErr = true; paint(); });
+        ui.post(() -> { rec = null; if (why.equals("error")) micErr = true; paint(); });
     }
     @Override public void sealed() { if (netT.isAlive()) net.post(() -> Net.flush(getApplicationContext())); }
 
