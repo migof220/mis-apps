@@ -13,12 +13,14 @@ echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name=
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity; sleep 4
 ok "arranca sin grabar" '! txt | grep -q Transcribing'
+mov(){ adb emu sensor set acceleration $1 >/dev/null; }
+mov 3:6:7; sleep 2; mov 0:0:9.8; sleep 9
+ok "posada boca arriba no empieza sola" '! txt | grep -q Transcribing'
 for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing && break; done
 ok "doble toque: pone Transcribing" 'txt | grep -q Transcribing'
 A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; echo "sitio: $(adb shell wm size | tr -d "\r") $(adb shell cat /sdcard/u.xml | grep -o 'text="Transcribing"[^>]*' | grep -o "bounds=.*")"
 ok "graba" '[ "$B" -gt "$A" ]'
 T0=$(date +%s)
-mov(){ adb emu sensor set acceleration $1 >/dev/null; }
 echo "sensor: $(adb emu sensor get acceleration | head -1)"
 for i in $(seq 1 12); do mov 0:9.8:0; sleep 0.4; mov 6:3:7; sleep 0.4; done     # en la mano, andando
 mov 0:0:-9.8; sleep 4; mov 0:9.8:0; sleep 7                                    # boca abajo y de pie
@@ -39,6 +41,8 @@ adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
 ok "al volver sigue Transcribing" 'txt | grep -q Transcribing'
 for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing || break; done
 ok "doble toque: para" '! txt | grep -q Transcribing'
+mov 3:6:7; sleep 6; mov 0:0:9.8; sleep 8
+ok "posada en otra mesa sigue parada" '! txt | grep -q Transcribing'
 T1=$(date +%s)
 ok "se quita el aviso" '! adb shell dumpsys activity services $P | grep -q KeepService'
 adb shell run-as $P ls -lR files/rec

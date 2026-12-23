@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         if (paired) put(line, en.micOn ? " " : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
         put(rec, en.micOn ? "Transcribing" : "");
         WindowManager.LayoutParams p = getWindow().getAttributes();
-        float br = en.motion.state == Motion.DOWN ? 0.01f : 0.3f;
+        float br = 0.3f;
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }
     }
     private final Runnable tick = new Runnable() { @Override public void run() { paint(); ui.postDelayed(this, 1000); } };
