@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Mis grabaciones</title>
-<meta name="theme-color" content="#0e0e0e"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0e0e0e"><link rel="icon" href="onda-48.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e0e0e;--card:#181818;--ink:#ececec;--mut:#9c9c9c;--line:#2a2a2a;--hi:#262626;--red:#ff6b6b}
@@ -57,7 +57,7 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 </div>
 <script>
 // Menú privado. La sesión dura lo que la pestaña, o hasta «Salir» si se marca «Mantener la sesión en este equipo»; los permisos los pone la base de datos (solo la cuenta de Miguel).
-const V=7; // la misma que en index.html
+const V=8; // la misma que en index.html
 const SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',OWNER='3854aeb9-0e9d-4ede-9c70-0d11a65ff967',$=i=>document.getElementById(i);
 const KEEP=()=>localStorage.getItem('grab.k')==='1',sto=()=>KEEP()?localStorage:sessionStorage,read=()=>JSON.parse(sto().getItem('grab.s')||'null');
 let S=read(),M=[],cur=null,L=[],C=[],RF=null;
