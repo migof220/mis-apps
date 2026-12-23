@@ -104,7 +104,12 @@ public class MainActivity extends Activity {
         if (!km.isDeviceSecure()) { en.toggle(); return; }         // tablet sin PIN: como siempre
         if (km.isKeyguardLocked()) {       // bloqueada: el teclado de desbloqueo de Android
             km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { en.stopNow(); } });
-            ui.postDelayed(() -> { if (km.isKeyguardLocked() && en.recording()) recreate(); }, 20_000);      // nadie lo pone: una ventana nueva vuelve a tapar el teclado
+            // nadie lo pone: el reloj deja de tapar el bloqueo un momento y lo vuelve a tapar; con eso Android retira el teclado
+            ui.postDelayed(() -> {
+                if (!km.isKeyguardLocked() || !en.recording()) return;
+                setShowWhenLocked(false);
+                ui.postDelayed(() -> setShowWhenLocked(true), 500);
+            }, 20_000);
             return;
         }
         Intent i = km.createConfirmDeviceCredentialIntent("Parar la grabación", "Pon el PIN de la tablet");
