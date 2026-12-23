@@ -19,7 +19,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #app[data-v=n]{grid-template-columns:264px minmax(0,370px) minmax(0,1fr)}
 #app[data-v=c]{grid-template-columns:264px minmax(0,1fr) minmax(0,360px)}
 #app[data-v=c][data-o]{grid-template-columns:264px minmax(0,1fr) minmax(0,480px)}
-#app[data-v=p]{grid-template-areas:'a e e' 'a m m'}#app[data-v=p] #S{display:none}
+#app[data-v=p],#app[data-v=g]{grid-template-areas:'a e e' 'a m m'}#app[data-v=p] #S,#app[data-v=g] #S{display:none}
 #A{grid-area:a;background:var(--side);color:var(--sideink);--line:var(--sideline);--soft:var(--sidesoft);padding:10px 12px 8px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 #msg{grid-area:e;padding:7px 18px;background:var(--red);color:var(--bg);font-weight:600;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #M,#S{overflow-y:auto;padding:12px 20px 40px}#M{grid-area:m}#S{grid-area:s;background:var(--slot)}
@@ -117,6 +117,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
   <button data-go="t"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Tareas</button>
   <button data-go="n"><svg viewBox="0 0 24 24"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3"/></svg>Notas</button>
   <button data-go="c"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
+  <button data-go="g"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Gastos</button>
   <button data-go="p"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Papelera</button>
  </nav>
  <button class="btn" id="hbtn" title="Hablar (atajo C)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Hablar</button>
@@ -135,18 +136,20 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
  <div id="vN" hidden><div class="hd"><h2>Notas</h2><div class="seg" id="sgN"><button data-a="0">Notas</button><button data-a="1">Archivadas</button></div></div><button class="btn" id="nn" style="margin-bottom:8px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Nueva nota</span></button><div id="ln"></div></div>
  <div id="vC" hidden style="height:100%"><div class="ch"><h2 class="mt"></h2><button class="btn alt m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g2"></div></div>
  <div id="vP" hidden><div class="hd"><h2>Papelera</h2><button id="pv" class="btn alt red" hidden></button></div><p class="no" id="pe" role="status"></p><ul id="pl"></ul></div>
+ <div id="vG" hidden><div class="hd"><h2>Gastos</h2></div><div id="gas"></div></div>
  <div id="vQ" hidden><div class="hd"><h2>Resultados</h2><button class="btn alt" id="qx">Quitar búsqueda</button></div><div id="lq"></div></div>
 </main>
 <aside id="S" data-col aria-label="Próximos días y detalle"><div id="sl"></div><div id="pn" hidden style="display:contents"></div></aside>
 </div>
 <dialog id="hd" aria-labelledby="hh"><div class="hd"><h2 id="hh">Atajos de teclado</h2><button class="btn alt" id="hc">Cerrar</button></div>
-<dl><dt><kbd>T</kbd></dt><dd>Nueva tarea</dd><dt><kbd>N</kbd></dt><dd>Nueva nota</dd><dt><kbd>B</kbd> o <kbd>/</kbd></dt><dd>Buscar</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Tareas, Notas, Calendario, Papelera</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Moverse por la lista</dd><dt><kbd>Intro</kbd></dt><dd>Abrir la tarea o la nota</dd><dt><kbd>E</kbd></dt><dd>Editar lo que está abierto</dd><dt><kbd>H</kbd></dt><dd>Marcar la tarea como hecha</dd><dt><kbd>P</kbd></dt><dd>Poner o quitar prioritaria</dd><dt><kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Cambiar el orden</dd><dt><kbd>Supr</kbd></dt><dd>Mandar a la papelera</dd><dt><kbd>Ctrl</kbd> + <kbd>Intro</kbd></dt><dd>Guardar</dd><dt><kbd>C</kbd></dt><dd>Hablar</dd><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Deshacer lo último</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar</dd></dl>
+<dl><dt><kbd>T</kbd></dt><dd>Nueva tarea</dd><dt><kbd>N</kbd></dt><dd>Nueva nota</dd><dt><kbd>B</kbd> o <kbd>/</kbd></dt><dd>Buscar</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></dt><dd>Tareas, Notas, Calendario, Papelera, Gastos</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Moverse por la lista</dd><dt><kbd>Intro</kbd></dt><dd>Abrir la tarea o la nota</dd><dt><kbd>E</kbd></dt><dd>Editar lo que está abierto</dd><dt><kbd>H</kbd></dt><dd>Marcar la tarea como hecha</dd><dt><kbd>P</kbd></dt><dd>Poner o quitar prioritaria</dd><dt><kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Cambiar el orden</dd><dt><kbd>Supr</kbd></dt><dd>Mandar a la papelera</dd><dt><kbd>Ctrl</kbd> + <kbd>Intro</kbd></dt><dd>Guardar</dd><dt><kbd>C</kbd></dt><dd>Hablar</dd><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Deshacer lo último</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar</dd></dl>
 <p class="no">Con el ratón: arrastra una tarea para ordenarla, o suéltala en un día del calendario para cambiarla de día.</p></dialog>
 <dialog id="evd" aria-labelledby="evdh"><div class="hd"><h2 id="evdh"></h2><button class="btn alt" id="evdc">Cerrar</button></div><div id="evdb" class="bd" style="padding:4px 4px 8px"></div></dialog>
 <dialog id="hab" aria-labelledby="habh"><div class="hd"><h2 id="habh">Hablar</h2><button class="btn alt" id="habc">Cerrar</button></div>
 <div id="hlog" aria-live="polite"><p class="hint">Pregúntale lo que quieras sobre tus tareas o dale órdenes: «pasa lo del jueves a mañana», «marca hecha la de los papeles», «apunta llamar al banco el lunes», «ponle estrella a Pilas», «¿qué tengo esta semana?».</p></div>
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe o dicta…" aria-label="Mensaje para Claude"></textarea><button type="button" id="hmic" aria-pressed="false" title="Dictar" aria-label="Dictar" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="hgo">Enviar</button></form></dialog>
 <div id="undo" role="status" hidden><span id="undot"></span><button class="btn" id="undob">Deshacer</button></div>
+<script src="gastos.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),$$=(s,r)=>[...(r||document).querySelectorAll(s)],UID='3854aeb9-0e9d-4ede-9c70-0d11a65ff967',PID='ywrysnfdytaavzflxjxj';
@@ -308,11 +311,11 @@ function busca(q){
 }
 function draw(){
   if(drag)return;const a=document.activeElement,li=a&&a.closest&&a.closest('li[data-id]'),fk=li&&[li.dataset.id,a.classList.contains('go')?'.go':a.classList.contains('ck')?'.ck':a.classList.contains('pr')?'.pr:last-of-type':'.go'],ff=a&&a.dataset&&a.dataset.f,sc=[$('M').scrollTop,$('S').scrollTop];
-  const q=Q(),v=q?'q':view;$('app').dataset.v=q?'t':view;$('vT').hidden=v!=='t';$('vN').hidden=v!=='n';$('vC').hidden=v!=='c';$('vP').hidden=v!=='p';$('vQ').hidden=v!=='q';
+  const q=Q(),v=q?'q':view;$('app').dataset.v=q?'t':view;$('vT').hidden=v!=='t';$('vN').hidden=v!=='n';$('vC').hidden=v!=='c';$('vP').hidden=v!=='p';$('vG').hidden=v!=='g';$('vQ').hidden=v!=='q';
   $$('nav button').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(loaded){
     if(v!=='c'&&$('af').parentNode!==$('mf'))$('mf').append($('af'));
-    if(v==='t')tareas();else if(v==='n')notas();else if(v==='q')busca(q);else if(v==='c')dia();
+    if(v==='t')tareas();else if(v==='n')notas();else if(v==='q')busca(q);else if(v==='c')dia();else if(v==='g')G&&G.show();
     const N=items.filter(x=>x.d.note&&!x.d.arch).sort(by).slice(0,5);$('nl').hidden=view==='n'||!N.length;$('nll').replaceChildren(...N.map(x=>{const l=el('li'),b=bt('',null,()=>abrir(x.id));if(open&&open.id===x.id)b.setAttribute('aria-current','true');b.append(ic('no'),el('span','',tit(x)||txt(x).split('\n')[0]));l.append(b);return l}));
   }
   $('addd').hidden=arcT&&view==='t';$$('.dy').forEach(b=>{b.hidden=arcT&&view==='t';b.setAttribute('aria-pressed',$('addd').value===add(today(),+b.dataset.n))});$('adds').hidden=arcT&&view==='t';$('addt').placeholder=arcT&&view==='t'?'Nueva tarea sin día':'Nueva tarea';
@@ -557,12 +560,14 @@ document.addEventListener('keydown',e=>{
   if(k==='ArrowUp'||k==='ArrowDown'){const up=k==='ArrowUp';if(e.altKey){if(li&&!Q()&&li.parentNode.classList.contains('dl')){e.preventDefault();mueve(li,up)}return}if(e.target.closest('.bd'))return;const i=li?G.findIndex(g=>g.closest('li')===li):-1,n=G[i<0?0:i+(up?-1:1)];if(n){e.preventDefault();n.focus();n.scrollIntoView({block:'nearest'});if(view==='n'&&!Q()&&open&&!open.ed&&wide())abrir(n.closest('li').dataset.id)}return}
   if(e.altKey)return;const go=f=>{e.preventDefault();f()};
   if(k==='t')go(()=>{const f=()=>{if(view!=='t'&&view!=='c')ir('t');else if($('q').value){$('q').value='';draw()}if(view==='c'&&(sel<today()||open)){if(sel<today())sel=today();open=null;draw()}A.focus()};guarda(f)});
-  else if(k==='n')go(()=>{if(view==='p')ir('n');abrir(null)});else if(k==='b'||k==='/')go(()=>{$('q').focus();$('q').select()});else if('1234'.includes(k))go(()=>ir('tncp'[k-1]));else if(k==='?')go(()=>$('hd').showModal());
-  else if(view==='p')return;else if(k==='e'&&open&&open.id&&!open.ed)go(()=>editar());else if(k==='e'&&x)go(()=>{abrir(id);if(open&&open.id===id&&!open.ed)editar()});else if(x&&!x.d.note&&k==='h')go(()=>borrar(id,1));else if(x&&!x.d.note&&!x.d.arch&&k==='p')go(()=>star(id));else if(x&&k==='Delete')go(()=>borrar(id));
+  else if(k==='n')go(()=>{if(view==='p')ir('n');abrir(null)});else if(k==='b'||k==='/')go(()=>{$('q').focus();$('q').select()});else if('12345'.includes(k))go(()=>ir('tncpg'[k-1]));else if(k==='?')go(()=>$('hd').showModal());
+  else if(view==='p'||view==='g')return;else if(k==='e'&&open&&open.id&&!open.ed)go(()=>editar());else if(k==='e'&&x)go(()=>{abrir(id);if(open&&open.id===id&&!open.ed)editar()});else if(x&&!x.d.note&&k==='h')go(()=>borrar(id,1));else if(x&&!x.d.note&&!x.d.arch&&k==='p')go(()=>star(id));else if(x&&k==='Delete')go(()=>borrar(id));
 });
+/* Gastos (gastos.js): el mismo apartado que en el móvil */
+const G=window.GASTOS?window.GASTOS($('gas'),{toast:(m,f)=>toast(m,f&&(async()=>f())),top:()=>$('M').scrollTop=0}):null;window.gasBack=()=>!!(G&&view==='g'&&G.back());
 setAdd(today());draw();let W0=wide();addEventListener('resize',()=>{if(view==='c'||W0!==wide()){W0=wide();if(!drag)draw()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});addEventListener('focus',()=>load());
-setInterval(()=>{if(!document.hidden)load()},15000);setInterval(()=>{if(!document.hidden)calendar()},300000);
+setInterval(()=>{if(!document.hidden)load()},15000);setInterval(()=>{if(!document.hidden&&G)G.pull()},60000);setInterval(()=>{if(!document.hidden)calendar()},300000);
 /* ---- Hablar: contesta preguntas y hace cosas con tus tareas y citas. Usa la IA de Mi rutina ---- */
 let SMP=null,DIC=null,HL=[],hBusy=false;
 const habOpen=()=>{if(!$('hab').open)$('hab').showModal();$('hti').focus()};
@@ -635,19 +640,19 @@ $('hf').onsubmit=e=>{e.preventDefault();hEnviar()};$('hti').onkeydown=e=>{if(e.k
   DIC.onState(({state})=>$('hmic').setAttribute('aria-pressed',state==='listening'));
   $('hmic').onclick=()=>{if($('hmic').getAttribute('aria-pressed')==='true'){DIC.stop().catch(()=>{});return}base=$('hti').value.trim()?$('hti').value.trim()+' ':'';DIC.start().catch(()=>{$('hmic').hidden=true})}})();
 /* lo que usa la barra de abajo de Mi rutina (pestaña Hablar) */
-window.pullNow=()=>{load(true);calendar()};
+window.pullNow=()=>{load(true);calendar();G&&G.pull()};
 window.hablarInfo={desc:'algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).'};
-window.ctxQ=()=>{try{return JSON.stringify({app:'Tareas',hoy:today(),pendiente:hlista().slice(0,200).map(x=>({dia:x.dia,tipo:x.tipo,txt:x.txt,era_del:x.era_del,estrella:x.estrella})),notas:items.filter(x=>x.d.note&&!x.d.arch).slice(0,40).map(x=>l1(x.d.tit||txt(x)))})}catch(e){return''}};
+window.ctxQ=()=>{try{return JSON.stringify({app:'Tareas',hoy:today(),gastos:G&&G.resumen()||undefined,pendiente:hlista().slice(0,200).map(x=>({dia:x.dia,tipo:x.tipo,txt:x.txt,era_del:x.era_del,estrella:x.estrella})),notas:items.filter(x=>x.d.note&&!x.d.arch).slice(0,40).map(x=>l1(x.d.tit||txt(x)))})}catch(e){return''}};
 window.hablar=async(text,pics,opt)=>{if(!loaded){await load(true);if(!loaded)return{ok:false,msg:'No se han podido cargar tus tareas.'}}
   try{const{tx,res}=await hRun(String(text||''),opt&&opt.pri,pics);if(!res.n)return{ok:false,msg:tx};if(res.undo)toast(tx.slice(0,120),()=>res.undo().then(draw));return{ok:true,msg:tx.slice(0,160)}}
   catch(e){return{ok:false,msg:hErr(e)}}};
 (async()=>{mcp=PW!==window&&PW.sbTok?{}:null;
   if(!mcp){$('st').textContent='Sin conexión';$('lt').replaceChildren(el('p','no','Abre Mi rutina para ver tus tareas.'));return}
-  await load(true);await calendar()})();
+  G&&G.pull();await load(true);await calendar()})();
 }
 </script>
 
 <script>/* v146: botón Atrás de Android */
-window.rutBack=()=>{try{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}
+window.rutBack=()=>{try{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}if(window.gasBack&&window.gasBack())return true;
  const vis=()=>['pap','mes','vE','to'].filter(i=>{const e=document.getElementById(i);return e&&!e.hidden}).length;const a=vis();if(a){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));if(vis()<a)return true;const p=document.getElementById('pC');if(p&&!document.getElementById('pap').hidden){p.click();return true}}}catch(e){}return false};
 </script></body></html>

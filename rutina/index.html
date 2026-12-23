@@ -165,7 +165,7 @@ function recoveryFromHash(){const h=new URLSearchParams(location.hash.slice(1));
 window.logout=function(silent){const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
  AUTH=null;const keep=['rut.tab'];Object.keys(localStorage).forEach(k=>{if(!keep.includes(k))try{localStorage.removeItem(k)}catch(e){}});location.reload()};
 
-function pendingCount(){let n=0;try{n+=(LS.get('ent.pend',[])||[]).length;n+=Object.keys(LS.get('plato.dirty',{})||{}).length;n+=Object.keys(LS.get('tar.dirty',{})||{}).length}catch(e){}return n}
+function pendingCount(){let n=0;try{n+=(LS.get('ent.pend',[])||[]).length;n+=Object.keys(LS.get('plato.dirty',{})||{}).length;n+=Object.keys(LS.get('tar.dirty',{})||{}).length+Object.keys(LS.get('gas.dirty',{})||{}).length}catch(e){}return n}
 /* ---- IA (Gemini a través de Supabase) ---- */
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=new Error('offline');e.code='offline';throw e}const t=await sbTok();if(!t){const e=new Error('noauth');e.code='noauth';throw e}
@@ -178,7 +178,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=153;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=154;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -253,7 +253,7 @@ async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const 
  async function open(){const u=sbUser();if(!u||navigator.onLine===false)return;if(ws&&ws.readyState<2)return;let t;try{t=await sbTok()}catch(e){}if(!t)return;
   ws=new WebSocket(SB.replace('https','wss')+'/realtime/v1/websocket?apikey='+SBK+'&vsn=1.0.0');
   ws.onopen=()=>{retry=1000;send({topic:'realtime:docs',event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+u.id}]},access_token:t},ref:String(ref++),join_ref:'1'});clearInterval(hb);hb=setInterval(async()=>{send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(ref++)});try{const t2=await sbTok();if(t2&&t2!==t){t=t2;send({topic:'realtime:docs',event:'access_token',payload:{access_token:t2},ref:String(ref++)})}}catch(e){}},25000)};
-  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data||{};const r=d.record||d.old_record||{};if(r.app)ping(r.app)}else if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok')alive=true}catch(e){}};
+  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data||{};const r=d.record||d.old_record||{};if(r.app)ping(r.app==='gastos'?'tareas':r.app)}else if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok')alive=true}catch(e){}};
   ws.onclose=()=>{clearInterval(hb);alive=false;ws=null;if(!sbUser())return;setTimeout(open,retry);retry=Math.min(retry*2,60000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
  window.rtOpen=open;window.rtAlive=()=>alive;
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)open()});addEventListener('online',open);
