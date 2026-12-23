@@ -98,7 +98,7 @@ nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;heig
 #prfM .row:disabled{opacity:.6}
 #bal.low{color:#e5484d}
 </style>
-<style>/* v141 */#habL .hbp{width:36px;height:36px;object-fit:cover;border-radius:8px;flex:none}</style><style>/* v137 */#habL .hbi>span{flex:1}#habL .hbi .hed{font-style:normal;opacity:.5;font-size:15px;padding:4px 2px 4px 12px;cursor:pointer}</style></head>
+</head>
 <body>
 <div id="app">
   <div class="pane" id="pane">
@@ -178,7 +178,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=162;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=163;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -230,19 +230,7 @@ async function renderHab(from,n){const el=$('habL');if(!el)return;if(from==='hab
  $('hH').textContent='Hablar';const P=!(from==='entreno'&&TABS.includes('entreno'));document.querySelector('[data-p=hablar]').classList.toggle('dk',P);
  document.querySelector('#hab .ex').hidden=P;ph(P?'Ej.: «200 g de arroz y una pechuga» · «Un plátano» · «Peso 90,8»':'Ej.: «Hoy 10 km en 52 minutos» · «Peso 90,8»');
  
- if(!P){el.innerHTML='';return}if(!n)el.innerHTML='';
- try{const w=await waitApp('plato');if(HF!==from)return;const q=$('hT').value.trim();HQ=q;const L=w.habList?w.habList(q):[];if(q){el.innerHTML=L.length?'<div class="hbt">Ya lo apuntaste antes</div>'+L.map((x,i)=>`<button class="hbi" data-hi="${i}" data-swk="${esc(x.key||'')}">${x.pic?`<img class="hbp" src="${x.pic}" alt="">`:''}<span>${x.star?'<em style="font-style:normal;color:#f5b300">★</em> ':''}${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'';return}if(!L.length&&(n||0)<6){setTimeout(()=>{if(cur==='hablar'&&HF===from)renderHab(from,(n||0)+1)},1200)}el.innerHTML='<div class="hbt">Tus habituales</div>'+(L.length?L.map((x,i)=>`<button class="hbi" data-hi="${i}" data-swk="${esc(x.key||'')}">${x.pic?`<img class="hbp" src="${x.pic}" alt="">`:''}<span>${x.star?'<em style="font-style:normal;color:#f5b300">★</em> ':''}${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):'<p class="hbn">Aquí aparecerán los alimentos que más apuntas.</p>')}catch(e){}}
-/* v118: quitar un habitual de Hablar deslizando a la izquierda, con Deshacer */
-function habToast(k){let t=document.getElementById('habT');if(!t){t=document.createElement('div');t.id='habT';t.innerHTML='<span>Quitado de tus habituales</span><button>Deshacer</button>';document.body.appendChild(t);const s=document.createElement('style');s.textContent='#habT{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:14px;align-items:center;background:#111827;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}#habT button{border:0;background:none;color:#60a5fa;font:inherit;font-weight:700}#habT[hidden]{display:none}';document.head.appendChild(s)}
- t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},5000);t.querySelector('button').onclick=async()=>{t.hidden=true;try{const w=await waitApp('plato');w.habUnhide&&w.habUnhide(k);renderHab(HF,1)}catch(e){}}}
-(()=>{let r=null,x0=0,y0=0,dx=0,lock=0;
- document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('.hbi[data-swk]');if(!t||!t.dataset.swk||e.touches.length>1){r=null;return}r=t;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=0},{passive:true});
- document.addEventListener('touchmove',e=>{if(!r)return;const X=e.touches[0].clientX-x0,Y=e.touches[0].clientY-y0;if(!lock){if(Math.abs(X)<10&&Math.abs(Y)<10)return;lock=Math.abs(X)>Math.abs(Y)?1:2}if(lock!==1)return;dx=Math.min(0,X);r.style.transition='none';r.style.transform=`translateX(${dx}px)`;r.style.opacity=String(Math.max(.3,1+dx/300))},{passive:true});
- document.addEventListener('touchend',()=>{if(!r)return;const t=r;r=null;t.style.transition='transform .18s,opacity .18s';if(lock===1&&Math.abs(dx)>8)t._noclick=Date.now();if(lock===1&&dx<-90){t.style.transform='translateX(-110%)';t.style.opacity='0';const k=t.dataset.swk;setTimeout(async()=>{try{const w=await waitApp('plato');w.habHide&&w.habHide(k);habToast(k);renderHab(HF,1)}catch(e){}},170)}else{t.style.transform='';t.style.opacity=''}},{passive:true});
- document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.hbi[data-swk]');if(t&&t._noclick&&Date.now()-t._noclick<450){e.stopPropagation();e.preventDefault()}},true)})();
-let HQ='';document.addEventListener('click',async e=>{const he=e.target.closest&&e.target.closest('#habL [data-hed]');if(he){e.stopPropagation();e.preventDefault();try{const w=await waitApp('plato');w.habRename&&w.habRename(he.dataset.hed,he.dataset.hn);renderHab(HF,1)}catch(x){}return}const b=e.target.closest&&e.target.closest('[data-hi]');if(!b)return;const q=HQ,w=await waitApp('plato');if(q){$('hT').value='';HQ=''}tab('plato');w.habPick(+b.dataset.hi,q)});
-/* v97: mientras escribes en Hablar, la lista filtra lo que ya apuntaste antes en Plato */
-let HQT;$('hT').addEventListener('input',()=>{clearTimeout(HQT);HQT=setTimeout(()=>{if(cur==='hablar'&&HF!=='tareas'&&HF!=='entreno')renderHab(HF,1)},120)});
+ /* v162: Hablar ya no muestra habituales (están dentro de cada comida en Plato) */el.innerHTML='';}
 
 async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
 
@@ -296,7 +284,6 @@ let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=er
 /* v136: abrir Hablar desde otra app (p. ej. «Añadir a desayuno…» en Plato) */window.hablarDesde=(from,p)=>{HF=from;LS.set('rut.hf',from);tab('hablar');renderHab(from);setTimeout(()=>{if(p)ph(p);try{$('hT').focus()}catch(e){}},60)};
 /* v146: botón Atrás de Android: cierra lo abierto dentro de la app o vuelve a la pestaña anterior; si no queda nada, la app se minimiza */
 window.rutBack=()=>{try{const m=$('prfM');if(m){m._close?m._close():m.remove();return true}
- const ht=$('habT');if(ht&&!ht.hidden){ht.hidden=true}
  const ic=document.getElementById('inCam');if(ic){const x=ic.querySelector('.icX');if(x){x.click();return true}}
  const f=frames[cur];if(f){try{const w=f.contentWindow;if(w&&w.rutBack&&w.rutBack())return true}catch(e){}}
  while(TH.length){const p=TH.pop();if(p!==cur&&TABS.includes(p)){tab(p,true);if(p==='hablar')renderHab(HF);return true}}}catch(e){}return false};
