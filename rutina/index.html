@@ -138,9 +138,12 @@ const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(
 let AUTH=LS.get('sb.auth',null),REF=null;
 /* ---- sesión (una sola para las tres pestañas) ---- */
 window.sbUser=()=>AUTH&&AUTH.user?AUTH.user:null;
+/* v171: si la sesión caduca sola, se pide entrar otra vez pero no se borra lo guardado en el teléfono (puede haber cambios sin subir). Si entra otra persona, sí se borra */
+function caduca(){const u=AUTH&&AUTH.user&&AUTH.user.id;if(u)LS.set('rut.uid',u);AUTH=null;localStorage.removeItem('sb.auth');location.reload()}
+function entra(j){const u=LS.get('rut.uid',null),n=j.user&&j.user.id;if(u&&u!==n)Object.keys(localStorage).forEach(k=>{if(k!=='rut.tab')localStorage.removeItem(k)});else localStorage.removeItem('rut.uid');AUTH=j;LS.set('sb.auth',AUTH)}
 window.sbTok=async()=>{if(!AUTH)return null;if((AUTH.expires_at||0)*1000>Date.now()+60000)return AUTH.access_token;
- if(!REF)REF=(async()=>{try{const r=await tmo(fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.refresh_token})}),15000);
-   if(r.ok){AUTH=await r.json();LS.set('sb.auth',AUTH)}else if(r.status>=400&&r.status<500){logout(true);return null}else throw new Error('net')}finally{REF=null}return AUTH&&AUTH.access_token})();
+ if(!REF)REF=(async()=>{const rt0=AUTH.refresh_token;try{const r=await tmo(fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.refresh_token})}),15000);
+   if(r.ok){AUTH=await r.json();LS.set('sb.auth',AUTH)}else if([400,401,403].includes(r.status)){const o=LS.get('sb.auth',null);if(o&&o.refresh_token!==rt0&&(o.expires_at||0)*1000>Date.now()){AUTH=o;return AUTH.access_token}caduca();return null}else throw new Error('net')}finally{REF=null}return AUTH&&AUTH.access_token})();
  return REF};
 window.addEventListener('storage',e=>{if(e.key==='sb.auth'){AUTH=LS.get('sb.auth',null)}});
 function eyes(d){d.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,v=i.type==='password';i.type=v?'text':'password';b.style.color=v?'var(--ink,#000)':'';b.setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')})}
@@ -148,7 +151,7 @@ function showLogin(){if($('lgn'))return;const d=document.createElement('div');d.
  const go=async su=>{const e=$('lgE').value.trim(),p=$('lgP').value;if(!e||p.length<6){$('lgM').textContent='Pon tu correo y una contraseña de al menos 6 caracteres.';return}$('lgM').textContent='Un momento…';
   try{const r=await fetch(SB+(su?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});const j=await r.json().catch(()=>({}));
    if(!r.ok){const m=j.msg||j.error_description||j.error||'';$('lgM').textContent=/confirm/i.test(m)?'Aún no has confirmado el correo: abre el enlace que te enviamos y vuelve a entrar.':su?(/already|registered/i.test(m)?'Ese correo ya tiene cuenta: pulsa «Entrar».':'No se pudo crear la cuenta.'):'Correo o contraseña incorrectos.';return}
-   if(j.access_token){AUTH=j;LS.set('sb.auth',AUTH);d.remove();start()}else $('lgM').textContent='Te hemos enviado un correo. Abre el enlace para confirmar (aunque la página que se abra dé error) y luego vuelve aquí y pulsa «Entrar».'}
+   if(j.access_token){entra(j);d.remove();start()}else $('lgM').textContent='Te hemos enviado un correo. Abre el enlace para confirmar (aunque la página que se abra dé error) y luego vuelve aquí y pulsa «Entrar».'}
   catch(err){$('lgM').textContent='Sin conexión. Inténtalo cuando tengas internet.'}};
  d.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();go(false)});$('lgS').onclick=()=>go(true);
  $('lgF').onclick=async()=>{const e=$('lgE').value.trim();if(!e){$('lgM').textContent='Escribe primero tu correo arriba.';return}$('lgM').textContent='Un momento…';
@@ -161,7 +164,7 @@ function recoveryFromHash(){const h=new URLSearchParams(location.hash.slice(1));
  d.querySelector('form').addEventListener('submit',async ev=>{ev.preventDefault();const p=$('rcP').value;if(p.length<6){$('rcM').textContent='Mínimo 6 caracteres.';return}$('rcM').textContent='Un momento…';
   try{const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:SBK,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:p})});const j=await r.json().catch(()=>({}));
    if(!r.ok){$('rcM').textContent=/expired|invalid/i.test(j.msg||j.error_description||'')?'El enlace ha caducado. Vuelve a pedir el correo.':'No se pudo cambiar: '+(j.msg||r.status);return}
-   AUTH={access_token:tok,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+ex,user:j};LS.set('sb.auth',AUTH);d.remove();start()}catch(err){$('rcM').textContent='Sin conexión. Inténtalo cuando tengas internet.'}});return true}
+   entra({access_token:tok,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+ex,user:j});d.remove();start()}catch(err){$('rcM').textContent='Sin conexión. Inténtalo cuando tengas internet.'}});return true}
 window.logout=function(silent){const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
  AUTH=null;const keep=['rut.tab'];Object.keys(localStorage).forEach(k=>{if(!keep.includes(k))try{localStorage.removeItem(k)}catch(e){}});location.reload()};
 
@@ -178,7 +181,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=170;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=171;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -237,10 +240,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else tab('hablar')}catch(e){tab('hablar')}}
 
 /* ---- Tiempo real: avisa a cada pestaña cuando cambian sus datos en otro dispositivo ---- */
-(()=>{let ws=null,hb=null,ref=1,retry=1000,timers={},alive=false;
+(()=>{let ws=null,abre=false,hb=null,ref=1,retry=1000,timers={},alive=false;
  const ping=(app,d)=>{clearTimeout(timers[app]);timers[app]=setTimeout(()=>{try{const f=frames[app];const w=f&&f.contentWindow;if(!w||!w.pullNow)return;const a=w.document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ping(app,3000);return}w.pullNow()}catch(e){}},d||600)};
  const send=o=>{try{ws&&ws.readyState===1&&ws.send(JSON.stringify(o))}catch(e){}};
- async function open(){const u=sbUser();if(!u||navigator.onLine===false)return;if(ws&&ws.readyState<2)return;let t;try{t=await sbTok()}catch(e){}if(!t)return;
+ async function open(){const u=sbUser();if(!u||navigator.onLine===false)return;if(abre||ws&&ws.readyState<2)return;let t;abre=true;try{t=await sbTok()}catch(e){}abre=false;if(!t)return;
   ws=new WebSocket(SB.replace('https','wss')+'/realtime/v1/websocket?apikey='+SBK+'&vsn=1.0.0');
   ws.onopen=()=>{retry=1000;send({topic:'realtime:docs',event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+u.id}]},access_token:t},ref:String(ref++),join_ref:'1'});clearInterval(hb);hb=setInterval(async()=>{send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(ref++)});try{const t2=await sbTok();if(t2&&t2!==t){t=t2;send({topic:'realtime:docs',event:'access_token',payload:{access_token:t2},ref:String(ref++)})}}catch(e){}},25000)};
   ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data||{};const r=d.record||d.old_record||{};if(r.app)ping(r.app==='gastos'?'tareas':r.app)}else if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok')alive=true}catch(e){}};
