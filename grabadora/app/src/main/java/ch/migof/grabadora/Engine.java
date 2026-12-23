@@ -97,8 +97,8 @@ final class Engine implements SensorEventListener, Recorder.Listener {
         if (e.sensor.getType() == Sensor.TYPE_LIGHT) { lux = e.values[0]; return; }
         int s = motion.feed(e.timestamp / 1000000L, e.values[0], e.values[1], e.values[2]);
         if (s == Motion.REST) off = false;                       // otra mesa: vuelve lo automático
-        if (s == Motion.DOWN) { manual = off = micErr = false; stop("boca abajo"); onChange.run(); }
-        else if (s == Motion.LIFT && !manual || manual && motion.walking()) { manual = off = micErr = false; stop("levantada"); onChange.run(); }
+        if (rec != null) { if (s != Motion.NONE) onChange.run(); return; }      // grabando, moverla no la para: solo el doble toque
+        if (s == Motion.DOWN || s == Motion.LIFT) { manual = off = micErr = false; onChange.run(); }
         else arm();
     }
     @Override public void onAccuracyChanged(Sensor s, int a) { }

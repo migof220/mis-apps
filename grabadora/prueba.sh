@@ -17,6 +17,11 @@ for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing && break; done
 ok "doble toque: pone Transcribing" 'txt | grep -q Transcribing'
 A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"; ok "graba" '[ "$B" -gt "$A" ]'
 T0=$(date +%s)
+mov(){ adb emu sensor set acceleration $1 >/dev/null; }
+echo "sensor: $(adb emu sensor get acceleration | head -1)"
+for i in $(seq 1 12); do mov 0:9.8:0; sleep 0.4; mov 6:3:7; sleep 0.4; done     # en la mano, andando
+mov 0:0:-9.8; sleep 4; mov 0:9.8:0; sleep 7                                    # boca abajo y de pie
+A=$(size); sleep 8; B=$(size); echo "bytes $A -> $B"; ok "andar, boca abajo y de pie: sigue grabando" '[ "$B" -gt "$A" ] && txt | grep -q Transcribing'
 adb shell input keyevent KEYCODE_POWER; sleep 0.2; echo "tras el botón: $(wake)"; sleep 6
 ok "la pantalla se vuelve a encender" 'wake | grep -q Awake'
 ok "con el reloj y Transcribing a la vista" 'txt | grep -q Transcribing'
