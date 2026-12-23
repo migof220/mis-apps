@@ -21,7 +21,7 @@ button:active{filter:brightness(.9)}
 header{display:flex;align-items:center;gap:4px;padding-top:4px!important;padding-bottom:3px!important}
 .ib{width:44px;height:38px;border-radius:22px;display:grid;place-items:center;flex:none}
 .ib svg{width:20px;height:20px}
-.seg{display:flex;gap:4px;margin-right:auto;background:rgba(17,24,39,.09);border-radius:14px;padding:3px}.seg button{min-height:32px;padding:0 11px;border-radius:11px;font-weight:700;font-size:15px;color:var(--mut2)}.seg [aria-selected=true]{background:var(--ink);color:#fff}
+.seg{display:flex;gap:4px;margin-right:auto;background:rgba(17,24,39,.09);border-radius:14px;padding:3px}.seg button{min-height:32px;padding:0 11px;border-radius:11px;font-weight:700;font-size:15px;color:var(--mut2)}.seg [aria-selected=true]{background:var(--ink);color:#fff}.seg [data-v=a]{padding:0 9px;display:grid;place-items:center}.seg svg{width:18px;height:18px;display:block}
 #hoy{height:38px;padding:0 6px;white-space:nowrap;font-weight:600;font-size:14px}
 .wk{display:grid;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px;align-items:center;margin-bottom:4px;touch-action:pan-y}
 .wk>button{min-height:48px;display:grid;justify-items:center;align-content:center;gap:1px}
@@ -148,13 +148,14 @@ dialog ol,.no,.er{font-size:13.5px}
 </head>
 <body>
 <div>
-  <header class="w"><div class="seg" role="tablist" aria-label="Vista"><button role="tab" data-v="t">Tareas</button><button role="tab" data-v="n">Notas</button><button role="tab" data-v="g">Gastos</button></div><button id="hoy" hidden>Ir a hoy</button><button class="ib" id="papB" aria-label="Abrir papelera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button class="ib" id="calB" aria-label="Abrir calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></header>
+  <header class="w"><div class="seg" role="tablist" aria-label="Vista"><button role="tab" data-v="t">Tareas</button><button role="tab" data-v="n">Notas</button><button role="tab" data-v="g">Gastos</button><button role="tab" data-v="a" aria-label="Audios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg></button></div><button id="hoy" hidden>Ir a hoy</button><button class="ib" id="papB" aria-label="Abrir papelera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button class="ib" id="calB" aria-label="Abrir calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></header>
   <div class="w"><div class="wk mini" id="wk" role="group" aria-label="Semana · toca el fondo para abrir el calendario"></div><div id="bq" hidden><input type="search" id="bT" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas" autocomplete="off"></div></div>
 </div>
 <main><div class="w">
   <div id="cal" hidden><p id="calT"></p><button class="pri" id="calGo"></button></div>
   <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="arT" hidden></button><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="D" hidden aria-label="Hechas"></ul><ul id="L"></ul><p class="emp" id="emp" hidden></p></section>
   <section id="gas" hidden aria-label="Gastos"></section>
+  <section id="aud" hidden aria-label="Audios"></section>
 </div></main>
 <section id="pap" hidden aria-label="Papelera"><div class="mh"><h2>Papelera</h2><button id="pV" hidden></button><button class="ib" id="pC" aria-label="Cerrar papelera" style="font-size:18px">✕</button></div><div class="pl"><ul id="pL"></ul><p class="emp" id="pE" role="status"></p></div></section>
 <section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior">‹</button><button class="ib" id="mN" aria-label="Mes siguiente">›</button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:18px">✕</button></div><div class="mg" id="mG"></div><button id="gB">Conexión con Google Calendar</button></section>
@@ -173,7 +174,7 @@ dialog ol,.no,.er{font-size:13.5px}
 <div class="r"><button type="button" class="sec" data-x>Cancelar</button><button class="pri" id="cS">Conectar</button></div></form>
 <div id="cOk" hidden><p id="cI" style="margin:0"></p><p class="er" id="cE2" role="alert"></p><div class="r"><button type="button" class="sec del" id="cX">Desconectar</button><button type="button" class="sec" data-x>Cerrar</button><button type="button" class="pri" id="cR">Actualizar</button></div></div></dialog>
 <div id="to" role="status" hidden><span></span><button>Deshacer</button></div>
-<script src="gastos.js"></script>
+<script src="gastos.js"></script><script src="audios.js"></script>
 <script>
 'use strict';{
 const $=id=>document.getElementById(id),P=window.parent;
@@ -279,7 +280,7 @@ const li=(i,h)=>`<li data-k="${esc(i.k)}"${i.t&&i.t.note?' class="nt"':i.done?' 
 function render(){if(dragging)return;rMes();const T=today();if(seen!==T){if(day===seen)day=T;seen=T}
  const f=document.activeElement,fk=f&&f.closest&&f.closest('li[data-k]')?[f.closest('li').dataset.k,f.dataset.s?'[data-s="'+f.dataset.s+'"]':f.className?'.'+f.className:'a']:null;
  const N=view==='n';document.querySelectorAll('.seg [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
- {const GV=view==='g';$('gas').hidden=!GV;document.querySelector('.sheet').hidden=$('papB').hidden=GV;if(GV){['hoy','wk','calB','bq','nn','add','cal'].forEach(x=>$(x).hidden=true);G&&G.show();return}}
+ {const AV=view==='a',GV=view==='g'||AV;$('gas').hidden=view!=='g';$('aud').hidden=!AV;if(AU&&!AV)AU.hide();document.querySelector('.sheet').hidden=$('papB').hidden=GV;if(GV){['hoy','wk','calB','bq','nn','add','cal'].forEach(x=>$(x).hidden=true);if(AV)AU&&AU.show();else G&&G.show();return}}
  $('arT').hidden=N||arcV;$('wk').hidden=$('calB').hidden=N||arcV;$('bq').hidden=$('nn').hidden=!N;
  if(N){const O=notas(),q=$('bT').value.trim();$('hoy').hidden=$('cal').hidden=$('D').hidden=$('cnt').disabled=$('add').hidden=true;$('dia').textContent=q?'Resultados':arcV?'Archivadas':'Notas';$('cnt').disabled=false;if(q)$('cnt').textContent='';else $('cnt').innerHTML=arcV?'‹ Volver a Notas':FO+'Archivadas';$('nB').textContent=arcV&&!q?'Nueva nota en Archivadas':'Nueva nota';$('cnt').removeAttribute('aria-expanded');
   $('L').innerHTML=O.map(i=>li(i,!q)).join('');$('emp').hidden=!!O.length;$('emp').textContent=q?'Ninguna nota contiene «'+q+'».':arcV?'La carpeta está vacía. Crea aquí una nota o archiva una de Notas.':'Guarda aquí lo que quieras conservar y consultar, sin día ni casilla.';foc(fk);return}
@@ -462,7 +463,9 @@ $('cX').onclick=async()=>{try{await req('/functions/v1/calendario',{disconnect:t
 
 /* ---- arranque ---- */
 /* Gastos (gastos.js): tercer apartado, el mismo en móvil y ordenador */
-const G=window.GASTOS?window.GASTOS($('gas'),{toast,top:()=>document.querySelector('main').scrollTop=0}):null;window.gasBack=()=>!!(G&&view==='g'&&G.back());
+const G=window.GASTOS?window.GASTOS($('gas'),{toast,top:()=>document.querySelector('main').scrollTop=0}):null;window.gasBack=()=>!!(G&&view==='g'&&G.back()||AU&&view==='a'&&AU.back());
+/* Audios (audios.js): cuarto apartado, solo con icono */
+const AU=window.AUDIOS?window.AUDIOS($('aud'),{toast,scroll:()=>document.querySelector('main')}):null;window.auOpen=(id,n)=>{view='a';arcV=false;LS.set('tar.view',view);render();AU&&AU.open(id,n)};
 const sync=()=>{G&&G.pull();for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del)put(k,Object.assign({},docs[k],{del:1}));render();flush().then(pull);loadCal()};
 window.pullNow=sync;
 window.hablarInfo={desc:'algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).'};
