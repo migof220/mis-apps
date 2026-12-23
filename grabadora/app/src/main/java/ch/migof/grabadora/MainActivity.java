@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             }, 20_000);
             return;
         }
-        Intent i = km.createConfirmDeviceCredentialIntent("Parar la grabación", "Pon el PIN de la tablet");
+        Intent i = km.createConfirmDeviceCredentialIntent("PIN", " ");
         if (i == null) { en.toggle(); return; }
         startActivityForResult(i, PIN);
         ui.removeCallbacks(noPin);

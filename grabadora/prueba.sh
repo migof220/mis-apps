@@ -43,7 +43,7 @@ D=$(adb shell run-as $P ls files/rec | tr -d '\r' | head -1)
 # con PIN en la tablet, parar lo pide
 crece(){ local a=$(size); sleep 6; [ "$(size)" -gt "$a" ]; }
 adb shell locksettings set-pin 4826
-dt; sleep 3; echo "pide: $(txt)"; ok "PIN: el doble toque lo pide" 'txt | grep -q "Parar la grabación"'
+dt; sleep 3; echo "pide: $(txt)"; ok "PIN: el doble toque lo pide" 'txt | grep -q "text=.PIN."'
 ok "PIN: mientras lo pide sigue grabando" crece
 adb shell input text 1111; adb shell input keyevent 66; sleep 2; ok "PIN malo: sigue grabando" crece
 sleep 10; ok "PIN: si nadie lo pone vuelve el reloj solo" 'txt | grep -q Transcribing'
