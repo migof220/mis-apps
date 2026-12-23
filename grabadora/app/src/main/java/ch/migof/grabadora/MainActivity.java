@@ -15,7 +15,7 @@ import java.util.Date;
 public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Engine en;
-    private TextView clock, line, info, upd;
+    private TextView clock, line, rec, info, upd;
     private EditText code;
 
     @Override protected void onCreate(Bundle b) {
@@ -51,7 +51,16 @@ public class MainActivity extends Activity {
             @Override public void onLongPress(MotionEvent e) { info(); }
         });
         v.setOnTouchListener((x, e) -> g.onTouchEvent(e));
-        setContentView(v);
+        // el aviso va aparte, abajo del todo; el reloj se queda solo en el centro
+        rec = tv(15, 0xFF8A8A8A, "sans-serif-light");
+        rec.setLetterSpacing(0.14f);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        root.addView(v);
+        FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        rp.bottomMargin = (int) (28 * getResources().getDisplayMetrics().density);
+        root.addView(rec, rp);
+        setContentView(root);
         if (!en.mic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
         paint();
     }
@@ -75,7 +84,8 @@ public class MainActivity extends Activity {
         boolean paired = Net.token(this) != null;
         int cv = paired ? View.GONE : View.VISIBLE;
         if (code.getVisibility() != cv) code.setVisibility(cv);
-        if (paired) put(line, en.micOn ? "Transcribing" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
+        if (paired) put(line, en.micOn ? " " : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
+        put(rec, en.micOn ? "Transcribing" : "");
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float br = en.motion.state == Motion.DOWN ? 0.01f : 0.3f;
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }

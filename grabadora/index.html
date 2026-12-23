@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;background:#000;color:#e8e8e8;font-family:Inter,s
 #app{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;padding:20px}
 #clk{font-size:min(30vw,42vh);font-weight:200;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #st{min-height:30px;margin-top:14px;font-size:clamp(17px,2.4vw,22px);font-weight:300;letter-spacing:.1em;color:#9a9a9a}
+#rc{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));font-size:15px;font-weight:300;letter-spacing:.14em;color:#8a8a8a}
 #inf{margin-top:18px;font-size:14px;line-height:1.7;color:#8a8a8a}
 form{width:min(320px,86vw);display:grid;gap:10px;margin-top:24px}
 input,form button{height:50px;border-radius:12px;border:1px solid #333;background:#111;color:#e8e8e8;padding:0 14px;font:inherit;font-size:16px}
@@ -24,13 +25,14 @@ input:focus-visible,form button:focus-visible{outline:2px solid #9a9a9a;outline-
 <main id="app">
 <div id="clk" role="timer"></div>
 <div id="st" role="status" aria-live="polite"></div>
+<div id="rc" role="status"></div>
 <div id="inf" hidden></div>
 <a id="mn" href="reuniones.html" hidden>Mis grabaciones</a>
 <form id="lg" hidden><input id="em" type="email" name="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required><button>Entrar</button></form>
 </main>
 <script>
 // Grabadora web. Misma idea que la app de la tablet: un reloj y, siempre que el micrófono está abierto, «Transcribing».
-const V=4,TXT='Transcribing',SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',FN=SB+'/functions/v1/grabadora?a=';
+const V=5,TXT='Transcribing',SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',FN=SB+'/functions/v1/grabadora?a=';
 const PART=window.GRAB_PART||6e5,SPLIT=12*36e5,$=i=>document.getElementById(i);
 // ---- disco (IndexedDB): lo grabado se guarda cada 5 s y solo se borra cuando el servidor lo confirma ----
 const DB=new Promise((s,n)=>{const r=indexedDB.open('grabadora',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('meet',{keyPath:'id'});d.createObjectStore('chunk',{keyPath:['m','seq']});d.createObjectStore('part',{keyPath:['m','seq','k']})};r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)});
@@ -102,7 +104,7 @@ async function up(){if(!KEY)return;const ms=await all('meet');
 // ---- pantalla ----
 const hm=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-function paint(){set($('clk'),hm());set($('st'),rec?TXT+(msg?' · '+msg:''):msg);const t=rec?'● Transcribing':'Grabadora';if(document.title!==t)document.title=t}
+function paint(){set($('clk'),hm());set($('st'),msg);set($('rc'),rec?TXT:'');const t=rec?'● Transcribing':'Grabadora';if(document.title!==t)document.title=t}
 let tg=0;
 const toggle=()=>{const n=Date.now();if(n-tg<1500)return;tg=n;if(navigator.vibrate&&!rec)navigator.vibrate(12);rec?off('a mano'):on()};
 let it=0;

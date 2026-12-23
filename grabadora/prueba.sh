@@ -15,7 +15,8 @@ adb shell am start -W -n $P/.MainActivity; sleep 4
 ok "arranca sin grabar" '! txt | grep -q Transcribing'
 for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing && break; done
 ok "doble toque: pone Transcribing" 'txt | grep -q Transcribing'
-A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"; ok "graba" '[ "$B" -gt "$A" ]'
+A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; echo "sitio: $(adb shell wm size | tr -d "\r") $(adb shell cat /sdcard/u.xml | grep -o 'text="Transcribing"[^>]*' | grep -o "bounds=.*")"
+ok "graba" '[ "$B" -gt "$A" ]'
 T0=$(date +%s)
 mov(){ adb emu sensor set acceleration $1 >/dev/null; }
 echo "sensor: $(adb emu sensor get acceleration | head -1)"
