@@ -65,7 +65,7 @@ li.r{display:flex;align-items:flex-start;border-bottom:1px solid var(--line);pos
 .tag{font-size:12.5px;color:var(--soft);margin-left:8px;white-space:nowrap}
 .pr,.mv{width:30px;height:30px;display:grid;place-items:center;flex:none;color:var(--soft);border-radius:7px}.pr:hover{color:var(--ink);background:color-mix(in srgb,currentColor 10%,transparent)}.pr[aria-pressed=true]{color:var(--star)}.mv{width:24px;cursor:grab;touch-action:none;opacity:.55}.mv svg{width:14px;height:14px}
 @media(hover:hover){.ho{opacity:0}li:hover .ho,li:focus-within .ho,.ho:focus-visible{opacity:1}li.r:not(:hover) .mv{opacity:.3}}
-.sb{display:flex;flex-wrap:wrap;gap:0 14px;padding:0 4px 4px}.sb.col{flex-direction:column;flex-wrap:nowrap;padding-bottom:0}.sb button{padding:3px 0;display:flex;gap:7px;text-align:left;overflow-wrap:anywhere}
+.sb{display:flex;flex-wrap:wrap;gap:0 14px;padding:0 4px 4px}.sb.col{flex-direction:column;flex-wrap:nowrap;padding-bottom:0}.sb.col .den{padding-left:22px}.sb button{padding:3px 0;display:flex;gap:7px;text-align:left;overflow-wrap:anywhere}
 .sb i,.ln i{flex:none;width:16px;height:16px;margin-top:1.5px;border:1.5px solid var(--soft);border-radius:4px;display:grid;place-items:center;font:700 11px/1 system-ui}.sb button:hover i,.ln:hover>i{border-color:var(--act)}[role=checkbox][aria-checked=true]{color:var(--soft)}[role=checkbox][aria-checked=true]>span{text-decoration:line-through}[role=checkbox][aria-checked=true] i{background:var(--act);border-color:var(--act);color:var(--actink)}[role=checkbox][aria-checked=true] i::before{content:'✓'}
 .tx.fm{padding:3px 4px;white-space:normal}.bx>.tx.fm:first-child{padding-top:5.5px}.fm .l{white-space:pre-wrap}.fm .bl{height:9px}
 .vt{font-size:13px;font-weight:700;padding:2px 4px 5px;color:var(--act)}
@@ -234,7 +234,7 @@ function sub(id,n){
   draw();pend++;const c=CH.get(id)||{p:Promise.resolve(),bad:false};CH.set(id,c);
   c.p=c.p.then(async()=>{if(c.bad)return;const r=await write(Object.assign({accion:'settxt'},{id,v,old}),()=>{const y=cur(id);if(y)y.d=Object.assign({},y.d,{txt:old});draw()});if(!r)c.bad=r===null?'n':'e'}).finally(()=>{pend--;if(!pend){const b=[...CH.values()].some(z=>z.bad==='n');CH.clear();if(b)load(true)}});
 }
-function casilla(x,q){const c=bt('');c.setAttribute('role','checkbox');c.setAttribute('aria-checked',q.ok);c.append(el('i'),el('span','',q.x));c.dataset.f=x.id+':'+q.n;c.onclick=e=>{e.stopPropagation();sub(x.id,q.n)};return c}
+function casilla(x,q){const c=bt('');c.setAttribute('role','checkbox');c.setAttribute('aria-checked',q.ok);c.append(el('i'),el('span','',q.x));c.dataset.f=x.id+':'+q.n;if(q.d)c.className='den';c.onclick=e=>{e.stopPropagation();sub(x.id,q.n)};return c}
 const ABR=new Set(),DOB=new Set();
 /* una tarea con texto y casillas mezclados: cada línea en su sitio */
 function formato(x,L){
@@ -253,7 +253,7 @@ function body(x){
     if(q){const j=L.findIndex(l=>flat(l).includes(q));if(j>0)L=L.slice(j)}
     if(tt)e.append(el('b','ti',tt));e.append(el('span','',L.slice(0,3).join('\n')));b.append(e);return[b,e];
   }
-  const L=txt(x).split('\n').map((l,n)=>{const m=BU.exec(l);return m?(m[2]||'').trim()?{n,ok:m[1]==='✓',x:m[2]}:null:{t:l}}).filter(Boolean),f=L.findIndex(l=>l.x);
+  const L=txt(x).split('\n').map((l,n)=>{const m=BU.exec(l);return m?(m[2]||'').trim()?{n,ok:m[1]==='✓',x:m[2],d:/^\s{2}/.test(l)}:null:{t:l}}).filter(Boolean),f=L.findIndex(l=>l.x);
   if(f>=0&&L.slice(f).some(l=>l.t&&l.t.trim())||L.length>17)return formato(x,L);
   const s=L.filter(l=>l.x),e=text(L.filter(l=>!l.x).map(l=>l.t).join('\n').trim()||'Lista'),b=el('div','bx');b.append(e);
   if(s.length){const g=el('div','sb');for(const q of s)g.append(casilla(x,q));b.append(g)}
