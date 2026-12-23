@@ -17,7 +17,7 @@ public class KeepService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("rec", "Transcribing", NotificationManager.IMPORTANCE_LOW));
         PendingIntent p = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        startForeground(1, new Notification.Builder(this, "rec").setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle("Transcribing · 正在录音转写")
+        startForeground(1, new Notification.Builder(this, "rec").setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle("Transcribing")
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setContentIntent(p).build());
     }
     @Override public int onStartCommand(Intent i, int f, int id) { return START_NOT_STICKY; }

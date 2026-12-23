@@ -92,8 +92,8 @@ Deno.serve(async (req: Request) => {
         return J(ok(await db.from('grab_meetings').select('id,started_at,ended_at,chunks,end_reason,status,grab_chunks(seq,bytes,idx,deleted_at)').eq('user_id', t.user_id).in('status', ['lista', 'transcrita']).order('started_at')));
       }
       if (a === 'purge') {
-        // borra los audios de hace más de 7 días, solo de reuniones ya transcritas
-        const old = ok(await db.from('grab_meetings').select('id,grab_chunks!inner(path)').eq('user_id', t.user_id).in('status', ['transcrita', 'resumida']).lt('ended_at', new Date(Date.now() - 7 * 864e5).toISOString()).is('grab_chunks.deleted_at', null)) as { id: string; grab_chunks: { path: string }[] }[];
+        // borra los audios de hace más de 30 días, solo de reuniones ya transcritas
+        const old = ok(await db.from('grab_meetings').select('id,grab_chunks!inner(path)').eq('user_id', t.user_id).in('status', ['transcrita', 'resumida']).lt('ended_at', new Date(Date.now() - 30 * 864e5).toISOString()).is('grab_chunks.deleted_at', null)) as { id: string; grab_chunks: { path: string }[] }[];
         let n = 0;
         for (const m of old) {
           const p = m.grab_chunks.map((c) => c.path);

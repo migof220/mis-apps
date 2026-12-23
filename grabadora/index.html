@@ -30,7 +30,7 @@ input:focus-visible,form button:focus-visible{outline:2px solid #9a9a9a;outline-
 </main>
 <script>
 // Grabadora web. Misma idea que la app de la tablet: un reloj y, siempre que el micrófono está abierto, «Transcribing».
-const V=3,TXT='Transcribing · 正在录音转写',SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',FN=SB+'/functions/v1/grabadora?a=';
+const V=4,TXT='Transcribing',SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',FN=SB+'/functions/v1/grabadora?a=';
 const PART=window.GRAB_PART||6e5,SPLIT=12*36e5,$=i=>document.getElementById(i);
 // ---- disco (IndexedDB): lo grabado se guarda cada 5 s y solo se borra cuando el servidor lo confirma ----
 const DB=new Promise((s,n)=>{const r=indexedDB.open('grabadora',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('meet',{keyPath:'id'});d.createObjectStore('chunk',{keyPath:['m','seq']});d.createObjectStore('part',{keyPath:['m','seq','k']})};r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)});

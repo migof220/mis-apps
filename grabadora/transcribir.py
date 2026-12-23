@@ -3,7 +3,7 @@
 
   GRAB_TICKET=... python3 transcribir.py lista            qué hay pendiente
   GRAB_TICKET=... python3 transcribir.py una <id>         baja, transcribe, guarda las líneas y deja el texto en txt/<id>.txt
-  GRAB_TICKET=... python3 transcribir.py purgar           borra los audios de hace más de 7 días ya transcritos
+  GRAB_TICKET=... python3 transcribir.py purgar           borra los audios de hace más de 30 días ya transcritos
 
 El pase (GRAB_TICKET) es temporal: se crea con SQL en public.grab_tickets, guardando sha256('worker:'||pase).
 """
