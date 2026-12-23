@@ -81,7 +81,7 @@ adb shell input tap $X $Y; sleep 12
 echo "tras pulsar: $(txt)"; ok "descarga y llega al instalador" 'adb logcat -d | grep -q "grab.*install -1"'
 # la noche: a las 0:00 se pausa y a las 8:00 sigue sola, solo si estaba grabando
 adb shell am force-stop com.android.packageinstaller; adb shell am force-stop com.google.android.packageinstaller; adb shell input keyevent 4
-adb root; sleep 4; adb wait-for-device; adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone Europe/Zurich; sleep 1
+adb root; sleep 4; adb wait-for-device; adb shell settings put global auto_time 0;
 hora(){ adb shell "date $1 >/dev/null; am broadcast -a android.intent.action.TIME_SET >/dev/null"; }
 para(){ for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing || break; done; }
 hora 011023502027.00; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
@@ -104,5 +104,5 @@ hora 011300302027.00; sleep 2; dt; sleep 4; hora 011307592027.50; sleep 25
 ok "encendida a mano a las 0:30: no se corta" 'txt | grep -q Transcribing'
 hora 011323592027.50; sleep 25; ok "y a la medianoche siguiente se pausa" 'txt | grep -q "Paused until 8:00"'
 hora 011413002027.00; sleep 6; echo "tarde: $(txt)"; ok "si a las 8 estaba apagada y ya es tarde, no se enciende sola" '! txt | grep -qE "Transcribing|Paused"'
-adb logcat -d | grep -E "FATAL|E AndroidRuntime| grab " | tail -30
+adb logcat -d | grep -E "FATAL|E AndroidRuntime| grab " | grep -v "	at " | tail -8
 exit $F
