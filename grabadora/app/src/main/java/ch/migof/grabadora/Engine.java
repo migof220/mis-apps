@@ -24,7 +24,7 @@ final class Engine implements SensorEventListener, Recorder.Listener {
     private Recorder rec;
     private boolean visible = false, sensing = false, manual = false, off = false;
     private float lux = -1;
-    private long darkSince = 0, lastOff = 0;
+    private long darkSince = 0, lastOff = 0, lastToggle = -10_000;
 
     private Engine(Context c) {
         this.c = c;
@@ -106,7 +106,9 @@ final class Engine implements SensorEventListener, Recorder.Listener {
     // ---- grabar ----
     boolean recording() { return rec != null; }
     void toggle() {
-        if (Net.token(c) == null) return;
+        long now = SystemClock.elapsedRealtime();
+        if (Net.token(c) == null || now - lastToggle < 1500) return;     // toques de más no la vuelven a encender ni a apagar
+        lastToggle = now;
         if (rec != null) { manual = false; off = true; stop("a mano"); }
         else { manual = true; off = micErr = false; arm(); }
     }
