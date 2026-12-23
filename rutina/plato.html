@@ -405,7 +405,7 @@ html.pc #pcC>.card.cal{margin-top:4px}html.pc #pcC>.card.cal,html.pc #pcC>.banne
 .msi{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;gap:10px;align-items:center;text-align:left;border:0;border-radius:10px;padding:8px 10px;background:var(--bg2,rgba(255,255,255,.04));color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .msi small{display:block;font-size:11.5px;color:var(--mute)}.msi b{font-size:13px;font-weight:600}.msi i{font-style:normal;font-weight:700;color:var(--acc,#3b82f6);text-align:center}
 .msi{grid-template-columns:minmax(0,1fr) auto}.msq{grid-template-columns:minmax(0,1fr) 24px;color:var(--mute)}.mht{font-size:12px;font-weight:600;color:var(--mute);padding:6px 2px 2px}.mmore{border:0;background:none;color:var(--acc,#3b82f6);font:inherit;font-size:13px;font-weight:600;padding:8px;cursor:pointer}
-</style></head>
+</style><style>/* v135 */.nmf{display:block;margin:0 0 10px}.nmf span{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}.nmf input{width:100%;box-sizing:border-box;background:var(--bg2,rgba(255,255,255,.04));border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:15px;color:var(--ink)}.nmf input:focus{outline:none;border-color:var(--acc,#3b82f6)}</style></head>
 <body data-view="hoy">
 <div class="v-hoy">
 <header class="hd"><div class="wrap">
@@ -805,6 +805,8 @@ function mQuick(mi,txt){openDlg(mi);setTimeout(()=>{const q=$('q');if(!q)return;
   const q=e.target.closest('[data-mq]');if(q&&e.key==='Enter'){e.preventDefault();const v=q.value.trim();if(!v)return;const r=(window.__MSS||{})[q.dataset.mq]||[];const ex=r.find(f=>norm(f.it.n)===norm(v));if(ex){const it=ex.it;meal=+q.dataset.mq;editId=null;addItems([{n:it.n,g:it.g,u:it.md==='g'?0:it.u,un:it.un,k:it.k,p:it.p,c:it.c,f:it.f}])}else mQuick(+q.dataset.mq,v)}});
  M.addEventListener('input',e=>{const q=e.target.closest('[data-mq]');if(!q)return;mSugFill(+q.dataset.mq)});
 })();
+/* v135: cambiar el nombre de un alimento lo cambia en todo lo apuntado, así el habitual sale con el nombre nuevo */
+function renameAll(a,b){a=String(a||'');b=String(b||'').trim();if(!a||!b||a===b)return;const na=norm(a);if(!na)return;const ds=state.days||{};Object.keys(ds).forEach(k=>{let ch=false;(ds[k].items||[]).forEach(i=>{if(i&&!i.bk&&norm(i.n)===na&&i.n!==b){i.n=b;ch=true}});if(ch)save(k)});if(state.hideTop&&state.hideTop.includes(na)){state.hideTop=state.hideTop.filter(x=>x!==na);save('prof')}toast(`Nombre cambiado: «${b}»`)}
 function openDlg(m){meal=m??defaultMeal();editId=null;lastQ='';renderChips();go('home');showDlg();setTimeout(()=>{const q=$('q');if(q&&matchMedia('(pointer:fine)').matches)q.focus()},60)}
 function renderChips(){$('mealChips').innerHTML=MEALS.map((m,i)=>`<button class="chip" data-chip="${i}" aria-pressed="${i===meal}">${m}</button>`).join('')}
 $('mealChips').onclick=e=>{const c=e.target.closest('[data-chip]');if(!c)return;meal=+c.dataset.chip;renderChips();document.querySelectorAll('.mname').forEach(s=>s.textContent=MEALS[meal].toLowerCase())};
@@ -838,10 +840,10 @@ basic(id){const t=TRK.find(x=>x.id===id),v=tv(t),D=day(cur),n=gcnt(D,id);$('dTit
   const ch=d=>{adoptSample();const D=day(cur);setCnt(D,id,cnt(D,id)+d);save(cur);render();if(gcnt(D,id)>0)V.basic(id);else dlg.close()};$('bMinus').onclick=()=>ch(-1);$('bPlus').onclick=()=>ch(1)},
 detail({x,note,item,bk}){const both=!!(x.pu&&x.per),isU=both?(item?item.u>0:x.mode!=='g'):!!x.pu,h=isU?null:per100(x),isG=!!h,UN=x.un||'unidad',UNS=plu(UN);$('dTitle').textContent=x.n;
   body.innerHTML=`<div class="food">
-  ${both?`<div class="seg" id="uSeg"><button data-md="u" aria-pressed="${isU}">${esc(cap(UNS))}</button><button data-md="g" aria-pressed="${!isU}">Gramos</button></div>`:''}<div class="qrow"><label class="qty"><span>${isU?`¿${/(a|dad|ción|sión)$/i.test(UN)?'Cuántas':'Cuántos'} ${esc(UNS)}?`:isG?'¿Cuántos gramos?':'¿Cuántas raciones?'} <b id="pk"></b></span><input id="pg" type="number" min="0" step="any" value="${item?(isU?item.u:item.g?Math.round(item.g):1):''}" placeholder="${isU?'Unidades':isG?'Gramos':'1'}" inputmode="decimal" enterkeyhint="done"></label><button class="ib" id="micG" aria-label="Dictar la cantidad">${I.mic}</button><button class="ib ok" id="pOk" aria-label="${item?'Guardar':'Añadir'}">✓</button></div>${note?`<p class="note">${esc(note)}</p>`:''}${x.code&&!item?`<p class="note">Código ${esc(x.code)} · <button class="lnk" id="bcRe">¿Datos mal? Vuelve a leer la etiqueta</button></p>`:''}
+  ${both?`<div class="seg" id="uSeg"><button data-md="u" aria-pressed="${isU}">${esc(cap(UNS))}</button><button data-md="g" aria-pressed="${!isU}">Gramos</button></div>`:''}<label class="nmf"><span>Nombre</span><input id="pName" type="text" maxlength="80" value="${esc(x.n)}" autocomplete="off" enterkeyhint="done"></label><div class="qrow"><label class="qty"><span>${isU?`¿${/(a|dad|ción|sión)$/i.test(UN)?'Cuántas':'Cuántos'} ${esc(UNS)}?`:isG?'¿Cuántos gramos?':'¿Cuántas raciones?'} <b id="pk"></b></span><input id="pg" type="number" min="0" step="any" value="${item?(isU?item.u:item.g?Math.round(item.g):1):''}" placeholder="${isU?'Unidades':isG?'Gramos':'1'}" inputmode="decimal" enterkeyhint="done"></label><button class="ib" id="micG" aria-label="Dictar la cantidad">${I.mic}</button><button class="ib ok" id="pOk" aria-label="${item?'Guardar':'Añadir'}">✓</button></div>${note?`<p class="note">${esc(note)}</p>`:''}${x.code&&!item?`<p class="note">Código ${esc(x.code)} · <button class="lnk" id="bcRe">¿Datos mal? Vuelve a leer la etiqueta</button></p>`:''}
   <p class="note hint" id="live"></p><div class="pmw" id="pm"></div>
   <div class="add"><button class="btn red wide" id="pAdd">${item?'Guardar cambios':'Añadir a '+mname()}</button>${item?'<button class="btn ghost" id="pDel">Eliminar</button>':''}</div></div>`;
-  const calc=()=>{const v=num($('pg').value);if(isU){const P=x.pu,r={n:x.n,u:v,...(x.un&&x.un!=='unidad'?{un:x.un}:{}),g:x.gpu?x.gpu*v:null,k:P[0]*v,p:P[1]*v,c:P[2]*v,f:P[3]*v};$('pm').innerHTML=nutTable(v>0?`${dd(v)} ${v===1?UN:UNS}`:'tus '+UNS,r,{k:P[0],p:P[1],c:P[2],f:P[3]},'Por '+UN);$('pAdd').disabled=$('pOk').disabled=!(v>0);$('pk').textContent=v>0?`= ${fmt(r.k)} kcal`:'';return r}const r=isG?{n:x.n,g:v,k:h[0]*v/100,p:h[1]*v/100,c:h[2]*v/100,f:h[3]*v/100}:{n:x.n,g:null,k:x.k*v,p:x.p*v,c:x.c*v,f:x.f*v};
+  const NM=()=>(($('pName')&&$('pName').value.trim())||x.n).slice(0,80);const calc=()=>{const v=num($('pg').value);if(isU){const P=x.pu,r={n:NM(),u:v,...(x.un&&x.un!=='unidad'?{un:x.un}:{}),g:x.gpu?x.gpu*v:null,k:P[0]*v,p:P[1]*v,c:P[2]*v,f:P[3]*v};$('pm').innerHTML=nutTable(v>0?`${dd(v)} ${v===1?UN:UNS}`:'tus '+UNS,r,{k:P[0],p:P[1],c:P[2],f:P[3]},'Por '+UN);$('pAdd').disabled=$('pOk').disabled=!(v>0);$('pk').textContent=v>0?`= ${fmt(r.k)} kcal`:'';return r}const r=isG?{n:NM(),g:v,k:h[0]*v/100,p:h[1]*v/100,c:h[2]*v/100,f:h[3]*v/100}:{n:NM(),g:null,k:x.k*v,p:x.p*v,c:x.c*v,f:x.f*v};
     $('pm').innerHTML=nutTable(isG?(v>0?`${fmt(v)} g`:'tu ración'):(v>0?`${dd(v)} ${v===1?'ración':'raciones'}`:'tu ración'),r,isG?{k:h[0],p:h[1],c:h[2],f:h[3]}:null,isG?'Por 100 g':null);$('pAdd').disabled=$('pOk').disabled=!(v>0);$('pk').textContent=v>0?`= ${fmt(r.k)} kcal`:'';return r};
   const favBtn=()=>{const on=isFav(x.n);$('pFav').setAttribute('aria-pressed',on);$('pFav').textContent=on?'★ Favorito':'☆ Favorito'};
   calc();$('pg').oninput=calc;$('pg').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pAdd').click()}};$('micG').onclick=listen;$('pOk').onclick=()=>$('pAdd').click();
@@ -849,8 +851,8 @@ detail({x,note,item,bk}){const both=!!(x.pu&&x.per),isU=both?(item?item.u>0:x.mo
   if($('uSeg'))$('uSeg').onclick=e=>{const b=e.target.closest('[data-md]');if(!b||b.dataset.md===(isU?'u':'g'))return;const v=num($('pg').value);go('detail',{x:{...x,mode:b.dataset.md},note,item:null,bk});const pg=$('pg');if(pg&&v>0){pg.value=b.dataset.md==='g'?(x.gpu?Math.round(v*x.gpu):''):(x.gpu?Math.round(v/x.gpu*10)/10:'');pg.dispatchEvent(new Event('input'))}if(x.code&&state.codes&&state.codes[x.code]){state.codes[x.code].mode=b.dataset.md;save('prof')}};
   if($('bcRe'))$('bcRe').onclick=()=>{bcPending=x.code;$('galIn').click()};
   $('pAdd').onclick=()=>{const r=calc();if(!(r.k>0))return;if(x.code&&state.codes&&state.codes[x.code]&&r.g>0){state.codes[x.code].g=Math.round(r.g);save('prof')}
-    if(item){adoptSample();const D=day(cur),it=D.items.find(i=>String(i.id)===String(item.id));if(it){const old={...it};Object.assign(it,{m:meal,g:r.g,k:r.k,p:r.p,c:r.c,f:r.f},isU?{u:r.u,n:x.n}:{});save(cur);render()}}
-    else addItems([bk?{...r,bk}:isU&&x.un?{...r,n:x.n}:r]);dlg.close()};
+    if(item){adoptSample();const D=day(cur),it=D.items.find(i=>String(i.id)===String(item.id));if(it){const old={...it};Object.assign(it,{m:meal,n:r.n,g:r.g,k:r.k,p:r.p,c:r.c,f:r.f},isU?{u:r.u}:{});save(cur);renameAll(old.n,r.n);render()}}
+    else{addItems([bk?{...r,bk}:r]);if(x.hab)renameAll(x.n,r.n)}dlg.close()};
   if(item)$('pDel').onclick=()=>{delItem(item.id);dlg.close()};
   if(!item)setTimeout(()=>{$('pg').focus();$('pg').select()},60)}
 };
@@ -882,7 +884,7 @@ function habGo(it){const u=num(it.u),g=num(it.g);let x,v;
  else if(u>0){x={n:it.n,pu:[it.k/u,it.p/u,it.c/u,it.f/u],gpu:null,un:it.un||'unidad'};v=u}
  else if(g>0){const rg=num(it.rg)||g,q=rg/g;x={n:it.n,per:[it.n,100,it.k/g*100,it.p/g*100,it.c/g*100,it.f/g*100],pu:[it.k*q,it.p*q,it.c*q,it.f*q],gpu:rg,un:'ración',mode:'g'};v=Math.round(g)}
  else{x={n:it.n,k:it.k,p:it.p,c:it.c,f:it.f};v=1}
- go('detail',{x});const pg=$('pg');if(pg){pg.value=v;pg.dispatchEvent(new Event('input'))}}
+ x.hab=1;go('detail',{x});const pg=$('pg');if(pg){pg.value=v;pg.dispatchEvent(new Event('input'))}}
 function openHab(it,m){if(m!=null){meal=m;editId=null;lastQ='';renderChips()}habGo(it)}
 $('cmdList').addEventListener('click',e=>{const r=e.target.closest('[data-ci]');if(r){const it=cRows[+r.dataset.ci].it;closeCmd();openHab(it,it.m==null?defaultMeal():it.m);showDlg();return}const td=e.target.closest('[data-tdel]');if(td)hideTop(td.dataset.tdel,cmdList)});
 function list(){const el=$('list');if(!el)return;const words=norm($('q').value).split(/[^a-zñ]+/).filter(w=>w.length>2);
