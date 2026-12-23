@@ -18,6 +18,11 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 #ap{height:100%;display:grid;grid-template-columns:380px 1fr}
 #li,#de{overflow-y:auto;overscroll-behavior:contain;height:100dvh}#li{border-right:1px solid var(--line);padding:18px 14px 40px}#de{padding:26px clamp(18px,4vw,56px) 130px}
 #q{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+#cal{margin:14px 0 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}.ch{display:flex;align-items:center;gap:2px}.ch h2{flex:1;margin:0;padding-left:6px;font-size:16px;font-weight:600}.ch h2::first-letter{text-transform:uppercase}
+.ch button{min-width:40px;height:40px;padding:0 8px;border-radius:10px;font-size:14px;color:var(--mut)}.ch button:hover{background:var(--card);color:var(--ink)}.ch svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}#cg>span{font-size:12px;font-weight:500;color:var(--mut);padding:4px 0}
+#cg button{height:44px;padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}#cg button:hover{background:var(--card)}#cg button.has{color:var(--ink);font-weight:500}
+#cg b{font-weight:inherit;min-width:24px;height:24px;line-height:24px;border-radius:12px}#cg .t b{background:var(--ink);color:#111;font-weight:600}#cg [aria-pressed=true]{background:var(--hi)}#cg i{display:flex;gap:3px;height:5px}#cg u{width:5px;height:5px;border-radius:3px;background:var(--ink)}
 .day{font-size:14px;font-weight:600;color:var(--mut);margin:22px 6px 6px}
 .it{position:relative;overflow:hidden;border-radius:12px}.it>.del{position:absolute;inset:0;background:#7a2424;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;font-weight:600;visibility:hidden}
 .it>button{position:relative;display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:var(--bg);touch-action:pan-y}.it>button:hover{background:var(--card)}.it>button[aria-current=true]{background:var(--hi)}
@@ -39,7 +44,9 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 <body>
 <div id="lg"><form><h1>Mis grabaciones</h1><input id="em" type="email" name="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required><button>Entrar</button><div id="lgm" role="status"></div></form></div>
 <div id="ap" hidden>
-<section id="li" aria-label="Grabaciones"><input id="q" type="search" placeholder="Buscar en todo lo que se dijo" aria-label="Buscar"><div id="ls"></div></section>
+<section id="li" aria-label="Grabaciones"><input id="q" type="search" placeholder="Buscar en todo lo que se dijo" aria-label="Buscar">
+<div id="cal" role="group" aria-label="Calendario"><div class="ch"><h2 id="cm" aria-live="polite"></h2><button id="ct" hidden>Ver todas</button><button id="ch">Hoy</button><button id="cp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="cn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="cg"></div></div>
+<div id="ls"></div></section>
 <main id="de"></main>
 <div id="pl" hidden><button id="b15" aria-label="Atrás 15 segundos">−15 s</button><button id="pp">Pausa</button><button id="f15" aria-label="Adelante 15 segundos">+15 s</button><input id="sk" type="range" min="0" step="1" aria-label="Posición"><span id="pt"></span><button id="si" aria-pressed="false">Con silencios</button></div>
 </div>
@@ -49,7 +56,7 @@ const SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOI
 let S=JSON.parse(sessionStorage.getItem('grab.s')||'null'),M=[],cur=null,L=[],C=[],RF=null;
 const el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...k.filter(x=>x!=null));return e};
 const save=j=>{S={a:j.access_token,r:j.refresh_token,x:Date.now()+j.expires_in*1000};sessionStorage.setItem('grab.s',JSON.stringify(S))};
-function out(m){S=null;sessionStorage.removeItem('grab.s');stop();M=[];L=[];C=[];cur=null;$('de').replaceChildren();$('ls').replaceChildren();$('ap').hidden=true;$('lg').hidden=false;$('lgm').textContent=m||''}
+function out(m){S=null;sessionStorage.removeItem('grab.s');stop();M=[];L=[];C=[];cur=null;$('de').replaceChildren();$('ls').replaceChildren();$('ap').hidden=true;$('lg').hidden=false;$('lgm').textContent=m||'';sel=null}
 const auth=(g,b)=>fetch(SB+'/auth/v1/token?grant_type='+g,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function tok(){if(!S)throw'sesion';if(S.x-Date.now()<6e4){RF=RF||(async()=>{const r=await auth('refresh_token',{refresh_token:S.r});if(r.ok)save(await r.json());else if(r.status<500){out('Vuelve a entrar');throw'sesion'}})().finally(()=>RF=null);await RF}return S.a}
 async function api(p,o={}){const r=await fetch(SB+p,{...o,headers:{apikey:SBK,Authorization:'Bearer '+await tok(),...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}});if(r.status===401){out('Vuelve a entrar');throw'sesion'}if(!r.ok)throw r.status;return r}
@@ -65,13 +72,30 @@ const name=m=>m.title||'Reunión de las '+hm(m.started_at);
 
 // ---- lista ----
 async function load(){M=await rows('grab_meetings?select=id,started_at,ended_at,status,title,summary,names&order=started_at.desc');if(!$('q').value.trim())list()}
-function list(){const o=[];let d='';for(const m of M){const k=day(m.started_at);if(k!==d)o.push(el('div',{className:'day',textContent:d=k}));o.push(item(m))}
- if(!M.length)o.push(el('p',{className:'em',textContent:'Todavía no hay grabaciones'}));$('ls').replaceChildren(...o)}
+function list(){cal();const o=[];let d='';for(const m of M){if(sel&&ymd(m.started_at)!==sel)continue;const k=day(m.started_at);if(k!==d)o.push(el('div',{className:'day',textContent:d=k}));o.push(item(m))}
+ if(!o.length)o.push(el('p',{className:'em',textContent:sel?'Ninguna grabación el '+f({day:'numeric',month:'long'},sel+'T12:00Z'):'Todavía no hay grabaciones'}));$('ls').replaceChildren(...o)}
 function item(m){const s=[hm(m.started_at)+(m.ended_at?'–'+hm(m.ended_at)+' · '+dur(m.started_at,m.ended_at):''),ST[m.status]].filter(Boolean).join(' · ');
  const b=el('button',{},el('b',{textContent:name(m)}),el('span',{textContent:s})),w=el('div',{className:'it'},el('div',{className:'del',textContent:'Borrar'}),b);b.dataset.id=m.id;if(cur&&cur.id===m.id)b.setAttribute('aria-current','true');
  let x=null,y,dx=0;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){x=e.clientX;y=e.clientY;dx=0}});b.addEventListener('pointermove',e=>{if(x===null)return;dx=Math.min(0,e.clientX-x);if(dx<-8){w.firstChild.style.visibility='visible';b.style.transform='translateX('+dx+'px)'}});
  const up=()=>{if(x===null)return;x=null;b.style.transform='';w.firstChild.style.visibility='';if(dx<-110)del(m)};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',()=>{dx=0;up()});
  b.addEventListener('click',()=>{if(dx<-8){dx=0;return}location.hash=m.id});return w}
+
+// ---- calendario: un punto por grabación (hasta 3); tocar un día deja solo las de ese día ----
+const ymd=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
+let sel=null,mon=ymd(Date.now()).slice(0,7);
+function cal(){const[y,m]=mon.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate(),off=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,hoy=ymd(Date.now()),N={};
+ for(const x of M){const k=ymd(x.started_at);N[k]=(N[k]||0)+1}
+ $('cm').textContent=f({month:'long'},mon+'-15T12:00Z')+' '+y;$('ct').hidden=!sel;
+ const o=[...'LMXJVSD'].map(x=>el('span',{textContent:x,ariaHidden:'true'}));for(let i=0;i<off;i++)o.push(el('span'));
+ for(let d=1;d<=n;d++){const k=mon+'-'+String(d).padStart(2,'0'),c=N[k]||0,b=el('button',{className:(k===hoy?'t ':'')+(c?'has':'')},el('b',{textContent:d}),el('i',{},...Array.from({length:Math.min(c,3)},()=>el('u'))));
+  b.dataset.d=k;b.setAttribute('aria-pressed',k===sel);b.setAttribute('aria-label',f({weekday:'long',day:'numeric',month:'long'},k+'T12:00Z')+(c?', '+c+(c>1?' grabaciones':' grabación'):''));o.push(b)}
+ $('cg').replaceChildren(...o)}
+function pickDay(k){sel=k;if(k)mon=k.slice(0,7);$('q').value='';qn++;list()}
+const goM=d=>{const[y,m]=mon.split('-').map(Number);mon=new Date(Date.UTC(y,m-1+d,1)).toISOString().slice(0,7);cal()};
+$('cp').onclick=()=>goM(-1);$('cn').onclick=()=>goM(1);$('ch').onclick=()=>pickDay(ymd(Date.now()));$('ct').onclick=()=>pickDay(null);
+let sx=null,sw=0;$('cal').addEventListener('pointerdown',e=>{sw=0;sx=e.pointerType==='touch'?[e.clientX,e.clientY]:null});
+$('cal').addEventListener('pointerup',e=>{if(!sx)return;const x=e.clientX-sx[0],y=e.clientY-sx[1];sx=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)){sw=Date.now();goM(x<0?1:-1)}});
+$('cg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||Date.now()-sw<400)return;const k=b.dataset.d;pickDay(k===sel?null:k);const n=$('cg').querySelector('[data-d="'+k+'"]');if(n)n.focus({preventScroll:true})});
 
 // ---- buscar ----
 let qt=0,qn=0;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(find,300)});
