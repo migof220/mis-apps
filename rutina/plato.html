@@ -365,6 +365,7 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
 .mesv .mcal .dn2{width:22px!important;height:20px!important;line-height:20px!important;border-radius:10px!important;font-size:11.5px!important;color:var(--mute)}
 .mesv .mcal .dc.t .dn2{background:#fff!important;color:#0b0f19!important}
 .mesv .mcal .ev{border-radius:8px!important;font-size:11px!important;padding:4px 2px!important;text-align:center!important;letter-spacing:-.01em}
+.mnsw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;min-height:44px;font-size:14px;cursor:pointer}.mnsw[hidden]{display:none}.mnsw small{display:block;font-size:11px;color:var(--mute)}.mnsw input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;min-height:0;margin:0;padding:0;border:0;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:background .15s}.mnsw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.mnsw input:checked{background:#3fbf6f}.mnsw input:checked::after{transform:translateX(18px)}.mnsw input:focus-visible{outline:2px solid #3d8bff;outline-offset:2px}
 .ghist{margin-top:14px}.ghh{font-size:15px;margin:0 0 4px}
 
 /* v94: escritorio (pantalla ancha y ratón): tres columnas como Tareas. Semana, peso y tu semana a la izquierda; el día en el centro; objetivos a la derecha */
@@ -461,7 +462,7 @@ html.pc #pcC>.card.cal{margin-top:4px}html.pc #pcC>.card.cal,html.pc #pcC>.banne
       <label>Calorías<input id="pK" type="number" min="1000" max="6000" placeholder="Automático"></label>
       <label>Proteína g/kg<input id="pPk" type="number" step="0.1" min="0.8" max="3"></label>
     </form>
-    <div class="targets" id="targets"></div><div id="gHist" class="ghist"></div>
+    <div class="targets" id="targets"></div><label class="mnsw" id="mnW" hidden><span>Usar mi meta para el menú<small>Los correos del menú solo verán tus kcal y macros</small></span><input type="checkbox" role="switch" id="mnI"></label><div id="gHist" class="ghist"></div>
     <details class="trkedit"><summary>Valores de tus básicos del día</summary><div class="scroll"><table><thead><tr><th>Básico</th><th>kcal</th><th>Prot. g</th><th>Carb. g</th><th>Grasa g</th></tr></thead><tbody id="trkEd"></tbody></table></div><button class="btn ghost" type="button" id="trkReset" style="margin-top:10px">Volver a los valores de serie</button></details>
     </div>
   </section>
@@ -653,7 +654,7 @@ function render(){MSC.clear();
   const LI=ks.map((k,i)=>i).filter(i=>vals[i]>0&&ks[i]<today),n=LI.length,avg=n?LI.reduce((a,i)=>a+vals[i],0)/n:0,mAvg=n?LI.reduce((a,i)=>a+TS[i].k,0)/n:T.k,inG=LI.filter(i=>vals[i]<=TS[i].k+0.5).length,hoyF=ks.includes(today)&&vals[ks.indexOf(today)]>0;
   $('wkTitle').textContent=n?(avg<=mAvg?`Media de ${fmt(avg)} kcal: dentro de tu objetivo`:`Media de ${fmt(avg)} kcal: ${fmt(avg-mAvg)} por encima`):'Tu semana';
   $('wkStat').innerHTML=`<div><b>${fmt(avg)}</b>kcal consumidas de media${hoyF?' (sin hoy)':''}</div><div><b>${fmt(mAvg)}</b>objetivo medio (raya de cada día)</div><div><b>${inG}/${n}</b>días en objetivo (verdes)</div><div><b>${fmt(T.tdee)}</b>gasto medido hoy</div>`;
-  drawWeight();renderProfile(T);
+  drawWeight();renderProfile(T);mnPub();
 }
 function drawMini(){const s=$('wMini');if(!s)return;const all=[...S().weights].sort((a,b)=>a.d<b.d?-1:1),ws=all,from=ws.length?ws[0].d:today;
   if(!ws.length){s.style.display='none';return}s.style.display='';
@@ -837,6 +838,11 @@ const myUid=()=>{try{const u=parent.sbUser&&parent.sbUser();return u&&u.id||''}c
 const shOn=()=>!!myUid();/* v147: cada persona tiene su grupo (casa); Miguel y Katty comparten el suyo */
 let SH=(()=>{try{return JSON.parse(localStorage.getItem('plato.sh')||'{}')||{}}catch(e){return{}}})(),SHFROM=localStorage.getItem('plato.shfrom')||'',shLoaded=false;
 async function shLoad(){if(!db||shLoaded||!shOn())return;try{const r=await sbReq('hab_shared?deleted=eq.false&select=id,data&limit=2000');shLoaded=true;const o={};let fr='';(r||[]).forEach(x=>{if(x.id==='_reset:'+myUid())fr=String(x.data&&x.data.from||'');else if(!x.id.startsWith('_')&&x.data&&x.data.n)o[x.id]=x.data});SH=o;SHFROM=fr;try{localStorage.setItem('plato.sh',JSON.stringify(SH));localStorage.setItem('plato.shfrom',SHFROM)}catch(e){}render()}catch(e){}}
+/* v159: «Usar mi meta para el menú». Solo lo ve quien comparte casa con el dueño y lo enciende cada persona en su cuenta. Encendido, guarda en docs col 'menu' únicamente su meta (kcal y macros); apagado, borra esos números */
+const MNCASA='casa-miguel-katty';let MN=null,mnT,mnBusy=false;
+async function mnLoad(){if(!db||MN||mnBusy||!shOn()||myUid()==='3854aeb9-0e9d-4ede-9c70-0d11a65ff967')return;mnBusy=true;try{const g=await sbReq('hab_groups?select=grp');if(!(g&&g[0]&&g[0].grp===MNCASA))return;const r=await sbGet('menu','menu'),d=r.exists&&r.data()||{};MN={on:d.on===true,sig:d.on===true?[d.k,d.p,d.c,d.f].join():''};$('mnI').checked=MN.on;$('mnW').hidden=false;mnPub()}catch(e){}finally{mnBusy=false}}
+function mnPub(){if(!MN||!MN.on||!db||sample||cur<today)return;const T=targets(),v={k:T.k,p:Math.round(T.P),c:Math.round(T.C),f:Math.round(T.F)},sig=[v.k,v.p,v.c,v.f].join();if(sig===MN.sig)return;clearTimeout(mnT);mnT=setTimeout(()=>{if(MN.on)sbUp('menu','menu',{on:true,...v,d:today}).then(()=>{MN.sig=sig}).catch(()=>{})},1500)}
+$('mnI').onchange=async e=>{const on=e.target.checked;if(!MN)return;clearTimeout(mnT);const o=MN;try{if(on){cur=cur<today?today:cur;const T=targets(),v={k:T.k,p:Math.round(T.P),c:Math.round(T.C),f:Math.round(T.F)};await sbUp('menu','menu',{on:true,...v,d:today});MN={on:true,sig:[v.k,v.p,v.c,v.f].join()}}else{await sbUp('menu','menu',{on:false});MN={on:false,sig:''}}render()}catch(x){MN=o;e.target.checked=o.on;toast('Sin conexión: prueba otra vez.')}};
 function shSet(key,v){if(!key||!shOn())return;if(v)SH[key]=v;else delete SH[key];try{localStorage.setItem('plato.sh',JSON.stringify(SH))}catch(e){}
  sbReq('hab_shared?on_conflict=grp,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:key,data:v||{},deleted:!v})}).catch(()=>{})}
 function shIt(r){const u=num(r.u),g=num(r.g);if(u>0)return{u:1,...(r.un?{un:r.un}:{}),g:g>0?g/u:null,k:num(r.k)/u,p:num(r.p)/u,c:num(r.c)/u,f:num(r.f)/u,md:'u'};if(g>0){const q=100/g;return{g:100,k:num(r.k)*q,p:num(r.p)*q,c:num(r.c)*q,f:num(r.f)*q,md:'g'}}return{k:num(r.k),p:num(r.p),c:num(r.c),f:num(r.f)}}
@@ -1188,7 +1194,7 @@ $('mClose').onclick=()=>{$('mesV').hidden=true};
 $('mcal').addEventListener('click',e=>{const b=e.target.closest('[data-mday]');if(!b||b.disabled)return;cur=b.dataset.mday;$('mesV').hidden=true;fetchWeek();render()});
 
 // ---- boot ----
-function fetchWeek(){fetchAllDays();hpLoad();shLoad();for(let i=0;i<7;i++)fetchDay(addDays(cur,-i));for(let i=1;i<=30;i++){const k=addDays(today,-i);if(!(S().days||{})[k])fetchDay(k)}}
+function fetchWeek(){fetchAllDays();hpLoad();shLoad();mnLoad();for(let i=0;i<7;i++)fetchDay(addDays(cur,-i));for(let i=1;i<=30;i++){const k=addDays(today,-i);if(!(S().days||{})[k])fetchDay(k)}}
 // media de kcal comidas en los últimos 7 días completos (sin hoy), solo días con algo apuntado
 function avgEat(){let s=0,n=0;const ds=S().days||{},first=Object.keys(ds).filter(k=>ds[k]&&dayItems(ds[k]).length).sort()[0];if(!first||first>=today)return null;for(let k=first;k<today;k=addDays(k,1)){if(naDay(k)){s+=naVal(k);n++;continue}const D=(S().days||{})[k];if(!D)continue;const t=totals(dayItems(D)).k;if(t>0){s+=t;n++}}return n?{k:s/n,n}:null}
 render();
