@@ -78,6 +78,8 @@ final class Engine implements Recorder.Listener {
         if (rec != null) stop("a mano");
         else { micErr = false; start(); }
     }
+    /** ya ha puesto el PIN */
+    void stopNow() { lastToggle = SystemClock.elapsedRealtime(); stop("a mano"); }
     private void start() {        // solo con el reloj a la vista
         if (!visible || !mic()) return;
         rec = new Recorder(c, this);

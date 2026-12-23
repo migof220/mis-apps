@@ -39,6 +39,28 @@ ok "otra app + bloqueo: pantalla encendida" 'wake | grep -q Awake'
 A=$(size); sleep 8; B=$(size); ok "otra app + bloqueo: sigue grabando" '[ "$B" -gt "$A" ]'
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
 ok "al volver sigue Transcribing" 'txt | grep -q Transcribing'
+D=$(adb shell run-as $P ls files/rec | tr -d '\r' | head -1)
+# con PIN en la tablet, parar lo pide
+crece(){ local a=$(size); sleep 6; [ "$(size)" -gt "$a" ]; }
+adb shell locksettings set-pin 4826
+dt; sleep 3; echo "pide: $(txt)"; ok "PIN: el doble toque lo pide" 'txt | grep -q "Parar la grabación"'
+ok "PIN: mientras lo pide sigue grabando" crece
+adb shell input text 1111; adb shell input keyevent 66; sleep 2; ok "PIN malo: sigue grabando" crece
+sleep 10; ok "PIN: si nadie lo pone vuelve el reloj solo" 'txt | grep -q Transcribing'
+for k in 1 2 3 4 5 6; do dt; sleep 1; adb shell input tap 500 500; adb shell input tap 700 600; done; ok "toques de niño: sigue grabando" crece
+sleep 18; adb shell input keyevent KEYCODE_POWER; sleep 7
+ok "bloqueada con PIN: reloj y Transcribing" 'wake | grep -q Awake && txt | grep -q Transcribing'
+dt; sleep 3; echo "bloqueada pide: $(txt)"; ok "bloqueada: el doble toque pide el PIN" '! txt | grep -q Transcribing'
+ok "bloqueada: sigue grabando" crece
+sleep 30; echo "a los 40 s: $(wake) $(txt)"; ok "bloqueada: si nadie lo pone vuelve el reloj" 'txt | grep -q Transcribing'
+dt; sleep 3; adb shell input text 4826; adb shell input keyevent 66; sleep 4
+echo "tras el PIN: $(txt)"; ok "bloqueada: con el PIN bueno para" '! adb shell dumpsys activity services $P | grep -q KeepService'
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
+dt; sleep 3; ok "vuelve a encender sin PIN" 'txt | grep -q Transcribing'
+dt; sleep 3; adb shell input text 4826; adb shell input keyevent 66; sleep 4
+ok "desbloqueada: con el PIN bueno para" '! adb shell dumpsys activity services $P | grep -q KeepService'
+adb shell locksettings clear --old 4826
+dt; sleep 3; ok "sin PIN en la tablet: enciende" 'txt | grep -q Transcribing'
 for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing || break; done
 ok "doble toque: para" '! txt | grep -q Transcribing'
 mov 3:6:7; sleep 6; mov 0:0:9.8; sleep 8
@@ -46,8 +68,7 @@ ok "posada en otra mesa sigue parada" '! txt | grep -q Transcribing'
 T1=$(date +%s)
 ok "se quita el aviso" '! adb shell dumpsys activity services $P | grep -q KeepService'
 adb shell run-as $P ls -lR files/rec
-D=$(adb shell run-as $P ls files/rec | tr -d '\r' | head -1)
-ok "una sola reunión" '[ "$(adb shell run-as $P ls files/rec | wc -l)" = 1 ]'
+ok "tres reuniones, ni una más" '[ "$(adb shell run-as $P ls files/rec | wc -l)" = 3 ]'
 adb exec-out run-as $P cat files/rec/$D/0000.aac > a.aac; adb shell run-as $P cat files/rec/$D/end; echo; adb shell run-as $P cat files/rec/$D/0000.idx
 S=$(ffmpeg -i a.aac -f null - 2>&1 | grep -o 'time=[0-9:.]*' | tail -1); echo "audio $S; reloj desde el primer bloqueo: $((T1-T0)) s"
 # actualizar: la copia de prueba es la versión 1, así que tiene que descargar la publicada

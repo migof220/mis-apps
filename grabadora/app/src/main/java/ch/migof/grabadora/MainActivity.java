@@ -1,7 +1,8 @@
 package ch.migof.grabadora;
 
 import android.Manifest;
-import android.app.Activity;
+import android.app.*;
+import android.content.Intent;
 import android.graphics.*;
 import android.os.*;
 import android.text.InputType;
@@ -47,7 +48,7 @@ public class MainActivity extends Activity {
         en = Engine.get(this);
         GestureDetector g = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
-            @Override public boolean onDoubleTap(MotionEvent e) { en.toggle(); return true; }
+            @Override public boolean onDoubleTap(MotionEvent e) { if (en.recording()) askStop(); else en.toggle(); return true; }
             @Override public void onLongPress(MotionEvent e) { info(); }
         });
         v.setOnTouchListener((x, e) -> g.onTouchEvent(e));
@@ -91,6 +92,33 @@ public class MainActivity extends Activity {
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }
     }
     private final Runnable tick = new Runnable() { @Override public void run() { paint(); ui.postDelayed(this, 1000); } };
+    // ---- parar pide el PIN de la tablet: lo comprueba Android, la app no lo ve. Mientras tanto sigue grabando ----
+    private static final int PIN = 7;
+    private long asked = -60_000;
+    private final Runnable noPin = () -> finishActivity(PIN);      // nadie lo pone: vuelve el reloj
+    private void askStop() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - asked < 1500) return;
+        asked = now;
+        KeyguardManager km = getSystemService(KeyguardManager.class);
+        if (!km.isDeviceSecure()) { en.toggle(); return; }         // tablet sin PIN: como siempre
+        if (km.isKeyguardLocked()) {
+            km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { en.stopNow(); } });
+            return;
+        }
+        Intent i = km.createConfirmDeviceCredentialIntent("Parar la grabación", "Pon el PIN de la tablet");
+        if (i == null) { en.toggle(); return; }
+        startActivityForResult(i, PIN);
+        ui.removeCallbacks(noPin);
+        ui.postDelayed(noPin, 15_000);
+    }
+    @Override protected void onActivityResult(int q, int r, Intent d) {
+        super.onActivityResult(q, r, d);
+        if (q != PIN) return;
+        ui.removeCallbacks(noPin);
+        asked = SystemClock.elapsedRealtime();
+        if (r == RESULT_OK) en.stopNow();
+    }
     private void info() {
         BatteryManager bm = getSystemService(BatteryManager.class);
         info.setText("\nPor subir: " + Store.pending(this) + "  ·  Subida: " + (Net.last.isEmpty() ? "—" : Net.last)
