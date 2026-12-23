@@ -28,6 +28,7 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 .it{position:relative;overflow:hidden;border-radius:12px}.it>.del{position:absolute;inset:0;background:#7a2424;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;font-weight:600;visibility:hidden}
 .it>button{position:relative;display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:var(--bg);touch-action:pan-y}.it>button:hover{background:var(--card)}.it>button[aria-current=true]{background:var(--hi)}
 .it b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ve{margin:10px 6px 0;font-size:14px;color:var(--mut)}
 /* ¿es útil? solo en las que apenas tienen texto */
 .ask{position:relative;display:flex;align-items:center;gap:6px;background:var(--bg);padding:0 12px 8px;font-size:14px;color:var(--mut)}.ask span{margin-right:6px}#de .ask{padding:12px 0 0;font-size:15px}
 .ask button{min-width:52px;height:40px;padding:0 14px;border-radius:12px;background:var(--card);color:var(--ink)}.ask button:hover{background:var(--hi)}.ask button[aria-pressed=true]{background:var(--ink);color:#111;font-weight:600}
@@ -46,16 +47,17 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 </style>
 </head>
 <body>
-<div id="lg"><form><h1>Mis grabaciones</h1><input id="em" type="email" name="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required><label><input id="kp" type="checkbox">Mantener la sesión en este equipo</label><button>Entrar</button><div id="lgm" role="status"></div></form></div>
+<div id="lg"><form><h1>Mis grabaciones</h1><input id="em" type="email" name="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required><label><input id="kp" type="checkbox">Mantener la sesión en este equipo</label><button>Entrar</button><div id="lgm" role="status"></div><p class="ve"></p></form></div>
 <div id="ap" hidden>
 <section id="li" aria-label="Grabaciones"><input id="q" type="search" placeholder="Buscar en todo lo que se dijo" aria-label="Buscar">
 <div id="cal" role="group" aria-label="Calendario"><div class="ch"><h2 id="cm" aria-live="polite"></h2><button id="ct" hidden>Ver todas</button><button id="ch">Hoy</button><button id="cp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="cn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="cg"></div></div>
-<div id="ls"></div><button id="ex">Salir</button></section>
+<div id="ls"></div><button id="ex">Salir</button><p class="ve"></p></section>
 <main id="de"></main>
 <div id="pl" hidden><button id="b15" aria-label="Atrás 15 segundos">−15 s</button><button id="pp">Pausa</button><button id="f15" aria-label="Adelante 15 segundos">+15 s</button><input id="sk" type="range" min="0" step="1" aria-label="Posición"><span id="pt"></span><button id="si" aria-pressed="false">Con silencios</button></div>
 </div>
 <script>
 // Menú privado. La sesión dura lo que la pestaña, o hasta «Salir» si se marca «Mantener la sesión en este equipo»; los permisos los pone la base de datos (solo la cuenta de Miguel).
+const V=7; // la misma que en index.html
 const SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',OWNER='3854aeb9-0e9d-4ede-9c70-0d11a65ff967',$=i=>document.getElementById(i);
 const KEEP=()=>localStorage.getItem('grab.k')==='1',sto=()=>KEEP()?localStorage:sessionStorage,read=()=>JSON.parse(sto().getItem('grab.s')||'null');
 let S=read(),M=[],cur=null,L=[],C=[],RF=null;
@@ -67,6 +69,8 @@ async function tok(){if(!S)throw'sesion';if(S.x-Date.now()<6e4){const ren1=async
 async function api(p,o={}){const r=await fetch(SB+p,{...o,headers:{apikey:SBK,Authorization:'Bearer '+await tok(),...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}});if(r.status===401){out('Vuelve a entrar');throw'sesion'}if(!r.ok)throw r.status;return r}
 const rows=async p=>{let a=[];for(let i=0;;i+=1000){const j=await(await api('/rest/v1/'+p+'&limit=1000&offset='+i)).json();a=a.concat(j);if(j.length<1000)return a}};
 $('lg').firstChild.addEventListener('submit',async e=>{e.preventDefault();$('lgm').textContent='Entrando…';try{const r=await auth('password',{email:$('em').value.trim(),password:$('pw').value});if(!r.ok)return void($('lgm').textContent='Correo o contraseña incorrectos');const j=await r.json();if(j.user.id!==OWNER)return void($('lgm').textContent='Esta cuenta no tiene grabaciones');localStorage.setItem('grab.k',$('kp').checked?'1':'0');save(j);$('pw').value='';$('lgm').textContent='';go()}catch(x){$('lgm').textContent='Sin conexión'}});
+
+document.querySelectorAll('.ve').forEach(e=>e.textContent='Versión '+V);
 
 // ---- fechas ----
 const f=(o,d)=>new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Zurich',...o}).format(new Date(d));

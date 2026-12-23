@@ -32,7 +32,7 @@ input:focus-visible,form button:focus-visible{outline:2px solid #9a9a9a;outline-
 </main>
 <script>
 // Grabadora web. Misma idea que la app de la tablet: un reloj y, siempre que el micrófono está abierto, «Transcribing».
-const V=6,TXT='Transcribing',SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',FN=SB+'/functions/v1/grabadora?a=';
+const V=7,TXT='Transcribing',SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',FN=SB+'/functions/v1/grabadora?a=';
 const PART=window.GRAB_PART||6e5,SPLIT=12*36e5,$=i=>document.getElementById(i);
 // ---- disco (IndexedDB): lo grabado se guarda cada 5 s y solo se borra cuando el servidor lo confirma ----
 const DB=new Promise((s,n)=>{const r=indexedDB.open('grabadora',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('meet',{keyPath:'id'});d.createObjectStore('chunk',{keyPath:['m','seq']});d.createObjectStore('part',{keyPath:['m','seq','k']})};r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)});
@@ -108,7 +108,7 @@ function paint(){set($('clk'),hm());set($('st'),msg);set($('rc'),rec?TXT:'');con
 let tg=0;
 const toggle=()=>{const n=Date.now();if(n-tg<1500)return;tg=n;if(navigator.vibrate&&!rec)navigator.vibrate(12);rec?off('a mano'):on()};
 let it=0;
-async function info(){const n=(await all('chunk')).length;$('inf').innerText='Por subir: '+n+'  ·  Subida: '+(last||'—')+'\nVersión web '+V;$('inf').hidden=$('mn').hidden=false;clearTimeout(it);it=setTimeout(()=>$('inf').hidden=$('mn').hidden=true,8000);flush()}
+async function info(){const n=(await all('chunk')).length;$('inf').innerText='Por subir: '+n+'  ·  Subida: '+(last||'—')+'\nVersión '+V;$('inf').hidden=$('mn').hidden=false;clearTimeout(it);it=setTimeout(()=>$('inf').hidden=$('mn').hidden=true,8000);flush()}
 let lp=0,lt=0,ld=false;const app=$('app'),inF=e=>e.target.closest('form,a');
 app.addEventListener('pointerdown',e=>{if(inF(e))return;ld=false;clearTimeout(lp);lp=setTimeout(()=>{ld=true;info()},700)});
 app.addEventListener('pointerup',e=>{clearTimeout(lp);if(inF(e)||ld)return;const n=Date.now();if(n-lt<400){lt=0;toggle()}else lt=n});
