@@ -14,9 +14,10 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 :focus-visible{outline:2px solid #bbb;outline-offset:2px}[hidden]{display:none!important}
 #lg{position:fixed;inset:0;display:grid;place-content:center;padding:20px}#lg form{width:min(340px,88vw);display:grid;gap:10px}
 #lg h1{font-size:26px;font-weight:500;margin:0 0 8px}#lg input,#lg button{height:50px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--card);font-size:16px}
+#lg label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--mut);cursor:pointer}#lg label input{width:20px;height:20px;padding:0;margin:0;accent-color:#ececec}#ex{margin:26px 6px 0;padding:10px 0;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:4px}
 #lg button,.go{background:var(--ink);color:#111;font-weight:600;border:0;transition:transform .08s}button:active{transform:scale(.97)}#lgm{min-height:24px;color:var(--mut);font-size:15px}
 #ap{height:100%;display:grid;grid-template-columns:380px 1fr}
-#li,#de{overflow-y:auto;overscroll-behavior:contain;height:100dvh}#li{border-right:1px solid var(--line);padding:18px 14px 40px}#de{padding:26px clamp(18px,4vw,56px) 130px}
+#li,#de{overflow-y:auto;height:100dvh}#de{overscroll-behavior:contain}#li{border-right:1px solid var(--line);padding:18px 14px 40px}#de{padding:26px clamp(18px,4vw,56px) 130px}
 #q{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 #cal{margin:14px 0 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}.ch{display:flex;align-items:center;gap:2px}.ch h2{flex:1;margin:0;padding-left:6px;font-size:16px;font-weight:600}.ch h2::first-letter{text-transform:uppercase}
 .ch button{min-width:40px;height:40px;padding:0 8px;border-radius:10px;font-size:14px;color:var(--mut)}.ch button:hover{background:var(--card);color:var(--ink)}.ch svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -42,26 +43,27 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 </style>
 </head>
 <body>
-<div id="lg"><form><h1>Mis grabaciones</h1><input id="em" type="email" name="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required><button>Entrar</button><div id="lgm" role="status"></div></form></div>
+<div id="lg"><form><h1>Mis grabaciones</h1><input id="em" type="email" name="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required><label><input id="kp" type="checkbox">Mantener la sesión en este equipo</label><button>Entrar</button><div id="lgm" role="status"></div></form></div>
 <div id="ap" hidden>
 <section id="li" aria-label="Grabaciones"><input id="q" type="search" placeholder="Buscar en todo lo que se dijo" aria-label="Buscar">
 <div id="cal" role="group" aria-label="Calendario"><div class="ch"><h2 id="cm" aria-live="polite"></h2><button id="ct" hidden>Ver todas</button><button id="ch">Hoy</button><button id="cp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="cn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="cg"></div></div>
-<div id="ls"></div></section>
+<div id="ls"></div><button id="ex">Salir</button></section>
 <main id="de"></main>
 <div id="pl" hidden><button id="b15" aria-label="Atrás 15 segundos">−15 s</button><button id="pp">Pausa</button><button id="f15" aria-label="Adelante 15 segundos">+15 s</button><input id="sk" type="range" min="0" step="1" aria-label="Posición"><span id="pt"></span><button id="si" aria-pressed="false">Con silencios</button></div>
 </div>
 <script>
-// Menú privado. La sesión vive solo mientras la pestaña está abierta; los permisos los pone la base de datos (solo la cuenta de Miguel).
+// Menú privado. La sesión dura lo que la pestaña, o hasta «Salir» si se marca «Mantener la sesión en este equipo»; los permisos los pone la base de datos (solo la cuenta de Miguel).
 const SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',OWNER='3854aeb9-0e9d-4ede-9c70-0d11a65ff967',$=i=>document.getElementById(i);
-let S=JSON.parse(sessionStorage.getItem('grab.s')||'null'),M=[],cur=null,L=[],C=[],RF=null;
+const KEEP=()=>localStorage.getItem('grab.k')==='1',sto=()=>KEEP()?localStorage:sessionStorage,read=()=>JSON.parse(sto().getItem('grab.s')||'null');
+let S=read(),M=[],cur=null,L=[],C=[],RF=null;
 const el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...k.filter(x=>x!=null));return e};
-const save=j=>{S={a:j.access_token,r:j.refresh_token,x:Date.now()+j.expires_in*1000};sessionStorage.setItem('grab.s',JSON.stringify(S))};
-function out(m){S=null;sessionStorage.removeItem('grab.s');stop();M=[];L=[];C=[];cur=null;$('de').replaceChildren();$('ls').replaceChildren();$('ap').hidden=true;$('lg').hidden=false;$('lgm').textContent=m||'';sel=null}
+const save=j=>{S={a:j.access_token,r:j.refresh_token,x:Date.now()+j.expires_in*1000};sto().setItem('grab.s',JSON.stringify(S))};
+function out(m){S=null;sessionStorage.removeItem('grab.s');localStorage.removeItem('grab.s');stop();M=[];L=[];C=[];cur=null;$('de').replaceChildren();$('ls').replaceChildren();$('ap').hidden=true;$('lg').hidden=false;$('lgm').textContent=m||'';sel=null}
 const auth=(g,b)=>fetch(SB+'/auth/v1/token?grant_type='+g,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(b)});
-async function tok(){if(!S)throw'sesion';if(S.x-Date.now()<6e4){RF=RF||(async()=>{const r=await auth('refresh_token',{refresh_token:S.r});if(r.ok)save(await r.json());else if(r.status<500){out('Vuelve a entrar');throw'sesion'}})().finally(()=>RF=null);await RF}return S.a}
+async function tok(){if(!S)throw'sesion';if(S.x-Date.now()<6e4){const ren1=async()=>{const n=KEEP()&&read();if(n&&n.x>S.x){S=n;if(S.x-Date.now()>6e4)return}const r=await auth('refresh_token',{refresh_token:S.r});if(r.ok)save(await r.json());else if(r.status<500){out('Vuelve a entrar');throw'sesion'}};RF=RF||(navigator.locks?navigator.locks.request('grab.s',ren1):ren1()).finally(()=>RF=null);await RF;if(!S)throw'sesion'}return S.a}
 async function api(p,o={}){const r=await fetch(SB+p,{...o,headers:{apikey:SBK,Authorization:'Bearer '+await tok(),...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}});if(r.status===401){out('Vuelve a entrar');throw'sesion'}if(!r.ok)throw r.status;return r}
 const rows=async p=>{let a=[];for(let i=0;;i+=1000){const j=await(await api('/rest/v1/'+p+'&limit=1000&offset='+i)).json();a=a.concat(j);if(j.length<1000)return a}};
-$('lg').firstChild.addEventListener('submit',async e=>{e.preventDefault();$('lgm').textContent='Entrando…';try{const r=await auth('password',{email:$('em').value.trim(),password:$('pw').value});if(!r.ok)return void($('lgm').textContent='Correo o contraseña incorrectos');const j=await r.json();if(j.user.id!==OWNER)return void($('lgm').textContent='Esta cuenta no tiene grabaciones');save(j);$('pw').value='';$('lgm').textContent='';go()}catch(x){$('lgm').textContent='Sin conexión'}});
+$('lg').firstChild.addEventListener('submit',async e=>{e.preventDefault();$('lgm').textContent='Entrando…';try{const r=await auth('password',{email:$('em').value.trim(),password:$('pw').value});if(!r.ok)return void($('lgm').textContent='Correo o contraseña incorrectos');const j=await r.json();if(j.user.id!==OWNER)return void($('lgm').textContent='Esta cuenta no tiene grabaciones');localStorage.setItem('grab.k',$('kp').checked?'1':'0');save(j);$('pw').value='';$('lgm').textContent='';go()}catch(x){$('lgm').textContent='Sin conexión'}});
 
 // ---- fechas ----
 const f=(o,d)=>new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Zurich',...o}).format(new Date(d));
@@ -164,6 +166,16 @@ let drag=false;$('sk').oninput=()=>{drag=true;$('pt').textContent=mmss(+$('sk').
 const psi=()=>$('si').setAttribute('aria-pressed',SI);psi();$('si').onclick=()=>{const t=now();SI=!SI;localStorage.setItem('grab.si',SI?'1':'0');psi();if(P)play(t)};
 let li=-1;function lit(i){const a=$('tr')&&$('tr').querySelector('.ln.on');if(a)a.classList.remove('on');li=i;const r=$('tr')&&$('tr').querySelector('[data-i="'+i+'"]');if(r)r.classList.add('on');return r}
 setInterval(()=>{$('si').hidden=!G.length;if(!P||AC.state!=='running')return;const t=now();if(!drag){$('sk').max=tot();$('sk').value=pos(t);$('pt').textContent=hms(t)+' · '+mmss(pos(t))+' / '+mmss(tot())}let i=-1;for(let k=0;k<L.length&&+new Date(L[k].t)<=t+150;k++)i=k;if(i>=0&&i!==li){const r=lit(i),b=r.getBoundingClientRect();if(b.top<60||b.bottom>innerHeight-110)r.scrollIntoView({block:'center'})}},250);
+
+// ---- salir ----
+$('kp').checked=KEEP();
+$('ex').onclick=()=>{const a=S&&S.a;out('');if(a)fetch(SB+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+a}}).catch(()=>{})};
+addEventListener('storage',e=>{if(e.key==='grab.s'&&!e.newValue&&S&&KEEP())out('')});
+// si hay una versión nueva de esta página, se recarga sola (nunca escuchando ni escribiendo)
+const MINE=[document.querySelector('style').textContent,document.currentScript.textContent];let vt=Date.now();
+async function newer(){if(document.hidden||P||Date.now()-vt<3e4)return;vt=Date.now();try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const h=await r.text();if(!h.includes('id="ap"')||MINE.every(x=>h.includes(x)))return;
+ const k=h.length+':'+[...h].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7),a=document.activeElement;if(sessionStorage.getItem('grab.v')===k||P||$('q').value||$('em').value||$('pw').value||a&&a.id==='ti')return;sessionStorage.setItem('grab.v',k);location.reload()}catch(e){}}
+setInterval(newer,6e4);document.addEventListener('visibilitychange',newer);
 
 // ---- arranque ----
 const route=()=>{const[i,a]=location.hash.slice(1).split('@');open(i,a===undefined?null:+a)};
