@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
         v.setBackgroundColor(Color.BLACK);
-        clock = tv(150, 0xFFE8E8E8, "sans-serif-thin");
+        clock = tv(150, 0xFFFFFFFF, "sans-serif-medium");
         clock.setIncludeFontPadding(false);
         line = tv(22, 0xFF9A9A9A, "sans-serif-light");
         line.setLetterSpacing(0.12f);
