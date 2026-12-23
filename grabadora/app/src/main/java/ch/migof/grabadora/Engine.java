@@ -5,8 +5,9 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.net.*;
 import android.os.*;
+import java.time.*;
 
-/** Graba solo con el doble toque: uno empieza y otro para. Vive fuera de la pantalla: una grabación en marcha no se corta porque se bloquee la tablet. */
+/** Graba con el doble toque: uno empieza y otro para. De 0:00 a 8:00 se pausa sola y, si la pausó ella, a las 8:00 sigue sola. Vive fuera de la pantalla: una grabación en marcha no se corta porque se bloquee la tablet. */
 final class Engine implements Recorder.Listener {
     private static Engine me;
     static synchronized Engine get(Context c) { if (me == null) me = new Engine(c.getApplicationContext()); return me; }
@@ -21,6 +22,10 @@ final class Engine implements Recorder.Listener {
     private Recorder rec;
     private boolean visible = false;
     private long darkSince = 0, lastToggle = -10_000;
+    private static final int WAKE_H = 8;
+    private static final long LATE_MS = 2 * 3600_000L;     // apagada a las 8:00: solo sigue sola si se enciende antes de las 10:00
+    private LocalDate day;                           // día en que empezó lo que se está grabando
+    private long resumeAt;                           // 0 = no hay nada que reanudar
 
     private Engine(Context c) {
         this.c = c;
@@ -30,6 +35,8 @@ final class Engine implements Recorder.Listener {
         screen = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "grab:screen");
         screen.setReferenceCounted(false);
         HandlerThread t = new HandlerThread("net"); t.start(); net = new Handler(t.getLooper());
+        resumeAt = Net.prefs(c).getLong("resume", 0);
+        if (resumeAt > 0) arm();
         Store.recover(c);
         UploadJob.schedule(c);
         c.getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
@@ -51,7 +58,7 @@ final class Engine implements Recorder.Listener {
     // ---- pantalla ----
     void visible(boolean v) {
         visible = v;
-        if (v) darkSince = 0;
+        if (v) { darkSince = 0; due(); }
     }
     /** alguien ha tocado el botón de encendido: si está grabando, vuelve a encender; si no, se queda apagada */
     private void screenOff() { if (rec != null) ui.postDelayed(this::wake, 500); }
@@ -59,6 +66,7 @@ final class Engine implements Recorder.Listener {
     private final Runnable watch = new Runnable() {
         @Override public void run() {
             if (rec == null) return;
+            if (!LocalDate.now().equals(day)) { night(); return; }
             if (pm.isInteractive()) darkSince = 0;
             else {
                 long now = SystemClock.elapsedRealtime();
@@ -68,6 +76,41 @@ final class Engine implements Recorder.Listener {
             ui.postDelayed(this, 5000);
         }
     };
+
+    // ---- noche ----
+    /** hora a la que seguirá sola, o 0 */
+    long resumeAt() { return rec == null ? resumeAt : 0; }
+    private void night() {
+        setResume(LocalDate.now().atTime(WAKE_H, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+        stop("noche");
+    }
+    private void setResume(long t) {
+        if (t == resumeAt) return;
+        resumeAt = t;
+        Net.prefs(c).edit().putLong("resume", t).commit();
+        if (t > 0) arm(); else c.getSystemService(android.app.AlarmManager.class).cancel(alarm());
+    }
+    private android.app.PendingIntent alarm() {
+        return android.app.PendingIntent.getBroadcast(c, 2, new Intent(c, Morning.class), android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+    private void arm() { c.getSystemService(android.app.AlarmManager.class).setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, resumeAt, alarm()); }
+    /** la alarma de las 8:00: enciende la pantalla y trae el reloj; se graba cuando ya está a la vista, con su aviso */
+    void morning() {
+        if (resumeAt == 0 || rec != null) return;
+        cpu.acquire(60_000);
+        wake();
+        if (!visible) try { c.startActivity(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { android.util.Log.w("grab", "morning", e); }
+        ui.postDelayed(this::due, 1500);
+    }
+    /** con el reloj a la vista: si ya son las 8:00, sigue */
+    void due() {
+        long late = System.currentTimeMillis() - resumeAt;
+        if (resumeAt == 0 || rec != null || late < 0) return;
+        if (late > LATE_MS) { setResume(0); onChange.run(); return; }
+        if (!visible || !pm.isInteractive() || !mic()) return;
+        micErr = false;
+        start();
+    }
 
     // ---- grabar ----
     boolean recording() { return rec != null; }
@@ -79,9 +122,11 @@ final class Engine implements Recorder.Listener {
         else { micErr = false; start(); }
     }
     /** ya ha puesto el PIN */
-    void stopNow() { lastToggle = SystemClock.elapsedRealtime(); stop("a mano"); }
+    void stopNow() { lastToggle = SystemClock.elapsedRealtime(); setResume(0); stop("a mano"); }
     private void start() {        // solo con el reloj a la vista
         if (!visible || !mic()) return;
+        setResume(0);
+        day = LocalDate.now();
         rec = new Recorder(c, this);
         cpu.acquire();
         KeepService.set(c, true);

@@ -79,5 +79,30 @@ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
 read X Y < <(adb shell cat /sdcard/u.xml | grep -o 'text="Buscar[^>]*bounds="[^"]*"' | grep -o 'bounds=.*' | grep -oE '[0-9]+' | paste -sd' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
 adb shell input tap $X $Y; sleep 12
 echo "tras pulsar: $(txt)"; ok "descarga y llega al instalador" 'adb logcat -d | grep -q "grab.*install -1"'
-adb logcat -d | grep -E "FATAL|E AndroidRuntime| grab " | tail -30
+# la noche: a las 0:00 se pausa y a las 8:00 sigue sola, solo si estaba grabando
+adb shell am force-stop com.android.packageinstaller; adb shell am force-stop com.google.android.packageinstaller; adb shell input keyevent 4
+adb root; sleep 4; adb wait-for-device; adb shell settings put global auto_time 0;
+hora(){ adb shell "date $1 >/dev/null; am broadcast -a android.intent.action.TIME_SET >/dev/null"; }
+para(){ for i in 1 2 3; do dt; sleep 3; txt | grep -q Transcribing || break; done; }
+hora 011023502027.00; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
+txt | grep -q Transcribing || dt; sleep 4; ok "noche: grabando a las 23:50" 'txt | grep -q Transcribing'
+hora 011023592027.50; sleep 25; echo "noche: $(adb shell date) $(txt)"
+ok "noche: pasada medianoche se para" '! adb shell dumpsys activity services $P | grep -q KeepService'
+ok "noche: pone Paused until 8:00 y no Transcribing" 'txt | grep -q "Paused until 8:00" && ! txt | grep -q Transcribing'
+ok "noche: cierra lo grabado" 'adb shell run-as $P sh -c "\"cat files/rec/*/end\"" | grep -q noche'
+adb shell "kill $(adb shell pidof $P | tr -d '\r')"; sleep 3; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
+ok "noche: si la app se cierra no se olvida" 'txt | grep -q "Paused until 8:00"'
+hora 011103002027.00; sleep 6; ok "noche: a las 3 sigue parada" '! txt | grep -q Transcribing'
+adb shell input keyevent KEYCODE_POWER; sleep 3; echo "pantalla: $(wake)"
+hora 011107592027.45; sleep 30; echo "mañana: $(adb shell date) $(wake) $(txt)"
+ok "mañana: a las 8 enciende la pantalla y sigue, con Transcribing" 'wake | grep -q Awake && txt | grep -q Transcribing'
+A=$(size); sleep 8; ok "mañana: graba" '[ "$(size)" -gt "$A" ]'
+para; ok "mañana: se para a mano" '! txt | grep -q Transcribing'
+hora 011123592027.50; sleep 25; hora 011207592027.50; sleep 25; echo "parada a mano: $(txt)"
+ok "parada a mano: ni pausa ni sigue sola" '! txt | grep -qE "Transcribing|Paused"'
+hora 011300302027.00; sleep 2; dt; sleep 4; hora 011307592027.50; sleep 25
+ok "encendida a mano a las 0:30: no se corta" 'txt | grep -q Transcribing'
+hora 011323592027.50; sleep 25; ok "y a la medianoche siguiente se pausa" 'txt | grep -q "Paused until 8:00"'
+hora 011413002027.00; sleep 6; echo "tarde: $(txt)"; ok "si a las 8 estaba apagada y ya es tarde, no se enciende sola" '! txt | grep -qE "Transcribing|Paused"'
+adb logcat -d | grep -E "FATAL|E AndroidRuntime| grab " | grep -v "	at " | tail -8
 exit $F

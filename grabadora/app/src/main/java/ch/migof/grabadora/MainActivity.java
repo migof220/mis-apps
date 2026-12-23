@@ -86,7 +86,8 @@ public class MainActivity extends Activity {
         int cv = paired ? View.GONE : View.VISIBLE;
         if (code.getVisibility() != cv) code.setVisibility(cv);
         if (paired) put(line, en.micOn ? " " : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
-        put(rec, en.micOn ? "Transcribing" : "");
+        en.due();
+        put(rec, en.micOn ? "Transcribing" : en.resumeAt() > 0 ? "Paused until " + DateFormat.format("H:mm", new Date(en.resumeAt())) : "");
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float br = 0.3f;
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }
