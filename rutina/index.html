@@ -178,12 +178,12 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=145;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=146;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
 function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=src(t);f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
-function tab(t){if(!TABS.includes(t))t=TABS[0];cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
+let TH=[];function tab(t,nb){if(!TABS.includes(t))t=TABS[0];if(!nb&&cur&&cur!==t){TH=TH.filter(x=>x!==cur);TH.push(cur);if(TH.length>10)TH.shift()}cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t))}
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
 function homeOf(t){const f=frames[t];if(!f)return;try{const w=f.contentWindow,d=w.document;if(t==='plato'){if(w.closeOv)w.closeOv();const g=d.getElementById('dlg');if(g&&g.open)g.close();const cb=d.getElementById('cmdBox');if(cb)cb.hidden=true;if(w.location.hash!=='#hoy')w.location.hash='#hoy'}if(t==='entreno'){try{const cd=d.getElementById('calDet');if(cd)cd.hidden=true;const sd=d.getElementById('sd');if(sd&&!sd.hidden&&w.closeSd)w.closeSd();else if(sd)sd.hidden=true}catch(e){}if(w.location.hash!=='#entrenar')w.location.hash='#entrenar'}if(t==='tareas'){const m=d.getElementById('mes'),c=d.getElementById('mC');if(m&&!m.hidden&&c)c.click()}w.scrollTo(0,0);const m=d.scrollingElement;if(m)m.scrollTop=0}catch(e){}}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
@@ -209,7 +209,7 @@ function perfil(){if($('prfM'))return;const u=sbUser()||{};const d=document.crea
  d.querySelector('.pe').textContent=em;
  const hb=d.querySelector('.hu'),hl=hb.querySelector('.lb');Promise.resolve(huPaint(hl)).then(()=>{hb.hidden=hl.hidden;hl.hidden=false});
  
- const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),180)};
+ const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),180)};d._close=close;
  d.onclick=ev=>{const t=ev.target;if(t===d){close();return}const r=t.closest&&t.closest('.row');if(!r)return;
   if(r.classList.contains('hu')){huToggle(r.querySelector('.lb'));return}
   if(r.classList.contains('u')){updAll(r);return}
@@ -290,6 +290,12 @@ function start(){const u=sbUser();if(!u){showLogin();return}lockShow();setTimeou
 /* ---- Hablar ---- */
 let PICS=[];const say=(t,err)=>{$('msg').textContent=t||'';$('msg').className=err?'err':''};
 /* v136: abrir Hablar desde otra app (p. ej. «Añadir a desayuno…» en Plato) */window.hablarDesde=(from,p)=>{HF=from;LS.set('rut.hf',from);tab('hablar');renderHab(from);setTimeout(()=>{if(p)ph(p);try{$('hT').focus()}catch(e){}},60)};
+/* v146: botón Atrás de Android: cierra lo abierto dentro de la app o vuelve a la pestaña anterior; si no queda nada, la app se minimiza */
+window.rutBack=()=>{try{const m=$('prfM');if(m){m._close?m._close():m.remove();return true}
+ const ht=$('habT');if(ht&&!ht.hidden){ht.hidden=true}
+ const ic=document.getElementById('inCam');if(ic){const x=ic.querySelector('.icX');if(x){x.click();return true}}
+ const f=frames[cur];if(f){try{const w=f.contentWindow;if(w&&w.rutBack&&w.rutBack())return true}catch(e){}}
+ while(TH.length){const p=TH.pop();if(p!==cur&&TABS.includes(p)){tab(p,true);if(p==='hablar')renderHab(HF);return true}}}catch(e){}return false};
 let PH='';function ph(t){if(t!=null)PH=t;$('hT').placeholder=PICS.length?'Añade algo si quieres: gramos, qué es, una nota…':PH}
 function thumbs(){ph();$('hTh').innerHTML='';PICS.forEach((f,i)=>{const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Foto '+(i+1);im.onclick=()=>{PICS.splice(i,1);thumbs()};$('hTh').appendChild(im)})}
 async function shrink(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}

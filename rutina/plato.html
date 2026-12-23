@@ -835,6 +835,8 @@ function shSet(key,v){if(!key||!shOn())return;if(v)SH[key]=v;else delete SH[key]
  sbReq('hab_shared?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:key,data:v||{},deleted:!v})}).catch(()=>{})}
 function shIt(r){const u=num(r.u),g=num(r.g);if(u>0)return{u:1,...(r.un?{un:r.un}:{}),g:g>0?g/u:null,k:num(r.k)/u,p:num(r.p)/u,c:num(r.c)/u,f:num(r.f)/u,md:'u'};if(g>0){const q=100/g;return{g:100,k:num(r.k)*q,p:num(r.p)*q,c:num(r.c)*q,f:num(r.f)*q,md:'g'}}return{k:num(r.k),p:num(r.p),c:num(r.c),f:num(r.f)}}
 function shStar(name,r,extra){if(!shOn())return;const key=norm(name);if(!key)return;const o=SH[key]||{};const ms=new Set(o.ms||[]);if(meal!=null)ms.add(meal===2?4:meal);shSet(key,{...o,n:name,it:{...shIt(r),n:name},ms:[...ms],t:Date.now(),...(extra||{})})}
+window.rutBack=()=>{try{const ic=document.getElementById('inCam');if(ic){ic.querySelector('.icX').click();return true}
+ if(dlg.open){const b=$('back');if(b&&!b.hidden){b.click();return true}dlg.close();return true}}catch(e){}return false};
 function openDlg(m){meal=m??defaultMeal();editId=null;lastQ='';renderChips();go('home');showDlg();setTimeout(()=>{const q=$('q');if(q&&matchMedia('(pointer:fine)').matches)q.focus()},60)}
 function renderChips(){$('mealChips').innerHTML=MEALS.map((m,i)=>`<button class="chip" data-chip="${i}" aria-pressed="${i===meal}">${m}</button>`).join('')}
 $('mealChips').onclick=e=>{const c=e.target.closest('[data-chip]');if(!c)return;meal=+c.dataset.chip;renderChips();document.querySelectorAll('.mname').forEach(s=>s.textContent=MEALS[meal].toLowerCase())};

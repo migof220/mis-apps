@@ -647,4 +647,7 @@ window.hablar=async(text,pics,opt)=>{if(!loaded){await load(true);if(!loaded)ret
 }
 </script>
 
-</body></html>
+<script>/* v146: botón Atrás de Android */
+window.rutBack=()=>{try{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}
+ const vis=()=>['pap','mes','vE','to'].filter(i=>{const e=document.getElementById(i);return e&&!e.hidden}).length;const a=vis();if(a){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));if(vis()<a)return true;const p=document.getElementById('pC');if(p&&!document.getElementById('pap').hidden){p.click();return true}}}catch(e){}return false};
+</script></body></html>

@@ -3,6 +3,8 @@ package ch.migof.rutina;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -35,6 +37,18 @@ public class MainActivity extends BridgeActivity {
             ViewCompat.requestApplyInsets(box);
             box.post(() -> ViewCompat.requestApplyInsets(box));
         } catch (Exception e) { /* sin ajuste */ }
+        // Botón Atrás: primero lo intenta la web (cerrar ventanas, volver a la pestaña anterior); si no queda nada, la app se minimiza
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                try {
+                    WebView w = getBridge().getWebView();
+                    w.evaluateJavascript("(function(){try{return !!(window.rutBack&&window.rutBack())}catch(e){return false}})()", v -> {
+                        if (!"true".equals(v)) moveTaskToBack(true);
+                    });
+                } catch (Exception e) { moveTaskToBack(true); }
+            }
+        });
     }
 
     @Override

@@ -1278,5 +1278,11 @@ html.pc .cal .dc{min-height:58px}
  L.setAttribute('aria-label','Calendario');R.setAttribute('aria-label','Guía y progreso');
  lw.append(...ch.slice(0,k));rw.append(...ch.slice(k));L.append(hd,lw);R.append(rw);M.before(G);G.append(L,M,R);
  const fix=()=>{const e=g('v-entrenar');if(e)e.classList.add('on');if(location.hash==='#historial')history.replaceState(null,'',location.pathname+location.search)};addEventListener('hashchange',()=>setTimeout(fix));fix()})();
+</script><script>/* v146: botón Atrás de Android */
+window.rutBack=()=>{try{const T=document.getElementById('tm');if(T&&T.classList.contains('on')){const mn=document.getElementById('tmMin');if(typeof tm!=='undefined'&&tm.run&&mn)mn.click();else document.getElementById('tmClose').click();return true}
+ const sd=document.getElementById('sd');if(sd&&!sd.hidden){closeSd();return true}
+ const cd=document.getElementById('calDet');if(cd&&!cd.hidden){cd.hidden=true;return true}
+ const ov=[...document.querySelectorAll('.ov,.modal,[role=dialog]')].find(e=>e.id!=='tm'&&!e.hidden&&e.offsetParent);if(ov){const x=ov.querySelector('[data-x],.x,.cl,.cancel,button[aria-label^="Cerrar"]');if(x){x.click();return true}}
+ if(location.hash){history.back();return true}}catch(e){}return false};
 </script></body>
 </html>
