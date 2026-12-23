@@ -118,7 +118,7 @@ Deno.serve(async (req: Request) => {
         if (!Array.isArray(b.lines)) return J({ error: 'datos' }, 400);
         ok(await db.from('grab_lines').delete().eq('meeting_id', b.id));
         for (let i = 0; i < b.lines.length; i += 500) {
-          ok(await db.from('grab_lines').insert(b.lines.slice(i, i + 500).map((l: { t: number; s?: string; x: string }, k: number) => ({ meeting_id: b.id, n: i + k, t: iso(l.t), speaker: l.s ?? null, txt: String(l.x) }))));
+          ok(await db.from('grab_lines').insert(b.lines.slice(i, i + 500).map((l: { t: number; s?: string; x: string; d?: number }, k: number) => ({ meeting_id: b.id, n: i + k, t: iso(l.t), speaker: l.s ?? null, txt: String(l.x), dur: Number.isFinite(l.d) ? Math.round(l.d as number) : null }))));
         }
         const { count, error } = await db.from('grab_lines').select('n', { count: 'exact', head: true }).eq('meeting_id', b.id);
         if (error || count !== b.lines.length) return J({ error: 'lineas' }, 500);

@@ -124,7 +124,7 @@ def one(mid):
             while not vad.empty():
                 s = vad.front.start; y = np.array(vad.front.samples, 'float32'); vad.pop()
                 a = max(0, s - SR // 5); y = x[a:min(len(x), s + len(y) + SR // 5)]
-                for q, z, txt in listen(rec, y): lines.append({'t': wall(max(s, a + q)), 's': voz.who(y[q:z]), 'x': txt})
+                for q, z, txt in listen(rec, y): lines.append({'t': wall(max(s, a + q)), 's': voz.who(y[q:z]), 'x': txt, 'd': (z - q) * 1000 // SR})
         for i in range(0, len(x) - 511, 512):
             vad.accept_waveform(x[i:i + 512]); take()
         vad.flush(); take()
