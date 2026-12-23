@@ -50,9 +50,9 @@ sleep 10; ok "PIN: si nadie lo pone vuelve el reloj solo" 'txt | grep -q Transcr
 for k in 1 2 3 4 5 6; do dt; sleep 1; adb shell input tap 500 500; adb shell input tap 700 600; done; ok "toques de niño: sigue grabando" crece
 sleep 18; adb shell input keyevent KEYCODE_POWER; sleep 7
 ok "bloqueada con PIN: reloj y Transcribing" 'wake | grep -q Awake && txt | grep -q Transcribing'
-dt; sleep 3; echo "bloqueada pide: $(txt)"; ok "bloqueada: el doble toque pide el PIN" 'txt | grep -q "Parar la grabación"'
+dt; sleep 3; echo "bloqueada pide: $(txt)"; ok "bloqueada: el doble toque pide el PIN" 'txt | grep -q PQRS'
 ok "bloqueada: sigue grabando" crece
-sleep 12; echo "a los 20 s: $(wake) $(txt)"; ok "bloqueada: si nadie lo pone vuelve el reloj" 'txt | grep -q Transcribing'
+sleep 16; echo "a los 25 s: $(wake) $(txt)"; ok "bloqueada: si nadie lo pone vuelve el reloj" 'txt | grep -q Transcribing'
 dt; sleep 3; adb shell input text 4826; adb shell input keyevent 66; sleep 4
 echo "tras el PIN: $(txt)"; ok "bloqueada: con el PIN bueno para" '! adb shell dumpsys activity services $P | grep -q KeepService'
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3
