@@ -264,7 +264,7 @@ function item(x,tag){
   const l=el('li','r'),note=!!x.d.note;l.dataset.id=x.id;if(open&&open.id===x.id)l.classList.add('cu');
   if(!note){const c=bt('ck',null,()=>borrar(x.id,1),'Marcar como hecha');c.append(el('i'));l.append(c)}
   const[b,t]=body(x);t.tabIndex=0;t.setAttribute('role','button');t.classList.add('go');if(tag)t.append(el('span','tag',tag));
-  if(x.d.exp&&!note)b.append(bt('vt','Ver descripción',()=>abrir(x.id)));
+  if((x.d.exp||x.d.ask)&&!note)b.append(bt('vt',x.d.ask?'Responder':'Ver descripción',()=>abrir(x.id)));
   b.onclick=e=>{if(!e.target.closest('a,button'))abrir(x.id)};t.onkeydown=e=>{if(e.key==='Enter'&&e.target===t&&!e.ctrlKey){e.preventDefault();abrir(x.id)}};
   l.append(b);
   if(note)l.append(ib('pr ho','pa','Mandar a la papelera',()=>borrar(x.id)),ib('pr',x.d.arch?'de':'ar',x.d.arch?'Sacar de archivadas':'Archivar',()=>archN(x.id)));
@@ -340,17 +340,22 @@ async function pasar(id){if(!await limpio())return;const x=cur(id);if(!x)return;
   if(x.d.note)return patch([{id,s:{txt:nom(x),date:today()},r:['note','arch','tit'],o:txt(x)}],'Pasada a las tareas de hoy');
   return patch([{id,s:{note:1},r:['date','pri','arch']}],'Pasada a Notas')}
 /* hecha o borrada: las dos van a la papelera, igual que en el móvil */
-async function borrar(id,h){
+async function borrar(id,h,mas){
   const x=cur(id);if(!x)return;if(open&&open.id===id&&sucio()&&!await guardar(1))return;
   const y=cur(id),i=items.indexOf(y);const G=$$('#M .go,#S .go'),k=G.findIndex(g=>g.closest('li').dataset.id===id),had=k>=0&&G[k].closest('li').contains(document.activeElement),nx=had&&(G[k+1]||G[k-1]),nid=nx&&nx.closest('li').dataset.id;
   const was=open;if(open&&open.id===id)open=null;items=items.filter(z=>z!==y);if(view==='n'&&!open&&was)primera();draw();if(nid)foco(nid);
-  const r=await write(Object.assign({accion:'borrar'},{id,add:h?{del:1,done:today()}:{del:1}}),()=>{items.splice(i,0,y);draw()});
+  const r=await write(Object.assign({accion:'borrar'},{id,add:Object.assign(h?{del:1,done:today()}:{del:1},mas)}),()=>{items.splice(i,0,y);draw()});
   if(!r){if(r===null)load(true);return}if(view==='p')papelera();
-  toast(h?'Hecha, en la papelera':y.d.note?'Nota en la papelera':'Tarea en la papelera',async()=>{if(await write(Object.assign({accion:'recuperar'},{id}))){if(!cur(id))items.push(y);draw();if(view==='p')papelera()}});
+  toast(mas?'Respondida. Claude la lee esta noche':h?'Hecha, en la papelera':y.d.note?'Nota en la papelera':'Tarea en la papelera',async()=>{if(await write(Object.assign({accion:'recuperar'},{id}))){if(!cur(id))items.push(y);draw();if(view==='p')papelera()}});
 }
 const foco=id=>{const l=$$('li[data-id]').find(e=>e.dataset.id===id),f=l&&l.querySelector('.go');if(f)f.focus({preventScroll:false})};
 /* ---- tarea o nota abierta ---- */
 let K1='',K2='';
+/* v173: avisos de las tareas programadas de Claude (cl = cuál). Con ask=1 es una duda: se contesta aquí (resp, ra) y pasa a hecha; la tarea la recoge en su siguiente ejecución y pone rx */
+let RB={};try{RB=JSON.parse(localStorage.getItem('tar.resp'))||{}}catch(e){}
+const rbS=()=>{try{localStorage.setItem('tar.resp',JSON.stringify(RB))}catch(e){}};
+function responder(id){const k='t/'+id,l=el('label','','Responder'),t=el('textarea'),b=bt('btn','Enviar respuesta',async()=>{const v=t.value.trim();if(!v){t.focus();return}b.disabled=true;await borrar(id,1,{resp:v,ra:new Date().toISOString()});if(!cur(id)){delete RB[k];rbS()}else b.disabled=false});
+  t.setAttribute('aria-label','Responder');t.placeholder='Escribe aquí tu respuesta';t.maxLength=5000;t.style.minHeight='110px';t.value=RB[k]||'';t.oninput=()=>{RB[k]=t.value;rbS();crece(t)};b.style.marginTop='10px';return[l,t,b]}
 const sucio=()=>{const e=open&&open.ed;return !!e&&(e.v!==e.v0||e.t!==e.ot||e.p!==e.p0)};
 const avisa=f=>{open.sig=f;pie()};
 /* si hay cambios sin guardar, pregunta antes de seguir */
@@ -358,7 +363,7 @@ const avisa=f=>{open.sig=f;pie()};
 const guarda=f=>{if(sucio())guardar(1).then(ok=>{if(ok)f();else if(open)pie()});else f()};
 const limpio=async()=>!sucio()||await guardar(1);
 const conCas=x=>txt(x).split('\n').some(l=>BU.test(l));
-function abrir(id){if(open&&open.id===id&&id)return;guarda(()=>{const x=id&&cur(id);if(id&&!x)return;open={id:id||null,ed:null};K1=K2='';if(!x||!(conCas(x)||casX(x.d.exp)))editar();else draw()})}
+function abrir(id){if(open&&open.id===id&&id)return;guarda(()=>{const x=id&&cur(id);if(id&&!x)return;open={id:id||null,ed:null};K1=K2='';if(!x||!(x.d.cl||conCas(x)||casX(x.d.exp)))editar();else draw()})}
 function cerrar(){guarda(()=>{const id=open&&open.id;open=null;K1=K2='';draw();if(id)foco(id)})}
 function editar(n){
   const x=open.id?cur(open.id):{d:{note:1}},o=txt(x),n0=o.replace(/\r\n?/g,'\n'),p=String(x.d.exp||''),pn=p.replace(/\r\n?/g,'\n'),t=String(x.d.tit||'');
@@ -389,7 +394,7 @@ function panel(){
   const k1=JSON.stringify([x&&x.d,!!ed,today()]);if(k1!==K1&&!(pn.children[1].contains(document.activeElement)&&document.activeElement.type==='date'&&K1)){const h=el('div','ph1'),f=pn.children[0].contains(document.activeElement)||pn.children[1].contains(document.activeElement);
     if(x&&!note){const c=bt('ck',null,()=>borrar(x.id,1),'Marcar como hecha');c.append(el('i'));c.style.marginLeft='-9px';h.append(c)}
     h.append(el('h2','',!x?open.id?'Ya no está':arcV&&view==='n'?'Nueva nota en Archivadas':'Nueva nota':note?tit(x)||'Nota':ed?'Tarea':txt(x).split('\n').filter(l=>!BU.test(l)).join('\n').trim()||'Lista'));
-    if(!ed)h.append(bt('btn alt','Editar',()=>editar()));pn.children[0].replaceWith(h);pn.children[1].replaceWith(x?acciones(x):Object.assign(el('div','ac'),{hidden:true}));K1=k1;if(f)h.lastChild.focus()}
+    if(!ed&&!(x&&x.d.ask))h.append(bt('btn alt','Editar',()=>editar()));pn.children[0].replaceWith(h);pn.children[1].replaceWith(x?acciones(x):Object.assign(el('div','ac'),{hidden:true}));K1=k1;if(f)h.lastChild.focus()}
   const bd=pn.children[2];
   if(ed){if(K2==='e')return;K2='e';const mk=(l,k,tag,ph)=>{const a=el(tag,'');a.value=ed[k];a.placeholder=ph;a.setAttribute('aria-label',l);if(tag==='textarea'){a.rows=1;a.addEventListener('input',lista)}a.addEventListener('input',()=>{ed[k]=a.value;if(tag==='textarea')crece(a);pie()});return a},L=[];
     let h;if(ed.note){h=mk('Título','t','input','Título (opcional)');h.maxLength=Math.max(200,ed.t.length);L.push(h)}
@@ -397,9 +402,9 @@ function panel(){
     if(!ed.note){const l=el('label','','Descripción'),p=mk('Descripción','p','textarea','Opcional');p.style.minHeight='260px';L.push(l,p)}
     const s=bd.scrollTop;bd.replaceChildren(...L);$$('textarea',bd).forEach(crece);bd.scrollTop=s;pie();
     if(!open.id){(h||a).focus()}else{const T=ed.v.split('\n'),n=ed.n==null?-1:ed.n,p=n<0?(ed.note?0:ed.v.length):T.slice(0,n+1).join('\n').length;a.focus({preventScroll:true});a.setSelectionRange(p,p)}return}
-  const k2='v'+JSON.stringify([open.id,x.d.txt,x.d.exp]);if(k2===K2)return;const s=K2?bd.scrollTop:0;K2=k2;
-  bd.replaceChildren(...(note||conCas(x)?lineas(x).filter((e,i)=>note||e.tagName==='BUTTON'):[]),...(x.d.exp?expl(x.d.exp,x.id):[]));bd.scrollTop=s;
-  bd.onclick=e=>{if(open&&!open.ed&&!e.target.closest('a,button,.cp')&&!String(getSelection())){const l=e.target.closest('[data-n]');editar(l?+l.dataset.n:null)}};pie();
+  const k2='v'+JSON.stringify([open.id,x.d.txt,x.d.exp,x.d.ask]);if(k2===K2)return;const s=K2?bd.scrollTop:0;K2=k2;
+  bd.replaceChildren(...(note||conCas(x)?lineas(x).filter((e,i)=>note||e.tagName==='BUTTON'):[]),...(x.d.exp?expl(x.d.exp,x.id):[]),...(x.d.ask?responder(x.id):[]));bd.scrollTop=s;
+  bd.onclick=e=>{const y=open&&open.id&&cur(open.id);if(open&&!open.ed&&!(y&&y.d.cl)&&!e.target.closest('a,button,.cp')&&!String(getSelection())){const l=e.target.closest('[data-n]');editar(l?+l.dataset.n:null)}};pie();
 }
 function pie(){
   const f=$('pn').children[3];if(!f)return;const ed=open&&open.ed;f.hidden=!ed;if(!ed)return;f.classList.toggle('w',!!open.sig);
