@@ -102,10 +102,6 @@ public class MainActivity extends Activity {
         asked = now;
         KeyguardManager km = getSystemService(KeyguardManager.class);
         if (!km.isDeviceSecure()) { en.toggle(); return; }         // tablet sin PIN: como siempre
-        if (km.isKeyguardLocked()) {
-            km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() { @Override public void onDismissSucceeded() { en.stopNow(); } });
-            return;
-        }
         Intent i = km.createConfirmDeviceCredentialIntent("Parar la grabación", "Pon el PIN de la tablet");
         if (i == null) { en.toggle(); return; }
         startActivityForResult(i, PIN);
