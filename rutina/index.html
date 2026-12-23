@@ -178,7 +178,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=160;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const APPV=161;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -285,7 +285,7 @@ function lockShow(){if(LOCKED||!huOn()||!sbUser())return;try{if(Date.now()-(+ses
  setTimeout(huUnlock,350)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now();return}let tm=null;try{tm=JSON.parse(localStorage.getItem('ent.tm')||'null')}catch(e){}if(HID&&Date.now()-HID>5*60000&&!tm)lockShow()});
 /* v156: enlace a un audio de Tareas, #au=<id> o #au=<id>@<frase> (viene en el correo de las reuniones) */
-const auHash=()=>{const m=/^#au=([0-9a-f-]{36})(?:@(\d+))?$/.exec(location.hash),u=sbUser();return m&&u&&u.id===OWNER?[m[1],m[2]==null?null:+m[2]]:null};
+const auHash=()=>{const m=/^#au=([0-9a-f-]{10,36})(?:@(\d+))?$/.exec(location.hash),u=sbUser();return m&&u&&u.id===OWNER?[m[1],m[2]==null?null:+m[2]]:null};
 function auGo(a){history.replaceState(null,'',location.pathname+location.search);const f=frame('tareas'),t0=Date.now(),ck=()=>{try{if(f.contentWindow.auOpen){f.contentWindow.auOpen(...a);return}}catch(e){}if(Date.now()-t0<15000)setTimeout(ck,150)};ck()}
 addEventListener('hashchange',()=>{const a=auHash();if(a&&TABS.includes('tareas')){tab('tareas');auGo(a)}});
 function start(){const u=sbUser();if(!u){showLogin();return}lockShow();setTimeout(()=>window.rtOpen&&window.rtOpen(),1500);TABS=(u.id===OWNER?['entreno']:[]).concat(['plato'],u.id===OWNER?['tareas']:[],['hablar']);

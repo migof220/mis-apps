@@ -87,8 +87,16 @@ def listen(rec, y, off=0, depth=0):
     for a, b in zip(cuts, cuts[1:]):
         if ts[a] - pos > G and depth < 4: out += listen(rec, y[pos:ts[a]], off + pos, depth + 1)
         end = min(len(y), ts[b - 1] + SR // 2)
-        t = ''.join(r.tokens[a:b]).replace('\u2581', ' ').strip()
-        if re.search(r'\w', t): out.append((off + max(0, ts[a] - SR // 10), off + end, t))
+        ws = []        # [palabra, muestra en que empieza]
+        for k, p in zip(r.tokens[a:b], ts[a:b]):
+            for j, x in enumerate(k.replace('\u2581', ' ').split(' ')):
+                if j and ws and ws[-1][0]: ws.append(['', p])
+                if x:
+                    if not ws: ws.append(['', p])
+                    if not ws[-1][0]: ws[-1][1] = p
+                    ws[-1][0] += x
+        ws = [q for q in ws if q[0]]; t = ' '.join(q[0] for q in ws)
+        if re.search(r'\w', t): out.append((off + max(0, ts[a] - SR // 10), off + end, t, [off + q[1] for q in ws]))
         pos = end
     if len(y) - pos > G and depth < 4: out += listen(rec, y[pos:], off + pos, depth + 1)
     return out
@@ -126,7 +134,8 @@ def one(mid):
             while not vad.empty():
                 s = vad.front.start; y = np.array(vad.front.samples, 'float32'); vad.pop()
                 a = max(0, s - SR // 5); y = x[a:min(len(x), s + len(y) + SR // 5)]
-                for q, z, txt in listen(rec, y): lines.append({'t': wall(max(s, a + q)), 's': voz.who(y[q:z]), 'x': txt, 'd': (z - q) * 1000 // SR})
+                for q, z, txt, ws in listen(rec, y):
+                    t = wall(max(s, a + q)); lines.append({'t': t, 's': voz.who(y[q:z]), 'x': txt, 'd': (z - q) * 1000 // SR, 'w': [max(0, wall(a + p) - t) for p in ws]})
         for i in range(0, len(x) - 511, 512):
             vad.accept_waveform(x[i:i + 512]); take()
         vad.flush(); take()
