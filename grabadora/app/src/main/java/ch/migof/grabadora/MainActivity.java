@@ -134,10 +134,10 @@ public class MainActivity extends Activity {
         en.flush();
     }
     private final Runnable hide = () -> { info.setVisibility(View.GONE); upd.setVisibility(View.GONE); };
-    private void show(long ms) { info.setVisibility(View.VISIBLE); upd.setVisibility(View.VISIBLE); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
+    private void show(long ms) { info.setVisibility(View.VISIBLE); upd.setVisibility(en.recording() ? View.GONE : View.VISIBLE); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
     private void update() {
+        if (en.recording()) { hide.run(); return; }      // grabando no se actualiza
         show(60000);
-        if (en.recording()) { upd.setText("Está grabando: párala antes de actualizar"); return; }
         upd.setText("Buscando…");
         new Thread(() -> Update.run(getApplicationContext(), t -> ui.post(() -> { upd.setText(t); show(15000); }))).start();
     }
