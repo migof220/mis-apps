@@ -2,7 +2,9 @@
 """Transcribe en local las reuniones de la Grabadora (Parakeet v3, 25 idiomas europeos; sin servicios externos).
 
   GRAB_TICKET=... python3 transcribir.py lista            qué hay pendiente
-  GRAB_TICKET=... python3 transcribir.py una <id>         baja, transcribe, guarda las líneas y deja el texto en txt/<id>.txt
+  GRAB_TICKET=... python3 transcribir.py una <id>         baja, transcribe, guarda las líneas y deja el texto en txt/<id>.txt;
+                                                          si no sale ninguna frase, borra la grabación
+  GRAB_TICKET=... python3 transcribir.py borrar <id>       borra una ya transcrita sin ninguna frase
   GRAB_TICKET=... python3 transcribir.py purgar           borra los audios de hace más de 30 días ya transcritos
 
 El pase (GRAB_TICKET) es temporal: se crea con SQL en public.grab_tickets, guardando sha256('worker:'||pase).
@@ -131,6 +133,10 @@ def one(mid):
         print(f"trozo {c['seq'] + 1}/{len(cs)} · {total / 60:.0f} min de audio · {time.time() - t0:.0f} s", flush=True)
     r = api('lines', {'id': mid, 'lines': lines})
     assert r['count'] == len(lines)
+    if not lines:       # Miguel: lo que no se consigue transcribir se borra directamente
+        api('drop', {'id': mid})
+        print(f'OK sin texto: grabación borrada ({total / 60:.1f} min de audio)')
+        return
     os.makedirs(H + '/txt', exist_ok=True); out = f'{H}/txt/{mid}.txt'; prev = None
     with open(out, 'w') as f:
         for l in lines:
@@ -146,5 +152,6 @@ if __name__ == '__main__':
             a, b = (datetime.fromisoformat(m[k]).astimezone(TZ) for k in ('started_at', 'ended_at'))
             print(m['id'], f'{a:%Y-%m-%d %H:%M}-{b:%H:%M}', m['status'], f"{m['chunks']} trozos, {sum(x['bytes'] for x in m['grab_chunks']) / 1e6:.1f} MB")
     elif c == 'una' and re.fullmatch(r'[0-9a-f-]{36}', sys.argv[2]): one(sys.argv[2])
+    elif c == 'borrar' and re.fullmatch(r'[0-9a-f-]{36}', sys.argv[2]): print(api('drop', {'id': sys.argv[2]}))
     elif c == 'purgar': print(api('purge', {}))
     else: print(__doc__)

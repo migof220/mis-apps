@@ -113,6 +113,14 @@ Deno.serve(async (req: Request) => {
         const blob = ok(await db.storage.from(B).download(c.path)) as Blob;
         return new Response(blob.stream(), { headers: { 'Content-Type': 'audio/aac' } });
       }
+      if (a === 'drop') {
+        // borra entera una grabación ya transcrita en la que no se entendió nada; si tiene alguna frase, se niega
+        const { count, error } = await db.from('grab_lines').select('n', { count: 'exact', head: true }).eq('meeting_id', b.id);
+        if (error || count !== 0 || !['transcrita', 'resumida'].includes(mt.status)) return J({ error: 'tiene texto o falta transcribir' }, 409);
+        if (cs.length) ok(await db.storage.from(B).remove(cs.map((c) => c.path)));
+        ok(await db.from('grab_meetings').delete().eq('id', b.id));
+        return J({ ok: true });
+      }
       if (a === 'lines') {
         // sustituye la transcripción completa de la reunión
         if (!Array.isArray(b.lines)) return J({ error: 'datos' }, 400);
