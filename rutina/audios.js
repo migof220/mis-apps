@@ -52,7 +52,7 @@ b1.setAttribute('aria-label','Atrás 15 segundos');f1.setAttribute('aria-label',
 async function load(){const[a,b]=await Promise.all([rows('grab_meetings?select=id,started_at,ended_at,status,names,dudosa,util&order=started_at.desc'),rows('grab_days?select=day,title,summary&order=day.desc')]);M=a;D={};b.forEach(x=>D[x.day]=x);err=false;if(!q.value.trim())list()}
 const deDia=k=>(M||[]).filter(m=>ymd(m.started_at)===k).sort((a,b)=>a.started_at<b.started_at?-1:1),dias=()=>[...new Set((M||[]).map(m=>ymd(m.started_at)))];
 const falta=R=>R.some(m=>m.status!=='resumida');
-const pend=k=>k===ymd(Date.now())&&+f({hour:'2-digit',hourCycle:'h23'},Date.now())<21?'Se prepara hoy a las 20:45':'Se prepara a las 20:45';
+const pend=k=>k===ymd(Date.now())?'Se prepara esta noche':'Se prepara de madrugada';
 const tit=k=>D[k]&&D[k].title||(falta(deDia(k))?pend(k):'Sin conversación');
 function list(){pcal();const K=dias();ls.replaceChildren(K.length?el('div',{className:'abx'},...K.map(k=>{const b=el('button',{className:'ago'},el('b',{textContent:day1(k)[0].toUpperCase()+day1(k).slice(1)}),el('small',{textContent:tit(k)}));b.dataset.k=k;b.onclick=()=>open(k);return el('div',{className:'ait'},b)})):el('p',{className:'em',textContent:!M?err?'Sin conexión':'Cargando…':'Todavía no hay nada'}))}
 // ¿Es útil? Miguel contesta y sus respuestas sirven para decidir qué hacer con las que casi no tienen texto. Tocar otra vez la quita.
