@@ -385,7 +385,7 @@ html.pc #pcC>.card.cal{margin-top:4px}html.pc #pcC>.card.cal,html.pc #pcC>.banne
 
 .kb{padding:2px 0 4px}.kt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .kv{display:flex;align-items:baseline;gap:5px;line-height:1}.kv b{font-size:30px;font-weight:800;color:var(--ink)}.kv span{font-size:14px;color:var(--mute)}
-.kd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px}.kd strong{font-size:13px;font-weight:700}.kd small{font-size:11.5px;color:var(--mute)}
+.kd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px}.kd strong{font-size:15px;font-weight:700}.kd small{font-size:11.5px;color:var(--mute)}
 .kbar{position:relative;height:12px;margin:12px 0 0;border-radius:6px;background:rgba(255,255,255,.05)}
 .kbar>i{position:absolute;top:0;bottom:0;display:block}.kbar>i:first-child{border-radius:6px 0 0 6px}
 .kbar>em{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:3px solid;box-sizing:border-box;z-index:2}
@@ -586,12 +586,12 @@ function gauge(v,T,na,nv){const x=na?nv:v,M=T.k,G=T.tdee,lo=Math.min(M,G),hi=Mat
  const seg=(a,b,c,op)=>b-a>0?`<i style="left:${P(a)}%;width:${(P(b)-P(a)).toFixed(2)}%;background:${c};opacity:${op}${b>=END-0.5?';border-radius:0 6px 6px 0':''}"></i>`:'';
  const zones=seg(0,M,KG,.22)+(G>M?seg(M,G,KY,.3):'')+seg(hi,END,KR,.22);
  const fill=x>0?seg(0,Math.min(x,M),KG,1)+(x>M&&G>M?seg(M,Math.min(x,G),KY,1):'')+(x>hi?seg(hi,x,KR,1):''):'';
- const d=Math.round(G)-Math.round(x),dl=d>=0?`<strong style="color:${x<=M?KG:KY}">Déficit ${fmt(d)} kcal</strong>`:`<strong style="color:${KR}">Superávit ${fmt(-d)} kcal</strong>`;
+ const d=Math.round(G)-Math.round(x),dl=d>=0?`Déficit ${fmt(d)} kcal`:`Superávit ${fmt(-d)} kcal`;
  const m=Math.round(M)-Math.round(x),ml2=na?`sin apuntar · cuenta ${fmt(nv)}`:m>=0?`faltan ${fmt(m)} a la meta`:`${fmt(-m)} sobre la meta`;
  const same=Math.abs(G-M)<=5,near=!same&&Math.abs(P(G)-P(M))<7,lowM=M<=G;
  const tk=(q,cls,l,sh)=>`<span class="ktk ${cls}" style="left:${P(q)}%"><u class="${sh}">${l}</u></span>`;
  const labs=`<span><i style="background:${KG}"></i>Meta <b>${fmt(M)}</b> <small>${ml}</small></span><span><i style="background:${G>M?KY:KR}"></i>Gasto <b>${fmt(G)}</b> <small>${T.ms?'medido':'fórmula'}</small></span>`;
- return `<div class="kb" role="img" aria-label="${fmt(x)} kcal de ${fmt(M)} de meta; gasto ${fmt(G)}"><div class="kt"><div class="kv"><b>${fmt(x)}</b><span>kcal</span></div><div class="kd">${dl}<small>${ml2}</small></div></div><div class="kbar">${zones}${fill}${x>0?`<em style="left:${P(x)}%;border-color:${kcol(x,T)}"></em>`:''}${tk(M,'m','M',near?(lowM?'sl':'sr'):'')}${same?'':tk(G,'g','G',near?(lowM?'sr':'sl'):'')}</div><div class="klbs">${labs}</div></div>`}
+ return `<div class="kb" role="img" aria-label="${fmt(x)} kcal de ${fmt(M)} de meta; gasto ${fmt(G)}"><div class="kt"><div class="kv"><b>${fmt(x)}</b><span>kcal</span></div><div class="kd"><strong style="color:${na?'var(--mute)':m>=0?KG:x<=G?KY:KR}">${ml2}</strong><small>${dl}</small></div></div><div class="kbar">${zones}${fill}${x>0?`<em style="left:${P(x)}%;border-color:${kcol(x,T)}"></em>`:''}${tk(M,'m','M',near?(lowM?'sl':'sr'):'')}${same?'':tk(G,'g','G',near?(lowM?'sr':'sl'):'')}</div><div class="klbs">${labs}</div></div>`}
 window.hablarInfo={desc:'comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).'};
 window.ctxQ=()=>{const T=targets(),p={...DEF,...(S().profile||{})},ds=S().days||{},tot=k=>ds[k]?Math.round(totals(dayItems(ds[k])).k):0,dias=[];for(let i=1;i<=14;i++){const k=addDays(today,-i);if(ds[k]||naDay(k))dias.push({dia:k,kcal:naDay(k)?naVal(k):tot(k),sin_apuntar:naDay(k)||undefined})}
  const hoy=(ds[today]?dayItems(ds[today]):[]).map(i=>({n:i.n,g:i.g?Math.round(i.g):undefined,ud:i.u||undefined,kcal:Math.round(i.k),p:Math.round(i.p),c:Math.round(i.c),gr:Math.round(i.f),aperitivo:i.m===4||undefined}));
