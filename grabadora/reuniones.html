@@ -28,6 +28,9 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 .it{position:relative;overflow:hidden;border-radius:12px}.it>.del{position:absolute;inset:0;background:#7a2424;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;font-weight:600;visibility:hidden}
 .it>button{position:relative;display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:var(--bg);touch-action:pan-y}.it>button:hover{background:var(--card)}.it>button[aria-current=true]{background:var(--hi)}
 .it b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+/* ¿es útil? solo en las que apenas tienen texto */
+.ask{position:relative;display:flex;align-items:center;gap:6px;background:var(--bg);padding:0 12px 8px;font-size:14px;color:var(--mut)}.ask span{margin-right:6px}#de .ask{padding:12px 0 0;font-size:15px}
+.ask button{min-width:52px;height:40px;padding:0 14px;border-radius:12px;background:var(--card);color:var(--ink)}.ask button:hover{background:var(--hi)}.ask button[aria-pressed=true]{background:var(--ink);color:#111;font-weight:600}
 #ti{width:100%;font-size:26px;font-weight:500;background:none;border:0;padding:0;margin:0;outline-offset:6px}
 .me{color:var(--mut);font-size:15px;margin:6px 0 0}.ac{display:flex;gap:18px;margin:14px 0 0}.ac button{padding:8px 0;font-size:15px;color:var(--mut);text-decoration:underline;text-underline-offset:4px}.ac button:hover{color:var(--ink)}
 #su{white-space:pre-wrap;background:var(--card);border-radius:14px;padding:16px 18px;margin:20px 0 0;max-width:75ch}
@@ -73,14 +76,18 @@ const ST={subiendo:'subiendo',lista:'por transcribir',transcrita:'transcrita',re
 const name=m=>m.title||'Reunión de las '+hm(m.started_at);
 
 // ---- lista ----
-async function load(){M=await rows('grab_meetings?select=id,started_at,ended_at,status,title,summary,names&order=started_at.desc');if(!$('q').value.trim())list()}
+async function load(){M=await rows('grab_meetings?select=id,started_at,ended_at,status,title,summary,names,dudosa,util&order=started_at.desc');if(!$('q').value.trim())list()}
 function list(){cal();const o=[];let d='';for(const m of M){if(sel&&ymd(m.started_at)!==sel)continue;const k=day(m.started_at);if(k!==d)o.push(el('div',{className:'day',textContent:d=k}));o.push(item(m))}
  if(!o.length)o.push(el('p',{className:'em',textContent:sel?'Ninguna grabación el '+f({day:'numeric',month:'long'},sel+'T12:00Z'):'Todavía no hay grabaciones'}));$('ls').replaceChildren(...o)}
 function item(m){const s=[hm(m.started_at)+(m.ended_at?'–'+hm(m.ended_at)+' · '+dur(m.started_at,m.ended_at):''),ST[m.status]].filter(Boolean).join(' · ');
- const b=el('button',{},el('b',{textContent:name(m)}),el('span',{textContent:s})),w=el('div',{className:'it'},el('div',{className:'del',textContent:'Borrar'}),b);b.dataset.id=m.id;if(cur&&cur.id===m.id)b.setAttribute('aria-current','true');
+ const b=el('button',{},el('b',{textContent:name(m)}),el('span',{textContent:s})),w=el('div',{className:'it'},el('div',{className:'del',textContent:'Borrar'}),b,m.dudosa?ask(m):null);b.dataset.id=m.id;if(cur&&cur.id===m.id)b.setAttribute('aria-current','true');
  let x=null,y,dx=0;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){x=e.clientX;y=e.clientY;dx=0}});b.addEventListener('pointermove',e=>{if(x===null)return;dx=Math.min(0,e.clientX-x);if(dx<-8){w.firstChild.style.visibility='visible';b.style.transform='translateX('+dx+'px)'}});
  const up=()=>{if(x===null)return;x=null;b.style.transform='';w.firstChild.style.visibility='';if(dx<-110)del(m)};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',()=>{dx=0;up()});
  b.addEventListener('click',()=>{if(dx<-8){dx=0;return}location.hash=m.id});return w}
+
+// ¿Es útil? Miguel contesta y sus respuestas sirven para decidir qué hacer con las que casi no tienen texto. Tocar otra vez la quita.
+function ask(m){const d=el('div',{className:'ask'},el('span',{textContent:'¿Es útil?'}),...[['Sí',true],['No',false]].map(([t,v])=>{const b=el('button',{textContent:t});b.dataset.v=v;b.onclick=()=>{m.util=m.util===v?null:v;const x=M.find(y=>y.id===m.id);if(x)x.util=m.util;patch(m,{util:m.util});document.querySelectorAll('.ask[data-m="'+m.id+'"]').forEach(e=>askP(e,m))};return b}));d.dataset.m=m.id;askP(d,m);return d}
+const askP=(d,m)=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',m.util!=null&&String(m.util)===b.dataset.v));
 
 // ---- calendario: un punto por grabación (hasta 3); tocar un día deja solo las de ese día ----
 const ymd=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
@@ -131,7 +138,7 @@ function draw(){const m=cur,ti=el('input',{id:'ti',value:m.title||'',placeholder
   if(l.speaker&&l.speaker!==p){p=l.speaker;tr.append(el('button',{className:'sp',textContent:who(l),title:'Cambiar nombre',onclick:()=>ren(l.speaker)}))}
   const r=el('div',{className:'ln'},el('time',{textContent:hms(l.t)}),el('span',{textContent:l.txt}));r.dataset.i=i;if(C.length)r.onclick=()=>{if(!String(getSelection()))play(t)};tr.append(r)});
  if(!L.length)tr.append(el('p',{className:'em',textContent:m.status==='subiendo'||m.status==='lista'?'Aún sin transcribir':'No se oyó hablar a nadie'}));
- $('de').replaceChildren(bk,ti,me,m2,ac,...(m.summary?[el('div',{id:'su',textContent:m.summary})]:[]),tr)}
+ $('de').replaceChildren(bk,ti,me,m2,...(m.dudosa?[ask(m)]:[]),ac,...(m.summary?[el('div',{id:'su',textContent:m.summary})]:[]),tr)}
 const patch=(m,b)=>api('/rest/v1/grab_meetings?id=eq.'+m.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(b)}).catch(e=>{if(e!=='sesion')alert('No se ha podido guardar')});
 function ren(s){const v=prompt('¿Quién es '+(cur.names[s]||s)+'?',cur.names[s]||'');if(v===null)return;const n={...cur.names};v.trim()?n[s]=v.trim().slice(0,60):delete n[s];cur.names=n;patch(cur,{names:n});const y=$('de').scrollTop;draw();$('de').scrollTop=y}
 async function del(m){if(!confirm('¿Borrar «'+name(m)+'»? Se borran el audio, la transcripción y el resumen. No se puede deshacer.'))return;
