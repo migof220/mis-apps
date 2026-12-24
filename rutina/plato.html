@@ -873,7 +873,7 @@ function shIt(r){const u=num(r.u),g=num(r.g);if(u>0)return{u:1,...(r.un?{un:r.un
 function shStar(name,r,extra){if(!shOn())return;const key=norm(name);if(!key)return;if((state.hideTop||[]).includes(key)){state.hideTop=state.hideTop.filter(x=>x!==key);save('prof')}const o=SH[key]||{};const ms=new Set(o.ms||[]);if(meal!=null)ms.add(meal===2?4:meal);shSet(key,{...o,n:name,it:{...shIt(r),n:name},ms:[...ms],t:Date.now(),...(extra||{})})}
 window.rutBack=()=>{try{const ic=document.getElementById('inCam');if(ic){ic.querySelector('.icX').click();return true}
  if(dlg.open){const b=$('back');if(b&&!b.hidden){b.click();return true}dlg.close();return true}
- if(PVS.length){PBK=true;location.hash='#'+PVS.pop();return true}}catch(e){}return false};
+ if(PVS.length){PBK=true;location.hash='#'+PVS.pop();return true}if(document.body.dataset.view==='progreso'){PBK=true;location.hash='#hoy';return true}}catch(e){}return false};
 function openDlg(m){meal=m??defaultMeal();editId=null;lastQ='';renderChips();go('home');showDlg();setTimeout(()=>{const q=$('q');if(q&&matchMedia('(pointer:fine)').matches)q.focus()},60)}
 function renderChips(){$('mealChips').innerHTML=MEALS.map((m,i)=>`<button class="chip" data-chip="${i}" aria-pressed="${i===meal}">${m}</button>`).join('')}
 $('mealChips').onclick=e=>{const c=e.target.closest('[data-chip]');if(!c)return;meal=+c.dataset.chip;renderChips();document.querySelectorAll('.mname').forEach(s=>s.textContent=MEALS[meal].toLowerCase())};

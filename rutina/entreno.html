@@ -1159,7 +1159,7 @@ toast('Día cambiado al '+fd(date))}
 
 /* ---- Router & data ---- */
 const views=['entrenar','historial'];
-let EVS=[],EV0=null,EBK=false;function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'entrenar';if(EV0&&EV0!==v&&!EBK)EVS.push(EV0);EBK=false;EV0=v;window.__entBack=()=>{if(!EVS.length)return false;EBK=true;location.hash='#'+EVS.pop();return true};views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('main').scrollTop=0;if(v==='progreso')renderProg()}
+let EVS=[],EV0=null,EBK=false;function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'entrenar';if(EV0&&EV0!==v&&!EBK)EVS.push(EV0);EBK=false;EV0=v;window.__entBack=()=>{if(!EVS.length){if(EV0&&EV0!=='entrenar'){EBK=true;location.hash='#entrenar';return true}return false}EBK=true;location.hash='#'+EVS.pop();return true};views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('main').scrollTop=0;if(v==='progreso')renderProg()}
 window.addEventListener('hashchange',show);
 let picked=false;$('track').addEventListener('click',()=>picked=true);$('skip').addEventListener('click',()=>picked=true);
 let tmRest=false;
