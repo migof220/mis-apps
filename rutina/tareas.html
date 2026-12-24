@@ -237,6 +237,8 @@ const odOf=e=>e.allDay?e.start:ymd(new Date(e.start));
 let SM=null,SMk='';
 function sueltas(){const key=(EV&&EV.at)+'|'+(EX&&EX.at);if(SM&&SMk===key)return SM;const m=new Map();[EV,EX].forEach(E=>E&&E.ev.forEach(e=>{if(ONE(e)){const k='ev/'+e.id+'@'+odOf(e);if(!m.has(k))m.set(k,e)}}));SM=m;SMk=key;return m}
 const efe=(k,m)=>m.mv||k.slice(k.lastIndexOf('@')+1);
+/* v176: una cita de un solo día se guarda como hecha en el día en que se marca (mv), no en el suyo; mo recuerda dónde estaba, para devolverla ahí al desmarcarla */
+const evHoy=(k,e,v)=>{const T=today();if(ONE(e)&&efe(k,v)!==T){v.mo=v.mv||'';v.mv=T}},evVuelve=v=>{if('mo' in v){if(v.mo)v.mv=v.mo;else delete v.mv;delete v.mo}};
 function items(d){const T=today(),r=[],S=sueltas();
  const pe=(k,e,d0,cv)=>{const m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:m.pri!==0,cv,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d0?0:s.getHours()*60+s.getMinutes()+1)})};
  evs(d).forEach(e=>{if(!ONE(e))pe('ev/'+e.id+'@'+d,e,d,0)});
@@ -291,7 +293,7 @@ function render(){if(dragging)return;rMes();const T=today();if(seen!==T){if(day=
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
  $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),o=items(d).filter(i=>!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${o.some(i=>i.ev)?'<span class="c"></span>':''}${o.length?'':'–'}</i></button>`}).join('');
- $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=!D.length;$('cnt').textContent=D.length?'Citas hechas '+(openDone?'▴':'▾'):'';$('cnt').setAttribute('aria-expanded',openDone&&!!D.length);
+ $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=!D.length;$('cnt').textContent=D.length?'Hechas '+(openDone?'▴':'▾'):'';$('cnt').setAttribute('aria-expanded',openDone&&!!D.length);
  {const Z=O.filter(i=>i.t&&i.t.ask),W=O.filter(i=>!(i.t&&i.t.ask)),A=W.filter(i=>i.pri),B=W.filter(i=>!i.pri);$('Du').hidden=!Z.length;$('Du').innerHTML=Z.length?`<li class="lb s0">Dudas</li>${Z.map(i=>li(i,0)).join('')}`:'';$('L').innerHTML=W.length?`<li class="lb s1">Prioritarias</li>${A.map(i=>li(i,1)).join('')||'<li class="hi">Toca la estrella de una tarea, o arrástrala aquí, para ponerla la primera.</li>'}<li class="lb s2">El resto</li>${B.map(i=>li(i,1)).join('')}`:''}
  $('emp').hidden=!!O.length;$('emp').textContent=D.length?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';
  $('D').hidden=!openDone||!D.length;$('D').innerHTML=D.map(i=>li(i,0)).join('');
@@ -314,8 +316,8 @@ function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!
  put(k,Object.assign({},o,{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',()=>put(k,o||{}))}
 /* tarea hecha = a la papelera (data.done + data.del); las citas hechas se quedan en su día */
 function tick(k){const i=(docs[k]&&docs[k].arch?archT():items(day)).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k];put(k,Object.assign({},o,{done:today(),del:1}));render();toast('Hecha, en la papelera',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
- if(i.done){delete v.done;if(i.t&&day!==today())v.date=day}else{v.done=i.t?today():1;if(i.cv)v.mv=today()}
- put(k,v);render();if(!i.done)toast('Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;put(k,o)})}
+ if(i.done){delete v.done;if(i.ev)evVuelve(v);if(i.t&&day!==today())v.date=day}else{v.done=i.t?today():1;if(i.ev)evHoy(k,i.ev,v)}
+ put(k,v);render();if(!i.done)toast(i.ev&&day!==today()&&ONE(i.ev)?'Hecha, guardada en hoy':'Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;if(i.ev)evVuelve(o);put(k,o)})}
 document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(/^(\s*)([•✓-])\s*/,(_,e,a)=>e+(a==='✓'?'• ':'✓ '))).join('\n')}));render()}else if(e.target.closest('[data-evd]'))verEv(l.dataset.k);else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx,[data-exp]')){const k=l.dataset.k;docs[k]&&(docs[k].cl||conCas(docs[k].txt)||casX(docs[k].exp))?ver(k):edit(k)}};
 $('arT').onclick=()=>{arcV=true;document.querySelector('main').scrollTop=0;render()};
 $('cnt').onclick=()=>{if(view==='n'||arcV){arcV=!arcV;document.querySelector('main').scrollTop=0;render();return}openDone=!openDone;render();if(openDone)document.querySelector('main').scrollTop=0};
@@ -510,8 +512,8 @@ ${JSON.stringify(LI.map(x=>{const o=Object.assign({},x);delete o._k;delete o._x;
  const OLD=new Map(),sv=k=>{if(!OLD.has(k))OLD.set(k,docs[k]?Object.assign({},docs[k]):null)};let dest=null;
  A.forEach(a=>{const it=LI[a.n-1],k=it._k,x=it._x;sv(k);const o=Object.assign({},docs[k]||{});
   if(a.hacer==='mover'){const d=a.date<T?T:a.date;dest=dest===null?d:dest===d?d:'';const ps=items(d).filter(y=>y.k!==k).map(y=>y.pos+1000);
-   if(x.ev){const od=k.slice(k.lastIndexOf('@')+1);if(d===od)delete o.mv;else o.mv=d;delete o.done}else o.date=d;o.pos=Math.max(Date.now(),...ps);put(k,o)}
-  else if(a.hacer==='hecha'||a.hacer==='borrar'){if(x.ev){o.done=1;if(x.cv)o.mv=T}else if(a.hacer==='hecha'){o.done=T;o.del=1}else o.del=1;put(k,o)}
+   if(x.ev){const od=k.slice(k.lastIndexOf('@')+1);if(d===od)delete o.mv;else o.mv=d;delete o.done;delete o.mo}else o.date=d;o.pos=Math.max(Date.now(),...ps);put(k,o)}
+  else if(a.hacer==='hecha'||a.hacer==='borrar'){if(x.ev){o.done=1;evHoy(k,x.ev,o)}else if(a.hacer==='hecha'){o.done=T;o.del=1}else o.del=1;put(k,o)}
   else{o.pri=a.hacer==='estrella'?1:0;put(k,o)}});
  L.forEach((x,i)=>{if(x.nota){const v={txt:x.txt,note:1,pos:top0()};if(x.tit&&x.tit!==x.txt)v.tit=x.tit;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v);return}const ps=items(x.date).map(it=>it.pos+1000);const v={txt:x.txt,date:x.date<T?T:x.date,pos:Math.max(Date.now()+i,...ps)};if(x.pri)v.pri=1;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v)});
  const tr=L.filter(x=>!x.nota),nn=L.length-tr.length;view=tr.length||A.length?'t':'n';arcV=false;LS.set('tar.view',view);if(tr.length)day=tr[0].date<T?T:tr[0].date;else if(A.length)day=dest||T;render();try{loadCal()}catch(e){}

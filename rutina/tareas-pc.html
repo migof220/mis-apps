@@ -289,7 +289,7 @@ function evs(d){return evOn(d).map(e=>{const l=el('li','evl');if(ONE(e)){const k
 async function evSet(k,s,r){const was=EVD[k];const d=Object.assign({},was||{});for(const x of r||[])delete d[x];EVD[k]=Object.assign(d,s);draw();
   const ok=await write(Object.assign({accion:'evset'},{id:k,s:s||{},r:r||[]}),()=>{if(was)EVD[k]=was;else delete EVD[k];draw()});return ok}
 const evUndo=(k,old)=>()=>{const now=EVD[k]||{},s={},r=[];for(const x of new Set([...Object.keys(now),...Object.keys(old||{})]))if(old&&x in old)s[x]=old[x];else r.push(x);return evSet(k,s,r)};
-async function evHecha(e){const k=ekey(e),old=Object.assign({},EVD[k]||{}),dn=!!old.done;if(dn){if(await evSet(k,{},['done']))toast('Cita desmarcada',evUndo(k,old))}else{const s={done:1};if(CV.has(k))s.mv=today();if(await evSet(k,s))toast('Cita hecha',evUndo(k,old))}}
+async function evHecha(e){const k=ekey(e),old=Object.assign({},EVD[k]||{}),dn=!!old.done;if(dn){const s={},r=['done'];if('mo' in old){if(old.mo)s.mv=old.mo;else r.push('mv');r.push('mo')}if(await evSet(k,s,r))toast('Cita desmarcada',evUndo(k,old))}else{/* v176: se guarda en el día en que se marca; mo recuerda dónde estaba */const s={done:1};if(efe(e)!==today()){s.mo=old.mv||'';s.mv=today()}if(await evSet(k,s))toast('Cita hecha',evUndo(k,old))}}
 /* v169: la columna grande enseña el día elegido en el calendario (sel), no solo hoy */
 function tareas(){
   const t=today(),D=sel,hoy=D===t,pas=D<t,T=vivas().filter(x=>!x.d.arch).sort(by),g=new Map();for(const x of T){const k=kd(x);g.has(k)||g.set(k,[]);g.get(k).push(x)}
@@ -603,8 +603,8 @@ async function hAplica(r,LI){const t=today(),A=(r&&Array.isArray(r.acciones)?r.a
   const U=[],TP=[],TB=[];let n=0;
   for(const a of A){const it=LI[a.n-1];
     if(it._e){const e=it._e,k=ekey(e),old=Object.assign({},EVD[k]||{});const s={},rm=[];
-      if(a.hacer==='mover'){const d=a.date<t?t:a.date;rm.push('done');if(d===odOf(e))rm.push('mv');else s.mv=d}
-      else if(a.hacer==='hecha'||a.hacer==='borrar'){s.done=1;if(efe(e)<t)s.mv=t}
+      if(a.hacer==='mover'){const d=a.date<t?t:a.date;rm.push('done','mo');if(d===odOf(e))rm.push('mv');else s.mv=d}
+      else if(a.hacer==='hecha'||a.hacer==='borrar'){s.done=1;if(efe(e)!==t){s.mo=old.mv||'';s.mv=t}}
       else s.pri=a.hacer==='estrella'?1:0;
       if(await evSet(k,s,rm)){U.push(evUndo(k,old));n++}}
     else{const x=it._x;if(!cur(x.id))continue;
