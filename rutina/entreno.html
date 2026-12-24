@@ -1284,6 +1284,6 @@ window.rutBack=()=>{try{const T=document.getElementById('tm');if(T&&T.classList.
  const sd=document.getElementById('sd');if(sd&&!sd.hidden){closeSd();return true}
  const cd=document.getElementById('calDet');if(cd&&!cd.hidden){cd.hidden=true;return true}
  const ov=[...document.querySelectorAll('.ov,.modal,[role=dialog]')].find(e=>e.id!=='tm'&&!e.hidden&&e.offsetParent);if(ov){const x=ov.querySelector('[data-x],.x,.cl,.cancel,button[aria-label^="Cerrar"]');if(x){x.click();return true}}
- if(location.hash){history.back();return true}}catch(e){}return false};
+ if(location.hash&&location.hash!=='#entrenar'){location.hash='#entrenar';return true}}catch(e){}return false};
 </script></body>
 </html>
