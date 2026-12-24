@@ -5,7 +5,7 @@
 <title>Tareas</title><meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#131417);--ink:light-dark(#16181d,#eceef2);--soft:light-dark(#5c616c,#a5abb7);--line:light-dark(#e6e8ec,#2a2d34);--side:light-dark(#ffe992,#2b2510);--sideink:light-dark(#241e06,#f6ebc2);--sidesoft:light-dark(#62541a,#c9ba83);--sideline:light-dark(#e6cb62,#4b4120);--pill:light-dark(#fffdf3,#4a3f1a);--slot:light-dark(#f6f6f3,#1a1c20);--paper:light-dark(#fffceb,#211e13);--act:light-dark(#0a4fe0,#8fb2ff);--actink:light-dark(#fff,#0c1430);--sel:light-dark(#e8f0ff,#1f2b47);--red:light-dark(#c0211b,#ff8f86);--star:light-dark(#b87a00,#ffc933);--field:light-dark(#fff,#1e2127);--fl:light-dark(#b9bdc6,#4a4f5a);--evb:light-dark(#dce8ff,#1d3566);--evi:light-dark(#143f8c,#d5e3ff);--cub:light-dark(#fde0ea,#5a2238);--cui:light-dark(#8c1d45,#ffd9e5)}
+:root{color-scheme:light dark;--dub:light-dark(#dff5e3,#17351f);--dui:light-dark(#14693a,#8fdca6);--bg:light-dark(#fff,#131417);--ink:light-dark(#16181d,#eceef2);--soft:light-dark(#5c616c,#a5abb7);--line:light-dark(#e6e8ec,#2a2d34);--side:light-dark(#ffe992,#2b2510);--sideink:light-dark(#241e06,#f6ebc2);--sidesoft:light-dark(#62541a,#c9ba83);--sideline:light-dark(#e6cb62,#4b4120);--pill:light-dark(#fffdf3,#4a3f1a);--slot:light-dark(#f6f6f3,#1a1c20);--paper:light-dark(#fffceb,#211e13);--act:light-dark(#0a4fe0,#8fb2ff);--actink:light-dark(#fff,#0c1430);--sel:light-dark(#e8f0ff,#1f2b47);--red:light-dark(#c0211b,#ff8f86);--star:light-dark(#b87a00,#ffc933);--field:light-dark(#fff,#1e2127);--fl:light-dark(#b9bdc6,#4a4f5a);--evb:light-dark(#dce8ff,#1d3566);--evi:light-dark(#143f8c,#d5e3ff);--cub:light-dark(#fde0ea,#5a2238);--cui:light-dark(#8c1d45,#ffd9e5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -70,7 +70,7 @@ li.r{display:flex;align-items:flex-start;border-bottom:1px solid var(--line);pos
 .tx.fm{padding:3px 4px;white-space:normal}.bx>.tx.fm:first-child{padding-top:5.5px}.fm .l{white-space:pre-wrap}.fm .bl{height:9px}
 .vt{font-size:13px;font-weight:700;padding:2px 4px 5px;color:var(--act)}
 .pv>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line;color:var(--soft)}.pv>span:first-child{color:inherit}.pv .ti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-li.p{font-size:13px;font-weight:800;padding:9px 4px 3px;color:var(--star);border-bottom:1px solid var(--line)}li.p.re{color:var(--soft)}
+li.p{font-size:13px;font-weight:800;padding:9px 4px 3px;color:var(--star);border-bottom:1px solid var(--line)}li.p.re{color:var(--soft)}.du{margin:0;padding:0;list-style:none}.du li.p{color:var(--dui)}.du li.r{background:var(--dub)}.du li.r:hover,.du li.r.cu{background:color-mix(in srgb,var(--dub) 90%,var(--ink))}
 li.h{display:flex;align-items:center;font-weight:800;padding:9px 0 1px 4px;border-bottom:1px solid var(--line)}li.h:first-child{padding-top:0}li.h span{flex:1}
 li.hint,.no{color:var(--soft);padding:6px 4px;font-size:13.5px}
 .evl{padding:0}.evl .ev{grid-template-columns:78px minmax(0,1fr);margin:3px 0;padding:3px 8px;border-radius:6px;background:var(--evb);color:var(--evi);font-weight:600;font-size:14px}.evl .ev>span:first-child,.evl small{color:inherit;font-weight:500}.evl .cu2{background:var(--cub);color:var(--cui)}.evl .pas{opacity:.55}
@@ -269,8 +269,8 @@ function item(x,tag){
   l.append(b);
   if(note)l.append(ib('pr ho','pa','Mandar a la papelera',()=>borrar(x.id)),ib('pr',x.d.arch?'de':'ar',x.d.arch?'Sacar de archivadas':'Archivar',()=>archN(x.id)));
   else if(x.d.arch)l.append(bt('lk','A hoy',()=>alDia(x.id,today())));
-  else{const p=ib('pr','st','Prioritaria',()=>star(x.id));p.setAttribute('aria-pressed',!!x.d.pri);l.append(p)}
-  if(!Q()){const h=ib('mv','mv','Arrastra para mover');h.tabIndex=-1;l.append(h)}
+  else if(!x.d.ask){const p=ib('pr','st','Prioritaria',()=>star(x.id));p.setAttribute('aria-pressed',!!x.d.pri);l.append(p)}
+  if(!Q()&&!x.d.ask){const h=ib('mv','mv','Arrastra para mover');h.tabIndex=-1;l.append(h)}
   return l;
 }
 const nomDia=d=>new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
@@ -298,8 +298,8 @@ function tareas(){
   $('hoyE').replaceChildren(...(arcT?[]:[(u=>(u.append(...evs(D)),u))(el('ul'))]));if(arcT||!$('hoyE').firstChild.children.length)$('hoyE').replaceChildren();
   if(arcT){const A=vivas().filter(x=>x.d.arch).sort(by),h=el('li','hint',A.length?'Tareas sin día. Arrastra una a un día cuando le toque.':'No hay tareas archivadas. Aquí van las que no tienen día.');h.dataset.d='arch';$('lt').replaceChildren(uld([h,...A.map(x=>item(x))]))}
   else if(pas){const L=T.filter(x=>x.d.date===D);$('lt').replaceChildren(...(L.length?[(u=>(u.classList.remove('dl'),u))(uld([el('li','hint','Se quedaron sin hacer: también salen en Hoy.'),...L.map(x=>item(x))]))]:[el('p','no','No quedó ninguna tarea sin hacer.')]))}
-  else{const L=g.get(D)||[],A=L.filter(x=>x.d.pri),B=L.filter(x=>!x.d.pri);
-    $('lt').replaceChildren(uld([lab('p','Prioritarias',D,1),...(A.length?A.map(x=>item(x)):[el('li','hint','Pulsa la estrella o arrastra aquí lo más importante.')]),lab('p re','El resto',D,0),...(B.length?B.map(x=>item(x)):A.length?[]:[el('li','hint',hoy?'No tienes nada más para hoy.':'Nada más este día.')])]))}
+  else{const L0=g.get(D)||[],Z=L0.filter(x=>x.d.ask),L=L0.filter(x=>!x.d.ask),A=L.filter(x=>x.d.pri),B=L.filter(x=>!x.d.pri);/* v175: dudas de Claude, en su propia lista encima de Prioritarias */const du=el('ul','du');if(Z.length)du.append(el('li','p','Dudas'),...Z.map(x=>item(x)));
+    $('lt').replaceChildren(...(Z.length?[du]:[]),uld([lab('p','Prioritarias',D,1),...(A.length?A.map(x=>item(x)):[el('li','hint','Pulsa la estrella o arrastra aquí lo más importante.')]),lab('p re','El resto',D,0),...(B.length?B.map(x=>item(x)):A.length?[]:[el('li','hint',hoy?'No tienes nada más para hoy.':'Nada más este día.')])]))}
   const K=new Set([...g.keys()].filter(k=>k>t||arcT));if(arcT)K.add(t);if(!arcT)for(let i=1;i<=14;i++){const d=add(t,i);if(evOn(d).some(e=>ONE(e)&&!(EVD[ekey(e)]||{}).done))K.add(d)}K.add(add(t,1));if(!arcT)K.delete(D);
   const out=[];for(const k of [...K].sort()){const h=lab('h',k==='9999'?'Sin día':day(k),k);if(k!=='9999')h.append(ib('ib','ma','Añadir tarea: '+day(k),()=>{setAdd(k);if(arcT){arcT=false;draw()}$('addt').focus()}));
     const L=g.get(k)||[],E=k==='9999'?[]:evs(k);out.push(h,...E,...L.map(x=>item(x)));if(!L.length&&!E.length)out.push(el('li','hint','Nada por ahora.'))}
