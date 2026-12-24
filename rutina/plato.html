@@ -607,7 +607,7 @@ function curW(p,R){const ws=[...(S().weights||[])].filter(w=>!R||w.d<=R).sort((a
 
 /* v74: medidor en arco. Verde hasta la meta, amarillo de la meta al gasto; el rojo solo aparece si pasas del gasto, y entonces el arco se alarga hasta lo comido */
 /* v127: medidor en horizontal: número y estado arriba, barra con la meta (M) y el gasto (G) debajo */
-function gauge(v,T,na,nv){const x=na?nv:v,M=T.k,G=T.tdee,lo=Math.min(M,G),hi=Math.max(M,G),END=Math.max(5000,x),P=q=>Math.max(0,Math.min(q/END*100,100)).toFixed(2);
+function gauge(v,T,na,nv){const x=na?nv:v,M=T.k,G=T.tdee,lo=Math.min(M,G),hi=Math.max(M,G),END=Math.max(hi*1.12,x*1.05,1),P=q=>Math.max(0,Math.min(q/END*100,100)).toFixed(2);
  const ml=T.g<0?`gasto − ${fmt(T.dfc)}`:T.g>0?`gasto + ${fmt(T.sup)}`:'= gasto';
  const seg=(a,b,c,op)=>b-a>0?`<i style="left:${P(a)}%;width:${(P(b)-P(a)).toFixed(2)}%;background:${c};opacity:${op}${b>=END-0.5?';border-radius:0 6px 6px 0':''}"></i>`:'';
  const zones=seg(0,M,KG,.22)+(G>M?seg(M,G,KY,.3):'')+seg(hi,END,KR,.22);
@@ -1212,7 +1212,8 @@ var dhOpen=false;$('sum').addEventListener('toggle',e=>{if(e.target.classList&&e
 /* v108: barra 0–5000 (de 100 en 100) para las calorías de un día sin apuntar */
 /* v179: lo comido se pone a ojo arrastrando en la barra de kcal (días que no cuentas). Se guarda como un apunte especial {id:'ojo',bk:'ojo'} que suma lo que falta hasta la cifra elegida, así cuentan igual el calendario, el gasto medido y todo lo demás; no sale en las comidas ni en habituales */
 const OJO=()=>{try{return (day(cur).items||[]).find(i=>i&&i.bk==='ojo')||null}catch(e){return null}};
-(()=>{let K=null;const val=e=>{const r=K.b.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));return Math.min(5000,Math.round(f*K.end/10)*10)};
+(()=>{let K=null;const grow=ne=>{const q=K.end/ne;[...K.b.children].forEach(c=>{const L=parseFloat(c.style.left),W=parseFloat(c.style.width);if(!isNaN(L))c.style.left=(L*q).toFixed(2)+'%';if(!isNaN(W))c.style.width=(W*q).toFixed(2)+'%'});K.end=ne};
+ const val=e=>{const r=K.b.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(f>.94&&K.end<5000)grow(Math.min(5000,K.end*1.04));return Math.min(5000,Math.round(f*K.end/10)*10)};
  const show=v=>{v=Math.max(v,K.o);const em=K.b.querySelector('em'),P=(v/K.end*100).toFixed(2)+'%';if(em){em.style.left=P}else{K.b.insertAdjacentHTML('beforeend',`<em style="left:${P};border-color:#fff"></em>`)}const kv=$('sum').querySelector('.kv b');if(kv)kv.textContent=fmt(v);const st=$('sum').querySelector('.kd strong');if(st){const m=K.M-v;st.textContent=m>=0?`faltan ${fmt(m)} a la meta`:`${fmt(-m)} sobre la meta`}const sm=$('sum').querySelector('.kd small');if(sm){const d=K.G-v;sm.textContent=d>=0?`Déficit ${fmt(d)} kcal`:`Superávit ${fmt(-d)} kcal`}};
  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#sum .kbar');if(!b)return;e.preventDefault();const D=day(cur),T=targets(),o=Math.round(totals(dayItems(D).filter(i=>i.bk!=='ojo')).k);K={b,end:+b.dataset.end||4000,o,M:T.k,G:T.tdee,v:null};b.classList.add('drag');try{b.setPointerCapture(e.pointerId)}catch(_){}K.v=val(e);show(K.v)});
  document.addEventListener('pointermove',e=>{if(!K)return;K.v=val(e);show(K.v)});
