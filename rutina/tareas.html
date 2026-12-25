@@ -250,7 +250,7 @@ function items(d){const T=today(),r=[],S=sueltas();
  const pe=(k,e,d0,cv)=>{const m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:m.pri!==0,cv,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d0?0:s.getHours()*60+s.getMinutes()+1)})};
  evs(d).forEach(e=>{if(!ONE(e))pe('ev/'+e.id+'@'+d,e,d,0)});
  const C=new Map();
- for(const[k,e]of S){const m=docs[k]||{},f=efe(k,m);if(f===d)pe(k,e,d,0);else if(d===T&&f<T&&!m.done&&e.allDay&&k.slice(k.lastIndexOf('@')+1)>=plus(T,-31)){const c=C.get(e.id);if(!c||c.f<f)C.set(e.id,{k,e,f})}}
+ for(const[k,e]of S){const m=docs[k]||{},f=efe(k,m);/* v193: en días pasados no sale la cita de día entero sin hacer: ya pasa a hoy */if(f===d){if(!(d<T&&!m.done&&e.allDay&&k.slice(k.lastIndexOf('@')+1)>=plus(T,-31)))pe(k,e,d,0)}else if(d===T&&f<T&&!m.done&&e.allDay&&k.slice(k.lastIndexOf('@')+1)>=plus(T,-31)){const c=C.get(e.id);if(!c||c.f<f)C.set(e.id,{k,e,f})}}
  C.forEach(c=>{for(const[k2,e2]of S)if(e2.id===c.e.id&&efe(k2,docs[k2]||{})>=T)return;pe(c.k,c.e,d,1)});
  for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note||t.arch)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,pd:!t.done&&DOS.ped(k.slice(2),t),old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
  return r.sort((a,b)=>b.pri-a.pri||!!a.pd-!!b.pd||a.pos-b.pos||(a.k<b.k?-1:1))}

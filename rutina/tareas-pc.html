@@ -522,7 +522,7 @@ const ONE=e=>e.eventType!=='BIRTHDAY'&&(e.start.date?add(e.start.date,1)>=((e.en
 const ekey=e=>uid(e)+'@'+odOf(e),efe=e=>(EVD[ekey(e)]||{}).mv||odOf(e);
 function pool(){const m=new Map();for(const L of [PAST,UP,...Object.values(ME)])for(const e of L||[])if(e&&e.start&&ONE(e)){const k=ekey(e);if(!m.has(k))m.set(k,e)}return m}
 const evOn=d=>{const t=today(),S=pool(),r=(ME[d.slice(0,8)+'01']||UP).filter(e=>on(e,d)&&!ONE(e)),C=new Map();if(d===t)CV.clear();
-  for(const[k,e]of S){const m=EVD[k]||{},f=m.mv||odOf(e);if(f===d)r.push(e);else if(d===t&&f<t&&!m.done&&e.start.date&&odOf(e)>=add(t,-31)){const c=C.get(uid(e));if(!c||efe(c)<f)C.set(uid(e),e)}}
+  for(const[k,e]of S){const m=EVD[k]||{},f=m.mv||odOf(e);if(f===d){if(!(d<t&&!m.done&&e.start.date&&odOf(e)>=add(t,-31)))r.push(e)}else if(d===t&&f<t&&!m.done&&e.start.date&&odOf(e)>=add(t,-31)){const c=C.get(uid(e));if(!c||efe(c)<f)C.set(uid(e),e)}}
   if(d===t)C.forEach(e=>{for(const[,e2]of S)if(uid(e2)===uid(e)&&efe(e2)>=t)return;CV.add(ekey(e));r.push(e)});
   return r.sort((a,b)=>(a.start.date?0:1)-(b.start.date?0:1)||String(a.start.dateTime||'').localeCompare(String(b.start.dateTime||'')))},hor=d=>d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const hh=e=>e.eventType==='BIRTHDAY'?'Cumple':e.start.date?'Todo el día':hor(new Date(e.start.dateTime)),pasado=e=>{const z=e.end&&(e.end.dateTime||e.end.date&&e.end.date+'T00:00');return !!z&&new Date(z)<=Date.now()};
