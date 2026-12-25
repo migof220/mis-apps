@@ -1,9 +1,9 @@
 /* Gastos: apartado de Tareas y notas (móvil: tareas.html · ordenador: tareas-pc.html).
    Datos en Supabase, public.docs con app='gastos' (nunca importes en este archivo: el repositorio es público):
    p/<id>        tipo de gasto {c:'P' personal|'C' casa, n:nombre, v:previsto al mes, l:1 sale en la lista de pagos, pos, nota,
-                 k:'ahorro'|'inv' (inversión)|'entra' (ingreso; en Personal, además de la nómina)|'grupo' (sin k = gasto normal), g:id del grupo, ref:id cuyo previsto copia, b:1 = se gasta poco a poco (no es un pago único), resto:1 = lo que falta para cubrir la casa}
+                 k:'ahorro'|'inv' (inversión)|'entra' (ingreso; en Personal, además de la nómina)|'grupo' (sin k = gasto normal), g:id del grupo, ref:id cuyo previsto copia, b:1 = se gasta poco a poco (no es un pago único), s:1 = se paga a final de mes para el siguiente, resto:1 = lo que falta para cubrir la casa}
    m/<id>        movimiento {f:'AAAA-MM-DD', d:concepto, c:'P'|'C', t:id del tipo|'sin' sin clasificar|'no' no suma, v:importe del banco (sale = negativo, entra = positivo),
-                 a:archivo del extracto, nota, q:pregunta para él, r:1 = ha contestado con texto y falta colocarlo,
+                 a:archivo del extracto, nota, q:pregunta para él, r:1 = ha contestado con texto y falta colocarlo, mm:'AAAA-MM' = mes en que cuenta, si no es el que sale solo,
                  e:id del extracto, p:página, y:[arriba, abajo] de 0 a 1 = dónde está, para resaltarlo}
    e/<id>        extracto {n:nombre, u:id en Drive, c, h:[alto/ancho de cada página]}; sus páginas son imágenes privadas en Storage: extractos/<usuario>/<id>/<página>.webp (las sube extracto.py)
    n/<AAAA-MM>   nómina {b:bruto, v:cobrado, f:fecha de cobro, a:archivo, u:id en Drive, nota} */
@@ -62,14 +62,16 @@ const tipos=c=>col('p').filter(t=>t.c===c).sort((a,b)=>(a.pos||0)-(b.pos||0)||(a
 const prev=t=>t.ref&&D['p/'+t.ref]?+D['p/'+t.ref].v||0:t.resto?Math.max(0,r2(sumP(tipos(t.c).filter(x=>x.k!=='entra'&&!x.g))-sumP(tipos(t.c).filter(x=>x.k==='entra'&&!x.resto)))):+t.v||0;
 const esG=t=>!['entra','ahorro','inv'].includes(t.k);/* gasto normal */
 const sumP=L=>L.reduce((a,t)=>a+prev(t),0);
+/* v190: en qué mes cuenta un movimiento. Los tipos con s:1 se pagan a final de mes para el siguiente: desde el día 25 cuentan en el mes que viene. m.mm ('AAAA-MM') lo fija a mano. La fecha que se ve es siempre la del banco */
+const cuenta=m=>m.mm||((D['p/'+m.t]||{}).s&&+m.f.slice(8)>=25?mv(m.f.slice(0,7),1):m.f.slice(0,7));
 /* totales de un mes y una cuenta */
-function mes(c,ym,M){const by={},L=(M||col('m')).filter(m=>m.c===c&&m.f&&m.f.startsWith(ym));L.forEach(m=>{(by[m.t]=by[m.t]||[]).push(m)});const T=tipos(c),ids=new Set(T.map(t=>t.id));
+function mes(c,ym,M){const by={},L=(M||col('m')).filter(m=>m.c===c&&m.f&&cuenta(m)===ym);L.forEach(m=>{(by[m.t]=by[m.t]||[]).push(m)});const T=tipos(c),ids=new Set(T.map(t=>t.id));
  const raw=id=>(by[id]||[]).reduce((a,m)=>a+(+m.v||0),0),val=t=>r2(t.k==='entra'?raw(t.id):-(raw(t.id)+(t.k==='grupo'?T.filter(x=>x.g===t.id).reduce((a,x)=>a+raw(x.id),0):0)));
  const sin=L.filter(m=>m.t!=='no'&&!ids.has(m.t)),sinV=r2(-sin.reduce((a,m)=>a+(+m.v||0),0)),g=r2(T.filter(t=>!t.g&&esG(t)).reduce((a,t)=>a+val(t),0)+sinV),ah=r2(T.filter(t=>t.k==='ahorro').reduce((a,t)=>a+val(t),0)),iv=r2(T.filter(t=>t.k==='inv').reduce((a,t)=>a+val(t),0)),nm=c==='P'?+(D['n/'+ym]||{}).v||0:0,en=r2(nm+T.filter(t=>t.k==='entra').reduce((a,t)=>a+val(t),0));
  return{T,by,L,val,sin,sinV,no:by.no||[],g,ah,iv,nm,en,q:r2(en-g-ah-iv)}}
 /* ---- pantalla ---- */
 let c=LS.get('gas.c','P'),vista='m',ym=null,ab=null;
-const elige=()=>{const M=col('m').map(m=>m.f.slice(0,7)).sort();const u=M[M.length-1];return u&&u>=mv(now(),-2)&&u<=now()?u:now()};
+const elige=()=>{const M=col('m').map(cuenta).filter(x=>x<=now()).sort();const u=M[M.length-1];return u&&u>=mv(now(),-2)&&u<=now()?u:now()};
 const seg=(L,v,a,l)=>`<div class="gse" role="group" aria-label="${l}">${L.map(x=>`<button data-${a}="${x[0]}" aria-pressed="${x[0]===v}">${x[1]}</button>`).join('')}</div>`;
 const exD=m=>{const e=m.e&&D['e/'+m.e];return e&&!e.del&&e.h&&m.p&&m.y?e:null},drv=u=>'https://drive.google.com/file/d/'+encodeURIComponent(u)+'/view';
 const mvR=m=>`<button class="gm" data-${exD(m)?'x':'m'}="${esc(m.id)}"><span class="d">${+m.f.slice(8)} ${esc(nMes(m.f.slice(0,7),{month:'short'}))}</span><span class="x">${esc(m.d)}${m.nota?`<small>${esc(m.nota)}</small>`:''}</span><span class="v${m.v>0?' pos':''}">${m.v>0?'+':''}${f(m.v)}</span></button>`;
@@ -101,7 +103,7 @@ function vMes(){const R=mes(c,ym),hay=R.L.length>0,Pc=c==='P',nom=D['n/'+ym],pg=
  +(Pc&&nom&&nom.nota?`<p class="gno">Nómina: ${esc(nom.nota)}.</p>`:'')}
 function dudas(){const Q=col('m').filter(m=>m.t==='sin').sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));if(!Q.length)return'';const S=ab==='dudas'?Q:Q.slice(0,4);
  return `<div class="gq"><h3>${Q.length===1?'1 duda':Q.length+' dudas'} por resolver</h3>${S.map(m=>`<button data-m="${esc(m.id)}"><b>${esc(m.q||'¿Qué es este movimiento?')}</b><small>${+m.f.slice(8)} ${esc(nMes(m.f.slice(0,7),{month:'short'}))} · ${m.c==='P'?'Personal':'Casa'} · ${esc(m.d)} · ${m.v>0?'+':''}${f(m.v)} CHF</small>${m.r?`<small>Contestado: ${esc(m.nota)}. Claude lo colocará.</small>`:''}</button>`).join('')}${Q.length>S.length?`<button data-t="dudas">Ver las ${Q.length}</button>`:''}</div>`}
-function vAno(){const y=ym.slice(0,4),M=col('m').filter(m=>m.f.startsWith(y)),X=[...Array(12)].map((_,i)=>mes(c,y+'-'+pad(i+1),M)),T=tipos(c);
+function vAno(){const y=ym.slice(0,4),M=col('m').filter(m=>cuenta(m).startsWith(y)),X=[...Array(12)].map((_,i)=>mes(c,y+'-'+pad(i+1),M)),T=tipos(c);
  const row=(n,F,cl,hy,id)=>{const ce=(v,i)=>{if(!v)return'–';const N=id==='nom'&&D['n/'+y+'-'+pad(i+1)];return N&&N.u?`<a class="lk" href="${esc(drv(N.u))}" target="_blank" rel="noopener" aria-label="Abrir la nómina de ${nMes(y+'-'+pad(i+1))} en Drive">${f(v)}</a>`:id&&id!=='nom'?`<button data-k="${esc(id)}|${i+1}">${f(v)}</button>`:f(v)};const V=X.map((x,i)=>hy&&!x.L.length?null:F(x,i)),N=V.filter(v=>v),s=r2(N.reduce((a,b)=>a+b,0));return `<tr class="${cl||''}"><th scope="row">${esc(n)}</th>${V.map((v,i)=>`<td class="${v<0&&cl?'neg':''}">${ce(v,i)}</td>`).join('')}<td><b>${s?f(s):'–'}</b></td><td>${N.length?f(s/N.length):'–'}</td></tr>`};
  const g=T.filter(t=>esG(t)),or=[];g.filter(t=>!t.g).forEach(t=>{or.push(t);g.filter(x=>x.g===t.id).forEach(x=>or.push(x))});
  return `<div class="gtb" tabindex="0" role="region" aria-label="Tabla del año ${y}"><table><thead><tr><th scope="col">CHF</th>${X.map((_,i)=>`<th scope="col">${nMes(y+'-'+pad(i+1),{month:'short'})}</th>`).join('')}<th scope="col">Total</th><th scope="col">Media</th></tr></thead><tbody>${c==='P'?row('Nómina',x=>x.nm,'',0,'nom'):''}${T.filter(t=>t.k==='entra').map(t=>row(t.n,x=>x.val(t),'',0,t.id)).join('')}${or.map(t=>row((t.g?'· ':'')+t.n,x=>x.val(t),'',0,t.id)).join('')}${X.some(x=>x.sinV)?row('Sin clasificar',x=>x.sinV,'',0,'sin'):''}${row('Total gastos',x=>x.g,'to')}${['ahorro','inv'].flatMap(k=>T.filter(t=>t.k===k)).map(t=>row((t.k==='inv'?'Inversión · ':'')+t.n,x=>x.val(t),'',0,t.id)).join('')}${row('Queda',x=>x.q,'to',1)}</tbody></table></div><p class="gno">Toca un importe para ver de dónde sale. La media cuenta solo los meses con datos. «Queda» sale en los meses con movimientos.</p>`}

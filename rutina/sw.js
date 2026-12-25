@@ -1,4 +1,4 @@
-const V='rutina-189',CORE=['./','./index.html','./entreno.html','./plato.html','./tareas.html','./tareas-pc.html','./gastos.js','./audios.js','./dos.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const V='rutina-190',CORE=['./','./index.html','./entreno.html','./plato.html','./tareas.html','./tareas-pc.html','./gastos.js','./audios.js','./dos.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith('rutina-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
