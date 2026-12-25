@@ -221,7 +221,7 @@ const text=t=>enl(el('div','tx'),t,/https:\/\/[^\s<>"]+/g);
 /* v99: casillas también en la descripción: «• texto» / «✓ texto», o «- [ ] texto» / «- [x] texto» */
 const XB=/^(\s*)(?:([•✓])|-\s\[( |x|X)\])\s+(\S.*)$/,casX=x=>String(x||'').split('\n').some(l=>XB.test(l)),
  togX=l=>l.replace(/^(\s*)(?:([•✓])|-\s\[( |x|X)\])/,(_,s,c,m)=>s+(c?(c==='✓'?'•':'✓'):(m===' '?'- [x]':'- [ ]')));
-function expX(id,n){const x=cur(id);if(!x||!x.d.exp)return;const L=String(x.d.exp).split('\n');if(!XB.test(L[n]||''))return;L[n]=x.d.dos?DOS.tog(L[n]):togX(L[n]);const v=L.join('\n');if(open&&open.id===id&&open.ed&&!sucio())Object.assign(open.ed,{op:v,p0:v,p:v});return patch([{id,s:{exp:v}}])}
+function expX(id,n){const x=cur(id);if(!x||!x.d.exp)return;const L=String(x.d.exp).split('\n');if(!XB.test(L[n]||''))return;L[n]=DOS.lista(x.id,x.d)?DOS.tog(L[n]):togX(L[n]);const v=L.join('\n');if(open&&open.id===id&&open.ed&&!sucio())Object.assign(open.ed,{op:v,p0:v,p:v});return patch([{id,s:{exp:v}}])}
 function expl(s,id,dos){const out=[];let ul=null,cp=null;for(const[n,l]of dos?DOS.orden(s):String(s).split('\n').map((l,n)=>[n,l])){
   if(id&&!cp){const m=XB.exec(l);if(m){ul=null;const k=n,c=bt('');c.setAttribute('role','checkbox');c.setAttribute('aria-checked',m[2]==='✓'||/x/i.test(m[3]||''));if(dos){const e=DOS.parte(l).e;if(e===1){c.classList.add('pd');c.setAttribute('aria-checked','mixed')}if(e===2)c.classList.add('ck2')}c.append(el('i'),enl(el('span'),m[4]));c.onclick=e=>{e.stopPropagation();expX(id,k)};const w=el('div','sb col');w.append(c);out.push(w);continue}}
   if(l.trim()==='```'){ul=null;if(cp){const d=el('div','cp'),t=el('span','',cp.join('\n')),b=bt('btn alt','Copiar',async()=>{try{await navigator.clipboard.writeText(t.textContent);b.textContent='Copiado'}catch(e){getSelection().selectAllChildren(t);b.textContent='Texto seleccionado: cópialo'}});d.append(t,b);out.push(d);cp=null}else cp=[];continue}
@@ -409,7 +409,7 @@ function panel(){
     const s=bd.scrollTop;bd.replaceChildren(...L);$$('textarea',bd).forEach(crece);bd.scrollTop=s;pie();
     if(!open.id){(h||a).focus()}else{const T=ed.v.split('\n'),n=ed.n==null?-1:ed.n,p=n<0?(ed.note?0:ed.v.length):T.slice(0,n+1).join('\n').length;a.focus({preventScroll:true});a.setSelectionRange(p,p)}return}
   const k2='v'+JSON.stringify([open.id,x.d.txt,x.d.exp,x.d.ask]);if(k2===K2)return;const s=K2?bd.scrollTop:0;K2=k2;
-  bd.replaceChildren(...(note||conCas(x)?lineas(x).filter((e,i)=>note||e.tagName==='BUTTON'):[]),...(x.d.exp?expl(x.d.exp,x.id,x.d.dos):[]),...(x.d.ask?responder(x.id):[]));bd.scrollTop=s;
+  bd.replaceChildren(...(note||conCas(x)?lineas(x).filter((e,i)=>note||e.tagName==='BUTTON'):[]),...(x.d.exp?expl(x.d.exp,x.id,DOS.lista(x.id,x.d)):[]),...(x.d.ask?responder(x.id):[]));bd.scrollTop=s;
   bd.onclick=e=>{const y=open&&open.id&&cur(open.id);if(open&&!open.ed&&!(y&&y.d.cl)&&!e.target.closest('a,button,.cp')&&!String(getSelection())){const l=e.target.closest('[data-n]');editar(l?+l.dataset.n:null)}};pie();
 }
 function pie(){

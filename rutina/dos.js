@@ -17,4 +17,6 @@ window.DOS=(()=>{
  const orden=x=>{const G=[{h:[],c:[]}];String(x).split('\n').forEach((l,n)=>{if(l.startsWith('## '))G.push({h:[],c:[]});const g=G[G.length-1],p=parte(l);if(p)g.c.push([n,l,p.e]);else if(l.trim())g.h.push([n,l])});
   const f=g=>g.c.length?Math.min(...g.c.map(c=>c[2])):3;
   return[G[0],...G.slice(1).map((g,i)=>[g,i]).sort((a,b)=>f(a[0])-f(b[0])||a[1]-b[1]).map(a=>a[0])].flatMap(g=>[...g.h,...g.c.map((c,i)=>[c,i]).sort((a,b)=>a[0][2]-b[0][2]||a[1]-b[1]).map(a=>a[0])])};
- return{es,ped,pon,quita,parte,tog,orden}})();
+ /* v194: doble check en todas las listas de la descripción, menos las de Claude (cl, ask), gastos-, extractos-, papeles- y retoideas; data.dos=0 lo quita, 1 lo fuerza */
+ const lista=(id,d)=>!!d&&(d.dos===1||(d.dos!==0&&!d.cl&&!d.ask&&!uno.test(String(id||'').replace(/^t\//,''))));
+ return{es,ped,pon,quita,parte,tog,orden,lista}})();
