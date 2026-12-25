@@ -510,7 +510,7 @@ let CUM=[];
 const list=async(a,b,t)=>{const T=t||TY,out=[];
   if(T.some(x=>x!=='BIRTHDAY')){const j=await req('/functions/v1/calendario',{from:new Date(a+'T00:00').toISOString(),to:new Date(b+'T00:00').toISOString()});
     if(!j||!Array.isArray(j.events)){const e=new Error('calendario');e.code=j&&j.code||'vacio';throw e}
-    for(const e of j.events)out.push({id:e.id,iCalUID:e.id,summary:e.title,location:e.loc||'',description:e.desc||'',eventType:'DEFAULT',start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}})}
+    for(const e of j.events)if(/[\p{L}\p{N}]/u.test(e.title||''))/* v189: los que son solo símbolos no son tareas */out.push({id:e.id,iCalUID:e.id,summary:e.title,location:e.loc||'',description:e.desc||'',eventType:'DEFAULT',start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}})}
   if(T.includes('BIRTHDAY'))for(let d=a;d<b;d=add(d,1)){const md=d.slice(5);for(const c of CUM)if(c.d.md===md&&c.d.n)out.push({id:'cum-'+c.id+'-'+d,summary:c.d.n,eventType:'BIRTHDAY',start:{date:d},end:{date:add(d,1)}})}
   return out.sort((x,y)=>String(x.start.date||x.start.dateTime).localeCompare(String(y.start.date||y.start.dateTime)))};
 const on=(e,d)=>{const s=e.start||{},z=e.end||{};if(s.date)return s.date<=d&&(d<(z.date||'')||s.date===d);const a=new Date(s.dateTime),b=new Date(Math.max(+a,new Date(z.dateTime||s.dateTime)-1));return iso(a)<=d&&d<=iso(b)};

@@ -226,7 +226,9 @@ const cov=(E,d)=>E&&E.from<=d&&d<E.to;
 function loadCal(force){const[a,b]=range(),q=mes?[ymd(mes),plus(ymd(new Date(mes.getFullYear(),mes.getMonth()+1,1)),-1)]:[plus(day,-3),plus(day,6)],fr=E=>cov(E,q[0])&&cov(E,q[1])&&Date.now()-E.at<120000,ok=fr(EV)||fr(EX);
  if(CB)return CB;if(navigator.onLine===false||(!force&&ok)||(!force&&calSt==='no'))return Promise.resolve();
  return CB=(async()=>{try{const j=await req('/functions/v1/calendario',{from:dt(a).toISOString(),to:dt(b).toISOString()});got(j,a,b)}catch(e){calErr=true}finally{CB=null;render();if(mes&&ymd(mes)!==q[0])loadCal()}})()}
-function got(j,a,b){if(j&&j.events){const E={from:a,to:b,at:Date.now(),ev:j.events};if(!EV||a<=today()&&b>=plus(today(),30)){EV=E;LS.set('tar.ev',EV)}else EX=E;calSt='ok';calErr=false;return true}
+/* v189: los eventos cuyo título son solo símbolos (círculos, caritas…) son apuntes suyos del calendario, no tareas: no salen aquí */
+const SIM=e=>!/[\p{L}\p{N}]/u.test(e.title||'');if(EV&&EV.ev)EV.ev=EV.ev.filter(e=>!SIM(e));
+function got(j,a,b){if(j&&j.events){j.events=j.events.filter(e=>!SIM(e));const E={from:a,to:b,at:Date.now(),ev:j.events};if(!EV||a<=today()&&b>=plus(today(),30)){EV=E;LS.set('tar.ev',EV)}else EX=E;calSt='ok';calErr=false;return true}
  if(j&&j.code==='no_url'){calSt='no';EV=EX=null;calErr=false;LS.set('tar.ev',null)}else if(j&&j.code==='bad_url'){calSt='bad'}return false}
 
 /* ---- qué toca cada día ---- */
