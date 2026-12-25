@@ -218,7 +218,7 @@ let PL=false;
 async function pull(){if(PL||navigator.onLine===false)return;PL=true;
  try{const rows=await req('/rest/v1/docs?app=eq.tareas&col=in.(t,ev,cum)&updated_at=gte.'+encodeURIComponent(last)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=1000');
   let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.updated_at>last)last=r.updated_at;if(dirty[k])return;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true});
-  if(ch){keep();LS.set('tar.last',last);let h=0;for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del){docs[k]=Object.assign({},docs[k],{del:1});dirty[k]=Date.now()+'.'+(++n);h=1}if(h){keep();flush()}render()}}catch(e){}finally{PL=false}}
+  if(ch){keep();LS.set('tar.last',last);/* v197: las hechas ya no se mandan solas a la papelera */render()}}catch(e){}finally{PL=false}}
 
 /* ---- calendario ---- */
 const range=()=>{if(mes)return[plus(ymd(mes),-7),plus(ymd(mes),40)];const a=[plus(today(),-31),plus(day,-7)].sort()[0],b=[plus(today(),45),plus(day,14)].sort()[1];
@@ -498,7 +498,7 @@ $('cX').onclick=async()=>{try{await req('/functions/v1/calendario',{disconnect:t
 const G=window.GASTOS?window.GASTOS($('gas'),{toast,top:()=>document.querySelector('main').scrollTop=0}):null;window.gasBack=()=>!!(G&&view==='g'&&G.back()||AU&&view==='a'&&AU.back());
 /* Audios (audios.js): cuarto apartado, solo con icono */
 const AU=window.AUDIOS?window.AUDIOS($('aud'),{toast,scroll:()=>document.querySelector('main')}):null;window.auOpen=(id,n)=>{view='a';arcV=false;LS.set('tar.view',view);render();AU&&AU.open(id,n)};
-const sync=()=>{G&&G.pull();for(const k in docs)if(k.startsWith('t/')&&docs[k].done&&!docs[k].del)put(k,Object.assign({},docs[k],{del:1}));render();flush().then(pull);loadCal()};
+const sync=()=>{G&&G.pull();render();flush().then(pull);loadCal()};
 window.pullNow=sync;
 window.hablarInfo={desc:'algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).'};
 window.ctxQ=()=>{const T=today(),dias=[];for(let i=0;i<15;i++){const d=plus(T,i),L=items(d).filter(x=>!x.done).map(x=>(x.ev?'[cita] ':'')+(x.pri?'[prioritaria] ':'')+String(x.txt||'').split('\n')[0].slice(0,120));if(L.length)dias.push({dia:d,pendiente:L.slice(0,40)})}
