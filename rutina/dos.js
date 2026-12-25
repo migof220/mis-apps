@@ -3,7 +3,7 @@
    Un solo check: avisos y dudas de Claude (cl, ask), listas de casillas en el texto, y las filas gastos-, extractos-, papeles- y retoideas. Las citas tampoco. */
 window.DOS=(()=>{
  const Q=/^\s*¿.*\?\s*$/,CAS=/^\s*[•✓]\s/m,uno=/^(gastos|extractos|papeles|retoideas)/,l1=t=>String(t||'').split('\n');
- const es=(id,d)=>!!d&&!d.cl&&!d.ask&&!d.note&&!uno.test(id)&&!CAS.test(d.txt||'');
+ /* v196: doble check en todo (lo pidió Miguel el 25.12.2026), menos dudas y notas */const es=(id,d)=>!!d&&!d.ask&&!d.note;
  const ped=(id,d)=>es(id,d)&&Q.test(l1(d.txt)[0]);
  const quita=t=>{const L=l1(t);if(Q.test(L[0]))L[0]=L[0].trim().slice(1,-1).trim();return L.join('\n')};
  const pon=t=>{const L=l1(t);L[0]='¿'+L[0].replace(/[¿?]/g,'').trim()+'?';return L.join('\n')};
@@ -18,5 +18,5 @@ window.DOS=(()=>{
   const f=g=>g.c.length?Math.min(...g.c.map(c=>c[2])):3;
   return[G[0],...G.slice(1).map((g,i)=>[g,i]).sort((a,b)=>f(a[0])-f(b[0])||a[1]-b[1]).map(a=>a[0])].flatMap(g=>[...g.h,...g.c.map((c,i)=>[c,i]).sort((a,b)=>a[0][2]-b[0][2]||a[1]-b[1]).map(a=>a[0])])};
  /* v194: doble check en todas las listas de la descripción, menos las de Claude (cl, ask), gastos-, extractos-, papeles- y retoideas; data.dos=0 lo quita, 1 lo fuerza */
- const lista=(id,d)=>!!d&&(d.dos===1||(d.dos!==0&&!d.cl&&!d.ask&&!uno.test(String(id||'').replace(/^t\//,''))));
+ const lista=(id,d)=>!!d&&d.dos!==0;
  return{es,ped,pon,quita,parte,tog,orden,lista}})();
