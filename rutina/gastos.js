@@ -62,8 +62,8 @@ const tipos=c=>col('p').filter(t=>t.c===c).sort((a,b)=>(a.pos||0)-(b.pos||0)||(a
 const prev=t=>t.ref&&D['p/'+t.ref]?+D['p/'+t.ref].v||0:t.resto?Math.max(0,r2(sumP(tipos(t.c).filter(x=>x.k!=='entra'&&!x.g))-sumP(tipos(t.c).filter(x=>x.k==='entra'&&!x.resto)))):+t.v||0;
 const esG=t=>!['entra','ahorro','inv'].includes(t.k);/* gasto normal */
 const sumP=L=>L.reduce((a,t)=>a+prev(t),0);
-/* v190: en qué mes cuenta un movimiento. Los tipos con s:1 se pagan a final de mes para el siguiente: desde el día 25 cuentan en el mes que viene. m.mm ('AAAA-MM') lo fija a mano. La fecha que se ve es siempre la del banco */
-const cuenta=m=>m.mm||((D['p/'+m.t]||{}).s&&+m.f.slice(8)>=25?mv(m.f.slice(0,7),1):m.f.slice(0,7));
+/* v190: en qué mes cuenta un movimiento. Los tipos con s:1 se pagan a final de mes para el siguiente: desde el día 15 (antes 25, cambiado el 26.12.2026) cuentan en el mes que viene. m.mm ('AAAA-MM') lo fija a mano. La fecha que se ve es siempre la del banco */
+const cuenta=m=>m.mm||((D['p/'+m.t]||{}).s&&+m.f.slice(8)>=15?mv(m.f.slice(0,7),1):m.f.slice(0,7));
 /* totales de un mes y una cuenta */
 function mes(c,ym,M){const by={},L=(M||col('m')).filter(m=>m.c===c&&m.f&&cuenta(m)===ym);L.forEach(m=>{(by[m.t]=by[m.t]||[]).push(m)});const T=tipos(c),ids=new Set(T.map(t=>t.id));
  const raw=id=>(by[id]||[]).reduce((a,m)=>a+(+m.v||0),0),val=t=>r2(t.k==='entra'?raw(t.id):-(raw(t.id)+(t.k==='grupo'?T.filter(x=>x.g===t.id).reduce((a,x)=>a+raw(x.id),0):0)));
