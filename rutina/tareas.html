@@ -156,7 +156,7 @@ dialog ol,.no,.er{font-size:13.5px}
 </div>
 <main><div class="w">
   <div id="cal" hidden><p id="calT"></p><button class="pri" id="calGo"></button></div>
-  <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="arT" hidden></button><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="D" hidden aria-label="Hechas"></ul><ul id="Du" hidden></ul><ul id="L"></ul><p class="emp" id="emp" hidden></p></section>
+  <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="arT" hidden></button><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="Du" hidden></ul><ul id="L"></ul><ul id="D" hidden aria-label="Hechas"></ul><p class="emp" id="emp" hidden></p></section>
   <section id="gas" hidden aria-label="Gastos"></section>
   <section id="aud" hidden aria-label="Audios"></section>
 </div></main>
@@ -301,10 +301,10 @@ let TVS=[],TV0=null,TBK=false;function render(){if(dragging)return;{const sg=vie
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
  $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),o=items(d).filter(i=>!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${o.some(i=>i.ev)?'<span class="c"></span>':''}${o.length?'':'–'}</i></button>`}).join('');
- $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=!D.length;$('cnt').textContent=D.length?'Hechas '+(openDone?'▴':'▾'):'';$('cnt').setAttribute('aria-expanded',openDone&&!!D.length);
+ $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=true;$('cnt').textContent='';$('cnt').setAttribute('aria-expanded',false);
  {const Z=O.filter(i=>i.t&&i.t.ask),W=O.filter(i=>!(i.t&&i.t.ask)),A=W.filter(i=>i.pri),B=W.filter(i=>!i.pri);$('Du').hidden=!Z.length;$('Du').innerHTML=Z.length?`<li class="lb s0">Dudas</li>${Z.map(i=>li(i,0)).join('')}`:'';$('L').innerHTML=W.length?`<li class="lb s1">Prioritarias</li>${A.map(i=>li(i,1)).join('')||'<li class="hi">Toca la estrella de una tarea, o arrástrala aquí, para ponerla la primera.</li>'}<li class="lb s2">El resto</li>${B.map(i=>li(i,1)).join('')}`:''}
  $('emp').hidden=!!O.length;$('emp').textContent=D.length?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';
- $('D').hidden=!openDone||!D.length;$('D').innerHTML=D.map(i=>li(i,0)).join('');
+ $('D').hidden=!D.length;$('D').innerHTML=D.length?`<li class="lb s2">Hechas</li>${D.map(i=>li(i,0)).join('')}`:'';
  $('nT').placeholder=day===T?'Nueva tarea para hoy':'Nueva tarea para el '+dt(day).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});
  $('add').hidden=day<T;
  const c=calSt==='no'?['Conecta tu Google Calendar para ver aquí tus citas.','Conectar']:calSt==='bad'?['La dirección de tu Google Calendar ya no funciona.','Cambiar']:calErr?[EV?'No se pudo actualizar el calendario. Ves la última copia.':'No se pudo leer tu calendario.','Reintentar']:null;
@@ -325,7 +325,7 @@ function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!
 /* tarea hecha = a la papelera (data.done + data.del); las citas hechas se quedan en su día */
 /* v177: doble check (dos.js): primero pedida, después hecha; ya=1 la da por hecha de una vez */
 function tick(k,ya){const i=(docs[k]&&docs[k].arch?archT():items(day)).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k],D=DOS.es(k.slice(2),o);if(D&&!ya&&!i.pd){put(k,Object.assign({},o,{txt:DOS.pon(o.txt),pd:today()}));render();toast('Pedida, esperando',()=>put(k,o),['Ya está',()=>tick(k,1)]);return}
- put(k,Object.assign({},o,{done:today(),del:1},D?{txt:DOS.quita(o.txt)}:{}));render();toast('Hecha, en la papelera',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
+ /* v195: hecha = tachada al final del día, no a la papelera */put(k,Object.assign({},o,{done:today()},D?{txt:DOS.quita(o.txt)}:{}));render();toast('Hecha',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
  if(i.done){delete v.done;if(i.ev)evVuelve(v);if(i.t&&day!==today())v.date=day}else{v.done=i.t?today():1;if(i.ev)evHoy(k,i.ev,v)}
  put(k,v);render();if(!i.done)toast(i.ev&&day!==today()&&ONE(i.ev)?'Hecha, guardada en hoy':'Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;if(i.ev)evVuelve(o);put(k,o)})}
 document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:x.replace(/^(\s*)([•✓-])\s*/,(_,e,a)=>e+(a==='✓'?'• ':'✓ '))).join('\n')}));render()}else if(e.target.closest('[data-evd]'))verEv(l.dataset.k);else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx,[data-exp]')){const k=l.dataset.k;docs[k]&&(docs[k].cl||conCas(docs[k].txt)||casX(docs[k].exp))?ver(k):edit(k)}};
