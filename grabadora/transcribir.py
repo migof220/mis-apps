@@ -5,7 +5,8 @@
   GRAB_TICKET=... python3 transcribir.py una <id>         baja, transcribe, guarda las líneas y deja el texto en txt/<id>.txt;
                                                           si no sale ninguna frase, borra la grabación
   GRAB_TICKET=... python3 transcribir.py borrar <id>       borra una ya transcrita sin ninguna frase
-  GRAB_TICKET=... python3 transcribir.py purgar           borra los audios de hace más de 7 días ya transcritos
+  GRAB_TICKET=... python3 transcribir.py aligerar [<id>]   cambia los audios ya transcritos por una copia ligera, solo con las partes con voz
+  GRAB_TICKET=... python3 transcribir.py purgar           borra los audios de hace más de 15 días ya transcritos (y los más antiguos si pasan de 800 MB)
 
 El pase (GRAB_TICKET) es temporal: se crea con SQL en public.grab_tickets, guardando sha256('worker:'||pase).
 """
@@ -25,7 +26,7 @@ TZ = ZoneInfo('Europe/Zurich')
 def api(a, body, raw=False):
     for i in range(4):
         try:
-            r = urllib.request.Request(API + a, json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-grab-ticket': os.environ['GRAB_TICKET']})
+            r = urllib.request.Request(API + a, body if isinstance(body, bytes) else json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-grab-ticket': os.environ['GRAB_TICKET']})
             with urllib.request.urlopen(r, timeout=180) as x:
                 b = x.read()
             return b if raw else json.loads(b)
@@ -154,6 +155,52 @@ def one(mid):
             f.write(f"[{datetime.fromtimestamp(l['t'] / 1000, TZ):%H:%M:%S}] {l['s'] or '?'}: {l['x']}\n")
     print(f'OK {len(lines)} frases, {len(voz.c)} voces, {total / 60:.1f} min de audio -> {out}')
 
+def tramos(idx, n, voz):
+    """voz: [desde, hasta] en hora (ms), en orden. Devuelve los tramos que se guardan: [muestra desde, muestra hasta, hora]"""
+    out = []
+    for i, (s0, w0) in enumerate(idx):
+        s1 = min(n, idx[i + 1][0]) if i + 1 < len(idx) else n
+        for a, b in voz:
+            x = max(s0, s0 + round((a - w0) * SR / 1000)); y = min(s1, s0 + round((b - w0) * SR / 1000))
+            if y <= x: continue
+            w = w0 + (x - s0) * 1000 / SR
+            if out and out[-1][1] >= x and abs(out[-1][2] + (x - out[-1][0]) * 1000 / SR - w) < 40: out[-1][1] = max(out[-1][1], y)
+            else: out.append([x, y, w])
+    return out
+
+def aligerar(solo=None):
+    """Copia ligera: solo las frases, con 1 s antes y 1,2 s después, en Opus. El original se borra al guardarla."""
+    import struct
+    tot = [0, 0, 0]
+    for m in api('heavy', {}):
+        if solo and m['id'] != solo: continue
+        voz = []
+        for t, d in sorted(api('voz', {'id': m['id']})):
+            a, b = t - 1000, t + d + 1200
+            if voz and a - voz[-1][1] < 2000: voz[-1][1] = max(voz[-1][1], b)
+            else: voz.append([a, b])
+        if not voz: print(m['id'], 'sin frases: no se toca'); continue
+        for c in sorted(m['grab_chunks'], key=lambda c: c['seq']):
+            f = f"{H}/audio/{m['id']}/{c['seq']:04d}.aac"; os.makedirs(os.path.dirname(f), exist_ok=True)
+            if not os.path.exists(f) or os.path.getsize(f) != c['bytes']:
+                b = api('get', {'id': m['id'], 'seq': c['seq']}, raw=True)
+                if len(b) != c['bytes']: raise SystemExit(f"trozo {c['seq']} incompleto")
+                open(f, 'wb').write(b)
+            x = (pcm(f) * 32768).astype('<i2') if c['bytes'] else []
+            idx = c['idx'] or [[0, int(datetime.fromisoformat(m['started_at']).timestamp() * 1000)]]
+            T = tramos(idx, len(x), voz); nuevo = []; o = b''; k = 0
+            for a, b, w in T: nuevo.append([k, round(w)]); k += b - a
+            if k:
+                y = b''.join(x[a:b].tobytes() for a, b, _ in T)
+                o = subprocess.run(['ffmpeg', '-v', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '16k', '-application', 'voip', '-frame_duration', '60', '-f', 'ogg', '-'], input=y, check=True, capture_output=True).stdout
+                g = f + '.ogg'; open(g, 'wb').write(o); n = len(pcm(g)); os.remove(g)
+                if abs(n - k) > SR // 10: raise SystemExit(f"trozo {c['seq']}: la copia dura {n / SR:.2f} s y debería durar {k / SR:.2f} s; no se toca nada")
+            j = json.dumps({'id': m['id'], 'seq': c['seq'], 'old': c['bytes'], 'idx': nuevo}).encode()
+            api('light', struct.pack('>I', len(j)) + j + o); os.remove(f)
+            tot[0] += 1; tot[1] += c['bytes']; tot[2] += len(o)
+        print(f"{m['id']} · {len(m['grab_chunks'])} trozos · van {tot[1] / 1e6:.0f} MB -> {tot[2] / 1e6:.1f} MB", flush=True)
+    print(f'OK aligerados {tot[0]} trozos: {tot[1] / 1e6:.0f} MB -> {tot[2] / 1e6:.1f} MB')
+
 if __name__ == '__main__':
     c = sys.argv[1] if len(sys.argv) > 1 else ''
     if c == 'lista':
@@ -162,5 +209,6 @@ if __name__ == '__main__':
             print(m['id'], f'{a:%Y-%m-%d %H:%M}-{b:%H:%M}', m['status'], f"{m['chunks']} trozos, {sum(x['bytes'] for x in m['grab_chunks']) / 1e6:.1f} MB")
     elif c == 'una' and re.fullmatch(r'[0-9a-f-]{36}', sys.argv[2]): one(sys.argv[2])
     elif c == 'borrar' and re.fullmatch(r'[0-9a-f-]{36}', sys.argv[2]): print(api('drop', {'id': sys.argv[2]}))
+    elif c == 'aligerar': aligerar(sys.argv[2] if len(sys.argv) > 2 else None)
     elif c == 'purgar': print(api('purge', {}))
     else: print(__doc__)

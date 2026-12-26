@@ -87,21 +87,49 @@ Deno.serve(async (req: Request) => {
     if (tk) {
       const t = ok(await db.from('grab_tickets').select('user_id').eq('hash', await sha('worker:' + tk)).eq('kind', 'worker').gt('expires_at', new Date().toISOString()).maybeSingle()) as { user_id: string } | null;
       if (!t) return J({ error: 'pase' }, 401);
+      if (a === 'light') {
+        // sustituye el original de un trozo ya transcrito por su copia ligera. Cuerpo: 4 bytes (longitud) + json {id,seq,old,idx} + audio (Ogg Opus; vacío = no había voz)
+        const buf = new Uint8Array(await req.arrayBuffer());
+        const n = new DataView(buf.buffer).getUint32(0);
+        if (n > 900000 || buf.length < n + 4 || buf.length > 20e6) return J({ error: 'cuerpo' }, 400);
+        const m = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + n)));
+        const audio = buf.slice(4 + n);
+        if (!UUID.test(m.id ?? '') || !Number.isInteger(m.seq) || !Array.isArray(m.idx)) return J({ error: 'datos' }, 400);
+        const c = ok(await db.from('grab_chunks').select('path,bytes,light,deleted_at,grab_meetings!inner(user_id,status)').eq('meeting_id', m.id).eq('seq', m.seq).eq('grab_meetings.user_id', t.user_id).in('grab_meetings.status', ['transcrita', 'resumida']).maybeSingle()) as { path: string; bytes: number; light: boolean; deleted_at: string | null } | null;
+        if (!c || c.light || c.deleted_at || c.bytes !== m.old) return J({ error: 'trozo' }, 409);
+        if (audio.length) {
+          if (!m.idx.length || !m.idx.every((x: unknown) => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite)) || new TextDecoder().decode(audio.subarray(0, 4)) !== 'OggS') return J({ error: 'audio' }, 400);
+          const path = `${t.user_id}/${m.id}/${String(m.seq).padStart(4, '0')}.ogg`;
+          ok(await db.storage.from(B).upload(path, audio, { contentType: 'audio/ogg', upsert: true }));
+          ok(await db.from('grab_chunks').update({ path, bytes: audio.length, idx: m.idx, light: true }).eq('meeting_id', m.id).eq('seq', m.seq));
+        } else ok(await db.from('grab_chunks').update({ deleted_at: new Date().toISOString(), light: true }).eq('meeting_id', m.id).eq('seq', m.seq));
+        ok(await db.storage.from(B).remove([c.path]));
+        return J({ ok: true });
+      }
       const b = await req.json();
+      if (a === 'heavy') {
+        // reuniones ya transcritas que aún guardan audio original
+        return J(ok(await db.from('grab_meetings').select('id,started_at,grab_chunks!inner(seq,bytes,idx)').eq('user_id', t.user_id).in('status', ['transcrita', 'resumida']).eq('grab_chunks.light', false).is('grab_chunks.deleted_at', null).order('started_at')));
+      }
       if (a === 'list') {
         return J(ok(await db.from('grab_meetings').select('id,started_at,ended_at,chunks,end_reason,status,grab_chunks(seq,bytes,idx,deleted_at)').eq('user_id', t.user_id).in('status', ['lista', 'transcrita']).order('started_at')));
       }
       if (a === 'purge') {
-        // borra los audios de hace más de 7 días, solo de reuniones ya transcritas
-        const old = ok(await db.from('grab_meetings').select('id,grab_chunks!inner(path)').eq('user_id', t.user_id).in('status', ['transcrita', 'resumida']).lt('ended_at', new Date(Date.now() - 7 * 864e5).toISOString()).is('grab_chunks.deleted_at', null)) as { id: string; grab_chunks: { path: string }[] }[];
-        let n = 0;
-        for (const m of old) {
+        // borra los audios de hace más de 15 días y, si entre todos pasan de 800 MB, también los más antiguos; solo de reuniones ya transcritas
+        const all = ok(await db.from('grab_meetings').select('id,ended_at,status,grab_chunks!inner(path,bytes)').eq('user_id', t.user_id).is('grab_chunks.deleted_at', null).order('started_at')) as { id: string; ended_at: string | null; status: string; grab_chunks: { path: string; bytes: number }[] }[];
+        let total = all.reduce((x, m) => x + m.grab_chunks.reduce((y, c) => y + c.bytes, 0), 0), n = 0, r = 0, sitio = 0;
+        const lim = new Date(Date.now() - 15 * 864e5).toISOString();
+        for (const m of all) {
+          if (!m.ended_at || !['transcrita', 'resumida'].includes(m.status)) continue;
+          const vieja = new Date(m.ended_at).toISOString() < lim;
+          if (!vieja && total <= 800e6) continue;
           const p = m.grab_chunks.map((c) => c.path);
           ok(await db.storage.from(B).remove(p));
-          ok(await db.from('grab_chunks').update({ deleted_at: new Date().toISOString() }).eq('meeting_id', m.id));
-          n += p.length;
+          ok(await db.from('grab_chunks').update({ deleted_at: new Date().toISOString() }).eq('meeting_id', m.id).is('deleted_at', null));
+          total -= m.grab_chunks.reduce((y, c) => y + c.bytes, 0);
+          n += p.length; r++; if (!vieja) sitio++;
         }
-        return J({ ok: true, reuniones: old.length, borrados: n });
+        return J({ ok: true, reuniones: r, borrados: n, por_espacio: sitio, quedan_mb: Math.round(total / 1e6) });
       }
       if (!UUID.test(b.id ?? '')) return J({ error: 'id' }, 400);
       const mt = ok(await db.from('grab_meetings').select('id,status').eq('id', b.id).eq('user_id', t.user_id).maybeSingle()) as { id: string; status: string } | null;
@@ -120,6 +148,15 @@ Deno.serve(async (req: Request) => {
         if (cs.length) ok(await db.storage.from(B).remove(cs.map((c) => c.path)));
         ok(await db.from('grab_meetings').delete().eq('id', b.id));
         return J({ ok: true });
+      }
+      if (a === 'voz') {
+        // las horas de cada frase, para saber qué partes tienen voz
+        const o: unknown[] = [];
+        for (let i = 0; ; i += 1000) {
+          const x = ok(await db.from('grab_lines').select('t,dur,txt').eq('meeting_id', b.id).order('n').range(i, i + 999)) as { t: string; dur: number | null; txt: string }[];
+          o.push(...x.map((l) => [+new Date(l.t), l.dur ?? Math.max(1500, l.txt.length * 75)]));
+          if (x.length < 1000) return J(o);
+        }
       }
       if (a === 'lines') {
         // sustituye la transcripción completa de la reunión

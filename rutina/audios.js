@@ -119,7 +119,7 @@ async function del(m){if(!confirm('¿Borrar la de las '+rango(m)+'? Se borran su
 // ---- escuchar: se descodifica cada trozo para poder saltar al segundo exacto ----
 let AC=null,src=null,P=null,bufs={},pid=0;
 const buf=c=>bufs[c.path]=bufs[c.path]||(async()=>AC.decodeAudioData(await(await api('/storage/v1/object/authenticated/grabaciones/'+c.path)).arrayBuffer()))().catch(e=>{delete bufs[c.path];throw e});
-const t0=c=>c.idx[0][1],offs=(c,t)=>{let p=c.idx[0];for(const x of c.idx)if(x[1]<=t)p=x;return p[0]/16000+(t-p[1])/1000},wall=(c,o)=>{let p=c.idx[0];for(const x of c.idx)if(x[0]/16000<=o)p=x;return p[1]+(o-p[0]/16000)*1000};
+const t0=c=>c.idx[0][1],offs=(c,t)=>{let i=0;c.idx.forEach((x,k)=>{if(x[1]<=t)i=k});const p=c.idx[i],q=c.idx[i+1],o=p[0]/16000+(t-p[1])/1000;/* en un hueco sin guardar: el siguiente tramo */return q?Math.min(o,q[0]/16000):o},wall=(c,o)=>{let p=c.idx[0];for(const x of c.idx)if(x[0]/16000<=o)p=x;return p[1]+(o-p[0]/16000)*1000};
 // tramos con voz: cada frase con un poco de margen; los que están a menos de 1,5 s se juntan
 let G=[],SI=localStorage.getItem('aud.si')==='1';const mmss=x=>{const s=Math.round(x/1000),h=Math.floor(s/3600);return(h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
 function segs(){G=[];G.len=0;for(const l of L){const t=+new Date(l.t),a=t-400,b=t+(l.dur||Math.max(1500,l.txt.length*75))+600,p=G[G.length-1];if(p&&a-p.b<1500)p.b=Math.max(p.b,b);else G.push({a,b})}G.forEach(g=>{g.p=G.len;G.len+=g.b-g.a})}
