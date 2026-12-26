@@ -13,6 +13,8 @@ final class Recorder extends Thread {
     interface Listener { void mic(boolean on); void closed(String reason); void sealed(); }
     static final long PART_MS = 12 * 3600_000L;   // no es un tope: cada 12 h guarda lo grabado como una parte y sigue sin parar
     static final int CHUNK_S = 600;
+    static final int PRE = 2000 / 30;              // 2 s guardados de antes de que empiece el ruido
+    static final long IDLE_MS = 20 * 60_000L;     // con silencio, el trozo no espera más de 20 min para subirse
     private final Context ctx;
     private final Listener l;
     private volatile String stop = null;
@@ -42,27 +44,38 @@ final class Recorder extends Thread {
             ar.startRecording();
             if (ar.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException("mic");
             l.mic(true);
-            // graba todo seguido, haya voz o no; el detector solo sirve para elegir una pausa donde cortar el trozo
+            // el micrófono escucha siempre; solo se guarda cuando hay ruido, desde 2 s antes hasta 5 s después
             Vad vad = new Vad();
             dir = open();
             long t0 = SystemClock.elapsedRealtime();
-            short[] f = new short[Vad.FRAME];
-            for (int k = 0; stop == null; k++) {
+            short[][] ring = new short[PRE][Vad.FRAME];
+            int held = 0, at = 0, begin = 0, k = 0;
+            boolean on = false;
+            while (stop == null) {
+                short[] f = ring[at];
                 for (int n = 0; n < f.length; ) {
                     int r = ar.read(f, n, f.length - n);
                     if (r <= 0) throw new IllegalStateException("read " + r);
                     n += r;
                 }
+                at = (at + 1) % PRE;
+                held = Math.min(held + 1, PRE);
                 wall = System.currentTimeMillis();
                 boolean v = vad.feed(f);
-                if (ch == null) { ch = new Chunk(dir, seq++); k = 0; }
-                if (k % 2000 == 0) ch.mark(wall - 30);          // la hora, cada minuto
-                ch.add(f);
-                if (ch.seconds() > (v ? CHUNK_S + 60 : CHUNK_S)) { Chunk c = ch; ch = null; c.close(); l.sealed(); }
+                if (v || begin < PRE) {                          // el primer par de segundos siempre: así ninguna sesión queda sin audio
+                    if (begin < PRE) begin++;
+                    if (ch == null) { ch = new Chunk(dir, seq++); on = false; }
+                    if (!on || k >= 2000) { ch.mark(wall - 30L * held); k = 0; }   // la hora, al reanudar y cada minuto
+                    on = true;
+                    for (; held > 0; held--, k++) ch.add(ring[(at - held + PRE) % PRE]);
+                } else on = false;
+                if (ch != null && (ch.seconds() > (v ? CHUNK_S + 60 : CHUNK_S) || !v && begin >= PRE && SystemClock.elapsedRealtime() - ch.opened > IDLE_MS)) {
+                    Chunk c = ch; ch = null; c.close(); l.sealed();
+                }
                 if (SystemClock.elapsedRealtime() - t0 > PART_MS) {
                     if (ch != null) { Chunk c = ch; ch = null; c.close(); }
                     Store.end(dir, wall, "sigue");
-                    dir = open(); seq = 0; t0 = SystemClock.elapsedRealtime();
+                    dir = open(); seq = 0; begin = 0; t0 = SystemClock.elapsedRealtime();
                     l.sealed();
                 }
             }

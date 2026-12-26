@@ -1,11 +1,11 @@
 package ch.migof.grabadora;
 
-/** Detecta voz por nivel sobre el ruido de fondo. Java puro, para poder probarlo fuera de la tablet.
+/** Detecta ruido por nivel sobre el fondo. Java puro, para poder probarlo fuera de la tablet.
  *  Prefiere grabar de más: el transcriptor vuelve a filtrar después. */
 final class Vad {
     static final int RATE = 16000, FRAME = 480;                    // 30 ms
     private static final double MARGIN = 6, ABS_MIN = -66;         // dB
-    private static final int HANG = 4000 / 30, BUCKET = 1000 / 30, NB = 20;
+    private static final int HANG = 5000 / 30, BUCKET = 1000 / 30, NB = 20;
     private final double[] mins = new double[NB];
     private int bi = 0, bn = 0, hang = 0, hist = 0;
     private double cur = 0, px = 0, py = 0, sm = 0;
