@@ -360,3 +360,31 @@ html[data-app=index] #hab ::placeholder{color:#a9afbb;opacity:1}
 html[data-app=tareas] #add #nA{width:100%!important;height:auto;min-height:42px;flex:1;border-radius:12px;white-space:nowrap;display:block}
 html[data-app=index] [data-p=hablar].nt #hT{min-height:150px}
 html[data-app=index] #hab .row{margin-top:10px}
+
+/* v211 · dudas: se leen aquí y se contestan en el chat */
+html:is([data-app=tareas],[data-app=tareaspc]) .vch{margin:14px 0 0;padding:10px 12px;border:1.5px solid var(--raya,#8a7a2a);border-radius:12px;font-weight:700}
+
+/* v211 · Tareas: prioritaria = fondo amarillo; en proceso o parada = rojo; el resto = negro; azul = la ha puesto Claude (raya; fondo entero en las dudas) */
+html[data-app=tareas] #L>li.py,html[data-app=tareaspc] #lt li.r.py,html[data-app=tareaspc] #lt li.r.py:hover{background:#ffd629;color:#111;--ink:#111;--mut:#4d3f00;--mut2:#4d3f00;--soft:#4d3f00;--blue:#5a3d00;--acc:#5a3d00;--red:#a3121a;--line:#c9a200;--star:#111;border-bottom-color:#a88700}
+html[data-app=tareas] #L>li.pd,html[data-app=tareaspc] #lt li.r.pd,html[data-app=tareaspc] #lt li.r.pd:hover{background:#b3202a;color:#fff;--ink:#fff;--mut:#ffe3e4;--mut2:#ffe3e4;--soft:#ffe3e4;--blue:#fff;--acc:#fff;--red:#fff;--star:#ffd629;border-bottom-color:#7a1219;box-shadow:none}
+html[data-app=tareas] #L>li.cc{box-shadow:inset 5px 0 0 #2f7bff}html[data-app=tareas] #L>li.cc:not(.py){background:var(--card)}
+html[data-app=tareaspc] #lt li.r.cc{box-shadow:inset 4px 0 0 #2f7bff}
+html[data-app=tareaspc] #lt li.r:is(.py,.pd).cu{outline:2px solid #fff;outline-offset:-2px}
+html:is([data-app=tareas],[data-app=tareaspc]) li.py :is(.ck i,.sb i){border-color:#4d3f00}
+html:is([data-app=tareas],[data-app=tareaspc]) li.py .sb [aria-checked=true] i{background:#111;border-color:#111;color:#ffd629}
+html:is([data-app=tareas],[data-app=tareaspc]) li.py .sb button.pd i{background:#b3202a;border-color:#b3202a;color:#fff}
+html:is([data-app=tareas],[data-app=tareaspc]) li.pd>.ck i{background:#fff;border-color:#fff;color:#b3202a}
+html:is([data-app=tareas],[data-app=tareaspc]) li.pd .sb i{border-color:#fff}
+html:is([data-app=tareas],[data-app=tareaspc]) li.py :is(.hd,.mv,.st:not([aria-pressed=true]),.pr){color:#4d3f00;opacity:1}
+html:is([data-app=tareas],[data-app=tareaspc]) li.pd :is(.hd,.mv,.st:not([aria-pressed=true]),.pr){color:#fff;opacity:1}
+html[data-app=tareas] li.py .st[aria-pressed=true]{color:#111}html[data-app=tareas] li.py .st[aria-pressed=true] path{fill:#111}
+html[data-app=tareas] li.pd .st[aria-pressed=true]{color:#ffd629}
+html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.vt,.tx a,.tx small,.pds){color:var(--blue)}
+/* v211 · Plato: cada cifra de calorías con el fondo de su color */
+html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="3fbf6f"]{background:#1b7f43!important;border-color:#1b7f43;color:#fff}
+html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="f2b134"]{background:#ffd629!important;border-color:#ffd629;color:#111}
+html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="e5484d"]{background:#c4252b!important;border-color:#c4252b;color:#fff}
+/* azul = todo lo que pone Claude; las dudas, con el fondo azul entero porque esperan respuesta */
+html[data-app=tareas] #Du>li[data-k]{background:#123163;box-shadow:inset 5px 0 0 #2f7bff;--blue:#ffd629}
+html[data-app=tareas] #Du li.lb{background:#0e2147;color:#a9ccff}
+html[data-app=tareaspc]:root{--dub:#123163;--dui:#a9ccff}
