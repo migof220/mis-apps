@@ -154,7 +154,7 @@ function showLogin(){if($('lgn'))return;const d=document.createElement('div');d.
  const go=async su=>{const e=$('lgE').value.trim(),p=$('lgP').value;if(!e||p.length<6){$('lgM').textContent='Pon tu correo y una contraseña de al menos 6 caracteres.';return}$('lgM').textContent='Un momento…';
   try{const r=await fetch(SB+(su?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});const j=await r.json().catch(()=>({}));
    if(!r.ok){const m=j.msg||j.error_description||j.error||'';$('lgM').textContent=/confirm/i.test(m)?'Aún no has confirmado el correo: abre el enlace que te enviamos y vuelve a entrar.':su?(/already|registered/i.test(m)?'Ese correo ya tiene cuenta: pulsa «Entrar».':'No se pudo crear la cuenta.'):'Correo o contraseña incorrectos.';return}
-   if(j.access_token){entra(j);d.remove();start()}else $('lgM').textContent='Te hemos enviado un correo. Abre el enlace para confirmar (aunque la página que se abra dé error) y luego vuelve aquí y pulsa «Entrar».'}
+   if(j.access_token){entra(j);huYa();d.remove();start()}else $('lgM').textContent='Te hemos enviado un correo. Abre el enlace para confirmar (aunque la página que se abra dé error) y luego vuelve aquí y pulsa «Entrar».'}
   catch(err){$('lgM').textContent='Sin conexión. Inténtalo cuando tengas internet.'}};
  d.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();go(false)});$('lgS').onclick=()=>go(true);
  $('lgF').onclick=async()=>{const e=$('lgE').value.trim();if(!e){$('lgM').textContent='Escribe primero tu correo arriba.';return}$('lgM').textContent='Un momento…';
@@ -184,7 +184,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=215;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=216;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -243,6 +243,8 @@ async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p
  $('hH').textContent=HC.tit||'Apuntar comida';ph('Ej.: «200 g de arroz y una pechuga» · «Un plátano»');el.innerHTML='';if(HM==null)return;
  try{const w=await waitApp('plato');const mi=HM;if(HF!=='plato'||HM!==mi)return;const L=w.habMeal?w.habMeal(mi,$('hT').value):[];el.innerHTML=L.length?'<div class="hbt">Tus habituales</div>'+L.map((x,i)=>`<button class="hbi" data-hm="${i}">${x.pic?`<img class="hbp" src="${x.pic}" alt="">`:''}<span>${x.star?'<em style="font-style:normal;color:#f5b300">★</em> ':''}${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):''}catch(e){}}
 $('hT').addEventListener('input',()=>{if(HF==='plato'&&HM!=null)renderHab()});
+/* v216: en una nota con casillas, Intro pone la siguiente (como al editar); Intro en una casilla vacía la quita */
+$('hT').addEventListener('input',e=>{if(HF!=='tareas'||HC.modo!=='n'||!(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'||e.inputType==='insertText'&&e.data===null))return;const t=$('hT'),p=t.selectionStart,v=t.value;if(v[p-1]!=='\n')return;const n=v.lastIndexOf('\n',p-2)+1,l=v.slice(n,p-1);if(!/^\s*[•✓](\s|$)/.test(l))return;const vac=!l.replace(/[•✓\s]/g,''),w=vac?v.slice(0,n)+v.slice(p):v.slice(0,p)+'• '+v.slice(p),q=vac?n:p+2;t.value=w;t.setSelectionRange(q,q)});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-ha]');if(!b)return;tab('entreno');homeOf('entreno');try{const w=await waitApp('entreno');w.caminar&&w.caminar()}catch(x){}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-hm]');if(!b)return;const mi=HM,i=+b.dataset.hm;try{const w=await waitApp('plato');tab('plato');w.habMealPick&&w.habMealPick(mi,i)}catch(x){}});
 
@@ -274,7 +276,8 @@ async function huToggle(b){if(huOn()){localStorage.removeItem(LKK);localStorage.
   if(!c)throw 0;localStorage.setItem(LKK,JSON.stringify({id:b64u(c.rawId),at:Date.now()}));b.disabled=false;huPaint(b)}
  catch(e){b.disabled=false;b.textContent='No se pudo activar. Toca para reintentar'}}
 let LOCKED=false;
-/* v212: la huella se pide SIEMPRE al volver a la app, aunque haya sido un momento (lo pidió Miguel el 27.12.2026). La única excepción: volver de la cámara o la galería que ha abierto la propia app, hasta 3 minutos. Al salir se tapa la pantalla; al volver, se pide */
+/* v216: la huella se pide como mucho una vez cada 15 minutos (Miguel, 27.12.2026: siempre era demasiado). Cuentan desde la última vez que la puso, también si se cierra la app del todo. Al salir se tapa la pantalla; al volver antes de tiempo se destapa sola. Si al volver viene de la cámara o la galería que ha abierto la app (hasta 3 minutos), tampoco */
+const HU15=15*60000,huAl=()=>{try{const d=Date.now()-(+localStorage.getItem('rut.unl')||0);return d>=0&&d<HU15}catch(e){return false}},huYa=()=>{try{localStorage.setItem('rut.unl',String(Date.now()))}catch(e){}};
 let PICK=0,EXC=0,UNL=0,PIDE=false,IGN=false;
 function fichero(w){if(!w||w.__fich)return;w.__fich=1;const P=w.HTMLInputElement.prototype,c=P.click;P.click=function(){if(this.type==='file')PICK=Date.now();return c.call(this)};w.document.addEventListener('click',e=>{const t=e.target;if(t&&t.type==='file')PICK=Date.now()},true)}
 fichero(window);
@@ -285,16 +288,17 @@ async function huUnlock(){const l=huOn();if(!l){lockHide();return}const m=$('loc
  try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub64(l.id)}],userVerification:'required',timeout:60000}});if(a)lockHide()}
  catch(e){if(st)st.textContent='No se ha reconocido. Vuelve a intentarlo o entra con tu contraseña.'}}
 /* v107: tras desbloquear, una recarga (por ejemplo, al actualizarse la app) no vuelve a pedir la huella en 2 minutos */
-function lockHide(){LOCKED=false;UNL=Date.now();const m=$('lockM');if(m)m.remove();try{sessionStorage.setItem('rut.unl',String(Date.now()))}catch(e){}}
-function lockShow(callado){if(LOCKED||!huOn()||!sbUser())return;try{if(Date.now()-(+sessionStorage.getItem('rut.unl')||0)<120000)return}catch(e){}LOCKED=true;const u=sbUser()||{};const d=document.createElement('div');d.id='lockM';d.innerHTML='<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M7.5 8.5A6 6 0 0 1 18 12v2.5M6 12.5V12a6 6 0 0 1 .2-1.5M9 20a10 10 0 0 0 1.2-4.5V12a1.8 1.8 0 1 1 3.6 0v2M14.6 20.5c.3-1 .5-2 .6-3"/></svg><b>Mi rutina</b><p>Desbloquea con tu huella</p><button class="lu">Desbloquear</button><p class="ls" role="status"></p><form class="lp" hidden><input type="email" name="username" autocomplete="username" hidden><input type="password" name="password" autocomplete="current-password" placeholder="Contraseña" required><button>Entrar</button></form><button class="lw">Usar mi contraseña</button></div>';
+function lockHide(){LOCKED=false;UNL=Date.now();const m=$('lockM');if(m)m.remove();huYa()}
+function lockShow(callado){if(LOCKED||!huOn()||!sbUser())return;if(!callado&&huAl())return;LOCKED=true;const u=sbUser()||{};const d=document.createElement('div');d.id='lockM';d.innerHTML='<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M7.5 8.5A6 6 0 0 1 18 12v2.5M6 12.5V12a6 6 0 0 1 .2-1.5M9 20a10 10 0 0 0 1.2-4.5V12a1.8 1.8 0 1 1 3.6 0v2M14.6 20.5c.3-1 .5-2 .6-3"/></svg><b>Mi rutina</b><p>Desbloquea con tu huella</p><button class="lu">Desbloquear</button><p class="ls" role="status"></p><form class="lp" hidden><input type="email" name="username" autocomplete="username" hidden><input type="password" name="password" autocomplete="current-password" placeholder="Contraseña" required><button>Entrar</button></form><button class="lw">Usar mi contraseña</button></div>';
  d.querySelector('input[type=email]').value=u.email||'';document.body.appendChild(d);
  d.querySelector('.lu').onclick=pideHu;d.querySelector('.lw').onclick=()=>{d.querySelector('.lp').hidden=false;d.querySelector('.lw').hidden=true;d.querySelector('.lp input[type=password]').focus()};
  d.querySelector('.lp').onsubmit=async ev=>{ev.preventDefault();const st=d.querySelector('.ls'),pw=d.querySelector('.lp input[type=password]').value;st.textContent='Comprobando…';
   try{const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:u.email,password:pw})});if(r.ok){lockHide()}else st.textContent='Contraseña incorrecta.'}catch(e){st.textContent='Sin conexión: usa la huella.'}};
  if(!callado)setTimeout(pideHu,350)}
 document.addEventListener('visibilitychange',()=>{const n=Date.now();
- if(document.hidden){if(LOCKED){if(PIDE)IGN=true;return}if(!huOn()||!sbUser()||n-UNL<800)return;EXC=n-PICK<8000?n:0;if(EXC)return;try{sessionStorage.removeItem('rut.unl')}catch(e){}lockShow(true);return}
- if(EXC){const bien=n-EXC<180000;EXC=0;PICK=0;if(!bien){try{sessionStorage.removeItem('rut.unl')}catch(e){}lockShow()}return}
+ if(document.hidden){if(LOCKED){if(PIDE)IGN=true;return}if(!huOn()||!sbUser()||n-UNL<800)return;EXC=n-PICK<8000?n:0;if(EXC)return;lockShow(true);return}
+ if(EXC){const bien=n-EXC<180000;EXC=0;PICK=0;if(!bien)lockShow();return}
+ if(LOCKED&&!PIDE&&huAl()){LOCKED=false;const m=$('lockM');if(m)m.remove();return}
  if(LOCKED){if(IGN){IGN=false;return}setTimeout(()=>{if(LOCKED&&!document.hidden)pideHu()},350)}});
 /* v156: enlace a un audio de Tareas, #au=<id> o #au=<id>@<frase> (viene en el correo de las reuniones) */
 const auHash=()=>{const m=/^#au=([0-9a-f-]{10,36})(?:@(\d+))?$/.exec(location.hash),u=sbUser();return m&&u&&u.id===OWNER?[m[1],m[2]==null?null:+m[2]]:null};
