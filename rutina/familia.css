@@ -426,3 +426,15 @@ html[data-app=tareaspc] #gcr:disabled{opacity:.6;cursor:default}
 html[data-app=tareaspc] #gci{margin-top:10px;min-height:38px}
 html[data-app=tareaspc] #vC .ch h2{line-height:28px}
 @media(max-width:1200px){html[data-app=tareaspc] #vC .ch h2{font-size:17px;white-space:nowrap}html[data-app=tareaspc] #vC .ch .btn{font-size:13px;padding:0 8px}}
+
+/* v223 · Gastos: verde lo que entra (.gin), rojo lo que sale (.gou); ahorro, inversión y «Queda», como siempre.
+   Los dos colores se cambian aquí: --ent y --sal */
+html:is([data-app=tareas],[data-app=tareaspc]):root{--ent:#2fa862;--sal:#d5474e;
+ --tarj-e:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--ent) 13%,#191c22) 0,color-mix(in srgb,var(--ent) 20%,#171a20) 55%,color-mix(in srgb,var(--ent) 34%,#14161b) 100%) #16181d;
+ --tarj-s:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--sal) 13%,#191c22) 0,color-mix(in srgb,var(--sal) 20%,#171a20) 55%,color-mix(in srgb,var(--sal) 34%,#14161b) 100%) #16181d;
+ --raya-e:color-mix(in srgb,var(--ent) 70%,#000);--raya-s:color-mix(in srgb,var(--sal) 70%,#000);
+ --liso-e:color-mix(in srgb,var(--ent) 25%,#1a1d23);--liso-s:color-mix(in srgb,var(--sal) 25%,#1a1d23);
+ --linea-e:color-mix(in srgb,var(--ent) 38%,#23262d);--linea-s:color-mix(in srgb,var(--sal) 38%,#23262d)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin{--gtj:var(--tarj-e);--raya:var(--raya-e);--gf:var(--liso-e);--gl:var(--linea-e)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs :is(.ge,tr:not(.to)>*):is(.gin,.gou,.gin>*,.gou>*){background:var(--gf)}
