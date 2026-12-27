@@ -416,3 +416,5 @@ html[data-app=tareas] .wk.mini .sim{display:inline-block;font-size:9px;line-heig
 html[data-app=tareaspc] #g1 .sim{display:inline-block;font-size:8px;line-height:8px}
 html[data-app=tareas] #cd .cg{display:grid;place-items:center;width:100%;min-height:46px;margin:0 0 8px;border-radius:12px;text-decoration:none;font-weight:700}
 html[data-app=tareas] #mes .mg>button{position:relative}html[data-app=tareas] #mes .sim.sa{position:absolute;top:1px;right:1px;font-size:8.5px;line-height:10px;max-width:22px}
+html[data-app=plato] #wHist .wd2.up{color:#ff8286}html[data-app=plato] #wHist .wd2.dn{color:#5fe08d}html[data-app=plato] #pesoV :is(.mute,small){color:#b9c0cc}
+html[data-app=index] #prfM .row.o,html[data-app=index] #prfM .row.o svg{color:#ff8286}html[data-app=plato] #pesoV svg text{fill:#d3d8e0}
