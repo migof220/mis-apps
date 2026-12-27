@@ -2,7 +2,7 @@
    Puntos: total por mes de los eventos del calendario cuyo título son solo símbolos. Cada símbolo suma 1 (un emoji de varias piezas es uno), menos PUNTOS_NO.
    Un evento de varios días cuenta una vez, en el mes en que empieza. Solo lee: usa la función «calendario», que admite como mucho 120 días por lectura. */
 (()=>{'use strict';
-const NO=['🔴'],INI='2025-06',pad=n=>String(n).padStart(2,'0');
+const NO=['🔴','💦'],INI='2025-06',pad=n=>String(n).padStart(2,'0');
 const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1),mv=(y,n)=>ym(new Date(+y.slice(0,4),+y.slice(5)-1+n,1)),d1=y=>new Date(+y.slice(0,4),+y.slice(5)-1,1);
 const SG=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('es',{granularity:'grapheme'}):null;
 const partes=t=>SG?[...SG.segment(t)].map(x=>x.segment):[...t];
