@@ -1,6 +1,6 @@
 /* v203 · Aspecto común de Mi rutina (boceto 14, elegido por Miguel el 27/12/2026).
    Un solo archivo para index, Entreno, Plato y Tareas: mismo molde y un color por app.
-   Solo móvil: cada página lo carga con media="not all and (min-width:1000px) and (pointer:fine)".
+   Móvil y ordenador (desde la v205). Lo propio del ordenador está al final: html.pc y data-app=tareaspc.
    --tema: fondo de noche · --cab: color de arriba · --neon: líneas, títulos y brillo */
 html[data-app=entreno]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60;--neon2:rgba(255,77,83,.16);--sobre:#160204}
 html[data-app=plato]{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff;--neon2:rgba(61,160,255,.16);--sobre:#04101f}
@@ -198,3 +198,30 @@ html[data-app=index] #lgn button:not(.eye){color:#111}html[data-app=index] #lgn 
 html[data-app=tareas] #vB:focus,html[data-app=tareas] #vB:focus-visible{outline:0}
 html[data-app=tareas] #pap #pV{color:#fff}
 html[data-app=plato] #cmdBox{background:var(--card)!important;border-top:1.5px solid var(--raya);border-radius:20px 20px 0 0;box-shadow:0 -4px 22px color-mix(in srgb,var(--neon) 22%,transparent)}
+
+/* ==== v205 · ordenador ==== */
+html[data-app=tareaspc]{--cab:#c99400;--tema:#261d04;--neon:#ffd629;--sobre:#111}
+html[data-app=tareaspc]:root{color-scheme:dark;--raya:color-mix(in srgb,var(--neon) 55%,#000);--luz:0 0 14px color-mix(in srgb,var(--neon) 45%,transparent);
+ --bg:#16181d;--ink:#f3f4f6;--soft:#a9afbb;--line:#2e323b;--side:#261d04;--sideink:#f6ebc2;--sidesoft:#d6c68f;--sideline:#6b5715;--pill:#16181d;--slot:#101216;--paper:#1b1910;--act:#ffd629;--actink:#111;--sel:#3a3010;--field:#22252c;--fl:#4a4f5a}
+html[data-app=tareaspc] body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html[data-app=tareaspc] #A{background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat,var(--tema)}
+html[data-app=tareaspc] #A h1{color:#fff}
+html[data-app=tareaspc] body{background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat,var(--tema)}
+html[data-app=tareaspc] #A{background:none}
+html[data-app=tareaspc] :is(#M,#S){background:var(--bg);border:1.5px solid var(--raya);border-radius:14px;margin:10px 10px 10px 0}
+html[data-app=tareaspc] #M{margin-left:4px}
+html[data-app=tareaspc] #S.nota{background:var(--paper)}
+html[data-app=tareaspc] #cal{background:var(--bg);border:1.5px solid var(--neon);border-radius:14px;box-shadow:var(--luz);padding:7px 8px 8px;color:#f3f4f6;--soft:#a9afbb}
+html[data-app=tareaspc] #g1 .t b{background:var(--neon);color:#111}
+html[data-app=tareaspc] #q,html[data-app=tareaspc] nav [aria-current=page]{border:1.5px solid var(--raya)}
+html[data-app=tareaspc] nav [aria-current=page]{color:var(--neon)}
+html[data-app=tareaspc] dialog{border:1.5px solid var(--raya);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
+html[data-app=tareaspc] :is(.gs,.gsd,.gsx){--gc:#16181d;--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
+html[data-app=tareaspc] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gk a,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareaspc] .gs .gse [aria-pressed=true],html[data-app=tareaspc] .gsd .ch [aria-pressed=true]{background:var(--neon);color:#111}
+html[data-app=tareaspc] .gs .gt,html[data-app=tareaspc] .au .ad{color:var(--neon)}
+html[data-app=tareaspc] .au{--ac:#16181d;--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
+html[data-app=tareaspc] .au .acg .t b,html[data-app=tareaspc] .au .apl .pp{background:var(--neon);color:#111}
+html.pc[data-app] :is(#pcL,#pcR){background:none;border-color:color-mix(in srgb,var(--neon) 22%,transparent)}
+html.pc[data-app=plato] #pcL .hd{background:none}
+html.pc[data-app=entreno] #pcL>header{background:none}
