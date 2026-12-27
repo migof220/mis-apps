@@ -4,7 +4,7 @@
    --tema: fondo de noche · --cab: color de arriba · --neon: líneas, títulos y brillo */
 html[data-app=entreno]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60;--neon2:rgba(255,77,83,.16);--sobre:#160204}
 html[data-app=plato]{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff;--neon2:rgba(61,160,255,.16);--sobre:#04101f}
-html[data-app=tareas]{--cab:#c99400;--tema:#261d04;--neon:#ffd629;--neon2:rgba(255,214,41,.16);--sobre:#111}
+html[data-app=tareas]{--cab:#b88700;--tema:#261d04;--neon:#ffd629;--neon2:rgba(255,214,41,.16);--sobre:#111}
 html[data-app]:root{color-scheme:dark;--bg:var(--tema);--card:#16181d;--soft:#272a32;--line:#2e323b;--ink:#f3f4f6;--mut:#a9afbb;--mute:#a9afbb;
  --raya:color-mix(in srgb,var(--neon) 70%,#000);--luz:0 0 14px color-mix(in srgb,var(--neon) 50%,transparent)}
 html[data-app]:is([data-app=entreno],[data-app=plato],[data-app=tareas]){background:var(--tema)}
@@ -124,7 +124,7 @@ html[data-app=index] [data-p=hablar],html[data-app=index] [data-p=hablar].tk,htm
  --raya:color-mix(in srgb,var(--neon) 70%,#000);background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px)}
 html[data-app=index] [data-p=hablar]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60}
 html[data-app=index] [data-p=hablar].dk{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff}
-html[data-app=index] [data-p=hablar].tk{--cab:#c99400;--tema:#261d04;--neon:#ffd629}
+html[data-app=index] [data-p=hablar].tk{--cab:#b88700;--tema:#261d04;--neon:#ffd629}
 html[data-app=index] [data-p=hablar] .go{background:var(--neon);color:#111}
 
 /* ==== v204 · el resto de pantallas: calendarios, ventanas, avisos, Gastos y Audios ==== */
@@ -200,7 +200,7 @@ html[data-app=tareas] #pap #pV{color:#fff}
 html[data-app=plato] #cmdBox{background:var(--card)!important;border-top:1.5px solid var(--raya);border-radius:20px 20px 0 0;box-shadow:0 -4px 22px color-mix(in srgb,var(--neon) 22%,transparent)}
 
 /* ==== v205 · ordenador ==== */
-html[data-app=tareaspc]{--cab:#c99400;--tema:#261d04;--neon:#ffd629;--sobre:#111}
+html[data-app=tareaspc]{--cab:#b88700;--tema:#261d04;--neon:#ffd629;--sobre:#111}
 html[data-app=tareaspc]:root{color-scheme:dark;--raya:color-mix(in srgb,var(--neon) 55%,#000);--luz:0 0 14px color-mix(in srgb,var(--neon) 45%,transparent);
  --bg:#16181d;--ink:#f3f4f6;--soft:#a9afbb;--line:#2e323b;--side:#261d04;--sideink:#f6ebc2;--sidesoft:#d6c68f;--sideline:#6b5715;--pill:#16181d;--slot:#101216;--paper:#1b1910;--act:#ffd629;--actink:#111;--sel:#3a3010;--field:#22252c;--fl:#4a4f5a}
 html[data-app=tareaspc] body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -332,3 +332,17 @@ html[data-app=entreno] #tm #tmSets input.hecho{background:#ffd9da!important;bord
 html[data-app=entreno] #tm.d #tmSets input.hecho{background:#c4252b!important;border-color:#c4252b!important;color:#fff!important}
 html[data-app=entreno] #tmSets .tl.lista{opacity:1}
 html[data-app=entreno] #tmSets .tl.lista::after{content:' ✓';font-weight:700}
+
+/* v208 · repaso de lectura: letra sobre azul, amarillo y pestañas apagadas */
+html[data-app=plato] :is(.btn.red,.ib.ok,#uSeg [aria-pressed=true]){background:#2468d8;color:#fff}
+html[data-app=plato] .wk.mini .wd .wp:not([style]){color:var(--mut)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse{background:rgba(0,0,0,.62)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse button:not([aria-pressed=true]){color:#e8e9ec}
+html[data-app=tareas] .gs .gno{color:#fff;text-shadow:0 0 3px #000}
+html[data-app=tareas] .au .abk,html[data-app=tareas] #pap #pV{background:var(--card);color:#fff;border:1.5px solid var(--raya);border-radius:10px;padding:0 12px}
+html[data-app=tareas] .gs .ghd>b{font-size:19px!important;font-weight:800;color:#fff}
+html[data-app=tareas] .au .abk{margin-bottom:8px}
+html[data-app=index] [data-p=hablar] .hbt{color:#fff}
+html[data-app=tareaspc] h1{font-size:19px;font-weight:800}
+html.pc[data-app=entreno] :is(.seqh,.stp span,.rst span){color:#f0dcdd}
+html[data-app=plato] .wrng button[aria-pressed=true]{background:#2468d8;border-color:#2468d8}
