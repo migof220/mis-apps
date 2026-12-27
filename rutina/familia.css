@@ -105,8 +105,6 @@ html[data-app=tareas] dialog{background:var(--tarj);border:1.5px solid var(--ray
 html[data-app=tareas] :is(dialog textarea,dialog input){background:var(--soft);border-color:#3a3f4a;color:var(--ink)}
 html[data-app=tareas] dialog::backdrop{background:rgba(0,0,0,.65)}
 html[data-app=tareas] #to{background:#f3f4f6;color:#111}html[data-app=tareas] #to button{color:#7a5a00}
-html[data-app=tareas] .mbar button{background:var(--soft);border-color:#3a3f4a}
-html[data-app=tareas] .mbar button.on{background:#4a1d21;border-color:#ff6b70;color:#ffb0b2}
 html[data-app=tareas] #mes .mh .ib,html[data-app=tareas] #mes .ctop .ib{background:var(--tarj);color:#fff;box-shadow:none}
 html[data-app=tareas] #mes h2,html[data-app=tareas] #pap h2,html[data-app=plato] .mesv h2{color:var(--neon)}
 html[data-app=tareas] #mes .mg{background:var(--tarj);border:1.5px solid var(--raya);box-shadow:none}

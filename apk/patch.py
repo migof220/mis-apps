@@ -19,6 +19,16 @@ perms = ['POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL
          'CAMERA', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'USE_BIOMETRIC']
 add = ''.join(f'    <uses-permission android:name="android.permission.{p}" />\n' for p in perms if f'permission.{p}"' not in s)
 s = s.replace('</manifest>', add + '</manifest>')
+# desde Android 11 hay que declarar que se usa el servicio de voz del móvil (dictado de Plato)
+s = s.replace('</manifest>', '''    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+</manifest>''')
 svc = ('        <service android:name=".TimerService" android:exported="false" android:foregroundServiceType="specialUse">\n'
        '            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Temporizador de descansos del entrenamiento" />\n'
        '        </service>\n')

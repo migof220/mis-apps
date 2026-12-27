@@ -167,7 +167,7 @@ dialog::backdrop{background:rgba(3,6,14,.7)}
 @keyframes pulse{50%{opacity:.55}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .back{background:none;border:0;color:var(--redink);font-weight:700;min-height:44px;padding:0 6px 0 0;white-space:nowrap}
-.sbox{position:relative}.sbox input{min-height:60px;font-size:17px;padding-right:172px;border-color:#4a5468}
+.sbox{position:relative}.sbox input{min-height:60px;font-size:17px;padding-right:212px;border-color:#4a5468}
 .sicons{position:absolute;right:6px;top:6px;display:flex;gap:4px}
 .ib{width:48px;height:48px;flex:none;border:0;border-radius:12px;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ib svg{width:22px;height:22px}.ib.go{background:var(--acc);color:#fff}.ib.rec{background:var(--acc);color:#fff;animation:pulse 1.2s ease-in-out infinite}
@@ -298,8 +298,8 @@ dialog{height:fit-content!important;max-height:85%!important}
 .dh{padding:12px 14px 0}.dh h3{font-size:15px!important}
 .dh .x{width:30px;height:30px;font-size:17px}
 .db{padding:8px 14px 16px}
-.sbox input{min-height:44px;font-size:15px;padding-right:176px;border-width:1px}
-.sicons{top:4px;right:4px}.sbox .ib{width:36px;height:36px;border-radius:10px}.sbox .ib svg{width:18px;height:18px}
+.sbox input{min-height:44px;font-size:15px;padding-right:216px;border-width:1px}
+.sicons{top:4px;right:4px}#micIn.on{background:#e5484d;color:#fff;animation:vzb 1.2s ease-in-out infinite}@keyframes vzb{50%{box-shadow:0 0 0 6px rgba(229,72,77,.3)}}.sbox .ib{width:36px;height:36px;border-radius:10px}.sbox .ib svg{width:18px;height:18px}
 .qrow{margin:2px 0 8px;gap:6px}.qty span{font-size:12px}
 .qty input{font-size:17px;min-height:42px}
 .qrow .ib{width:42px;height:42px}.qrow .ok{font-size:20px}
@@ -797,7 +797,7 @@ renderTrkEd();
 // ---- add dialog ----
 let meal=0,view='home',editId=null,lastQ='',rows=[];
 const dlg=$('dlg'),body=$('body');
-const I={bc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/></svg>',pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-9 8"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
+const I={mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',bc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/></svg>',pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-9 8"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
 const isFav=n=>state.favs.some(f=>f.n===n);
 const dd=v=>Number(v).toLocaleString('es-ES',{maximumFractionDigits:1});
 const per100=x=>x.per?x.per.slice(2,6):x.g?[x.k,x.p,x.c,x.f].map(v=>v/x.g*100):null;
@@ -873,11 +873,11 @@ window.rutBack=()=>{try{const ic=document.getElementById('inCam');if(ic){ic.quer
 function openDlg(m){meal=m??defaultMeal();editId=null;lastQ='';renderChips();go('home');showDlg();setTimeout(()=>{const q=$('q');if(q&&matchMedia('(pointer:fine)').matches)q.focus()},60)}
 function renderChips(){$('mealChips').innerHTML=MEALS.map((m,i)=>`<button class="chip" data-chip="${i}" aria-pressed="${i===meal}">${m}</button>`).join('')}
 $('mealChips').onclick=e=>{const c=e.target.closest('[data-chip]');if(!c)return;meal=+c.dataset.chip;renderChips();document.querySelectorAll('.mname').forEach(s=>s.textContent=MEALS[meal].toLowerCase())};
-function go(v,arg){view=v;$('back').hidden=v==='home'||!!editId;dlg.scrollTop=0;V[v](arg)}
+function go(v,arg){vozNo();view=v;$('back').hidden=v==='home'||!!editId;dlg.scrollTop=0;V[v](arg)}
 $('back').onclick=()=>{bcPending=null;go('home')};
 $('close').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('close',()=>{bcPending=null;});
+dlg.addEventListener('close',()=>{bcPending=null;vozNo()});
 function busy(msg,img){view='busy';$('back').hidden=false;$('dTitle').textContent='Un momento…';body.innerHTML=`<div class="busy">${img?`<img src="${URL.createObjectURL(img)}" alt="Tu foto">`:''}<div class="spin"></div><p>${esc(msg)}</p></div>`}
 function fail(msg,btns){body.innerHTML=`<div class="busy"><p class="err">${esc(msg)}</p><div class="add">${btns.map(([t,f],i)=>`<button class="btn ${i?'ghost':''}" data-f="${i}">${t}</button>`).join('')}</div></div>`;body.querySelectorAll('[data-f]').forEach(b=>b.onclick=btns[+b.dataset.f][1])}
 const errMsg=(e,def)=>e&&e.code==='rate_limited'?'Demasiadas peticiones; espera un momento y vuelve a probar.':e&&e.code==='not_granted'?'No se ha dado permiso para usar la IA.':def;
@@ -894,9 +894,9 @@ review(items){$('dTitle').textContent='Revisa las cantidades';$('back').hidden=f
   R.forEach((i,j)=>{$('rg'+j).oninput=upd});upd();
   $('rAdd').onclick=()=>{const o=out().filter(i=>i._v>0).map(({g0,u0,_v,un,...i})=>i);if(o.length)added(o)}},
 home(){$('dTitle').textContent='Añadir comida';
-  body.innerHTML=`<div class="sbox"><input id="q" type="text" placeholder="¿Qué has comido?" autocomplete="off" enterkeyhint="send" aria-label="Escribe qué has comido y cuánto"><div class="sicons"><label class="ib" for="galIn" aria-label="Hacer foto de un plato o de una etiqueta">${I.cam}</label><label class="ib" for="picIn" aria-label="Elegir foto de la galería">${I.pic}</label><label class="ib" for="bcIn" aria-label="Escanear código de barras">${I.bc}</label><button class="ib go" id="send" aria-label="Calcular y añadir">${I.send}</button></div></div><p class="note" id="live"></p><div id="list"></div>`;
+  body.innerHTML=`<div class="sbox"><input id="q" type="text" placeholder="¿Qué has comido?" autocomplete="off" enterkeyhint="send" aria-label="Escribe qué has comido y cuánto"><div class="sicons">${VOZP()?`<button class="ib" id="micIn" aria-label="Dictar">${I.mic}</button>`:''}<label class="ib" for="galIn" aria-label="Hacer foto de un plato o de una etiqueta">${I.cam}</label><label class="ib" for="picIn" aria-label="Elegir foto de la galería">${I.pic}</label><label class="ib" for="bcIn" aria-label="Escanear código de barras">${I.bc}</label><button class="ib go" id="send" aria-label="Calcular y añadir">${I.send}</button></div></div><p class="note" id="live"></p><div id="list"></div>`;
   const q=$('q');q.value=lastQ;q.oninput=()=>{lastQ=q.value;list()};q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};
-  $('send').onclick=send;list()},
+  $('send').onclick=send;if($('micIn'))$('micIn').onclick=()=>parent.voz($('q'),$('micIn'),t=>say(t));list()},
 basic(id){const t=TRK.find(x=>x.id===id),v=tv(t),D=day(cur),n=gcnt(D,id);$('dTitle').textContent=t.n;$('back').hidden=true;
   body.innerHTML=`<div class="food"><p class="note">${esc(t.u)}</p>${nutTable(`${n} ${n===1?'unidad':'unidades'}`,{k:v.k*n,p:v.p*n,c:v.c*n,f:v.f*n},{k:v.k,p:v.p,c:v.c,f:v.f},'Por unidad')}
   <div class="add"><button class="btn ghost" id="bMinus">− Quitar uno</button><button class="btn red" id="bPlus">+ Añadir otro</button></div></div>`;
@@ -955,7 +955,10 @@ $('cmdList').addEventListener('click',e=>{const r=e.target.closest('[data-ci]');
 function list(){const el=$('list');if(!el)return;const words=norm($('q').value).split(/[^a-zñ]+/).filter(w=>w.length>2);
   rows=topFoods(1e9).filter(f=>!words.length||words.some(w=>norm(f.it.n).split(' ').some(x=>x.startsWith(w))));
   el.innerHTML=`<div class="fh">Tus habituales</div>`+(rows.length?rows.map((f,i)=>{const it=f.it;return `<div class="lrw" data-swk="${esc(f.key)}"><button class="lr" data-i="${i}"><span>${esc(it.n)}<small>${it.md==='g'?'100 g':it.u>0?`${fmt(it.u)} ${it.un?esc(num(it.u)===1?it.un:plu(it.un)):'ud'}`:it.g?`${fmt(it.g)} g`:'1 ración'} · P ${dd(num(it.p))} · C ${dd(num(it.c))} · G ${dd(num(it.f))}</small></span><b>${fmt(num(it.k))} kcal</b></button><button class="x" data-tdel="${esc(f.key)}" aria-label="Quitar de la lista"></button></div>`}).join(''):`<p class="note tip">${words.length?'Ninguno coincide.':'Aquí aparecerán los alimentos que más apuntas.'}</p>`)}
-function send(){const raw=$('q').value.trim();diag('send',{raw:raw.slice(0,120)});if(raw)estimate(raw)}
+/* v219: el dictado está en index.html (window.voz) */
+function VOZP(){try{return parent!==window&&!!parent.vozHay&&parent.vozHay()}catch(e){return false}}
+function vozNo(){try{parent.vozCorta&&parent.vozCorta()}catch(e){}}
+function send(){vozNo();const raw=$('q').value.trim();diag('send',{raw:raw.slice(0,120)});if(raw)estimate(raw)}
 body.addEventListener('click',e=>{
   const r=e.target.closest('[data-i]');if(r){const it=rows[+r.dataset.i].it;habGo(it);return}
   const td=e.target.closest('[data-tdel]');if(td){hideTop(td.dataset.tdel,list);return}

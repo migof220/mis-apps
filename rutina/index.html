@@ -61,7 +61,7 @@ button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[
 /* Compacto (v43): en el móvil toda la app va al 90 %, y se ajusta al hueco que deja el teclado */
 #hab{padding:12px 14px 20px}#hab h1{font-size:20px;margin-bottom:6px}
 #hT{min-height:76px;padding:10px 12px;border-radius:12px}
-#hab .row{gap:8px;margin-top:8px}#hab .ib{width:42px;height:42px;border-radius:12px}#hab .ib svg{width:20px;height:20px}#hab .go{height:42px;border-radius:12px;font-size:15px}
+#hab .row{gap:8px;margin-top:8px}#hab .ib{width:42px;height:42px;border-radius:12px}#hab .ib svg{width:20px;height:20px}#hab .vzb.on{background:#e5484d!important;border-color:#ff9a9d!important;color:#fff!important;animation:vzb 1.2s ease-in-out infinite}@keyframes vzb{50%{box-shadow:0 0 0 7px rgba(229,72,77,.3)}}#hab .go{height:42px;border-radius:12px;font-size:15px}
 #msg{margin-top:8px;min-height:0;font-size:14px}.ex{margin-top:12px;font-size:13px;line-height:1.5}
 .hbt{margin:12px 0 6px;font-size:14px}.hbi{padding:7px 12px;margin-bottom:5px;font-size:14px}
 nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;height:20px}
@@ -113,6 +113,7 @@ nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;heig
       <textarea id="hT" placeholder="Ej.: «Hoy 10 km en 52 minutos» · «200 g de arroz y una pechuga» · «Peso 90,8»"></textarea>
       <div class="thumbs" id="hTh"></div>
       <div class="row">
+        <button class="ib vzb" id="hMic" aria-label="Dictar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="ib" id="hCam" aria-label="Hacer foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button class="ib" id="hGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></button>
         <button class="ib" id="hStar" aria-label="Prioritaria" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></button>
@@ -183,7 +184,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=218;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=219;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -230,15 +231,15 @@ var HF=LS.get('rut.hf','plato');
 /* v210: la pantalla de apuntar ya no es una pestaña: sale al añadir algo en cada app, con su color. HC = desde dónde: modo t (tarea), n (nota); dia; arch; tit */
 var HC={},DRH={};const hKey=()=>HF+'|'+(HC.modo||'')+(HC.arch?'a':'');
 /* lo que se deja a medias se guarda por sitio, para que no se cuele en otra app */
-function borr(){if(!HC.k)return;const o={t:$('hT').value,n:$('hN').value,p:PICS.slice(),s:$('hStar').getAttribute('aria-pressed')==='true'};if(o.t.trim()||o.n.trim()||o.p.length)DRH[HC.k]=o;else delete DRH[HC.k];HC.k=null;$('hT').value='';$('hN').value='';PICS=[];thumbs();estrella(false);say('')}
+function borr(){vozCorta();if(!HC.k)return;const o={t:$('hT').value,n:$('hN').value,p:PICS.slice(),s:$('hStar').getAttribute('aria-pressed')==='true'};if(o.t.trim()||o.n.trim()||o.p.length)DRH[HC.k]=o;else delete DRH[HC.k];HC.k=null;$('hT').value='';$('hN').value='';PICS=[];thumbs();estrella(false);say('')}
 function abreHab(from,c){if(cur==='hablar')borr();if(!TABS.includes(from))from=TABS[0];HF=from;LS.set('rut.hf',from);HC=Object.assign({},c);tab('hablar');HM=HC.mi==null?null:HC.mi;HC.k=hKey();const o=DRH[HC.k];if(o){$('hT').value=o.t;$('hN').value=o.n;PICS=o.p;estrella(o.s)}else estrella(false);say('');renderHab();thumbs();$('hab').scrollTop=0}
 const tarj=(t,L)=>'<div class="hbt">'+t+'</div>'+L.map(x=>x[2]?`<button class="hbi" data-ha="${x[2]}"><span><b>${x[0]}</b><small>${x[1]}</small></span><span class="hfl">›</span></button>`:`<div class="hbi est"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
 async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p=hablar]'),K=HF==='tareas',E=HF==='entreno',N=K&&HC.modo==='n';pn.classList.toggle('tk',K);pn.classList.toggle('dk',HF==='plato');pn.classList.toggle('nt',N||!!HC.arch);
- $('hN').hidden=$('hCas').hidden=!N;
+ $('hN').hidden=$('hCas').hidden=!N;$('hCam').hidden=$('hGal').hidden=HF!=='plato';$('hMic').hidden=HF!=='plato'||!vozHay();/* v219: fotos, solo en Plato */
  if(K){$('hH').textContent=N?(HC.arch?'Nota en Archivadas':'Apuntar una nota'):HC.arch?'Tarea en Archivadas':'Apuntar tareas';
   ph(N?'Escribe aquí la nota':HC.arch?'Algo sin día':HC.dt?'Nueva tarea para el '+HC.dt:'Ej.: «Mañana llamar al banco y comprar pilas»');
-  el.innerHTML=N?tarj('Puedes',[['Escribirla','Se guarda tal cual, sin cambiar nada'],['Hacer una lista','Una cosa por línea y toca el botón de casillas'],['Hacer una foto','De un papel o un cartel, y te la paso a texto']]):HC.arch?'':tarj('Puedes poner',[['Varias tareas a la vez','«Comprar pan, llamar al dentista y pagar la factura»'],['Con día','«El lunes recoger el paquete»'],['Prioritaria','Activa la estrella antes de darle al ✓'],['Con una foto','De una lista escrita a mano o de un cartel']]);return}
- if(E){$('hH').textContent='Apuntar entreno';ph('Ej.: «Hoy 10 km en 52 minutos»');el.innerHTML=tarj('Puedes poner',[['Una carrera','«Ayer corrí 8 km en 45 min con 80 m de desnivel»'],['Con una foto','Captura de Strava o del reloj']])+tarj('O rellenarlo a mano',[['Caminar','Minutos, kilómetros y chaleco','walk']]);return}
+  el.innerHTML=N?tarj('Puedes',[['Escribirla','Se guarda tal cual, sin cambiar nada'],['Hacer una lista','Una cosa por línea y toca el botón de casillas']]):HC.arch?'':tarj('Puedes poner',[['Varias tareas a la vez','«Comprar pan, llamar al dentista y pagar la factura»'],['Con día','«El lunes recoger el paquete»'],['Prioritaria','Activa la estrella antes de darle al ✓']]);return}
+ if(E){$('hH').textContent='Apuntar entreno';ph('Ej.: «Hoy 10 km en 52 minutos»');el.innerHTML=tarj('Puedes poner',[['Una carrera','«Ayer corrí 8 km en 45 min con 80 m de desnivel»']])+tarj('O rellenarlo a mano',[['Caminar','Minutos, kilómetros y chaleco','walk']]);return}
  $('hH').textContent=HC.tit||'Apuntar comida';ph('Ej.: «200 g de arroz y una pechuga» · «Un plátano»');el.innerHTML='';if(HM==null)return;
  try{const w=await waitApp('plato');const mi=HM;if(HF!=='plato'||HM!==mi)return;const L=w.habMeal?w.habMeal(mi,$('hT').value):[];el.innerHTML=L.length?'<div class="hbt">Tus habituales</div>'+L.map((x,i)=>`<button class="hbi" data-hm="${i}">${x.pic?`<img class="hbp" src="${x.pic}" alt="">`:''}<span>${x.star?'<em style="font-style:normal;color:#f5b300">★</em> ':''}${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):''}catch(e){}}
 $('hT').addEventListener('input',()=>{if(HF==='plato'&&HM!=null)renderHab()});
@@ -335,6 +336,50 @@ function inCam(){return new Promise(async res=>{if(!IS_ANDROID||!(navigator.medi
 function inCamFeed(inp,f){try{const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){inp.click()}}
 $('hCam').onclick=async()=>{const f=await inCam();if(f===undefined)return;if(!f){$('hCamIn').click();return}inCamFeed($('hCamIn'),f)};$('hGal').onclick=()=>$('hGalIn').click();
 $('hCamIn').onchange=$('hGalIn').onchange=async e=>{const fs=[...e.target.files].slice(0,4-PICS.length);e.target.value='';if(!fs.length)return;$('hGo').disabled=true;say('Preparando la foto…');try{for(const f of fs)PICS.push(await shrink(f))}finally{$('hGo').disabled=false;say('');thumbs()}};
+/* v219: dictado, solo en Plato (Miguel, 27.12.2026). En la app de Android escucha el móvil (RutinaPlugin.voz); en el navegador, el del navegador. Escribe en la casilla mientras habla y nunca envía solo: el ✓ lo da él.
+   Una escucha cada vez (VZ). Cada una lleva su número n: lo que llegue tarde de otra anterior se tira */
+let VZ=null,VZN=0;
+const WSR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+window.vozHay=()=>!!(CAPX()||WSR());
+const VZE={1:'La conexión va lenta y no he podido escucharte. Prueba otra vez.',2:'Sin conexión: el dictado necesita internet.',3:'El micrófono está ocupado por otra app. Ciérrala y prueba otra vez.',4:'El dictado de Google no responde. Prueba otra vez en un momento.',6:'No te he oído. Toca el micrófono y habla.',7:'No te he entendido. Prueba otra vez, más cerca.',8:'El micrófono está ocupado. Prueba otra vez en un momento.'};
+function vozPon(v,t){t=String(t||'').trim();if(!t)return;v.oido=t;const x=(v.base?v.base+' ':'')+t;if(v.ta.value===x)return;v.ta.value=x;v.ta.dispatchEvent(new v.ta.ownerDocument.defaultView.Event('input',{bubbles:true}));v.ta.scrollTop=v.ta.scrollHeight}
+function vozCierra(v,msg,err){if(VZ!==v)return;VZ=null;clearTimeout(v.tt);v.ta.removeEventListener('input',v.mano);v.btn.classList.remove('on');v.btn.setAttribute('aria-pressed','false');v.say(msg||'',!!err)}
+/* corta en seco: lo ya escrito se queda */
+window.vozCorta=()=>{const v=VZ;if(!v)return;vozCierra(v);if(v.w){v.w.onresult=v.w.onerror=v.w.onend=null;try{v.w.abort()}catch(e){}}else if(CAPX())natCall('vozFuera').catch(()=>{})};
+const vozBien=v=>vozCierra(v,v.oido?'Toca el micrófono para añadir más.':VZE[6],!v.oido);
+/* ventana de voz de Google: solo si el móvil no deja escuchar desde la app */
+async function vozVent(v){if(v.vent||VZ!==v)return;v.vent=1;PICK=Date.now();clearTimeout(v.tt);let r=null;try{r=await natCall('vozVentana')}catch(e){}if(VZ!==v)return;if(!r||!r.ok){vozCierra(v,'Tu móvil no tiene el dictado de Google. Instala o activa la app «Google» y prueba otra vez.',true);return}if(!v.ta.isConnected){vozCierra(v);return}vozPon(v,r.txt);vozBien(v)}
+async function vozNatIni(v){let r=null;try{r=await natCall('voz',{n:v.n})}catch(e){}
+ if(VZ!==v){if(!VZ)natCall('vozFuera').catch(()=>{});return}
+ if(r&&r.ok){v.tt=setTimeout(()=>{if(VZ!==v||v.listo)return;if(document.hidden){vozCorta();return}natCall('vozFuera').catch(()=>{});vozVent(v)},6000);return}
+ if(r&&r.err==='permiso'){vozCierra(v,'Falta el permiso del micrófono: Ajustes del móvil → Aplicaciones → Mi rutina → Permisos → Micrófono.',true);return}
+ vozVent(v)}
+window.vozNat=e=>{const v=VZ;if(!v||!e||e.n!==v.n||v.vent)return;if(!v.ta.isConnected){vozCorta();return}
+ if(e.k==='listo'){v.listo=1;clearTimeout(v.tt);v.say(v.para?'Un segundo…':'Te escucho… toca otra vez para terminar.')}
+ else if(e.k==='parcial'){v.listo=1;clearTimeout(v.tt);vozPon(v,e.txt)}
+ else if(e.k==='calla')v.say('Un segundo…');
+ else if(e.k==='fin'){vozPon(v,e.txt);vozBien(v)}
+ else if(e.k==='error'){const c=+e.cod;clearTimeout(v.tt);if(v.oido){vozCierra(v,c===1||c===2?VZE[c]:'Toca el micrófono para añadir más.',c===1||c===2);return}
+  if(v.para&&(c===5||c===7)){vozBien(v);return}
+  if(c===8&&!v.re){v.re=1;v.n=++VZN;setTimeout(()=>{if(VZ===v)vozNatIni(v)},500);return}
+  if([5,9,10,11,12,13,14].includes(c)){vozVent(v);return}
+  vozCierra(v,VZE[c]||'No he podido escucharte. Prueba otra vez.',true)}};
+function vozWeb(v){const S=WSR(),r=new S();v.w=r;r.lang='es-ES';r.interimResults=true;r.continuous=!IS_ANDROID;r.maxAlternatives=1;
+ r.onstart=()=>{if(VZ===v)v.say('Te escucho… toca otra vez para terminar.')};
+ /* en Chrome de Android cada resultado repite lo anterior: vale solo el último */
+ r.onresult=e=>{if(VZ!==v)return;if(!v.ta.isConnected){vozCorta();return}const L=[...e.results].map(x=>x[0].transcript.trim());vozPon(v,IS_ANDROID?L[L.length-1]:L.join(' '))};
+ r.onerror=e=>{const c=e.error;if(c==='aborted'||VZ!==v)return;if(v.oido&&c!=='network'){vozBien(v);return}vozCierra(v,c==='not-allowed'||c==='service-not-allowed'?'Falta el permiso del micrófono: dáselo a esta página en el navegador.':c==='network'?VZE[2]:c==='audio-capture'?'No encuentro ningún micrófono.':VZE[6],true)};
+ r.onend=()=>{if(VZ===v)vozBien(v)};
+ try{r.start()}catch(e){vozCierra(v,VZE[8],true)}}
+/* botón: empieza; si ya escucha en esa casilla, termina */
+window.voz=async(ta,btn,say2)=>{const y=VZ;if(y&&y.ta===ta){if(y.para||y.vent)return;if(performance.now()-y.at<400)return;y.para=1;y.say('Un segundo…');if(y.w){try{y.w.stop()}catch(e){vozBien(y)}}else{natCall('vozPara').catch(()=>{});y.tt=setTimeout(()=>{if(VZ===y){vozCorta();y.say(y.oido?'Toca el micrófono para añadir más.':VZE[6],!y.oido)}},4000)}return}
+ vozCorta();const v=VZ={n:++VZN,ta,btn,say:say2,base:ta.value.trim(),oido:'',at:performance.now()};v.mano=e=>{if(e.isTrusted&&VZ===v)vozCorta()};ta.addEventListener('input',v.mano);btn.classList.add('on');btn.setAttribute('aria-pressed','true');ta.blur();
+ if(!CAPX()){vozWeb(v);return}
+ say2('Un segundo…');let i=null;try{i=await tmoV(natCall('info'),3000)}catch(e){}if(VZ!==v)return;
+ if(!i||!i.voz){vozCierra(v,'Para dictar hace falta la app nueva: M → Ajustes → «Buscar actualización».',true);return}vozNatIni(v)};
+const tmoV=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r('tarda'),ms))]);
+$('hMic').onclick=()=>voz($('hT'),$('hMic'),say);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&VZ&&!VZ.vent&&(VZ.listo||VZ.w))vozCorta()});
 const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"tareas"|"pregunta"|"nada"}.
 "entreno": ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.
 "plato": comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).
@@ -385,7 +430,7 @@ async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
  catch(e){if(j.from==='tareas'&&!(e&&e.msg)&&!j.pics.length&&!ORD.test(j.text)&&await directo(j,'Apuntado tal cual: la IA no ha contestado'))return;pil(e&&e.msg?String(e.msg).slice(0,180):e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':e&&e.code==='offline'?'Te has quedado sin conexión.':'No he podido leerlo.',{err:1,b:'Corregir',f:()=>rehacer(j)})}
  finally{BGN--}}
 const estrella=on=>$('hStar').setAttribute('aria-pressed',!!on);$('hStar').onclick=()=>estrella($('hStar').getAttribute('aria-pressed')!=='true');
-$('hGo').onclick=async()=>{const text=$('hT').value.trim(),K=HF==='tareas',tit=K&&HC.modo==='n'?$('hN').value.trim():'';if(!text&&!tit&&!PICS.length){say(K&&HC.modo==='n'?'Escribe la nota o haz una foto.':'Escribe algo o añade una foto.',true);return}
+$('hGo').onclick=async()=>{vozCorta();const text=$('hT').value.trim(),K=HF==='tareas',tit=K&&HC.modo==='n'?$('hN').value.trim():'';if(!text&&!tit&&!PICS.length){say(K&&HC.modo==='n'?'Escribe la nota.':HF==='plato'?'Escribe algo o añade una foto.':'Escribe algo.',true);return}
  const j={text,tit,pics:PICS.slice(),from:HF,c:Object.assign({},HC),pri:K&&!HC.arch&&HC.modo!=='n'&&$('hStar').getAttribute('aria-pressed')==='true'},off=navigator.onLine===false;
  const ya=K&&!j.pics.length&&(HC.modo==='n'||HC.arch||facil(text)||off&&!ORD.test(text));
  if(off&&!ya){say('Sin conexión: esto necesita internet. Se queda aquí escrito.',true);return}
