@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plato</title>
-<meta name="claude:search" content="Plato es un diario personal de calorías y macros en modo oscuro azul marino, al estilo de un contador de comidas tipo MyFitnessPal. Escribes, dictas o fotografías lo que comes y la IA calcula y añade calorías, carbohidratos, grasas y proteínas; tarjetas de calorías y macros con barras, semana en círculos con racha, agua y básicos diarios con iconos, comidas con botón Regístralo y una pestaña de progreso con semana, peso y objetivos.">
+<meta name="claude:search" content="Plato es un diario personal de calorías y macros en modo oscuro azul marino, al estilo de un contador de comidas tipo MyFitnessPal. Escribes o fotografías lo que comes y la IA calcula y añade calorías, carbohidratos, grasas y proteínas; tarjetas de calorías y macros con barras, semana en círculos con racha, agua y básicos diarios con iconos, comidas con botón Regístralo y una pestaña de progreso con semana, peso y objetivos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -167,7 +167,7 @@ dialog::backdrop{background:rgba(3,6,14,.7)}
 @keyframes pulse{50%{opacity:.55}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .back{background:none;border:0;color:var(--redink);font-weight:700;min-height:44px;padding:0 6px 0 0;white-space:nowrap}
-.sbox{position:relative}.sbox input{min-height:60px;font-size:17px;padding-right:212px;border-color:#4a5468}
+.sbox{position:relative}.sbox input{min-height:60px;font-size:17px;padding-right:172px;border-color:#4a5468}
 .sicons{position:absolute;right:6px;top:6px;display:flex;gap:4px}
 .ib{width:48px;height:48px;flex:none;border:0;border-radius:12px;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ib svg{width:22px;height:22px}.ib.go{background:var(--acc);color:#fff}.ib.rec{background:var(--acc);color:#fff;animation:pulse 1.2s ease-in-out infinite}
@@ -264,18 +264,9 @@ label{font-size:12px}.form{gap:8px}
 .fab{width:52px;height:52px;font-size:32px}
 /* ---- franja de voz ---- */
 .cmdbox{background:linear-gradient(180deg,#17243f,#111725);border-top:0;border-radius:22px 22px 0 0;padding:14px 0 8px;box-shadow:0 -12px 32px rgba(0,0,0,.55)}
-.vhead{display:flex;align-items:center;gap:14px}.vhead .vtx{order:1}.vhead .vmic{order:2}.vhead #cmdX{order:3}
+.vhead{display:flex;align-items:center;gap:14px}.vhead .vtx{order:1}.vhead #cmdX{order:3}
 .vtx{flex:1;display:grid;gap:2px}.vtx b{font-size:17px;font-weight:800}.vtx span{font-size:12.5px;color:var(--mute);line-height:1.35}
-.vmic{position:relative;flex:none;width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(61,139,255,.4);transition:background .2s}
-.vmic svg{width:26px;height:26px;grid-area:1/1}.vmic .vok,.vmic .vsp{display:none}
-.vmic::before,.vmic::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #e5484d;opacity:0;pointer-events:none}
-.cmdbox[data-st=listening] .vmic{background:#e5484d;box-shadow:0 6px 22px rgba(229,72,77,.5)}
-.cmdbox[data-st=listening] .vmic::before,.cmdbox[data-st=listening] .vmic::after{animation:vring 1.6s ease-out infinite}
-.cmdbox[data-st=listening] .vmic::after{animation-delay:.8s}
 @keyframes vring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.75);opacity:0}}
-.cmdbox[data-st=busy] .vmic{background:#2c3240;box-shadow:none}.cmdbox[data-st=busy] .vmic svg{display:none}.cmdbox[data-st=busy] .vmic .vsp{display:block;width:30px;height:30px;border:3px solid #4a5468;border-top-color:var(--acc);border-radius:50%;animation:spin 1s linear infinite;grid-area:1/1}
-.cmdbox[data-st=ok] .vmic{background:#2e9d5b;box-shadow:0 6px 18px rgba(46,157,91,.4)}.cmdbox[data-st=ok] .vmic svg{display:none}.cmdbox[data-st=ok] .vmic .vok{display:block}
-.cmdbox[data-st=err] .vmic{background:#b7791f;box-shadow:none}
 .cmdbox .cmdsay{white-space:normal;overflow:visible;margin:10px 0 2px;font-size:12px;line-height:1.45}
 .cmdbox .cmdsay.on{font-size:15px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;color:var(--ink)}
 .cmdbox[data-st=listening] .cmdsay.on{font-size:18px;font-weight:600}
@@ -307,7 +298,7 @@ dialog{height:fit-content!important;max-height:85%!important}
 .dh{padding:12px 14px 0}.dh h3{font-size:15px!important}
 .dh .x{width:30px;height:30px;font-size:17px}
 .db{padding:8px 14px 16px}
-.sbox input{min-height:44px;font-size:15px;padding-right:216px;border-width:1px}
+.sbox input{min-height:44px;font-size:15px;padding-right:176px;border-width:1px}
 .sicons{top:4px;right:4px}.sbox .ib{width:36px;height:36px;border-radius:10px}.sbox .ib svg{width:18px;height:18px}
 .qrow{margin:2px 0 8px;gap:6px}.qty span{font-size:12px}
 .qty input{font-size:17px;min-height:42px}
@@ -475,14 +466,13 @@ html.pc #pcC>.card.cal{margin-top:4px}html.pc #pcC>.card.cal,html.pc #pcC>.banne
 <div class="wrap" id="status">Guardado en este navegador.</div>
 <div class="wrap note tiny" hidden>Versión 174</div>
 <div class="cmdbox" id="cmdBox" hidden><div class="wrap">
-  <div class="vhead"><button class="vmic" id="vMic" aria-label="Hablar o parar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="vok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vsp"></span></button><div class="vtx"><b id="vTitle">Cuéntame…</b><span id="vHint"></span></div><button class="ib vx" id="cmdX" aria-label="Cerrar">×</button></div>
+  <div class="vhead"><div class="vtx"><b id="vTitle">Cuéntame…</b><span id="vHint"></span></div><button class="ib vx" id="cmdX" aria-label="Cerrar">×</button></div>
   <p class="cmdsay" id="cmdSay"></p>
   <div class="cmd"><input id="cmd" type="text" autocomplete="off" enterkeyhint="send" placeholder="Escribe aquí…" aria-label="Instrucción: qué has comido, tu peso, agua…"><button class="ib go" id="cmdGo" aria-label="Hacerlo"></button></div>
   <div id="cmdList" class="cmdlist"></div>
 </div></div>
 <nav class="nav" aria-label="Secciones"><div class="wrap">
   <a class="nv" href="#hoy" data-nav="hoy"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5z"/></svg>Hoy</a>
-  <button class="nv" id="micBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Hablar</span></button>
 </div></nav>
 
 <dialog id="dlg" aria-labelledby="dTitle">
@@ -807,7 +797,7 @@ renderTrkEd();
 // ---- add dialog ----
 let meal=0,view='home',editId=null,lastQ='',rows=[];
 const dlg=$('dlg'),body=$('body');
-const I={bc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/></svg>',mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-9 8"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
+const I={bc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/></svg>',pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-9 8"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
 const isFav=n=>state.favs.some(f=>f.n===n);
 const dd=v=>Number(v).toLocaleString('es-ES',{maximumFractionDigits:1});
 const per100=x=>x.per?x.per.slice(2,6):x.g?[x.k,x.p,x.c,x.f].map(v=>v/x.g*100):null;
@@ -887,7 +877,7 @@ function go(v,arg){view=v;$('back').hidden=v==='home'||!!editId;dlg.scrollTop=0;
 $('back').onclick=()=>{bcPending=null;go('home')};
 $('close').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('close',()=>{bcPending=null;if(dict&&dict.active())dict.stop().catch(()=>{})});
+dlg.addEventListener('close',()=>{bcPending=null;});
 function busy(msg,img){view='busy';$('back').hidden=false;$('dTitle').textContent='Un momento…';body.innerHTML=`<div class="busy">${img?`<img src="${URL.createObjectURL(img)}" alt="Tu foto">`:''}<div class="spin"></div><p>${esc(msg)}</p></div>`}
 function fail(msg,btns){body.innerHTML=`<div class="busy"><p class="err">${esc(msg)}</p><div class="add">${btns.map(([t,f],i)=>`<button class="btn ${i?'ghost':''}" data-f="${i}">${t}</button>`).join('')}</div></div>`;body.querySelectorAll('[data-f]').forEach(b=>b.onclick=btns[+b.dataset.f][1])}
 const errMsg=(e,def)=>e&&e.code==='rate_limited'?'Demasiadas peticiones; espera un momento y vuelve a probar.':e&&e.code==='not_granted'?'No se ha dado permiso para usar la IA.':def;
@@ -904,23 +894,23 @@ review(items){$('dTitle').textContent='Revisa las cantidades';$('back').hidden=f
   R.forEach((i,j)=>{$('rg'+j).oninput=upd});upd();
   $('rAdd').onclick=()=>{const o=out().filter(i=>i._v>0).map(({g0,u0,_v,un,...i})=>i);if(o.length)added(o)}},
 home(){$('dTitle').textContent='Añadir comida';
-  body.innerHTML=`<div class="sbox"><input id="q" type="text" placeholder="¿Qué has comido?" autocomplete="off" enterkeyhint="send" aria-label="Escribe o dicta qué has comido y cuánto"><div class="sicons"><button class="ib" id="micIn" aria-label="Dictar con la voz">${I.mic}</button><label class="ib" for="galIn" aria-label="Hacer foto de un plato o de una etiqueta">${I.cam}</label><label class="ib" for="picIn" aria-label="Elegir foto de la galería">${I.pic}</label><label class="ib" for="bcIn" aria-label="Escanear código de barras">${I.bc}</label><button class="ib go" id="send" aria-label="Calcular y añadir">${I.send}</button></div></div><p class="note" id="live"></p><div id="list"></div>`;
+  body.innerHTML=`<div class="sbox"><input id="q" type="text" placeholder="¿Qué has comido?" autocomplete="off" enterkeyhint="send" aria-label="Escribe qué has comido y cuánto"><div class="sicons"><label class="ib" for="galIn" aria-label="Hacer foto de un plato o de una etiqueta">${I.cam}</label><label class="ib" for="picIn" aria-label="Elegir foto de la galería">${I.pic}</label><label class="ib" for="bcIn" aria-label="Escanear código de barras">${I.bc}</label><button class="ib go" id="send" aria-label="Calcular y añadir">${I.send}</button></div></div><p class="note" id="live"></p><div id="list"></div>`;
   const q=$('q');q.value=lastQ;q.oninput=()=>{lastQ=q.value;list()};q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};
-  $('send').onclick=send;$('micIn').onclick=listen;micLabel(dict&&dict.active()?'listening':'idle');list()},
+  $('send').onclick=send;list()},
 basic(id){const t=TRK.find(x=>x.id===id),v=tv(t),D=day(cur),n=gcnt(D,id);$('dTitle').textContent=t.n;$('back').hidden=true;
   body.innerHTML=`<div class="food"><p class="note">${esc(t.u)}</p>${nutTable(`${n} ${n===1?'unidad':'unidades'}`,{k:v.k*n,p:v.p*n,c:v.c*n,f:v.f*n},{k:v.k,p:v.p,c:v.c,f:v.f},'Por unidad')}
   <div class="add"><button class="btn ghost" id="bMinus">− Quitar uno</button><button class="btn red" id="bPlus">+ Añadir otro</button></div></div>`;
   const ch=d=>{adoptSample();const D=day(cur);setCnt(D,id,cnt(D,id)+d);save(cur);render();if(gcnt(D,id)>0)V.basic(id);else dlg.close()};$('bMinus').onclick=()=>ch(-1);$('bPlus').onclick=()=>ch(1)},
 detail({x,note,item,bk}){const both=!!(x.pu&&x.per),isU=both?(item?item.u>0:x.mode!=='g'):!!x.pu,h=isU?null:per100(x),isG=!!h,UN=x.un||'unidad',UNS=plu(UN);$('dTitle').textContent='';
   body.innerHTML=`<div class="food">
-  ${both?`<div class="seg" id="uSeg"><button data-md="u" aria-pressed="${isU}">${esc(cap(UNS))}</button><button data-md="g" aria-pressed="${!isU}">Gramos</button></div>`:''}<label class="nmf"><input id="pName" aria-label="Nombre del alimento" type="text" maxlength="80" value="${esc(x.n)}" autocomplete="off" enterkeyhint="done"></label>${(item||x.hab)?`<div class="hpic" id="hpic"></div>`:''}${shOn()?`<button class="shst" id="shSt" aria-pressed="false"></button>`:''}<div class="qrow"><label class="qty"><span>${isU?`¿${/(a|dad|ción|sión)$/i.test(UN)?'Cuántas':'Cuántos'} ${esc(UNS)}?`:isG?'¿Cuántos gramos?':'¿Cuántas raciones?'} <b id="pk"></b></span><input id="pg" type="number" min="0" step="any" value="${item?(isU?item.u:item.g?Math.round(item.g):1):''}" placeholder="${isU?'Unidades':isG?'Gramos':'1'}" inputmode="decimal" enterkeyhint="done"></label><button class="ib" id="micG" aria-label="Dictar la cantidad">${I.mic}</button><button class="ib ok" id="pOk" aria-label="${item?'Guardar':'Añadir'}">✓</button></div>${note?`<p class="note">${esc(note)}</p>`:''}${x.code&&!item?`<p class="note">Código ${esc(x.code)} · <button class="lnk" id="bcRe">¿Datos mal? Vuelve a leer la etiqueta</button></p>`:''}
+  ${both?`<div class="seg" id="uSeg"><button data-md="u" aria-pressed="${isU}">${esc(cap(UNS))}</button><button data-md="g" aria-pressed="${!isU}">Gramos</button></div>`:''}<label class="nmf"><input id="pName" aria-label="Nombre del alimento" type="text" maxlength="80" value="${esc(x.n)}" autocomplete="off" enterkeyhint="done"></label>${(item||x.hab)?`<div class="hpic" id="hpic"></div>`:''}${shOn()?`<button class="shst" id="shSt" aria-pressed="false"></button>`:''}<div class="qrow"><label class="qty"><span>${isU?`¿${/(a|dad|ción|sión)$/i.test(UN)?'Cuántas':'Cuántos'} ${esc(UNS)}?`:isG?'¿Cuántos gramos?':'¿Cuántas raciones?'} <b id="pk"></b></span><input id="pg" type="number" min="0" step="any" value="${item?(isU?item.u:item.g?Math.round(item.g):1):''}" placeholder="${isU?'Unidades':isG?'Gramos':'1'}" inputmode="decimal" enterkeyhint="done"></label><button class="ib ok" id="pOk" aria-label="${item?'Guardar':'Añadir'}">✓</button></div>${note?`<p class="note">${esc(note)}</p>`:''}${x.code&&!item?`<p class="note">Código ${esc(x.code)} · <button class="lnk" id="bcRe">¿Datos mal? Vuelve a leer la etiqueta</button></p>`:''}
   <p class="note hint" id="live"></p><div class="pmw" id="pm"></div>
   <div class="add"><button class="btn red wide" id="pAdd">${item?'Guardar cambios':'Añadir a '+mname()}</button>${item?'<button class="btn ghost" id="pDel">Eliminar</button>':''}</div></div>`;
   const NM=()=>(($('pName')&&$('pName').value.trim())||x.n).slice(0,80);window.__REN=(item||x.hab)?{a:item?item.n:x.n,calc:()=>calc()}:null;const stPaint=()=>{const b=$('shSt');if(!b)return;const on=!!SH[norm(NM())];b.setAttribute('aria-pressed',on);b.textContent=on?'★ En la lista común':'☆ Añadir a la lista común'};const HK=norm(item?item.n:x.n),hpPaint=()=>{const e=$('hpic');if(!e)return;const v=HPICS[HK];e.innerHTML=v?`<img src="${v.img}" alt="Foto de ${esc(x.n)}"><div><small>Con esta foto lo reconozco cuando me mandes una parecida</small><span><button class="lnk" id="hpB">Cambiar foto</button> · <button class="lnk" id="hpX">Quitar</button></span></div>`:`<button class="hpadd" id="hpB">📷 Añadir foto <small>para reconocerlo cuando me mandes una foto</small></button>`;
    $('hpB').onclick=async()=>{const f=await pickPic();if(!f)return;const u=await thumbURL(f,360);if(!u){toast('No he podido leer la foto');return}hpSet(HK,{img:u,n:NM(),t:Date.now()});{const r=calc();if(r&&r.k>0)shStar(NM(),r,{img:u})}hpPaint();stPaint();render();toast('Foto guardada')};if($('hpX'))$('hpX').onclick=()=>{hpSet(HK,null);hpPaint();render()}};hpPaint();if($('shSt')){stPaint();$('shSt').onclick=()=>{const k2=norm(NM());if(SH[k2])shSet(k2,null);else{const r=calc();if(!(r.k>0)){toast('Pon una cantidad primero');return}shStar(NM(),r)}stPaint();render()}}const calc=()=>{const v=num($('pg').value);if(isU){const P=x.pu,r={n:NM(),u:v,...(x.un&&x.un!=='unidad'?{un:x.un}:{}),g:x.gpu?x.gpu*v:null,k:P[0]*v,p:P[1]*v,c:P[2]*v,f:P[3]*v};$('pm').innerHTML=nutTable(v>0?`${dd(v)} ${v===1?UN:UNS}`:'tus '+UNS,r,{k:P[0],p:P[1],c:P[2],f:P[3]},'Por '+UN);$('pAdd').disabled=$('pOk').disabled=!(v>0);$('pk').textContent=v>0?`= ${fmt(r.k)} kcal`:'';return r}const r=isG?{n:NM(),g:v,k:h[0]*v/100,p:h[1]*v/100,c:h[2]*v/100,f:h[3]*v/100}:{n:NM(),g:null,k:x.k*v,p:x.p*v,c:x.c*v,f:x.f*v};
     $('pm').innerHTML=nutTable(isG?(v>0?`${fmt(v)} g`:'tu ración'):(v>0?`${dd(v)} ${v===1?'ración':'raciones'}`:'tu ración'),r,isG?{k:h[0],p:h[1],c:h[2],f:h[3]}:null,isG?'Por 100 g':null);$('pAdd').disabled=$('pOk').disabled=!(v>0);$('pk').textContent=v>0?`= ${fmt(r.k)} kcal`:'';return r};
   const favBtn=()=>{const on=isFav(x.n);$('pFav').setAttribute('aria-pressed',on);$('pFav').textContent=on?'★ Favorito':'☆ Favorito'};
-  calc();$('pg').oninput=calc;$('pg').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pAdd').click()}};$('micG').onclick=listen;$('pOk').onclick=()=>$('pAdd').click();
+  calc();$('pg').oninput=calc;$('pg').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pAdd').click()}};$('pOk').onclick=()=>$('pAdd').click();
   
   if($('uSeg'))$('uSeg').onclick=e=>{const b=e.target.closest('[data-md]');if(!b||b.dataset.md===(isU?'u':'g'))return;const v=num($('pg').value);go('detail',{x:{...x,mode:b.dataset.md},note,item:null,bk});const pg=$('pg');if(pg&&v>0){pg.value=b.dataset.md==='g'?(x.gpu?Math.round(v*x.gpu):''):(x.gpu?Math.round(v/x.gpu*10)/10:'');pg.dispatchEvent(new Event('input'))}if(x.code&&state.codes&&state.codes[x.code]){state.codes[x.code].mode=b.dataset.md;save('prof')}};
   if($('bcRe'))$('bcRe').onclick=()=>{bcPending=x.code;$('galIn').click()};
@@ -1095,45 +1085,16 @@ $('wMini').addEventListener('click',openPeso);$('pClose').onclick=()=>{$('pesoV'
 $('wHist').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const d=b.dataset.wdel,old=[...state.weights],op=state.profile;leaveSample();const gone=old.find(w=>w.d===d),owd=[...(state.wDel||[])];if(gone)state.wDel=[...owd.filter(x=>x.d!==d),{d,w:gone.w,t:Date.now()}].slice(-100);state.weights=state.weights.filter(w=>w.d!==d);const last=[...state.weights].sort((a,b)=>a.d<b.d?-1:1).pop();if(last)state.profile={...DEF,...(state.profile||{}),w:last.w};save('prof');render();renderWHist();drawWeight();toast(`Peso del ${fromKey(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')} eliminado`,()=>{state.weights=old;state.profile=op;state.wDel=owd;save('prof');render();renderWHist();drawWeight()})});
 $('wHist').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('wdl'))wdOpen=e.target.open},true);
 $('wHist').addEventListener('click',e=>{const b=e.target.closest('[data-wres]');if(!b)return;const d=b.dataset.wres,t=+b.dataset.wt,x=(state.wDel||[]).find(w=>w.d===d&&w.t===t);if(!x)return;leaveSample();state.weights=[...state.weights.filter(w=>w.d!==d),{d,w:x.w}].sort((a,b)=>a.d<b.d?-1:1);state.wDel=state.wDel.filter(w=>w!==x);const last=state.weights[state.weights.length-1];if(last)state.profile={...DEF,...(state.profile||{}),w:last.w};save('prof');render();renderWHist();drawWeight();toast(`Peso del ${fromKey(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')} restaurado`)});
-
-
-
-// ---- voice ----
-let dict=null,dictOk=true,dictFor=null;
-function micLabel(st){const on=!!st&&st!=='idle';['micIn','micG'].forEach(id=>{const m=$(id);if(m)m.classList.toggle('rec',on)});$('micBtn').classList.toggle('rec',on);$('micTxt').textContent=on?'Escuchando…':'Hablar';if(dictFor==='cmd'&&!$('cmdBox').hidden)vState(on?'listening':'idle')}
+// ---- avisos ----
 function say(t){const l=$('live');if(l){l.textContent=t||(view==='detail'?'':HINT);l.classList.toggle('on',!!t)}}
-// voz del navegador (v107): para quien no tiene el dictado de Claude (personas de fuera de la organización o navegador no compatible)
-let wsr=null,wsrBad=false,dictReady=false;
-function webListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||wsrBad)return false;
- if(wsr){try{wsr.stop()}catch(e){}wsr=null;micLabel('idle');return true}
- try{const r=new SR(),base=$('cmd').value.trim();r.lang='es-ES';r.interimResults=true;r.continuous=false;
-  r.onstart=()=>micLabel('listening');
-  r.onresult=e=>{let fin='',int='';for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else int+=x[0].transcript}if(int)cmdSay('«'+int+'»');if(fin)$('cmd').value=(base?base+' ':'')+fin.trim()};
-  r.onerror=e=>{diag('wsrErr',{e:e.error});if(['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)){wsrBad=true;wsr=null;micLabel('idle');vState('kbd');cmdSay('');try{$('cmd').focus()}catch(x){}}};
-  r.onend=()=>{const was=wsr;wsr=null;if(was){micLabel('idle');cmdSay('')}};
-  wsr=r;r.start();return true}catch(e){wsrBad=true;wsr=null;diag('wsrErr',{e:String(e&&e.message)});return false}}
-function listen(target){dictFor=target||null;if(target==='cmd'&&!dictReady){cmdSay('Un momento, preparando el micrófono… vuelve a tocarlo.');return}if(target==='cmd'&&(!dict||!dictOk)){if(webListen())return;vState('kbd');$('cmd').focus();cmdSay('');diag('micNoDict',{hasDict:!!dict,dictOk,where:'cmd'});return}
-  if(!dict||!dictOk){const q=$('q')||$('pg');if(q)q.focus();say(view==='detail'?'🎤 En la app del móvil, dicta con el micrófono de tu teclado: toca la casilla y luego el 🎤 del teclado.':'🎤 En la app del móvil, dicta con el micrófono de tu teclado (el 🎤 junto a la barra espaciadora o arriba del teclado). Ej: «200 gramos de arroz y 150 de pollo».');diag('micNoDict',{hasDict:!!dict,dictOk});return}
-  if(dict.active()){dict.stop().catch(()=>{});return}
-  dict.start().catch(e=>{const c=e&&e.code,tell=t=>dictFor==='cmd'?cmdSay(t):say(t);diag('dictErr',errInfo(e));if(c==='not_granted'||c==='unavailable'){dictOk=false;tell('Claude no tiene permiso para el micrófono. Usa el 🎤 de tu teclado o escríbelo.');if(dictFor==='cmd')vState('kbd')}else if(c==='rate_limited')tell('El micrófono está ocupado; prueba en un momento.');else if(c==='dismissed')tell('Acepta el permiso del micrófono cuando te lo pida y vuelve a tocarlo.');else if(c!=='stopped')tell('No se pudo usar el micrófono. Prueba otra vez o escríbelo.')})}
 let cmdT;function openCmd(){clearTimeout(cmdT);$('cmdBox').hidden=false;vState('idle');cmdSay('');cmdList()}
-function closeCmd(){clearTimeout(cmdT);$('cmdBox').hidden=true;$('cmd').value='';if(wsr){try{wsr.abort()}catch(e){}wsr=null;micLabel('idle')}if(dict&&dict.active()&&dictFor==='cmd')dict.stop().catch(()=>{})}
+function closeCmd(){clearTimeout(cmdT);$('cmdBox').hidden=true;$('cmd').value='';}
 function closeOv(){$('mesV').hidden=true;$('pesoV').hidden=true}
 function fitOv(el){const n=document.querySelector('nav.nav');el.style.bottom=(n?n.offsetHeight:0)+'px'}
 document.querySelector('nav.nav [data-nav="hoy"]').addEventListener('click',()=>{closeOv();scrollTo(0,0)});
-$('micBtn').onclick=()=>{closeOv();if(location.hash==='#progreso')location.hash='#hoy';if((dict&&dict.active())||wsr){listen('cmd');return}openCmd();setTimeout(()=>{try{$('cmd').focus()}catch(e){}},50)};
-$('cmdX').onclick=closeCmd;$('vMic').onclick=()=>listen('cmd');$('cmd').addEventListener('input',()=>{cmdList();if($('cmdBox').dataset.st!=='listening')vState('idle')});
-const VST={idle:['Cuéntame…',''],kbd:['Díctalo con tu teclado','Toca la casilla de abajo y luego el 🎤 de tu teclado'],listening:['Te escucho…','Habla tranquilo. Toca el micro rojo cuando acabes'],busy:['Calculando…','Un segundo'],ok:['¡Hecho!',''],err:['No lo he entendido','Prueba a decirlo de otra forma']};
+$('cmdX').onclick=closeCmd;$('cmd').addEventListener('input',()=>{cmdList();vState('idle')});
+const VST={idle:['Cuéntame…',''],busy:['Calculando…','Un segundo'],ok:['¡Hecho!',''],err:['No lo he entendido','Prueba a escribirlo de otra forma']};
 function vState(s){const b=$('cmdBox');b.dataset.st=s;const v=VST[s]||VST.idle;$('vTitle').textContent=v[0];$('vHint').textContent=v[1]}
-
-(async()=>{dict=null;dictReady=true;diag('dict',{has:!!dict});if(!dict)return;if(wsr){try{wsr.abort()}catch(e){}wsr=null;micLabel('idle')}
-  dict.onPartial(({text})=>{if(dictFor==='cmd'){if(text)cmdSay('«'+text+'»');return}if(text&&view==='home')say('«'+text+'»')});
-  dict.onFinal(({text})=>{if(dictFor==='cmd'){const c=$('cmd');c.value=c.value?c.value+text:text.trimStart();return}if(view==='detail'&&$('pg')){const m=text.match(/\d+(?:[.,]\d+)?/);if(m){$('pg').value=m[0].replace(',','.');$('pg').dispatchEvent(new Event('input'))}return}
-    const q=$('q');if(!q)return;q.value=q.value?q.value+text:text.trimStart();lastQ=q.value;list()});
-  dict.onState(({state,reason})=>{micLabel(state);if(dictFor==='cmd'){if(state==='listening')cmdSay('Te escucho… dilo y toca «Hablar» otra vez para terminar.');if(state==='idle'){dictFor=null;if(reason==='unavailable'||reason==='not_granted'){dictOk=false;cmdSay('La voz no está disponible aquí. Usa el 🎤 de tu teclado.');return}const t=$('cmd').value.trim();if(t&&(reason==='stopped'||reason==='viewer_stopped'))runCmd(t);else cmdSay('')}return}if(state==='listening'&&view==='home')say('Te escucho… di qué has comido y cuánto. Toca el micrófono para terminar.');
-    if(state==='idle'){if(reason==='unavailable'||reason==='not_granted'){dictOk=false;say('La voz no está disponible aquí. Usa el micrófono de tu teclado o escríbelo.');return}say('');
-      if((reason==='stopped'||reason==='viewer_stopped')&&dlg.open){if(view==='home'){const q=$('q'),t=q&&q.value.trim();if(t)estimate(t)}else if(view==='detail'&&num($('pg').value)>0)$('pAdd').click()}}})})();
-
 // ---- órdenes: «peso 89,6», «añade al desayuno 200 g de arroz», «dos cafés», «quita el arroz» ----
 const CEX0='Ej: «peso 89,6» · «añade 200 g de arroz» · «dos cafés» · «ponle 31 de proteína por 100 a la pechuga» · «quita el arroz»';
 const CEX='Dímelo o escríbelo: '+CEX0.replace(/^Ej: /,'p. ej. ');function cmdSay(t,ans){const e=$('cmdSay');e.textContent=t||'';e.classList.toggle('on',!!t);e.classList.toggle('ans',!!ans)}

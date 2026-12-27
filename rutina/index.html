@@ -113,7 +113,6 @@ nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;heig
       <textarea id="hT" placeholder="Ej.: «Hoy 10 km en 52 minutos» · «200 g de arroz y una pechuga» · «Peso 90,8»"></textarea>
       <div class="thumbs" id="hTh"></div>
       <div class="row">
-        <button class="ib" id="hMic" aria-label="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="ib" id="hCam" aria-label="Hacer foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button class="ib" id="hGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></button>
         <button class="ib" id="hStar" aria-label="Prioritaria" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></button>
@@ -184,7 +183,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=217;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=218;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -238,8 +237,8 @@ async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p
  $('hN').hidden=$('hCas').hidden=!N;
  if(K){$('hH').textContent=N?(HC.arch?'Nota en Archivadas':'Apuntar una nota'):HC.arch?'Tarea en Archivadas':'Apuntar tareas';
   ph(N?'Escribe aquí la nota':HC.arch?'Algo sin día':HC.dt?'Nueva tarea para el '+HC.dt:'Ej.: «Mañana llamar al banco y comprar pilas»');
-  el.innerHTML=N?tarj('Puedes',[['Escribirla o dictarla','Se guarda tal cual, sin cambiar nada'],['Hacer una lista','Una cosa por línea y toca el botón de casillas'],['Hacer una foto','De un papel o un cartel, y te la paso a texto']]):HC.arch?'':tarj('Puedes decir',[['Varias tareas a la vez','«Comprar pan, llamar al dentista y pagar la factura»'],['Con día','«El lunes recoger el paquete»'],['Prioritaria','Activa la estrella antes de darle al ✓'],['Con una foto','De una lista escrita a mano o de un cartel']]);return}
- if(E){$('hH').textContent='Apuntar entreno';ph('Ej.: «Hoy 10 km en 52 minutos»');el.innerHTML=tarj('Puedes decir',[['Una carrera','«Ayer corrí 8 km en 45 min con 80 m de desnivel»'],['Con una foto','Captura de Strava o del reloj']])+tarj('O rellenarlo a mano',[['Caminar','Minutos, kilómetros y chaleco','walk']]);return}
+  el.innerHTML=N?tarj('Puedes',[['Escribirla','Se guarda tal cual, sin cambiar nada'],['Hacer una lista','Una cosa por línea y toca el botón de casillas'],['Hacer una foto','De un papel o un cartel, y te la paso a texto']]):HC.arch?'':tarj('Puedes poner',[['Varias tareas a la vez','«Comprar pan, llamar al dentista y pagar la factura»'],['Con día','«El lunes recoger el paquete»'],['Prioritaria','Activa la estrella antes de darle al ✓'],['Con una foto','De una lista escrita a mano o de un cartel']]);return}
+ if(E){$('hH').textContent='Apuntar entreno';ph('Ej.: «Hoy 10 km en 52 minutos»');el.innerHTML=tarj('Puedes poner',[['Una carrera','«Ayer corrí 8 km en 45 min con 80 m de desnivel»'],['Con una foto','Captura de Strava o del reloj']])+tarj('O rellenarlo a mano',[['Caminar','Minutos, kilómetros y chaleco','walk']]);return}
  $('hH').textContent=HC.tit||'Apuntar comida';ph('Ej.: «200 g de arroz y una pechuga» · «Un plátano»');el.innerHTML='';if(HM==null)return;
  try{const w=await waitApp('plato');const mi=HM;if(HF!=='plato'||HM!==mi)return;const L=w.habMeal?w.habMeal(mi,$('hT').value):[];el.innerHTML=L.length?'<div class="hbt">Tus habituales</div>'+L.map((x,i)=>`<button class="hbi" data-hm="${i}">${x.pic?`<img class="hbp" src="${x.pic}" alt="">`:''}<span>${x.star?'<em style="font-style:normal;color:#f5b300">★</em> ':''}${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):''}catch(e){}}
 $('hT').addEventListener('input',()=>{if(HF==='plato'&&HM!=null)renderHab()});
@@ -248,7 +247,6 @@ $('hT').addEventListener('input',e=>{if(HF!=='tareas'||HC.modo!=='n'||!(e.inputT
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-ha]');if(!b)return;tab('entreno');homeOf('entreno');try{const w=await waitApp('entreno');w.caminar&&w.caminar()}catch(x){}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-hm]');if(!b)return;const mi=HM,i=+b.dataset.hm;try{const w=await waitApp('plato');tab('plato');w.habMealPick&&w.habMealPick(mi,i)}catch(x){}});
 
-async function platoVoz(){tab('plato');try{const w=await waitApp('plato');const m=w.document.getElementById('micBtn');if(m)m.click();else abreHab('plato')}catch(e){abreHab('plato')}}
 
 /* ---- Tiempo real: avisa a cada pestaña cuando cambian sus datos en otro dispositivo ---- */
 (()=>{let ws=null,abre=false,hb=null,ref=1,retry=1000,timers={},alive=false;
@@ -337,10 +335,6 @@ function inCam(){return new Promise(async res=>{if(!IS_ANDROID||!(navigator.medi
 function inCamFeed(inp,f){try{const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){inp.click()}}
 $('hCam').onclick=async()=>{const f=await inCam();if(f===undefined)return;if(!f){$('hCamIn').click();return}inCamFeed($('hCamIn'),f)};$('hGal').onclick=()=>$('hGalIn').click();
 $('hCamIn').onchange=$('hGalIn').onchange=async e=>{const fs=[...e.target.files].slice(0,4-PICS.length);e.target.value='';if(!fs.length)return;$('hGo').disabled=true;say('Preparando la foto…');try{for(const f of fs)PICS.push(await shrink(f))}finally{$('hGo').disabled=false;say('');thumbs()}};
-let rec=null;$('hMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say('Tu navegador no permite dictar aquí: usa el 🎤 de tu teclado.',true);$('hT').focus();return}
- if(rec){rec.stop();return}const r=new SR();r.lang='es-ES';r.interimResults=true;r.continuous=true;const base=$('hT').value.trim();
- r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;$('hT').value=(base?base+' ':'')+s.trim()};r.onerror=e=>{say(e.error==='not-allowed'?'Da permiso al micrófono o usa el 🎤 del teclado.':'No te he oído bien; prueba otra vez.',true)};
- r.onend=()=>{rec=null;$('hMic').classList.remove('on')};rec=r;$('hMic').classList.add('on');say('Te escucho… toca el micro otra vez para terminar.');try{r.start()}catch(e){rec=null;$('hMic').classList.remove('on')}};
 const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"tareas"|"pregunta"|"nada"}.
 "entreno": ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.
 "plato": comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).
@@ -391,11 +385,10 @@ async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
  catch(e){if(j.from==='tareas'&&!(e&&e.msg)&&!j.pics.length&&!ORD.test(j.text)&&await directo(j,'Apuntado tal cual: la IA no ha contestado'))return;pil(e&&e.msg?String(e.msg).slice(0,180):e&&e.code==='rate_limited'?'Has llegado al límite de hoy de la IA.':e&&e.code==='no_key'?'La IA aún no está configurada.':e&&e.code==='offline'?'Te has quedado sin conexión.':'No he podido leerlo.',{err:1,b:'Corregir',f:()=>rehacer(j)})}
  finally{BGN--}}
 const estrella=on=>$('hStar').setAttribute('aria-pressed',!!on);$('hStar').onclick=()=>estrella($('hStar').getAttribute('aria-pressed')!=='true');
-$('hGo').onclick=async()=>{const text=$('hT').value.trim(),K=HF==='tareas',tit=K&&HC.modo==='n'?$('hN').value.trim():'';if(!text&&!tit&&!PICS.length){say(K&&HC.modo==='n'?'Escribe la nota, díctala o haz una foto.':'Escribe, dicta o añade una foto.',true);return}
+$('hGo').onclick=async()=>{const text=$('hT').value.trim(),K=HF==='tareas',tit=K&&HC.modo==='n'?$('hN').value.trim():'';if(!text&&!tit&&!PICS.length){say(K&&HC.modo==='n'?'Escribe la nota o haz una foto.':'Escribe algo o añade una foto.',true);return}
  const j={text,tit,pics:PICS.slice(),from:HF,c:Object.assign({},HC),pri:K&&!HC.arch&&HC.modo!=='n'&&$('hStar').getAttribute('aria-pressed')==='true'},off=navigator.onLine===false;
  const ya=K&&!j.pics.length&&(HC.modo==='n'||HC.arch||facil(text)||off&&!ORD.test(text));
  if(off&&!ya){say('Sin conexión: esto necesita internet. Se queda aquí escrito.',true);return}
- if(rec){const r=rec;rec=null;r.onresult=null;r.onerror=null;try{r.stop()}catch(e){}$('hMic').classList.remove('on')}
  $('hT').value='';$('hN').value='';$('hT').blur();PICS=[];thumbs();say('');estrella(false);const from=HF;tab(from);if(ya){if(await directo(j))return;if(off){rehacer(j);say('No se ha podido guardar. Prueba otra vez.',true);return}}else homeOf(from);enviar(j)};
 /* ---- actualizaciones ---- */
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const safeNow=()=>{try{if(LOCKED||$('lockM'))return false;if(navigator.onLine===false&&pendingCount())return false;if(JSON.parse(localStorage.getItem('ent.tm')||'null'))return false;if($('prfM')||BGN||$('bgP')||PICS.length||$('hT').value.trim()||$('hN').value.trim()||Object.keys(DRH).length)return false;
