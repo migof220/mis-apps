@@ -429,12 +429,20 @@ html[data-app=tareaspc] #vC .ch h2{line-height:28px}
 
 /* v223 · Gastos: verde lo que entra (.gin), rojo lo que sale (.gou); ahorro, inversión y «Queda», como siempre.
    Los dos colores se cambian aquí: --ent y --sal */
-html:is([data-app=tareas],[data-app=tareaspc]):root{--ent:#2fa862;--sal:#d5474e;
+html:is([data-app=tareas],[data-app=tareaspc]):root{--ent:#2fa862;--sal:#d5474e;--sal2:#f0421a;
  --tarj-e:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--ent) 13%,#191c22) 0,color-mix(in srgb,var(--ent) 20%,#171a20) 55%,color-mix(in srgb,var(--ent) 34%,#14161b) 100%) #16181d;
  --tarj-s:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--sal) 13%,#191c22) 0,color-mix(in srgb,var(--sal) 20%,#171a20) 55%,color-mix(in srgb,var(--sal) 34%,#14161b) 100%) #16181d;
  --raya-e:color-mix(in srgb,var(--ent) 70%,#000);--raya-s:color-mix(in srgb,var(--sal) 70%,#000);
+ --tarj-s2:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--sal2) 20%,#191c22) 0,color-mix(in srgb,var(--sal2) 28%,#171a20) 55%,color-mix(in srgb,var(--sal2) 44%,#14161b) 100%) #16181d;
+ --raya-s2:color-mix(in srgb,var(--sal2) 70%,#000);--liso-s2:color-mix(in srgb,var(--sal2) 34%,#1a1d23);--linea-s2:color-mix(in srgb,var(--sal2) 48%,#23262d);
  --liso-e:color-mix(in srgb,var(--ent) 25%,#1a1d23);--liso-s:color-mix(in srgb,var(--sal) 25%,#1a1d23);
  --linea-e:color-mix(in srgb,var(--ent) 38%,#23262d);--linea-s:color-mix(in srgb,var(--sal) 38%,#23262d)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin{--gtj:var(--tarj-e);--raya:var(--raya-e);--gf:var(--liso-e);--gl:var(--linea-e)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s);--gfu:color-mix(in srgb,var(--sal) 46%,#1a1d23)}
+/* v228 · el segundo grupo de gastos, con otro tono de rojo (--sal2). .gcab: cabecera de su recuadro; .ggf: su fila en Año y en Previsto */
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou2{--gtj:var(--tarj-s2);--raya:var(--raya-s2);--gf:var(--liso-s2);--gl:var(--linea-s2);--gfu:color-mix(in srgb,var(--sal2) 58%,#1a1d23)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab:not(.to){background:linear-gradient(90deg,var(--gfu),var(--gf))}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou.ggf small,html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab small{color:#dfe2e8}
+html:is([data-app=tareas],[data-app=tareaspc]) :is(.gs .gou .gw.gcab .pv.pv,.gs.gs.gs.gs tr.ggf>.pv){color:#c9ced8}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs :is(.ge,tr:not(.to)>*):is(.gin,.gou,.gin>*,.gou>*){background:var(--gf)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs :is(.ge.ggf,tr.ggf>*):is(.gou,.gou>*){background:var(--gfu)}
