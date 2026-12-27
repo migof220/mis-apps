@@ -1,0 +1,128 @@
+/* v203 · Aspecto común de Mi rutina (boceto 14, elegido por Miguel el 27/12/2026).
+   Un solo archivo para index, Entreno, Plato y Tareas: mismo molde y un color por app.
+   Solo móvil: cada página lo carga con media="not all and (min-width:1000px) and (pointer:fine)".
+   --tema: fondo de noche · --cab: color de arriba · --neon: líneas, títulos y brillo */
+html[data-app=entreno]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60;--neon2:rgba(255,77,83,.16);--sobre:#160204}
+html[data-app=plato]{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff;--neon2:rgba(61,160,255,.16);--sobre:#04101f}
+html[data-app=tareas]{--cab:#c99400;--tema:#261d04;--neon:#ffd629;--neon2:rgba(255,214,41,.16);--sobre:#111}
+html[data-app]:root{color-scheme:dark;--bg:var(--tema);--card:#16181d;--soft:#272a32;--line:#2e323b;--ink:#f3f4f6;--mut:#a9afbb;--mute:#a9afbb;
+ --raya:color-mix(in srgb,var(--neon) 70%,#000);--luz:0 0 14px color-mix(in srgb,var(--neon) 50%,transparent)}
+html[data-app]:is([data-app=entreno],[data-app=plato],[data-app=tareas]){background:var(--tema)}
+html:is([data-app=entreno],[data-app=plato],[data-app=tareas]) body{background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat,var(--tema);font-variant-numeric:tabular-nums}
+html[data-app] :is(h1,h2,h3){font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
+
+/* ---- semana: misma tarjeta en las tres ---- */
+html[data-app=entreno] .wks,html[data-app=plato] .wk.mini,html[data-app=tareas] .wk.mini{background:var(--card);border:1.5px solid var(--neon);border-radius:14px;box-shadow:var(--luz);margin:0 0 8px}
+html[data-app=entreno] .wd.sel,html[data-app=plato] .wk.mini .wd.sel,html[data-app=tareas] .wk.mini [aria-pressed=true]{background:var(--neon2);box-shadow:inset 0 0 0 2px var(--neon)}
+html[data-app=entreno] .wd.sel :is(.wl,.wn),html[data-app=plato] .wk.mini .wd.sel .wl,html[data-app=tareas] .wk.mini [aria-pressed=true] b{color:var(--ink)}
+html[data-app=entreno] .wd.t .wn,html[data-app=entreno] .wd.sel.t .wn,html[data-app=plato] .wk.mini .wd.tod .wn,html[data-app=tareas] .wk.mini .t b,html[data-app=tareas] .wk.mini .t[aria-pressed=true] b{background:var(--neon);color:var(--sobre)}
+
+/* ---- Entreno ---- */
+html[data-app=entreno] :is(#main,.view){background:none}
+html[data-app=entreno] #app{background:none}
+html[data-app=entreno] body *{font-family:Inter,system-ui,sans-serif}
+html[data-app=entreno]:root{--blue:#7db0ff;--red:#ff6b70;--ok:#4cd17e;--teal:#3ed0c0;--done:#3a3115}
+html[data-app=entreno] header{background:none;color:#fff;height:42px;padding:0 14px;align-items:center}
+html[data-app=entreno] header h1{color:#fff;font-size:20px;font-weight:800}
+html[data-app=entreno] .sum3{transform:translateY(4px)}
+html[data-app=entreno] .sum3 :is(b,button,span){color:#fff}
+html[data-app=entreno] .sum3 b{font-size:17px;font-weight:800;line-height:1.1}
+html[data-app=entreno] #main .wrap{padding-left:8px;padding-right:8px;padding-top:2px}
+html[data-app=entreno] .today{margin:4px 0 6px;min-height:34px;padding-left:4px}
+html[data-app=entreno] :is(h2,h3){font-size:17px;font-weight:800;padding-left:4px;color:#fff}
+html[data-app=entreno] .seqh{padding-left:4px}
+html[data-app=entreno] :is(.ex,.tq,.caldet,.msb,.lvl,.pvt li){background:var(--card);border:1.5px solid var(--raya)!important;border-radius:12px;box-shadow:none}
+html[data-app=entreno] .ex{margin-bottom:6px}
+html[data-app=entreno] .wo{background:var(--card);box-shadow:none}
+html[data-app=entreno] :is(.big,.big.r,.big.e,.big.w){background:var(--neon)!important;color:var(--sobre)!important;border-radius:12px;box-shadow:var(--luz)}
+html[data-app=entreno] .walkb{background:#143a37;color:#5fe0d1}
+html[data-app=entreno] .feel button[aria-pressed=true],html[data-app=entreno] .xq1{background:var(--ink);color:#111}
+html[data-app=entreno] .toast{background:var(--ink);color:#111}
+html[data-app=entreno] .cal{background:var(--card);border:1.5px solid var(--raya);box-shadow:none}
+html[data-app=entreno] .cal .wkr{border-bottom-color:var(--line)}
+html[data-app=entreno] .cal .dc,html[data-app=entreno] .cal .wkr .dc{border-color:var(--line)!important}
+html[data-app=entreno] .cal .dc.o,html[data-app=entreno] .cal .wkr .dc.o{background:#101216!important}
+html[data-app=entreno] .cal .dc.t .dn2{background:var(--neon)!important;color:var(--sobre)!important}
+html[data-app=entreno] .dc.mz.H{--mzc:#2c2546}html[data-app=entreno] .dc.mz.F{--mzc:#22304a}html[data-app=entreno] .dc.mz.M{--mzc:#442338}html[data-app=entreno] .dc.mz.dl{--mzc:#1c3b28}html[data-app=entreno] .dc.mz.T{--mzc:#40351a}
+html[data-app=entreno] .pill.g{background:#4a1d21;color:#ffb0b2}
+html[data-app=entreno] .pill.r{background:#1d3357;color:#a9ccff}
+html[data-app=entreno] .pill.e{background:#443613;color:#ffd77a}
+html[data-app=entreno] .pill.w{background:#123c38;color:#6fe5d7}
+html[data-app=entreno] .pill.plan{background:#16181d!important}
+html[data-app=entreno] .pill.plan.g{border-color:#d9666b;color:#ffb0b2}
+html[data-app=entreno] .pill.plan.r{border-color:#5f8fd8;color:#a9ccff}
+html[data-app=entreno] .pill.plan.e{border-color:#c79a3c;color:#ffd77a}
+html[data-app=entreno] .stp.g b{background:#4a1d21;border-color:#d9666b;color:#ffb0b2}
+html[data-app=entreno] .stp.r b{background:#1d3357;border-color:#5f8fd8;color:#a9ccff}
+html[data-app=entreno] .stp.e b{background:#443613;border-color:#c79a3c;color:#ffd77a}
+html[data-app=entreno] .stp[aria-pressed=true].g b{background:#e5484d;border-color:#e5484d;color:#fff}
+html[data-app=entreno] .stp[aria-pressed=true].r b{background:#3b82f6;border-color:#3b82f6;color:#fff}
+html[data-app=entreno] .stp[aria-pressed=true].e b{background:#f59e0b;border-color:#f59e0b;color:#111}
+html[data-app=entreno] .lt tr.cur td{background:#1d3357}
+html[data-app=entreno] .pvt li:is(.kw,.kx){background:#4a1d21;color:#ffb0b2}
+html[data-app=entreno] .pvt li.kp,html[data-app=entreno] .pvn{background:#272b52;color:#c3caff}
+html[data-app=entreno] :is(.imp,.sdb .imp,.msb.dl){background:#16301f}html[data-app=entreno] .imp.dw{background:#3b1d20}
+html[data-app=entreno] .msb.dl b{color:#4cd17e}
+html[data-app=entreno] .rmb .top{background:#443613;color:#ffd77a}
+html[data-app=entreno] :is(.sd,.xq){background:rgba(0,0,0,.6)}
+
+/* ---- Plato ---- */
+html[data-app=plato]:root{--acc:#3d8bff}
+html[data-app=plato] .hd{background:none;padding:0}
+html[data-app=plato] .hd .top{height:42px}
+html[data-app=plato] #dLabel{font-size:20px;font-weight:800;color:#fff}
+html[data-app=plato] .wrap{padding-left:8px;padding-right:8px}
+html[data-app=plato] .wk.mini .wd .wl{color:var(--mut)}
+html[data-app=plato] :is(.card,.mcard){background:var(--card);border:1.5px solid var(--raya);border-radius:12px;margin-bottom:6px}
+html[data-app=plato] .card .card{border-color:var(--line)}
+html[data-app=plato] .card.cal{border-color:var(--neon);box-shadow:0 0 12px color-mix(in srgb,var(--neon) 35%,transparent)}
+html[data-app=plato] .bar{background:#3a3f4b}
+
+/* ---- Tareas ---- */
+html[data-app=tareas]:root{--blue:#ffd629;--red:#ff8f86;--mut2:#d6c68f}
+html[data-app=tareas] header,html[data-app=tareas] header .ib{color:#fff}
+html[data-app=tareas] .seg{background:rgba(0,0,0,.28)}
+html[data-app=tareas] .seg button{color:#fff}
+html[data-app=tareas] .seg [aria-selected=true]{background:var(--neon);color:#111}
+html[data-app=tareas] .wk.mini i span{background:#fff}html[data-app=tareas] .wk.mini i .c{background:#7db0ff}
+html[data-app=tareas] :is(.sheet,#nT,#nS,#bT,#cal){background:var(--card);border:1.5px solid var(--raya)}
+html[data-app=tareas] .sh h2{color:var(--neon);text-shadow:0 0 12px color-mix(in srgb,var(--neon) 50%,transparent)}
+html[data-app=tareas] .pri{background:var(--neon);color:#111;box-shadow:var(--luz)}
+html[data-app=tareas] #nS{color:var(--mut)}html[data-app=tareas] #nS[aria-pressed=true]{color:var(--neon);border-color:var(--neon)}
+html[data-app=tareas] li.lb{background:#2a2617;color:var(--neon)}
+html[data-app=tareas] li.lb.s2{background:var(--soft);color:var(--mut)}
+html[data-app=tareas] #D li{background:#121317}
+html[data-app=tareas] #Du li{background:#15291c}html[data-app=tareas] #Du li.lb{background:#1d3d29;color:#9fe6b5}
+html[data-app=tareas] :is(#L,#Du)>li.cc{background:#1e2026;box-shadow:inset 4px 0 0 var(--neon)}
+html[data-app=tareas] :is(#L,#Du)>li.cw{background:#33191b;box-shadow:inset 4px 0 0 #ff6b70}
+html[data-app=tareas] .dn .ck i,html[data-app=tareas] .sb [aria-checked=true] i{background:var(--ink);border-color:var(--ink);color:#111}
+html[data-app=tareas] .pd .ck i,html[data-app=tareas] .sb button.pd i{background:#443613;border-color:#f0a53a;color:#ffd77a}
+html[data-app=tareas] li.sx::before{background:#2f6fe0}
+html[data-app=tareas] dialog{background:var(--card);border:1.5px solid var(--raya)}
+html[data-app=tareas] :is(dialog textarea,dialog input){background:var(--soft);border-color:#3a3f4a;color:var(--ink)}
+html[data-app=tareas] dialog::backdrop{background:rgba(0,0,0,.65)}
+html[data-app=tareas] #to{background:#f3f4f6;color:#111}html[data-app=tareas] #to button{color:#7a5a00}
+html[data-app=tareas] .mbar button{background:var(--soft);border-color:#3a3f4a}
+html[data-app=tareas] .mbar button.on{background:#4a1d21;border-color:#ff6b70;color:#ffb0b2}
+html[data-app=tareas] #mes .mh .ib,html[data-app=tareas] #mes .ctop .ib{background:var(--card);color:#fff;box-shadow:none}
+html[data-app=tareas] #mes h2,html[data-app=tareas] #pap h2,html[data-app=plato] .mesv h2{color:var(--neon)}
+html[data-app=tareas] #mes .mg{background:var(--card);border:1.5px solid var(--raya);box-shadow:none}
+html[data-app=tareas] #mes .mg>*{border-color:var(--line)!important}
+html[data-app=tareas] .mg .o,html[data-app=tareas] #mes .mg .o{background:#101216}
+html[data-app=tareas] .mg .t b,html[data-app=tareas] #mes .mg .t b{background:var(--neon);color:#111}
+html[data-app=tareas] .mg .sel{box-shadow:inset 0 0 0 2px var(--neon)}
+html[data-app=tareas] .mg span{background:#1d3357;color:#b9d5ff}
+html[data-app=tareas] .mg .p{background:#4a3c10;color:#ffe08a}
+
+/* ---- index: barra de abajo, Hablar y perfil (mismas pestañas, solo color) ---- */
+html[data-app=index]{--bg:#101216;--red:#e5484d}
+html[data-app=index],html[data-app=index] body{background:#101216}
+html[data-app=index] #nav .av,html[data-app=index] #prfM .pav{background:#f3f4f6;color:#111}
+html[data-app=index] #nav .av.low{background:#e5484d;color:#fff}
+html[data-app=index] .go{color:#111}
+html[data-app=index] [data-p=hablar],html[data-app=index] [data-p=hablar].tk,html[data-app=index] [data-p=hablar].dk{--card:#16181d;--ink:#f3f4f6;--mut:#a9afbb;--line:var(--raya);color:var(--ink);
+ --raya:color-mix(in srgb,var(--neon) 70%,#000);background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px)}
+html[data-app=index] [data-p=hablar]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60}
+html[data-app=index] [data-p=hablar].dk{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff}
+html[data-app=index] [data-p=hablar].tk{--cab:#c99400;--tema:#261d04;--neon:#ffd629}
+html[data-app=index] [data-p=hablar] .go{background:var(--neon);color:#111}

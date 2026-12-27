@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-app="entreno">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,7 +7,7 @@
 
 <meta name="claude:search" content="Training log app for the phone that follows a repeating cycle of gym day 1, hard run, gym day 2, easy one-hour run, optional leg day and stretching with a tick-off checklist. Built-in interval timer for sets and rest-pause. Log kilos and reps per set, pick an interval workout at your pace level, record easy runs and stretching. Progress charts for lifts and running pace, a consistency grid and a pace table. Like a workout notebook or hybrid training tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, firm and quick to use between sets
    IDEA a lifting and running logbook with competition plate colours
@@ -30,7 +30,7 @@ button{cursor:pointer}
 .sum3 button{display:grid;font-size:11px;color:var(--mut);line-height:1.2;border:0;background:none;padding:0;font-family:inherit;cursor:pointer}.sum3 .w b{color:#0f766e}.sum3{gap:10px!important}.lsl{display:grid;gap:6px;margin-top:6px}.lsr{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card,#fff);border-radius:12px;padding:8px 10px;font:inherit;color:inherit}.lsr>span:nth-child(2){flex:1;display:grid}.lsr small{color:var(--mut);font-size:12px}.lsr i{color:var(--mut);font-style:normal}.pill.skx{background:none;border:1px dashed var(--line);color:var(--mut)}.skb{margin-top:8px}
 /* v124: en el PC, títulos y números al mismo tamaño que en Objetivos de Plato */html.pc #pcL>header h1,html.pc .calh,html.pc #mTit,html.pc #pcR h2{font-size:15px!important}html.pc #sumN b{font-size:15px!important;font-weight:700!important}html.pc #stTitle{font-size:17px!important}html.pc .exn,html.pc .exnb{font-size:15px!important}
 /* v130 */#dch,#allg,#reset,#skipT{display:none!important}.dlab{border:0;background:none;padding:4px 0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-transform:none}.dlab::first-letter{text-transform:uppercase}#fecha:not([hidden]){position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-</style></head>
+</style><link rel="stylesheet" href="familia.css" media="not all and (min-width:1000px) and (pointer:fine)"></head>
 <body>
 <style>
 header{background:var(--red);color:#fff;padding:12px 16px;display:flex;align-items:end;justify-content:space-between;gap:12px}
