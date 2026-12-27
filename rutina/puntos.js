@@ -23,12 +23,16 @@ if(!document.getElementById('punCss')){const s=document.createElement('style');s
 @media(min-width:700px){.esp .pg{gap:10px;padding:18px 16px 10px}.esp .pg b{font-size:18px;line-height:22px}.esp .pg span{font-size:14px}}`;document.head.appendChild(s)}
 let ap='g',C=LS.get(),fin=null,lee=null,err='',ult=0,vis='';
 const hoy=()=>ym(new Date());
+/* media al mes de cada año que se ve: solo meses terminados (también al leer la copia); los que están a 0 cuentan */
+const media=(m,A,H)=>A.map(a=>{let t=0,n=0;for(let y=a+'-01';y<=a+'-12'&&y<H;y=mv(y,1))if(y>=INI){t+=m[y]||0;n++}return n?`${a}: ${(t/n).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})} al mes`:''}).filter(Boolean).join(' · ');
 const nom=(y,o)=>d1(y).toLocaleDateString('es-ES',o).replace('.','').replace(' de ',' ');
 function paint(){const H=hoy();if(!fin||fin>H)fin=H;const u=mv(INI,11),f=fin<u?u:fin,M=[...Array(12)].map((_,i)=>mv(f,i-11)),m=C&&C.m,mx=Math.max(1,...M.map(y=>m&&m[y]||0));
  nav.innerHTML=`<div class="gse" role="group" aria-label="Estadísticas">${[['g','Gastos'],['p','Puntos']].map(([k,n])=>`<button type="button" data-es="${k}" aria-pressed="${ap===k}">${n}</button>`).join('')}</div>`;
  gas.hidden=ap!=='g';pun.hidden=ap!=='p';if(ap!=='p')return;
  const fk=document.activeElement&&pun.contains(document.activeElement)?document.activeElement.dataset.pn:null;
+ const lc=m?ym(new Date(C.at)):'',md=m?media(m,[...new Set(M.map(y=>y.slice(0,4)))],lc<H?lc:H):'';
  const h=`<div class="ghd"><div class="gn"><button type="button" data-pn="-12" aria-label="Meses anteriores"${M[0]<=INI?' disabled':''}>‹</button><b aria-live="polite">${nom(M[0],{month:'short',year:'numeric'})} – ${nom(M[11],{month:'short',year:'numeric'})}</b><button type="button" data-pn="12" aria-label="Meses siguientes"${f>=H?' disabled':''}>›</button></div></div>`
+ +(md?`<p class="gno">${md}</p>`:'')
  +(m?`<ul class="pg">${M.map((y,i)=>{const v=m[y]||0;return`<li class="${v?'':'z'}${y===H?' h':''}" data-y="${y}"><b>${v}</b><i style="height:${Math.round(v/mx*190)}px"></i><span>${nom(y,{month:'short'}).slice(0,3)}</span><small>${!i||y.endsWith('-01')?y.slice(0,4):''}</small></li>`}).join('')}</ul>`:'')
  +(err?`<p class="gno" role="alert">${err}${m?' Ves la última copia.':''}</p><button type="button" class="gpb" data-pr style="margin:0">Reintentar</button>`:lee&&!m?'<p class="gno" role="status">Leyendo tu calendario…</p>':'');if(h===vis)return;vis=h;pun.innerHTML=h;
  if(fk){const b=pun.querySelector(`[data-pn="${fk}"]:not(:disabled)`);b&&b.focus({preventScroll:true})}}
