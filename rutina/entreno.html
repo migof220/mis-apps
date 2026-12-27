@@ -809,8 +809,8 @@ function mark(i){const n=G[step].ex[i][0],v=cur()[n],l=lastFor(n);let any=false;
   const better=!!(p&&r>0&&(kg>p[0]||(kg===p[0]&&r>p[1])));$('k-'+i+'-'+j).classList.toggle('pr',better);$('r-'+i+'-'+j).classList.toggle('pr',better)});
 }
 function paintDone(){if(!G[step])return;const c=cur(),d=G[step];const cards=new Map();d.ex.forEach(([n,rp],i)=>{const v=c[n];if(!v)return;const dd=v.d||[];
- v.s.forEach((_,j)=>{const on=!!dd[j];['k-','r-','tk-','tr-'].forEach(p=>{const e=$(p+i+'-'+j);if(e)e.classList.toggle('hecho',on)});const l=$('dl-'+i+'-'+j);if(l)l.classList.toggle('hecho',on)});
- const rb=rdArr(v),ron=rb.every(Boolean);if(v.rp){['rk-'+i,'trk-'+i].forEach(x=>{const e=$(x);if(e)e.classList.toggle('hecho',ron)});[0,1,2,3].forEach(j=>['rr-','trr-'].forEach(p=>{const e=$(p+i+'-'+j);if(e)e.classList.toggle('hecho',!!rb[j])}));const l=$('dr-'+i);if(l)l.classList.toggle('hecho',ron)}
+ v.s.forEach((_,j)=>{const on=!!dd[j];['k-','r-','tk-','tr-'].forEach(p=>{const e=$(p+i+'-'+j);if(e)e.classList.toggle('hecho',on)});const l=$('dl-'+i+'-'+j);if(l)l.classList.toggle('hecho',on);const t=$('tk-'+i+'-'+j),q=t&&t.previousElementSibling;if(q)q.classList.toggle('lista',on)});
+ const rb=rdArr(v),ron=rb.every(Boolean);if(v.rp){['rk-'+i,'trk-'+i].forEach(x=>{const e=$(x);if(e)e.classList.toggle('hecho',ron)});[0,1,2,3].forEach(j=>['rr-','trr-'].forEach(p=>{const e=$(p+i+'-'+j);if(e)e.classList.toggle('hecho',!!rb[j])}));const l=$('dr-'+i);if(l)l.classList.toggle('hecho',ron);const t=$('trk-'+i),q=t&&t.previousElementSibling;if(q)q.classList.toggle('lista',ron)}
  const k=$('k-'+i+'-0');const card=k&&k.closest('.ex');if(card){const all=[0,1,2].every(j=>dd[j])&&(!v.rp||ron);cards.set(card,(cards.has(card)?cards.get(card):true)&&all)}});cards.forEach((a,card)=>card.classList.toggle('done',a));syncAllg()}
 function allDone(){if(!G[step])return false;const c=cur();return G[step].ex.every(([n])=>{const v=c[n];return v&&v.s.every((_,j)=>(v.d||[])[j])&&(!v.rp||(MESO&&!rxOf(n).rp)||rdArr(v).every(Boolean))})}
 function syncAllg(){const b=$('allg');if(b&&G[step])b.textContent=allDone()?'Desmarcar todo':'Marcar todo'}

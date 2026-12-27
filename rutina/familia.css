@@ -323,3 +323,12 @@ html[data-app=tareas] .mg .v{opacity:1;background:#2e2509;color:#cdb468}
 html[data-app=tareas] .mg .p.v{background:#57470f;color:#ffe48f}
 html[data-app=entreno] #tm.d{color:#3d080b}
 html[data-app=entreno] #tm.d :is(.tl,.tot,summary,label,b,a,button:not(.go)){opacity:1;color:#3d080b}
+
+/* v207 · serie hecha: casilla llena y ✓, en el temporizador y en el entreno (nunca se confunde con la que toca) */
+html[data-app=entreno]:root{--done:#7a2329;--doneb:#ff7a7f}
+html[data-app=entreno] :is(.in.hecho,.in.hecho:focus){background:var(--done);border-color:var(--neon);color:#fff}
+html[data-app=entreno] .ex .in.hecho.pr{border-color:var(--ok)}
+html[data-app=entreno] #tm #tmSets input.hecho{background:#ffd9da!important;border-color:#ffd9da!important;color:#6d1216!important;font-weight:700}
+html[data-app=entreno] #tm.d #tmSets input.hecho{background:#c4252b!important;border-color:#c4252b!important;color:#fff!important}
+html[data-app=entreno] #tmSets .tl.lista{opacity:1}
+html[data-app=entreno] #tmSets .tl.lista::after{content:' ✓';font-weight:700}
