@@ -279,7 +279,7 @@ function item(x,tag){
 const nomDia=d=>new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
 function day(d){const t=today();if(d===t)return'Hoy';if(d===add(t,1))return'Mañana';const s=nomDia(d);return s[0].toUpperCase()+s.slice(1)}
 const Q=()=>flat($('q').value.trim());
-const by=(a,b)=>(b.d.pri?1:0)-(a.d.pri?1:0)||(a.d.note?0:DOS.ped(a.id,a.d)-DOS.ped(b.id,b.d))||(+a.d.pos||0)-(+b.d.pos||0);
+const by=(a,b)=>(b.d.pri?1:0)-(a.d.pri?1:0)||(a.d.note?0:(DOS.ped(a.id,a.d)-DOS.ped(b.id,b.d))*(a.d.pri?1:-1))||(+a.d.pos||0)-(+b.d.pos||0);
 const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d),vivas=()=>items.filter(x=>!x.d.note&&!x.d.done);
 const kd=x=>okD(x.d.date)?x.d.date<today()?today():x.d.date:'9999';
 const lab=(c,x,k,pr)=>{const h=el('li',c);h.append(el('span','',x));h.dataset.d=k;if(pr!=null)h.dataset.p=pr;return h};
@@ -296,7 +296,7 @@ async function evHecha(e){const k=ekey(e),old=Object.assign({},EVD[k]||{}),dn=!!
 /* v169: la columna grande enseña el día elegido en el calendario (sel), no solo hoy */
 function tareas(){
   const t=today(),D=sel,hoy=D===t,pas=D<t,T=vivas().filter(x=>!x.d.arch).sort(by),g=new Map();for(const x of T){const k=kd(x);g.has(k)||g.set(k,[]);g.get(k).push(x)}
-  $('th').replaceChildren(arcT?'Archivadas':day(D),...(arcT||!hoy&&D!==add(t,1)?[]:[el('small','',nomDia(D))]));$('thoy').hidden=arcT||hoy;$('af').hidden=pas&&!arcT;
+  $('th').replaceChildren(arcT?'Archivadas':day(D)+(SMD[D]?' '+SMD[D]:''),...(arcT||!hoy&&D!==add(t,1)?[]:[el('small','',nomDia(D))]));$('thoy').hidden=arcT||hoy;$('af').hidden=pas&&!arcT;
   $$('#sgT button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='1')===arcT));
   $('hoyE').replaceChildren(...(arcT?[]:[(u=>(u.append(...evs(D)),u))(el('ul'))]));if(arcT||!$('hoyE').firstChild.children.length)$('hoyE').replaceChildren();
   if(arcT){const A=vivas().filter(x=>x.d.arch).sort(by),h=el('li','hint',A.length?'Tareas sin día. Arrastra una a un día cuando le toque.':'No hay tareas archivadas. Aquí van las que no tienen día.');h.dataset.d='arch';$('lt').replaceChildren(uld([h,...A.map(x=>item(x))]))}
@@ -504,11 +504,13 @@ $('pv').onclick=()=>{if(sure!=='*'){sure='*';rTrash()}else purge(TR)};
 /* ---- calendario ---- */
 const TY=['DEFAULT','OUT_OF_OFFICE','FOCUS_TIME','FROM_GMAIL','BIRTHDAY'];
 let mon=new Date(new Date().getFullYear(),new Date().getMonth(),1),sel=today(),ME={},UP=[],calErr=null;
-let CUM=[];
+let CUM=[];const SMD={};
 const list=async(a,b,t)=>{const T=t||TY,out=[];
   if(T.some(x=>x!=='BIRTHDAY')){const j=await req('/functions/v1/calendario',{from:new Date(a+'T00:00').toISOString(),to:new Date(b+'T00:00').toISOString()});
     if(!j||!Array.isArray(j.events)){const e=new Error('calendario');e.code=j&&j.code||'vacio';throw e}
-    for(const e of j.events)if(/[\p{L}\p{N}]/u.test(e.title||''))/* v189: los que son solo símbolos no son tareas */out.push({id:e.id,iCalUID:e.id,summary:e.title,location:e.loc||'',description:e.desc||'',eventType:'DEFAULT',start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}})}
+    for(let d=a;d<b;d=add(d,1))delete SMD[d];/* v214: los que son solo símbolos no son tareas, pero se ven en el calendario y junto al nombre del día */
+    for(const e of j.events)if(!/[\p{L}\p{N}]/u.test(e.title||''))for(let d=a;d<b;d=add(d,1)){if(on({start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}},d))SMD[d]=(SMD[d]||'')+((e.title||'').trim()||'•')}
+    for(const e of j.events)if(/[\p{L}\p{N}]/u.test(e.title||''))out.push({id:e.id,iCalUID:e.id,summary:e.title,location:e.loc||'',description:e.desc||'',eventType:'DEFAULT',start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}})}
   if(T.includes('BIRTHDAY'))for(let d=a;d<b;d=add(d,1)){const md=d.slice(5);for(const c of CUM)if(c.d.md===md&&c.d.n)out.push({id:'cum-'+c.id+'-'+d,summary:c.d.n,eventType:'BIRTHDAY',start:{date:d},end:{date:add(d,1)}})}
   return out.sort((x,y)=>String(x.start.date||x.start.dateTime).localeCompare(String(y.start.date||y.start.dateTime)))};
 const on=(e,d)=>{const s=e.start||{},z=e.end||{};if(s.date)return s.date<=d&&(d<(z.date||'')||s.date===d);const a=new Date(s.dateTime),b=new Date(Math.max(+a,new Date(z.dateTime||s.dateTime)-1));return iso(a)<=d&&d<=iso(b)};
@@ -531,8 +533,8 @@ function huecos(f){const y=mon.getFullYear(),m=mon.getMonth(),off=(mon.getDay()+
 function meses(){
   const t=today(),V=vivas().filter(x=>!x.d.arch),ta=d=>d<t?[]:V.filter(x=>kd(x)===d).sort(by);$$('.mt').forEach(e=>e.textContent=mon.toLocaleDateString('es-ES',{month:'long'})+' '+mon.getFullYear());
   const fd=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#g1,#g2')&&[document.activeElement.closest('#g1')?'g1':'g2',document.activeElement.dataset.day||document.activeElement.parentNode.dataset.day];
-  $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d,1)),E=evOn(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),v=E.some(e=>e.eventType!=='BIRTHDAY');if(T)p.append(el('u'));if(v)p.append(el('u','e'));if(c)p.append(el('u','c'));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
-  if(view==='c'&&!Q())$('g2').replaceChildren(...huecos((d,i)=>{const c=el('div','d2'+(d===t?' t':'')+(d<t?' pa':'')+(d===sel?' on':'')),b=bt('',i,e=>{e.stopPropagation();elige(d)});c.dataset.day=d;b.setAttribute('aria-label',nomDia(d));c.append(b);
+  $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d,1)),E=evOn(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),v=E.some(e=>e.eventType!=='BIRTHDAY');if(T)p.append(el('u'));if(v)p.append(el('u','e'));if(c)p.append(el('u','c'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
+  if(view==='c'&&!Q())$('g2').replaceChildren(...huecos((d,i)=>{const c=el('div','d2'+(d===t?' t':'')+(d<t?' pa':'')+(d===sel?' on':'')),b=bt('',i,e=>{e.stopPropagation();elige(d)});c.dataset.day=d;b.setAttribute('aria-label',nomDia(d));c.append(b);if(SMD[d])c.append(el('em','sim',SMD[d]));
     for(const e of evOn(d)){const s=el('span',e.eventType==='BIRTHDAY'?'bi':'',(e.start.dateTime?hor(new Date(e.start.dateTime))+' ':'')+(e.summary||'Sin título'));s.title=hh(e)+' · '+(e.summary||'');c.append(s)}
     for(const x of ta(d)){const s=el('span','tk',txt(x).split('\n')[0]);s.dataset.id=x.id;s.title=txt(x);s.onclick=e=>{e.stopPropagation();sel=d;abrir(x.id)};c.append(s)}
     c.onclick=()=>{if(open&&!sucio())open=null;elige(d)};return c}));

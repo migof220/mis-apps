@@ -410,3 +410,9 @@ html[data-app=entreno] .sum3{gap:5px!important}
 html[data-app=entreno] .sum3 button{background:radial-gradient(ellipse 85% 110% at 50% 40%,rgba(20,6,8,.42),rgba(20,6,8,.62));border:1.5px solid rgba(255,255,255,.55);border-radius:10px;padding:2px 7px 3px;min-width:46px;min-height:38px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
 html[data-app=entreno] .sum3 button:active{transform:translateY(1px);box-shadow:none}
 html[data-app=entreno]:not(.pc) header{height:50px}html[data-app=entreno]:not(.pc) .sum3{transform:none}
+/* v214 · puntos y símbolos sueltos del calendario */
+.sim{font-style:normal;font-size:11px;line-height:13px;letter-spacing:-1px;white-space:nowrap;overflow:hidden;max-width:100%;display:block;text-align:center}
+html[data-app=tareas] .wk.mini .sim{display:inline-block;font-size:9px;line-height:10px}
+html[data-app=tareaspc] #g1 .sim{display:inline-block;font-size:8px;line-height:8px}
+html[data-app=tareas] #cd .cg{display:grid;place-items:center;width:100%;min-height:46px;margin:0 0 8px;border-radius:12px;text-decoration:none;font-weight:700}
+html[data-app=tareas] #mes .mg>button{position:relative}html[data-app=tareas] #mes .sim.sa{position:absolute;top:1px;right:1px;font-size:8.5px;line-height:10px;max-width:22px}

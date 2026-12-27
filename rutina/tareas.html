@@ -161,7 +161,7 @@ dialog ol,.no,.er{font-size:13.5px}
   <section id="aud" hidden aria-label="Audios"></section>
 </div></main>
 <section id="pap" hidden aria-label="Papelera"><div class="mh"><h2>Papelera</h2><button id="pV" hidden></button><button class="ib" id="pC" aria-label="Cerrar papelera" style="font-size:18px">✕</button></div><div class="pl"><ul id="pL"></ul><p class="emp" id="pE" role="status"></p></div></section>
-<section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior">‹</button><button class="ib" id="mN" aria-label="Mes siguiente">›</button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:18px">✕</button></div><div class="mg" id="mG"></div><button id="gB">Conexión con Google Calendar</button></section>
+<section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior">‹</button><button class="ib" id="mN" aria-label="Mes siguiente">›</button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:18px">✕</button></div><div class="mg" id="mG"></div><button id="gB">Google Calendar</button></section>
 <div id="add" class="w"><button class="pri" id="nA">Nueva tarea</button></div>
 
 <div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
@@ -175,7 +175,7 @@ dialog ol,.no,.er{font-size:13.5px}
 <form id="cF"><ol><li>En un ordenador, abre <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener">los ajustes de Google Calendar</a>.</li><li>A la izquierda, en «Configuración de mis calendarios», elige <b>Mi Calendario</b>.</li><li>Baja hasta <b>Dirección secreta en formato iCal</b> y cópiala.</li><li>Pégala aquí:</li></ol>
 <input type="password" id="cU" aria-label="Dirección secreta en formato iCal" placeholder="https://calendar.google.com/…" autocomplete="off" required><p class="er" id="cE" role="alert"></p><p class="no">Solo sirve para leer. Queda guardada en tu base de datos, dentro de tu cuenta. No la compartas: quien la tenga puede ver tu calendario.</p>
 <div class="r"><button type="button" class="sec" data-x>Cancelar</button><button class="pri" id="cS">Conectar</button></div></form>
-<div id="cOk" hidden><p id="cI" style="margin:0"></p><p class="er" id="cE2" role="alert"></p><div class="r"><button type="button" class="sec del" id="cX">Desconectar</button><button type="button" class="sec" data-x>Cerrar</button><button type="button" class="pri" id="cR">Actualizar</button></div></div></dialog>
+<div id="cOk" hidden><a class="pri cg" id="cG" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Ir a Google Calendar</a><button type="button" class="sec cg" id="cR">Actualizar</button><p id="cI" style="margin:0"></p><p class="er" id="cE2" role="alert"></p><div class="r"><button type="button" class="sec del" id="cX">Desconectar</button><button type="button" class="sec" data-x>Cerrar</button></div></div></dialog>
 <div id="to" role="status" hidden><span></span><button id="toX" hidden></button><button>Deshacer</button></div>
 <script src="gastos.js"></script><script src="audios.js"></script>
 <script src="dos.js"></script>
@@ -228,16 +228,17 @@ const cov=(E,d)=>E&&E.from<=d&&d<E.to;
 function loadCal(force){const[a,b]=range(),q=mes?[ymd(mes),plus(ymd(new Date(mes.getFullYear(),mes.getMonth()+1,1)),-1)]:[plus(day,-3),plus(day,6)],fr=E=>cov(E,q[0])&&cov(E,q[1])&&Date.now()-E.at<120000,ok=fr(EV)||fr(EX);
  if(CB)return CB;if(navigator.onLine===false||(!force&&ok)||(!force&&calSt==='no'))return Promise.resolve();
  return CB=(async()=>{try{const j=await req('/functions/v1/calendario',{from:dt(a).toISOString(),to:dt(b).toISOString()});got(j,a,b)}catch(e){calErr=true}finally{CB=null;render();if(mes&&ymd(mes)!==q[0])loadCal()}})()}
-/* v189: los eventos cuyo título son solo símbolos (círculos, caritas…) son apuntes suyos del calendario, no tareas: no salen aquí */
+/* v189 y v214: los eventos cuyo título son solo símbolos (círculos, caritas…) son apuntes suyos, no tareas: no van en la lista, pero se ven en la semana, en el mes y junto al nombre del día (E.sm) */
 const SIM=e=>!/[\p{L}\p{N}]/u.test(e.title||'');if(EV&&EV.ev)EV.ev=EV.ev.filter(e=>!SIM(e));
-function got(j,a,b){if(j&&j.events){j.events=j.events.filter(e=>!SIM(e));const E={from:a,to:b,at:Date.now(),ev:j.events};if(!EV||a<=today()&&b>=plus(today(),30)){EV=E;LS.set('tar.ev',EV)}else EX=E;calSt='ok';calErr=false;return true}
+function got(j,a,b){if(j&&j.events){const sm=j.events.filter(SIM);j.events=j.events.filter(e=>!SIM(e));const E={from:a,to:b,at:Date.now(),ev:j.events,sm};if(!EV||a<=today()&&b>=plus(today(),30)){EV=E;LS.set('tar.ev',EV)}else EX=E;calSt='ok';calErr=false;return true}
  if(j&&j.code==='no_url'){calSt='no';EV=EX=null;calErr=false;LS.set('tar.ev',null)}else if(j&&j.code==='bad_url'){calSt='bad'}return false}
 
 /* ---- qué toca cada día ---- */
 /* cumpleaños: Google no los incluye en la dirección iCal; la web los copia a docs['cum/<id>']={n,md} y se repiten cada año */
 function evs(d){const r=evG(d),md=d.slice(5),y=+d.slice(0,4),feb=md==='02-28'&&!(y%4===0&&(y%100||y%400===0));
  for(const k in docs)if(k.startsWith('cum/')){const c=docs[k];if((c.md===md||feb&&c.md==='02-29')&&!r.some(e=>e.allDay&&e.title===c.n))r.push({id:'cum-'+k.slice(4),title:c.n,loc:'',allDay:true,bd:1,start:d,end:plus(d,1)})}return r}
-function evG(d){const E=cov(EV,d)?EV:cov(EX,d)?EX:EV;if(!E)return[];return E.ev.filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
+const marc=d=>evG(d,1).map(e=>(e.title||'').trim()||'•').join('');
+function evG(d,sm){const E=cov(EV,d)?EV:cov(EX,d)?EX:EV;if(!E)return[];return(sm?E.sm||[]:E.ev).filter(e=>{if(e.allDay)return e.start<=d&&(d<e.end||e.start===e.end&&d===e.start);const s=ymd(new Date(e.start)),z=ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1)));return s<=d&&d<=z})}
 /* v88: citas de un solo día: se pueden mover de día (ev.mv, solo en la app) y las de día entero sin hacer pasan a hoy, como las tareas */
 const ONE=e=>!e.bd&&(e.allDay?plus(e.start,1)>=e.end:ymd(new Date(e.start))===ymd(new Date(Math.max(+new Date(e.start),new Date(e.end)-1))));
 const odOf=e=>e.allDay?e.start:ymd(new Date(e.start));
@@ -253,7 +254,7 @@ function items(d){const T=today(),r=[],S=sueltas();
  for(const[k,e]of S){const m=docs[k]||{},f=efe(k,m);/* v193: en días pasados no sale la cita de día entero sin hacer: ya pasa a hoy */if(f===d){if(!(d<T&&!m.done&&e.allDay&&k.slice(k.lastIndexOf('@')+1)>=plus(T,-31)))pe(k,e,d,0)}else if(d===T&&f<T&&!m.done&&e.allDay&&k.slice(k.lastIndexOf('@')+1)>=plus(T,-31)){const c=C.get(e.id);if(!c||c.f<f)C.set(e.id,{k,e,f})}}
  C.forEach(c=>{for(const[k2,e2]of S)if(e2.id===c.e.id&&efe(k2,docs[k2]||{})>=T)return;pe(c.k,c.e,d,1)});
  for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note||t.arch)continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,pd:!t.done&&DOS.ped(k.slice(2),t),old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
- return r.sort((a,b)=>b.pri-a.pri||!!a.pd-!!b.pd||a.pos-b.pos||(a.k<b.k?-1:1))}
+ return r.sort((a,b)=>b.pri-a.pri||(a.pri?!!a.pd-!!b.pd:!!b.pd-!!a.pd)/* v214: en El resto, lo que está en proceso va arriba, pegado a Prioritarias */||a.pos-b.pos||(a.k<b.k?-1:1))}
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const nom=o=>[o.tit,o.txt].filter(Boolean).join('\n');
 function notas(){const q=fold($('bT').value.trim());return Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&(!q||fold(nom(docs[k])).includes(q))/* v213: ya no hay notas archivadas */).map(k=>({k,t:docs[k],txt:docs[k].txt,tit:docs[k].tit,pos:docs[k].pos})).sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
@@ -300,8 +301,8 @@ let TVS=[],TV0=null,TBK=false;function render(){if(dragging)return;if(view==='n'
  const I=items(day),O=I.filter(i=>!i.done),D=I.filter(i=>i.done);
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
- $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),o=items(d).filter(i=>!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${o.some(i=>i.ev)?'<span class="c"></span>':''}${o.length?'':'–'}</i></button>`}).join('');
- $('hoy').hidden=day===T;$('dia').textContent=name(day);$('cnt').disabled=true;$('cnt').textContent='';$('cnt').setAttribute('aria-expanded',false);
+ $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),o=items(d).filter(i=>!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${o.some(i=>i.ev)?'<span class="c"></span>':''}${o.length||marc(d)?'':'–'}${marc(d)?`<em class="sim">${esc(marc(d))}</em>`:''}</i></button>`}).join('');
+ $('hoy').hidden=day===T;$('dia').textContent=name(day)+(marc(day)?' '+marc(day):'');$('cnt').disabled=true;$('cnt').textContent='';$('cnt').setAttribute('aria-expanded',false);
  {/* v213: las dudas van en la lista, con la raya azul de Claude, como lo demás */const Z=[],W=O,A=W.filter(i=>i.pri),B=W.filter(i=>!i.pri);$('Du').hidden=!Z.length;$('Du').innerHTML=Z.length?`<li class="lb s0">Dudas</li>${Z.map(i=>li(i,0)).join('')}`:'';$('L').innerHTML=W.length?`<li class="lb s1">Prioritarias</li>${A.map(i=>li(i,1)).join('')||'<li class="hi">Toca la estrella de una tarea, o arrástrala aquí, para ponerla la primera.</li>'}<li class="lb s2">El resto</li>${B.map(i=>li(i,1)).join('')}`:''}
  $('emp').hidden=!!O.length;$('emp').textContent=D.length?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';
  $('D').hidden=!D.length;$('D').innerHTML=D.length?`<li class="lb s2">Hechas</li>${D.map(i=>li(i,0)).join('')}`:'';
@@ -467,8 +468,8 @@ $('gB').onclick=()=>calDlg();
 function rMes(){if(!mes)return;const y=mes.getFullYear(),m=mes.getMonth(),T=today(),off=(mes.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),tail=(7-(off+nd)%7)%7,R=(off+nd+tail)/7;$('mT').textContent=mes.toLocaleDateString('es-ES',{month:'long'})+' '+y;
  const G=$('mG');G.style.gridTemplateRows='auto repeat('+R+',minmax(0,1fr))';const mx=G.clientHeight/R>105?3:G.clientHeight/R>84?2:1;
  G.innerHTML=[...'LMXJVSD'].map(x=>`<div class="dh">${x}</div>`).join('')+'<div class="o"></div>'.repeat(off)+[...Array(nd)].map((_,i)=>{const d=ymd(new Date(y,m,i+1)),I=items(d),E=I.filter(x=>x.ev),t=I.filter(x=>x.t),o=t.filter(x=>!x.done).length;
-  return `<button data-g="${d}" class="${d===T?'t ':''}${d===day?'sel':''}" aria-label="${esc(name(d))}: ${E.length} citas, ${o} tareas pendientes"><b>${i+1}</b>${E.slice(0,mx).map(x=>`<span${x.done?' class="v"':''}>${esc(x.txt)}</span>`).join('')}${E.length>mx?'<span>…</span>':''}${o?`<span class="p">Tareas</span>`:t.length?'<span class="p v">✓</span>':''}</button>`}).join('')+'<div class="o"></div>'.repeat(tail);
- $('gB').textContent=calSt==='ok'?calErr?'Google Calendar: no se pudo actualizar':'Google Calendar conectado':calSt==='?'?'Conexión con Google Calendar':'Conectar Google Calendar'}
+  return `<button data-g="${d}" class="${d===T?'t ':''}${d===day?'sel':''}" aria-label="${esc(name(d))}: ${E.length} citas, ${o} tareas pendientes"><b>${i+1}</b>${marc(d)?`<em class="sim${mx<3?' sa':''}">${esc(marc(d))}</em>`:''}${E.slice(0,mx).map(x=>`<span${x.done?' class="v"':''}>${esc(x.txt)}</span>`).join('')}${E.length>mx?'<span>…</span>':''}${o?`<span class="p">Tareas</span>`:t.length?'<span class="p v">✓</span>':''}</button>`}).join('')+'<div class="o"></div>'.repeat(tail);
+ $('gB').textContent=calSt==='ok'?calErr?'Google Calendar: no se pudo actualizar':'Google Calendar':calSt==='?'?'Google Calendar':'Conectar Google Calendar'}
 function anim(el,n){el.classList.remove('sl','sr');void el.offsetWidth;el.classList.add(n>0?'sl':'sr')}
 function swipe(el,fn){let x=null,y,at=0;el.addEventListener('touchstart',e=>{x=e.touches.length>1?null:e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
  el.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;x=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){at=Date.now();fn(dx<0?1:-1)}},{passive:true});
