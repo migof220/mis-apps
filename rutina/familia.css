@@ -115,7 +115,7 @@ html[data-app=tareas] .mg span{background:#1d3357;color:#b9d5ff}
 html[data-app=tareas] .mg .p{background:#4a3c10;color:#ffe08a}
 
 /* ---- index: barra de abajo, Hablar y perfil (mismas pestañas, solo color) ---- */
-html[data-app=index]{--bg:#101216;--red:#e5484d}
+html[data-app=index]:root{--tema:#101216;--neon:#8b93a3;--sobre:#111;--red:#ff6b70}
 html[data-app=index],html[data-app=index] body{background:#101216}
 html[data-app=index] #nav .av,html[data-app=index] #prfM .pav{background:#f3f4f6;color:#111}
 html[data-app=index] #nav .av.low{background:#e5484d;color:#fff}
@@ -126,3 +126,75 @@ html[data-app=index] [data-p=hablar]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60
 html[data-app=index] [data-p=hablar].dk{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff}
 html[data-app=index] [data-p=hablar].tk{--cab:#c99400;--tema:#261d04;--neon:#ffd629}
 html[data-app=index] [data-p=hablar] .go{background:var(--neon);color:#111}
+
+/* ==== v204 · el resto de pantallas: calendarios, ventanas, avisos, Gastos y Audios ==== */
+html[data-app]:root{--techo:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat}
+
+/* Pantallas enteras (calendario, peso, papelera): mismo techo de color, mismo título y mismos botones redondos */
+html[data-app=plato] .mesv,html[data-app=plato] .ov .obox,html[data-app=tareas] :is(#mes,#pap){background:var(--techo),var(--tema)}
+html[data-app=plato] #pesoV{background:var(--techo),var(--tema)}html[data-app=plato] #pesoV .obox{background:none}
+html[data-app=plato] :is(.mesv .ctop h2,.ov .mh h2),html[data-app=tareas] #mes .ctop h2,html[data-app=tareas] #pap .mh h2,html[data-app=entreno] .calh{font-size:20px!important;font-weight:800!important;letter-spacing:-.01em;color:#fff;text-shadow:none}
+html[data-app=plato] .mesv .mh h2,html[data-app=tareas] #mes .mh h2,html[data-app=entreno] #mTit{font-size:17px!important;font-weight:800!important;color:#fff}
+html[data-app=plato] :is(.mesv .mb,.ov .mb),html[data-app=tareas] #mes :is(.mh .ib,.ctop .ib),html[data-app=tareas] #pap #pC,html[data-app=entreno] .mb{width:40px!important;height:40px!important;border-radius:20px!important;background:var(--card)!important;border:1.5px solid var(--raya)!important;color:#fff;box-shadow:none;display:grid;place-items:center}
+html[data-app=entreno] .calh{margin:0 0 6px;padding-left:4px}
+html[data-app=plato] .mesv .ccard,html[data-app=tareas] #mes .mg,html[data-app=entreno] .cal{background:var(--card);border:1.5px solid var(--neon)!important;border-radius:14px!important;box-shadow:var(--luz)!important}
+html[data-app=plato] .mesv .mcal .dc{border-color:var(--line)!important}
+html[data-app=plato] .mesv .mcal .dc.o{background:#101216}
+html[data-app=plato] .mesv .mcal .dc.t .dn2{background:var(--neon)!important;color:var(--sobre)!important}
+html[data-app=plato] .mesv .mcal .dc.sel{background:var(--neon2)}
+html[data-app=plato] .obox #wHist{border:1.5px solid var(--raya);border-radius:12px;overflow:hidden;background:var(--card)}
+
+/* Ventanas que suben desde abajo y ventanas centradas: una sola forma */
+html[data-app=entreno] :is(.sdb,.xqb),html[data-app=plato] dialog,html[data-app=index] #prfM .sh{background:var(--card);border:1.5px solid var(--raya);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 22px color-mix(in srgb,var(--neon) 22%,transparent)}
+html[data-app=index] #ansV .ansb{border:1.5px solid var(--raya)}
+html[data-app=plato] dialog::backdrop,html[data-app=index] #ansV{background:rgba(0,0,0,.62)}
+html[data-app=tareas] dialog{border-radius:16px;box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
+html[data-app=tareas] #vw .eh,html[data-app=tareas] #vw .r{border-color:var(--line)}
+html[data-app=entreno] .sdb h3{font-size:17px}
+html[data-app=entreno] .xq1{background:var(--neon);color:var(--sobre)}
+html[data-app=plato] dialog h3{font-size:17px;font-weight:800}
+
+/* Avisos pequeños de abajo: oscuros con línea de color */
+html[data-app=entreno] .toast,html[data-app=plato] .toast,html[data-app=tareas] #to,html[data-app=index] #bgP{background:#0d0e11;color:#fff;border:1.5px solid var(--neon);border-radius:12px;box-shadow:var(--luz)}
+html[data-app=plato] .toast button,html[data-app=tareas] #to button,html[data-app=index] #bgP button{color:var(--neon)}
+html[data-app=index] #bgP.err{background:#4a1d21}
+
+/* Entreno: lo que quedaba suelto */
+html[data-app=entreno] .wo{border:1.5px solid var(--raya);border-radius:12px}
+html[data-app=entreno] .wo[aria-pressed=true]{border-color:var(--neon);background:var(--neon2);box-shadow:var(--luz)}
+html[data-app=entreno] .wo em{color:var(--neon)}
+html[data-app=entreno] :is(#dLab,.drow){padding-left:4px}
+html[data-app=entreno] :is(.in,.txt,input[type=date],select){background:var(--soft);border:1.5px solid #3a3f4a}
+html[data-app=entreno] .ex .in{border-color:transparent}
+html[data-app=entreno] .in:focus,html[data-app=entreno] .txt:focus{border-color:var(--neon)}
+html[data-app=entreno] .in.pr{border-color:var(--ok)}
+html[data-app=entreno] #form .tmb:is([data-run],[data-est]){background:var(--card);border:1.5px solid var(--raya);border-radius:12px;color:var(--ink);min-height:40px}
+html[data-app=entreno] .ck[aria-pressed=true] i{background:var(--neon);border-color:var(--neon);color:var(--sobre)}
+html[data-app=entreno] .prog div{background:var(--neon)}
+
+/* Tareas: lo que está pedido se ve sin llenar la pantalla de rojo */
+html[data-app=tareas] :is(#L,#Du)>li.cw{background:#1f1719;box-shadow:inset 4px 0 0 #e5585d}
+html[data-app=tareas] #pap .pl{background:var(--card);border:1.5px solid var(--raya);border-radius:12px;margin-top:6px}
+html[data-app=tareas] #gB{background:var(--card);border:1.5px solid var(--raya);border-radius:12px;color:#fff}
+
+/* Gastos y Audios: los mismos recuadros que el resto */
+html[data-app=tareas] :is(.gs,.gsd,.gsx){--gc:#16181d;--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
+html[data-app=tareas] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gk a,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareas] .gs .gse{background:rgba(0,0,0,.35)}
+html[data-app=tareas] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
+html[data-app=tareas] .gs .gt{color:var(--neon)}
+html[data-app=tareas] .gs .gno{color:#e3dcc2}
+html[data-app=tareas] .gsd .ch [aria-pressed=true]{background:var(--neon);color:#111;border-color:var(--neon)}
+html[data-app=tareas] .au{--ac:#16181d;--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
+html[data-app=tareas] .au .acal{border-color:var(--neon);box-shadow:var(--luz)}
+html[data-app=tareas] .au .acg .t b,html[data-app=tareas] .au .apl .pp,html[data-app=tareas] .au .aac .apr{background:var(--neon);color:#111}
+html[data-app=tareas] .au .ad{color:var(--neon)}
+
+/* Hablar, perfil y entrar */
+html[data-app=index] [data-p=hablar] :is(textarea,.ib,.hbi){border:1.5px solid var(--raya);background:var(--card)}
+html[data-app=index] #prfM .row svg{color:var(--mut)}
+html[data-app=index] #lgn{background:linear-gradient(#1a5fd0 0,#0f2f63 130px,#101216 330px) 0 0/100% 330px no-repeat,#101216}
+html[data-app=index] #lgn button:not(.eye){color:#111}html[data-app=index] #lgn button.s,html[data-app=index] #lgn button[type=button]:not(.eye){color:var(--ink)}
+html[data-app=tareas] #vB:focus,html[data-app=tareas] #vB:focus-visible{outline:0}
+html[data-app=tareas] #pap #pV{color:#fff}
+html[data-app=plato] #cmdBox{background:var(--card)!important;border-top:1.5px solid var(--raya);border-radius:20px 20px 0 0;box-shadow:0 -4px 22px color-mix(in srgb,var(--neon) 22%,transparent)}
