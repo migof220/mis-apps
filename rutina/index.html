@@ -105,6 +105,7 @@ nav button{min-height:48px;font-size:12px;gap:2px}nav button svg{width:20px;heig
     <div data-p="entreno" hidden></div>
     <div data-p="plato" hidden></div>
     <div data-p="tareas" hidden></div>
+    <div data-p="casa" hidden></div>
     <div data-p="hablar" hidden><div id="hab">
       <div class="hhd"><h1 id="hH">Apuntar</h1><button class="ib" id="hX" aria-label="Cerrar">✕</button></div>
       <input id="hN" placeholder="Título (opcional)" aria-label="Título de la nota" maxlength="200" autocomplete="off" hidden>
@@ -182,12 +183,12 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  const a=$('app');a.style.setProperty('--vh',h+'px');a.style.top=(v?Math.round(v.offsetTop):0)+'px';a.classList.toggle('kb',mx-h>150)};
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
-const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
-const APPV=211;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar'};let TABS=[],cur=null;const frames={};
+const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
+const APPV=212;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
-function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=src(t);f.title=NAME[t];document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
+function frame(t){if(t==='hablar'||frames[t])return frames[t];const f=document.createElement('iframe');f.src=src(t);f.title=NAME[t];f.addEventListener('load',()=>{try{fichero(f.contentWindow)}catch(e){}});document.querySelector(`[data-p="${t}"]`).appendChild(f);frames[t]=f;return f}
 let TH=[];function tab(t,nb){if(!TABS.includes(t)&&t!=='hablar')t=TABS[0];if(cur==='hablar')borr();if(typeof HM!=='undefined')HM=null;if(!nb&&cur&&cur!==t&&cur!=='hablar'){TH=TH.filter(x=>x!==cur);TH.push(cur);if(TH.length>10)TH.shift()}cur=t;if(t==='entreno'&&frames.entreno){try{frames.entreno.contentWindow.pullNow&&frames.entreno.contentWindow.pullNow()}catch(e){}}if(t==='tareas'&&frames.tareas){try{frames.tareas.contentWindow.pullNow&&frames.tareas.contentWindow.pullNow()}catch(e){}}if(t!=='hablar')LS.set('rut.tab',t);frame(t);document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===(t==='hablar'?HF:t)))}
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
 function homeOf(t){const f=frames[t];if(!f)return;try{const w=f.contentWindow,d=w.document;if(t==='plato'){if(w.closeOv)w.closeOv();const g=d.getElementById('dlg');if(g&&g.open)g.close();const cb=d.getElementById('cmdBox');if(cb)cb.hidden=true;if(w.location.hash!=='#hoy')w.location.hash='#hoy'}if(t==='entreno'){try{const cd=d.getElementById('calDet');if(cd)cd.hidden=true;const sd=d.getElementById('sd');if(sd&&!sd.hidden&&w.closeSd)w.closeSd();else if(sd)sd.hidden=true}catch(e){}if(w.location.hash!=='#entrenar')w.location.hash='#entrenar'}if(t==='tareas'){const m=d.getElementById('mes'),c=d.getElementById('mC');if(m&&!m.hidden&&c)c.click()}w.scrollTo(0,0);const m=d.scrollingElement;if(m)m.scrollTop=0}catch(e){}}
@@ -272,24 +273,33 @@ async function huToggle(b){if(huOn()){localStorage.removeItem(LKK);huPaint(b);re
  try{const c=await navigator.credentials.create({publicKey:{rp:{name:'Mi rutina'},user:{id:rnd(16),name:u.email||'Mi rutina',displayName:u.email||'Mi rutina'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
   if(!c)throw 0;localStorage.setItem(LKK,JSON.stringify({id:b64u(c.rawId),at:Date.now()}));b.disabled=false;huPaint(b)}
  catch(e){b.disabled=false;b.textContent='No se pudo activar. Toca para reintentar'}}
-let LOCKED=false,HID=0;
+let LOCKED=false;
+/* v212: la huella se pide SIEMPRE al volver a la app, aunque haya sido un momento (lo pidió Miguel el 27.12.2026). La única excepción: volver de la cámara o la galería que ha abierto la propia app, hasta 3 minutos. Al salir se tapa la pantalla; al volver, se pide */
+let PICK=0,EXC=0,UNL=0,PIDE=false,IGN=false;
+function fichero(w){if(!w||w.__fich)return;w.__fich=1;const P=w.HTMLInputElement.prototype,c=P.click;P.click=function(){if(this.type==='file')PICK=Date.now();return c.call(this)};w.document.addEventListener('click',e=>{const t=e.target;if(t&&t.type==='file')PICK=Date.now()},true)}
+fichero(window);
+async function pideHu(){if(PIDE)return;PIDE=true;try{await huUnlock()}finally{PIDE=false}}
 async function huUnlock(){const l=huOn();if(!l){lockHide();return}const m=$('lockM');const st=m&&m.querySelector('.ls');if(st)st.textContent='';if(l.id==='native'){try{const r=await natCall('bio',{reason:'Desbloquear Mi rutina'});if(r&&r.ok){lockHide();return}}catch(e){}if(st)st.textContent='No se ha reconocido. Vuelve a intentarlo o entra con tu contraseña.';return}
  try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub64(l.id)}],userVerification:'required',timeout:60000}});if(a)lockHide()}
  catch(e){if(st)st.textContent='No se ha reconocido. Vuelve a intentarlo o entra con tu contraseña.'}}
 /* v107: tras desbloquear, una recarga (por ejemplo, al actualizarse la app) no vuelve a pedir la huella en 2 minutos */
-function lockHide(){LOCKED=false;const m=$('lockM');if(m)m.remove();try{sessionStorage.setItem('rut.unl',String(Date.now()))}catch(e){}}
-function lockShow(){if(LOCKED||!huOn()||!sbUser())return;try{if(Date.now()-(+sessionStorage.getItem('rut.unl')||0)<120000)return}catch(e){}LOCKED=true;const u=sbUser()||{};const d=document.createElement('div');d.id='lockM';d.innerHTML='<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M7.5 8.5A6 6 0 0 1 18 12v2.5M6 12.5V12a6 6 0 0 1 .2-1.5M9 20a10 10 0 0 0 1.2-4.5V12a1.8 1.8 0 1 1 3.6 0v2M14.6 20.5c.3-1 .5-2 .6-3"/></svg><b>Mi rutina</b><p>Desbloquea con tu huella</p><button class="lu">Desbloquear</button><p class="ls" role="status"></p><form class="lp" hidden><input type="email" name="username" autocomplete="username" hidden><input type="password" name="password" autocomplete="current-password" placeholder="Contraseña" required><button>Entrar</button></form><button class="lw">Usar mi contraseña</button></div>';
+function lockHide(){LOCKED=false;UNL=Date.now();const m=$('lockM');if(m)m.remove();try{sessionStorage.setItem('rut.unl',String(Date.now()))}catch(e){}}
+function lockShow(callado){if(LOCKED||!huOn()||!sbUser())return;try{if(Date.now()-(+sessionStorage.getItem('rut.unl')||0)<120000)return}catch(e){}LOCKED=true;const u=sbUser()||{};const d=document.createElement('div');d.id='lockM';d.innerHTML='<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M7.5 8.5A6 6 0 0 1 18 12v2.5M6 12.5V12a6 6 0 0 1 .2-1.5M9 20a10 10 0 0 0 1.2-4.5V12a1.8 1.8 0 1 1 3.6 0v2M14.6 20.5c.3-1 .5-2 .6-3"/></svg><b>Mi rutina</b><p>Desbloquea con tu huella</p><button class="lu">Desbloquear</button><p class="ls" role="status"></p><form class="lp" hidden><input type="email" name="username" autocomplete="username" hidden><input type="password" name="password" autocomplete="current-password" placeholder="Contraseña" required><button>Entrar</button></form><button class="lw">Usar mi contraseña</button></div>';
  d.querySelector('input[type=email]').value=u.email||'';document.body.appendChild(d);
- d.querySelector('.lu').onclick=huUnlock;d.querySelector('.lw').onclick=()=>{d.querySelector('.lp').hidden=false;d.querySelector('.lw').hidden=true;d.querySelector('.lp input[type=password]').focus()};
+ d.querySelector('.lu').onclick=pideHu;d.querySelector('.lw').onclick=()=>{d.querySelector('.lp').hidden=false;d.querySelector('.lw').hidden=true;d.querySelector('.lp input[type=password]').focus()};
  d.querySelector('.lp').onsubmit=async ev=>{ev.preventDefault();const st=d.querySelector('.ls'),pw=d.querySelector('.lp input[type=password]').value;st.textContent='Comprobando…';
   try{const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:u.email,password:pw})});if(r.ok){lockHide()}else st.textContent='Contraseña incorrecta.'}catch(e){st.textContent='Sin conexión: usa la huella.'}};
- setTimeout(huUnlock,350)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now();return}let tm=null;try{tm=JSON.parse(localStorage.getItem('ent.tm')||'null')}catch(e){}if(HID&&Date.now()-HID>5*60000&&!tm)lockShow()});
+ if(!callado)setTimeout(pideHu,350)}
+document.addEventListener('visibilitychange',()=>{const n=Date.now();
+ if(document.hidden){if(LOCKED){if(PIDE)IGN=true;return}if(!huOn()||!sbUser()||n-UNL<800)return;EXC=n-PICK<8000?n:0;if(EXC)return;try{sessionStorage.removeItem('rut.unl')}catch(e){}lockShow(true);return}
+ if(EXC){const bien=n-EXC<180000;EXC=0;PICK=0;if(!bien){try{sessionStorage.removeItem('rut.unl')}catch(e){}lockShow()}return}
+ if(LOCKED){if(IGN){IGN=false;return}setTimeout(()=>{if(LOCKED&&!document.hidden)pideHu()},350)}});
 /* v156: enlace a un audio de Tareas, #au=<id> o #au=<id>@<frase> (viene en el correo de las reuniones) */
 const auHash=()=>{const m=/^#au=([0-9a-f-]{10,36})(?:@(\d+))?$/.exec(location.hash),u=sbUser();return m&&u&&u.id===OWNER?[m[1],m[2]==null?null:+m[2]]:null};
 function auGo(a){history.replaceState(null,'',location.pathname+location.search);const f=frame('tareas'),t0=Date.now(),ck=()=>{try{if(f.contentWindow.auOpen){f.contentWindow.auOpen(...a);return}}catch(e){}if(Date.now()-t0<15000)setTimeout(ck,150)};ck()}
 addEventListener('hashchange',()=>{const a=auHash();if(a&&TABS.includes('tareas')){tab('tareas');auGo(a)}});
-function start(){const u=sbUser();if(!u){showLogin();return}lockShow();setTimeout(()=>window.rtOpen&&window.rtOpen(),1500);TABS=(u.id===OWNER?['entreno']:[]).concat(['plato'],u.id===OWNER?['tareas']:[]);
+const KATTY='19c4d972-4023-4284-acf9-1f9c7c11227b';
+function start(){const u=sbUser();if(!u){showLogin();return}lockShow();setTimeout(()=>window.rtOpen&&window.rtOpen(),1500);TABS=(u.id===OWNER?['entreno']:[]).concat(['plato'],u.id===OWNER?['tareas']:u.id===KATTY?['casa']:[]);/* v212: Katty ve los gastos de la casa, solo para leer */
  $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('')+`<button data-t="perfil" aria-label="Mi perfil"><i class="av">${esc(((u.email||'?')[0]||'?').toUpperCase())}</i><span>v${APPV} ${PLATN()}</span></button>`;$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='perfil'){perfil();return}if(b.dataset.t===cur)homeOf(cur);tab(b.dataset.t)};
  const au=auHash();{const t0=LS.get('rut.tab',TABS[0]);tab(au?'tareas':t0==='hablar'?LS.get('rut.hf',TABS[0]):t0)}if(au)auGo(au);if(u.id===OWNER)setTimeout(()=>{showBal().then(()=>{const b=$('bal');if(b)b.hidden=true})},2500);TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
 /* ---- Hablar ---- */
@@ -335,7 +345,7 @@ const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOL
    exponer window.hablar(text,pics,opt) (acciones; puede devolver {answer:'texto'} para contestar) y window.ctxQ() (sus datos para responder).
    Una app nueva solo tiene que añadir eso y entrar en TABS: Hablar la tendrá en cuenta para clasificar y para contestar. */
 const DESC0={};CLS.split('\n').forEach(l=>{const m=l.match(/^"([a-z]+)": (.*)$/);if(m&&m[1]!=='pregunta'&&m[1]!=='nada')DESC0[m[1]]=m[2]});
-const appsH=()=>TABS.slice();
+const appsH=()=>TABS.filter(t=>t!=='casa');
 function appDesc(t){try{const w=frames[t]&&frames[t].contentWindow;if(w&&w.hablarInfo&&w.hablarInfo.desc)return String(w.hablarInfo.desc)}catch(e){}return DESC0[t]||('algo para su app «'+(NAME[t]||t)+'»')}
 function clsPrompt(){const A=appsH();return `Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":${A.map(a=>'"'+a+'"').join('|')}|"pregunta"|"nada"}.\n`+A.map(a=>`"${a}": ${appDesc(a)}`).join('\n')+`\n"pregunta": una pregunta o consulta (sobre sus datos de cualquiera de sus apps o cualquier otra cosa), no algo que apuntar ni una orden.\n"nada": otra cosa.`}
 /* v62: se compone con calma; al dar al ✓ se vuelve en el acto a la pestaña de origen y la IA trabaja por detrás */
