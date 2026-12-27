@@ -30,11 +30,19 @@ export function expand(ICAL, text, from, to) {
     const exc = comps.filter((c) => c.hasProperty("recurrence-id"));
     try {
       if (!master) { for (const c of exc) { const e = new ICAL.Event(c); add(e, e.startDate, e.endDate, e.recurrenceId.toString()); } continue; }
+      // una serie hecha solo de fechas sueltas (RDATE sin RRULE): el lector se salta el primer día, que es DTSTART. Se añade como una fecha más
+      if (master.hasProperty("rdate") && !master.hasProperty("rrule")) {
+        const p = new ICAL.Property("rdate", master), d = master.getFirstProperty("dtstart");
+        if (d.getParameter("tzid")) p.setParameter("tzid", d.getParameter("tzid"));
+        if (d.type === "date") p.resetType("date");
+        p.setValue(d.getFirstValue()); master.addProperty(p);
+      }
       const ev = new ICAL.Event(master, { exceptions: exc });
       if (!ev.isRecurring()) { add(ev, ev.startDate, ev.endDate, ""); continue; }
-      const it = ev.iterator(); let n, i = 0;
+      const it = ev.iterator(), vistas = new Set(); let n, i = 0;
       while ((n = it.next()) && i++ < 20000) {
         if (n.toJSDate() >= to) break;
+        if (vistas.has(n.toString())) continue; vistas.add(n.toString());
         const o = ev.getOccurrenceDetails(n);
         add(o.item, o.startDate, o.endDate, n.toString());
       }
