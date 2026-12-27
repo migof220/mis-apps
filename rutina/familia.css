@@ -418,3 +418,13 @@ html[data-app=tareas] #cd .cg{display:grid;place-items:center;width:100%;min-hei
 html[data-app=tareas] #mes .mg>button{position:relative}html[data-app=tareas] #mes .sim.sa{position:absolute;top:1px;right:1px;font-size:8.5px;line-height:10px;max-width:22px}
 html[data-app=plato] #wHist .wd2.up{color:#ff8286}html[data-app=plato] #wHist .wd2.dn{color:#5fe08d}html[data-app=plato] #pesoV :is(.mute,small){color:#b9c0cc}
 html[data-app=index] #prfM .row.o,html[data-app=index] #prfM .row.o svg{color:#ff8286}html[data-app=plato] #pesoV svg text{fill:#d3d8e0}
+
+/* v217 · «Google Calendar» en el ordenador: mismo botón y misma ventana que en el móvil */
+html[data-app=tareaspc] #cal>.gcb{display:block;width:100%;min-height:32px;margin-top:4px;background:var(--tarj);border:1.5px solid var(--raya);border-radius:10px;color:#fff;font-weight:700;font-size:13px}
+html[data-app=tareaspc] #cal>.gcb:hover{filter:brightness(1.12)}
+html[data-app=tareaspc] #gcd{width:min(380px,calc(100vw - 24px))}
+html[data-app=tareaspc] #gcd>.btn{display:flex;justify-content:center;width:100%;min-height:40px;margin-top:8px;text-decoration:none}
+html[data-app=tareaspc] #gcr:disabled{opacity:.6;cursor:default}
+html[data-app=tareaspc] #gci{margin-top:10px;min-height:38px}
+html[data-app=tareaspc] #vC .ch h2{line-height:28px}
+@media(max-width:1200px){html[data-app=tareaspc] #vC .ch h2{font-size:17px;white-space:nowrap}html[data-app=tareaspc] #vC .ch .btn{font-size:13px;padding:0 8px}}

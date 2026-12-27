@@ -126,7 +126,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
   <button data-go="p"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Papelera</button>
  </nav>
  <button class="btn" id="hbtn" title="Añadir (atajo C)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Añadir</button>
- <section id="cal" aria-label="Mes"><div class="ch"><h2 class="mt">Calendario</h2><button class="lk m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g1"></div><button class="lk" id="big">Ver el mes en grande</button></section>
+ <section id="cal" aria-label="Mes"><div class="ch"><h2 class="mt">Calendario</h2><button class="lk m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g1"></div><button class="lk" id="big">Ver el mes en grande</button><button class="gcb" type="button">Google Calendar</button></section>
  <p id="ca" role="alert" hidden></p>
  <section id="ag" hidden><h3 class="t3" id="agh"></h3><ul id="agl"></ul></section>
  <section id="nl" class="nl"><h3 class="t3">Notas a mano</h3><ul id="nll"></ul></section>
@@ -139,7 +139,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
   <form id="af"><textarea id="addt" rows="1" placeholder="Nueva tarea" aria-label="Nueva tarea"></textarea><div class="ro"><button type="button" class="chip dy" data-n="0">Hoy</button><input type="date" id="addd" aria-label="Otro día"><button type="button" class="chip sr2" id="adds" aria-pressed="false" title="Prioritaria"><svg viewBox="0 0 24 24"><path class="es" d="m12 3 2.8 5.8 6.2.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"/></svg>Prioritaria</button><button class="btn">Añadir</button></div></form></div>
   <div id="hoyE"></div><div id="lt"><p class="no">Cargando tus tareas…</p></div></div>
  <div id="vN" hidden><div class="hd"><h2>Notas</h2></div><button class="btn" id="nn" style="margin-bottom:8px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Nueva nota</span></button><div id="ln"></div></div>
- <div id="vC" hidden style="height:100%"><div class="ch"><h2 class="mt"></h2><button class="btn alt m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g2"></div></div>
+ <div id="vC" hidden style="height:100%"><div class="ch"><h2 class="mt"></h2><button class="btn alt gcb" type="button">Google Calendar</button><button class="btn alt m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g2"></div></div>
  <div id="vP" hidden><div class="hd"><h2>Papelera</h2><button id="pv" class="btn alt red" hidden></button></div><p class="no" id="pe" role="status"></p><ul id="pl"></ul></div>
  <div id="vG" hidden><div class="hd"><h2>Gastos</h2></div><div id="gas"></div></div>
  <div id="vA" hidden><div id="aud"></div></div>
@@ -151,6 +151,8 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <dl><dt><kbd>T</kbd></dt><dd>Nueva tarea</dd><dt><kbd>N</kbd></dt><dd>Nueva nota</dd><dt><kbd>B</kbd> o <kbd>/</kbd></dt><dd>Buscar</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></dt><dd>Tareas, Gastos, Notas, Calendario, Papelera</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Moverse por la lista</dd><dt><kbd>Intro</kbd></dt><dd>Abrir la tarea o la nota</dd><dt><kbd>E</kbd></dt><dd>Editar lo que está abierto</dd><dt><kbd>H</kbd></dt><dd>Marcar la tarea como hecha</dd><dt><kbd>P</kbd></dt><dd>Poner o quitar prioritaria</dd><dt><kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Cambiar el orden</dd><dt><kbd>Supr</kbd></dt><dd>Mandar a la papelera</dd><dt><kbd>Ctrl</kbd> + <kbd>Intro</kbd></dt><dd>Guardar</dd><dt><kbd>C</kbd></dt><dd>Hablar</dd><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Deshacer lo último</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar</dd></dl>
 <p class="no">Con el ratón: arrastra una tarea para ordenarla, o suéltala en un día del calendario para cambiarla de día.</p></dialog>
 <dialog id="evd" aria-labelledby="evdh"><div class="hd"><h2 id="evdh"></h2><button class="btn alt" id="evdc">Cerrar</button></div><div id="evdb" class="bd" style="padding:4px 4px 8px"></div></dialog>
+<dialog id="gcd" aria-labelledby="gch"><div class="hd"><h2 id="gch">Google Calendar</h2><button class="btn alt" id="gcc">Cerrar</button></div>
+<a class="btn" id="gcg" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Ir a Google Calendar</a><button class="btn alt" id="gcr" type="button">Actualizar</button><p class="no" id="gci" role="status"></p></dialog>
 <dialog id="hab" aria-labelledby="habh"><div class="hd"><h2 id="habh">Hablar</h2><button class="btn alt" id="habc">Cerrar</button></div>
 <div id="hlog" aria-live="polite"><p class="hint">Pregúntale lo que quieras sobre tus tareas o dale órdenes: «pasa lo del jueves a mañana», «marca hecha la de los papeles», «apunta llamar al banco el lunes», «ponle estrella a Pilas», «¿qué tengo esta semana?».</p></div>
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe o dicta…" aria-label="Mensaje para Claude"></textarea><button type="button" id="hmic" aria-pressed="false" title="Dictar" aria-label="Dictar" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="hgo">Enviar</button></form></dialog>
@@ -550,13 +552,22 @@ function dia(){
   const t=today();h.className='hd';h.replaceChildren(el('h2','',day(sel)));$('sf').hidden=sel<t;if($('af').parentNode!==$('sf')){$('sf').append($('af'));if(sel>=t)setAdd(sel)}
   const L=vivas().filter(x=>!x.d.arch&&(sel<t?x.d.date===sel:kd(x)===sel)).sort(by),E=evs(sel),k=el('li','hint','Tareas');k.dataset.d=sel;$('dl2').replaceChildren(uld([...E,...(L.length?[]:E.length?[]:[el('li','hint','Nada este día.')]),...(L.length&&sel>=t?[k]:[]),...L.map(x=>item(x))]));if(sel<t)$('dl2').firstChild.classList.remove('dl');
 }
-let calBusy='';
+let calBusy='',calAt=0;
 async function calendar(){
   if(!mcp)return;const k=iso(mon);if(calBusy===k)return;calBusy=k;
-  try{ME[k]=await list(k,iso(new Date(mon.getFullYear(),mon.getMonth()+1,1)));calErr=null;if(!drag)draw();UP=await list(today(),add(today(),60),TY.slice(0,4));if(!drag)draw();if(!PAST.at||Date.now()-PAST.at>3e5){const L=await list(add(today(),-31),today(),TY.slice(0,4));PAST=L;PAST.at=Date.now();if(!drag)draw()}}
+  try{ME[k]=await list(k,iso(new Date(mon.getFullYear(),mon.getMonth()+1,1)));calErr=null;if(!drag)draw();UP=await list(today(),add(today(),60),TY.slice(0,4));if(!drag)draw();if(!PAST.at||Date.now()-PAST.at>3e5){const L=await list(add(today(),-31),today(),TY.slice(0,4));PAST=L;PAST.at=Date.now();if(!drag)draw()}calAt=Date.now()}
   catch(e){calErr={no_url:'Conecta tu Google Calendar desde la app en el móvil (Tareas, Conectar).',bad_url:'La dirección de tu Google Calendar ya no funciona: cámbiala desde el móvil.',needs_reauth:'Se ha cerrado la sesión: vuelve a conectarlo en Ajustes, Conectores.',server_not_connected:'No está conectado: revísalo en Ajustes, Conectores.',selection_required:'Tienes más de uno conectado: elige uno cuando Claude te lo pregunte.',approval_required:'Falta tu permiso: pulsa Reintentar y acepta.',consent_required:'Falta tu permiso: pulsa Reintentar y acepta.',not_in_manifest:'No has dado permiso a esta página para ver el calendario.'}[e&&e.code]||'Prueba otra vez en un momento.';if(!drag)draw()}
   if(calBusy===k)calBusy='';if(iso(mon)!==k&&!ME[iso(mon)])calendar();
 }
+/* v217: «Google Calendar», como en el móvil: ir o actualizar. Espera a que acabe la lectura en marcha y lee otra vez; si sale bien, olvida los otros meses para que no queden citas ya borradas */
+const gcInfo=x=>{$('gci').textContent=x||(calErr?'No se pudo actualizar. '+calErr:calAt?'Última lectura: '+new Date(calAt).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Marcar o mover una cita aquí no cambia nada en Google.':'')};
+$$('.gcb').forEach(b=>b.onclick=()=>{if(!$('gcr').disabled)gcInfo();$('gcd').showModal()});
+$('gcc').onclick=()=>$('gcd').close();$('gcd').onclick=e=>{if(e.target===$('gcd'))$('gcd').close()};
+$('gcr').onclick=async()=>{const b=$('gcr');if(b.disabled)return;if(navigator.onLine===false){gcInfo('Sin conexión. Prueba cuando tengas internet.');return}
+  b.disabled=true;gcInfo('Actualizando…');
+  try{for(let i=0;calBusy&&i<900;i++)await new Promise(r=>setTimeout(r,100));
+    const a=calAt;PAST.at=0;await calendar();if(calAt!==a){const k=iso(mon);for(const m of Object.keys(ME))if(m!==k)delete ME[m];if(!drag)draw();gcInfo()}else gcInfo(calErr?'':'No se pudo actualizar. Prueba otra vez en un momento.')}
+  finally{b.disabled=false;if($('gcd').open&&document.activeElement===document.body)b.focus()}};
 /* Los cumpleaños no salen en la dirección iCal que lee el móvil: se copian a su base de datos una vez al día */
 async function cumples(){}
 const goM=n=>{mon=new Date(mon.getFullYear(),mon.getMonth()+n,1);calErr=null;draw();calendar()};
@@ -570,7 +581,7 @@ $('nn').onclick=()=>abrir(null);$('q').oninput=draw;$('qx').onclick=()=>{$('q').
 $('q').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('q').value='';$('q').blur();draw()}else if(e.key==='ArrowDown'||e.key==='Enter'){const g=document.querySelector('#lq .go');if(g&&Q()){e.preventDefault();e.stopPropagation();g.focus();if(e.key==='Enter')abrir(g.closest('li').dataset.id)}}};
 $('hp').onclick=()=>$('hd').showModal();$('hc').onclick=()=>$('hd').close();$('hd').onclick=e=>{if(e.target===$('hd'))$('hd').close()};
 document.addEventListener('keydown',e=>{
-  if($('hd').open||$('hab').open||$('evd').open||drag||e.isComposing)return;const esc=e.target.closest('input,textarea'),k=e.key.length===1?e.key.toLowerCase():e.key,cm=e.ctrlKey||e.metaKey;
+  if($('hd').open||$('hab').open||$('evd').open||$('gcd').open||drag||e.isComposing)return;const esc=e.target.closest('input,textarea'),k=e.key.length===1?e.key.toLowerCase():e.key,cm=e.ctrlKey||e.metaKey;
   if(k==='Enter'&&cm&&open&&open.ed){e.preventDefault();guardar();return}
   if(k==='Enter'&&esc&&esc.tagName==='INPUT'&&open&&open.ed&&esc.closest('.bd')){e.preventDefault();$('edv').focus();return}
   if(k==='Escape'&&open){e.preventDefault();if(open.sig){open.sig=null;$('pn').children[3].dataset.m='';pie();$('edv').focus()}else if(open.ed&&!sucio())cancelar();else cerrar();return}
