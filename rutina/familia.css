@@ -346,3 +346,17 @@ html[data-app=index] [data-p=hablar] .hbt{color:#fff}
 html[data-app=tareaspc] h1{font-size:19px;font-weight:800}
 html.pc[data-app=entreno] :is(.seqh,.stp span,.rst span){color:#f0dcdd}
 html[data-app=plato] .wrng button[aria-pressed=true]{background:#2468d8;border-color:#2468d8}
+
+/* v210 · pantalla de apuntar: sale al añadir algo, con el color de cada app */
+html[data-app=index] #hab [hidden]{display:none!important}
+html[data-app=index] .hhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+html[data-app=index] #hab .hhd h1{margin:0;color:#fff;font-weight:800}
+html[data-app=index] #hab #hX{width:40px;height:40px;border-radius:20px;color:#fff;font-size:16px;padding:0}
+html[data-app=index] #hN{width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--raya);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
+html[data-app=index] #habL .hbi.est{display:block;cursor:default}
+html[data-app=index] #habL button.hbi[data-ha] b{display:block}
+html[data-app=index] #habL .hfl{flex:none;color:var(--neon);font-size:20px}
+html[data-app=index] #hab ::placeholder{color:#a9afbb;opacity:1}
+html[data-app=tareas] #add #nA{width:100%!important;height:auto;min-height:42px;flex:1;border-radius:12px;white-space:nowrap;display:block}
+html[data-app=index] [data-p=hablar].nt #hT{min-height:150px}
+html[data-app=index] #hab .row{margin-top:10px}

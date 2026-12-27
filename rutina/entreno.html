@@ -133,7 +133,7 @@ button.sl2.hecho::after,button.sl.hecho::after{content:' ✓';color:#f5b800;font
 <div class="wrap">
 <section class="view" id="v-entrenar">
   <button class="wks mini" id="week" aria-label="Esta semana · toca el fondo para abrir el calendario"></button>
-  <div class="today"><h2 id="stTitle"></h2><span style="display:flex;gap:4px"><button class="extra" id="skip" hidden>Saltar</button><button class="walkb" id="walkB">+ Caminar</button></span></div>
+  <div class="today"><h2 id="stTitle"></h2><span style="display:flex;gap:4px"><button class="extra" id="skip" hidden>Saltar</button><button class="walkb" id="walkB">+ Añadir</button></span></div>
   <p class="pvn" id="pvN" hidden></p>
   <div class="drow"><div class="dch" id="dch"><button data-d="0" aria-pressed="true">Hoy</button><button data-d="x" aria-pressed="false">Otro día</button></div><button type="button" class="dlab" id="dLab" aria-label="Cambiar el día del entreno">Hoy</button><input type="date" id="fecha" aria-label="Fecha del entreno" hidden><button class="ghost" id="allg">Marcar todo</button><button class="ghost" id="reset">Poner a cero</button><button class="ghost" id="skipT" hidden>Hoy no entreno</button></div>
   <div id="form"></div>
@@ -770,7 +770,7 @@ const DK=()=>(typeof EDID!=='undefined'&&EDID)?'ed:'+EDID:step;
 function cur(){const c=(PV&&PV.st===step?null:draft[DK()])||tmp[step]||(tmp[step]=seed(step));if(G[step]&&MESO)G[step].ex.forEach(([n])=>{const v=c[n];if(!v)return;const N=rxOf(n).sets;while(v.s.length<N)v.s.push([v.s.length?v.s[v.s.length-1][0]:'','']);if(v.s.length>N)v.s.length=N});return c}
 function touch(){if(PV&&PV.st===step)return;const k=DK();if(!draft[k])draft[k]=cur();if(!draft[k].t0)draft[k].t0=Date.now();saveDraft()}
 function renderTrack(){const nx=nextStep();$('track').innerHTML=STEPS.map(x=>`<button class="stp ${x.c}${x.opt?' o':''}${x.id===nx?' nx':''}" data-s="${x.id}" aria-pressed="${x.id===step}"><b>${x.k}</b><span>${x.id===nx?'siguiente':x.opt?'opcional':esc(x.t)}</span></button>`+(['cmax','d3'].includes(x.id)?'<div class="rst" aria-label="Descanso"><b>D</b><span>Desc.</span></div>':'')).join('');
- $('stTitle').textContent=INFO[step];$('skip').hidden=true;$('walkB').hidden=step==='walk';
+ $('stTitle').textContent=INFO[step];$('skip').hidden=true;
  const b=$('save');b.className='big '+(CLS[step]==='g'?'':CLS[step]);
  {const pn=$('pvN');if(EDID){const es=S.find(x=>x.id===EDID);const d=es?pd(es.date):null;pn.textContent=d?`Editando la sesión del ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`:'Editando sesión';pn.hidden=false}else if(PV&&PV.st===step){const d=pd(PV.ds);pn.textContent=`Previsto para el ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;pn.hidden=false}else pn.hidden=true}
  $('hint').textContent=G[step]?'':step==='cmax'?'El objetivo es igualar tu mejor ritmo. Si lo superas, ese pasa a ser el objetivo de la próxima vez.':step==='est'?'Rutina de tu PDF de estiramientos. Toca cada uno al terminarlo.':''}
@@ -843,7 +843,7 @@ $('form').addEventListener('click',e=>{const c=cur(),b=e.target.closest('button'
 let PV=null,EDID=null,EDRET=null;
 function pick(id,pv,keepEd){PV=pv||null;if(!keepEd){EDID=null;EDRET=null}tmp={};step=id;renderTrack();renderForm();$('main').scrollTop=0}
 $('track').addEventListener('click',e=>{const b=e.target.closest('.stp');if(b){picked=true;pick(b.dataset.s);location.hash='#entrenar'}});
-$('skip').addEventListener('click',()=>pick('est'));$('walkB').addEventListener('click',()=>{picked=true;pick('walk')});
+$('skip').addEventListener('click',()=>pick('est'));window.caminar=()=>{picked=true;pick('walk')};$('walkB').addEventListener('click',()=>{if(parent!==window&&parent.hablarDesde)parent.hablarDesde('entreno');else window.caminar()});
 $('reset').addEventListener('click',()=>{const b=$('reset');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro?';b.classList.add('cf');clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.ok;b.textContent='Poner a cero';b.classList.remove('cf')},4000);return}
  delete b.dataset.ok;b.textContent='Poner a cero';b.classList.remove('cf');draft={};tmp={};BAK={};LS.set('ent.draftbak',BAK);saveDraft();renderForm();toast('Todo a cero: se borra lo apuntado y no guardado')});
 $('save').addEventListener('click',async()=>{const c=cur();PV=null;let xtra=false;const eorig=EDID?S.find(x=>x.id===EDID):null;if(eorig)xtra=!!eorig.extra;else if(step!=='walk'&&step!==nextStep()){const a=await askExtra();if(!a)return;xtra=a==='x'}if(dMode!=='x')setDate(dMode);let doc={date:$('fecha').value||ymd(new Date()),step,ts:Date.now()};if(xtra)doc.extra=true;
