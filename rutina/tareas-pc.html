@@ -138,7 +138,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
  <div id="vT"><div class="hd"><h2 id="th">Hoy</h2><button class="lk" id="thoy" hidden>Volver a hoy</button><div class="seg" id="sgT"><button data-a="0">Por hacer</button><button data-a="1">Archivadas</button></div></div><div id="mf">
   <form id="af"><textarea id="addt" rows="1" placeholder="Nueva tarea" aria-label="Nueva tarea"></textarea><div class="ro"><button type="button" class="chip dy" data-n="0">Hoy</button><input type="date" id="addd" aria-label="Otro día"><button type="button" class="chip sr2" id="adds" aria-pressed="false" title="Prioritaria"><svg viewBox="0 0 24 24"><path class="es" d="m12 3 2.8 5.8 6.2.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"/></svg>Prioritaria</button><button class="btn">Añadir</button></div></form></div>
   <div id="hoyE"></div><div id="lt"><p class="no">Cargando tus tareas…</p></div></div>
- <div id="vN" hidden><div class="hd"><h2>Notas</h2><div class="seg" id="sgN"><button data-a="0">Notas</button><button data-a="1">Archivadas</button></div></div><button class="btn" id="nn" style="margin-bottom:8px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Nueva nota</span></button><div id="ln"></div></div>
+ <div id="vN" hidden><div class="hd"><h2>Notas</h2></div><button class="btn" id="nn" style="margin-bottom:8px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Nueva nota</span></button><div id="ln"></div></div>
  <div id="vC" hidden style="height:100%"><div class="ch"><h2 class="mt"></h2><button class="btn alt m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g2"></div></div>
  <div id="vP" hidden><div class="hd"><h2>Papelera</h2><button id="pv" class="btn alt red" hidden></button></div><p class="no" id="pe" role="status"></p><ul id="pl"></ul></div>
  <div id="vG" hidden><div class="hd"><h2>Gastos</h2></div><div id="gas"></div></div>
@@ -264,16 +264,16 @@ function body(x){
 /* ---- filas ---- */
 function item(x,tag){
   const l=el('li','r'),note=!!x.d.note;l.dataset.id=x.id;if(open&&open.id===x.id)l.classList.add('cu');
-  const pd=!note&&DOS.ped(x.id,x.d);if(!note){const c=bt('ck',null,()=>check(x.id),pd?'En proceso. Marcar como hecha':DOS.es(x.id,x.d)?'Poner en proceso':'Marcar como hecha');c.append(el('i'));l.append(c);if(pd)l.classList.add('pd');else if(x.d.pri&&!x.d.ask&&!x.d.arch)l.classList.add('py');if(!pd&&x.d.cl)l.classList.add('cc')}
+  const pd=!note&&DOS.ped(x.id,x.d);if(!note){const c=bt('ck',null,()=>check(x.id),pd?'En proceso. Marcar como hecha':DOS.es(x.id,x.d)?'Poner en proceso':'Marcar como hecha');c.append(el('i'));l.append(c);if(pd)l.classList.add('pd');else if(x.d.pri&&!x.d.arch)l.classList.add('py');if(!pd&&x.d.cl)l.classList.add('cc')}
   const[b,t]=body(x);t.tabIndex=0;t.setAttribute('role','button');t.classList.add('go');if(tag)t.append(el('span','tag',tag));
   if(pd)b.append(el('div','pds','En proceso'+(okD(x.d.pd)?' desde el '+new Date(x.d.pd+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'')));
   if((x.d.exp||x.d.ask)&&!note)b.append(bt('vt',x.d.ask?'Ver':'Ver descripción',()=>abrir(x.id)));
   b.onclick=e=>{if(!e.target.closest('a,button'))abrir(x.id)};t.onkeydown=e=>{if(e.key==='Enter'&&e.target===t&&!e.ctrlKey){e.preventDefault();abrir(x.id)}};
   l.append(b);
-  if(note)l.append(ib('pr ho','pa','Mandar a la papelera',()=>borrar(x.id)),ib('pr',x.d.arch?'de':'ar',x.d.arch?'Sacar de archivadas':'Archivar',()=>archN(x.id)));
+  if(note)l.append(ib('pr ho','pa','Mandar a la papelera',()=>borrar(x.id)));
   else if(x.d.arch)l.append(bt('lk','A hoy',()=>alDia(x.id,today())));
-  else if(!x.d.ask){const p=ib('pr','st','Prioritaria',()=>star(x.id));p.setAttribute('aria-pressed',!!x.d.pri);l.append(p)}
-  if(!Q()&&!x.d.ask){const h=ib('mv','mv','Arrastra para mover');h.tabIndex=-1;l.append(h)}
+  else{const p=ib('pr','st','Prioritaria',()=>star(x.id));p.setAttribute('aria-pressed',!!x.d.pri);l.append(p)}
+  if(!Q()){const h=ib('mv','mv','Arrastra para mover');h.tabIndex=-1;l.append(h)}
   return l;
 }
 const nomDia=d=>new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
@@ -301,7 +301,7 @@ function tareas(){
   $('hoyE').replaceChildren(...(arcT?[]:[(u=>(u.append(...evs(D)),u))(el('ul'))]));if(arcT||!$('hoyE').firstChild.children.length)$('hoyE').replaceChildren();
   if(arcT){const A=vivas().filter(x=>x.d.arch).sort(by),h=el('li','hint',A.length?'Tareas sin día. Arrastra una a un día cuando le toque.':'No hay tareas archivadas. Aquí van las que no tienen día.');h.dataset.d='arch';$('lt').replaceChildren(uld([h,...A.map(x=>item(x))]))}
   else if(pas){const L=T.filter(x=>x.d.date===D);$('lt').replaceChildren(...(L.length?[(u=>(u.classList.remove('dl'),u))(uld([el('li','hint','Se quedaron sin hacer: también salen en Hoy.'),...L.map(x=>item(x))]))]:[el('p','no','No quedó ninguna tarea sin hacer.')]))}
-  else{const L0=g.get(D)||[],Z=L0.filter(x=>x.d.ask),L=L0.filter(x=>!x.d.ask),A=L.filter(x=>x.d.pri),B=L.filter(x=>!x.d.pri);/* v175: dudas de Claude, en su propia lista encima de Prioritarias */const du=el('ul','du');if(Z.length)du.append(el('li','p','Dudas'),...Z.map(x=>item(x)));
+  else{const L0=g.get(D)||[],Z=[],L=L0,A=L.filter(x=>x.d.pri),B=L.filter(x=>!x.d.pri);/* v175: dudas de Claude, en su propia lista encima de Prioritarias */const du=el('ul','du');if(Z.length)du.append(el('li','p','Dudas'),...Z.map(x=>item(x)));
     $('lt').replaceChildren(...(Z.length?[du]:[]),uld([lab('p','Prioritarias',D,1),...(A.length?A.map(x=>item(x)):[el('li','hint','Pulsa la estrella o arrastra aquí lo más importante.')]),lab('p re','El resto',D,0),...(B.length?B.map(x=>item(x)):A.length?[]:[el('li','hint',hoy?'No tienes nada más para hoy.':'Nada más este día.')])]))}
   const K=new Set([...g.keys()].filter(k=>k>t||arcT));if(arcT)K.add(t);if(!arcT)for(let i=1;i<=14;i++){const d=add(t,i);if(evOn(d).some(e=>ONE(e)&&!(EVD[ekey(e)]||{}).done))K.add(d)}K.add(add(t,1));if(!arcT)K.delete(D);
   const out=[];for(const k of [...K].sort()){const h=lab('h',k==='9999'?'Sin día':day(k),k);if(k!=='9999')h.append(ib('ib','ma','Añadir tarea: '+day(k),()=>{setAdd(k);if(arcT){arcT=false;draw()}$('addt').focus()}));
@@ -310,13 +310,13 @@ function tareas(){
 }
 function notas(){
   $$('#sgN button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='1')===arcV));$('nn').lastElementChild.textContent=arcV?'Nueva nota en Archivadas':'Nueva nota';
-  const N=items.filter(x=>x.d.note&&!!x.d.arch===arcV).sort(by);
+  const N=items.filter(x=>x.d.note).sort(by);
   $('ln').replaceChildren(N.length?uld(N.map(x=>item(x))):el('p','no',arcV?'La carpeta está vacía. Crea aquí una nota o archiva una de Notas.':'No tienes notas.'));
   $('sl').replaceChildren(el('p','va','Elige una nota para leerla aquí.'));
 }
 function busca(q){
   const hit=x=>flat(nom(x)+'\n'+(x.d.exp||'')).includes(q),T=vivas().filter(hit).sort(by),N=items.filter(x=>x.d.note&&hit(x)).sort(by);
-  $('lq').replaceChildren(uld([lab('h','Tareas',''),...(T.length?T.map(x=>item(x,x.d.arch?'Archivada':okD(x.d.date)?day(kd(x)):'')):[el('li','hint','Ninguna tarea coincide.')]),lab('h','Notas',''),...(N.length?N.map(x=>item(x,x.d.arch?'Archivada':'')):[el('li','hint','Ninguna nota coincide.')])]));
+  $('lq').replaceChildren(uld([lab('h','Tareas',''),...(T.length?T.map(x=>item(x,x.d.arch?'Archivada':okD(x.d.date)?day(kd(x)):'')):[el('li','hint','Ninguna tarea coincide.')]),lab('h','Notas',''),...(N.length?N.map(x=>item(x,'')):[el('li','hint','Ninguna nota coincide.')])]));
   $('sl').replaceChildren(el('p','va','Pulsa un resultado para abrirlo aquí.'));
 }
 let D0=today();
@@ -327,7 +327,7 @@ function draw(){
   if(loaded){
     if(v!=='c'&&$('af').parentNode!==$('mf'))$('mf').append($('af'));if(v!=='t')$('af').hidden=false;
     if(v==='t')tareas();else if(v==='n')notas();else if(v==='q')busca(q);else if(v==='c')dia();else if(v==='g')G&&G.show();else if(v==='a')AU&&AU.show();
-    const N=items.filter(x=>x.d.note&&!x.d.arch).sort(by).slice(0,5);$('nl').hidden=view==='n'||!N.length;$('nll').replaceChildren(...N.map(x=>{const l=el('li'),b=bt('',null,()=>abrir(x.id));if(open&&open.id===x.id)b.setAttribute('aria-current','true');b.append(ic('no'),el('span','',tit(x)||txt(x).split('\n')[0]));l.append(b);return l}));
+    const N=items.filter(x=>x.d.note).sort(by).slice(0,5);$('nl').hidden=view==='n'||!N.length;$('nll').replaceChildren(...N.map(x=>{const l=el('li'),b=bt('',null,()=>abrir(x.id));if(open&&open.id===x.id)b.setAttribute('aria-current','true');b.append(ic('no'),el('span','',tit(x)||txt(x).split('\n')[0]));l.append(b);return l}));
   }
   $('addd').hidden=arcT&&view==='t';$$('.dy').forEach(b=>{b.hidden=arcT&&view==='t';b.setAttribute('aria-pressed',$('addd').value===add(today(),+b.dataset.n))});$('adds').hidden=arcT&&view==='t';$('addt').placeholder=arcT&&view==='t'?'Nueva tarea sin día':'Nueva tarea';
   meses();panel();$('M').scrollTop=sc[0];if(!open)$('S').scrollTop=sc[1];
@@ -380,7 +380,7 @@ function acciones(x){
     const d=el('input');d.type='date';d.value=x.d.arch?'':x.d.date||'';d.setAttribute('aria-label','Día');d.onchange=()=>{if(d.value&&d.value>='2000')alDia(id,d.value)};a.append(d);
     if(!x.d.arch){const s=c('st','Prioritaria',()=>star(id),' sr2');s.setAttribute('aria-pressed',!!x.d.pri);a.append(s)}}
   a.append(el('span','sp'),x.d.note?c('ta','Pasar a tareas',()=>pasar(id)):c('no','Pasar a notas',()=>pasar(id)));
-  if(x.d.note)a.append(c(x.d.arch?'de':'ar',x.d.arch?'Sacar de archivadas':'Archivar',()=>archN(id)));else if(!x.d.arch)a.append(c('ar','Dejar sin día',()=>archT(id)));
+  if(!x.d.note&&!x.d.arch)a.append(c('ar','Dejar sin día',()=>archT(id)));
   a.append(c('pa','Borrar',()=>borrar(id),' red'));return a;
 }
 function lineas(x){
@@ -560,8 +560,8 @@ async function cumples(){}
 const goM=n=>{mon=new Date(mon.getFullYear(),mon.getMonth()+n,1);calErr=null;draw();calendar()};
 $$('.mp').forEach(b=>b.onclick=()=>goM(-1));$$('.mn').forEach(b=>b.onclick=()=>goM(1));$$('.m0').forEach(b=>b.onclick=()=>{mon=new Date(new Date().getFullYear(),new Date().getMonth(),1);elige(today());calendar()});
 /* ---- moverse por la página ---- */
-function primera(){if(!wide())return;const n=items.filter(x=>x.d.note&&!!x.d.arch===arcV).sort(by)[0];open=n?{id:n.id,ed:null}:null;K1=K2=''}
-function ir(v){guarda(()=>{const same=v===view,x=open&&open.id&&cur(open.id);view=v;$('q').value='';if(!same){K1=K2='';if(v==='n'){if(x&&x.d.note)arcV=!!x.d.arch;else primera()}else open=null;if(v==='t'){setAdd(today());sel=today()}}else if(v==='t'){arcT=false;sel=today();setAdd(sel)}$('M').scrollTop=0;draw();if(v==='p')papelera()})}
+function primera(){if(!wide())return;const n=items.filter(x=>x.d.note).sort(by)[0];open=n?{id:n.id,ed:null}:null;K1=K2=''}
+function ir(v){guarda(()=>{const same=v===view,x=open&&open.id&&cur(open.id);view=v;$('q').value='';if(!same){K1=K2='';if(v==='n'){if(!(x&&x.d.note))primera()}else open=null;if(v==='t'){setAdd(today());sel=today()}}else if(v==='t'){arcT=false;sel=today();setAdd(sel)}$('M').scrollTop=0;draw();if(v==='p')papelera()})}
 $$('nav button').forEach(b=>b.onclick=()=>ir(b.dataset.go));$('big').onclick=()=>ir('c');
 $$('#sgT button').forEach(b=>b.onclick=()=>{arcT=b.dataset.a==='1';draw()});$$('#sgN button').forEach(b=>b.onclick=()=>guarda(()=>{arcV=b.dataset.a==='1';primera();draw()}));
 $('nn').onclick=()=>abrir(null);$('q').oninput=draw;$('qx').onclick=()=>{$('q').value='';draw()};$('re').onclick=()=>{load(true);calendar();if(view==='p')papelera()};
@@ -661,7 +661,7 @@ $('hf').onsubmit=e=>{e.preventDefault();hEnviar()};$('hti').onkeydown=e=>{if(e.k
 /* lo que usa la barra de abajo de Mi rutina (pestaña Hablar) */
 window.pullNow=()=>{load(true);calendar();G&&G.pull()};
 window.hablarInfo={desc:'algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).'};
-window.ctxQ=()=>{try{return JSON.stringify({app:'Tareas',hoy:today(),gastos:G&&G.resumen()||undefined,pendiente:hlista().slice(0,200).map(x=>({dia:x.dia,tipo:x.tipo,txt:x.txt,era_del:x.era_del,estrella:x.estrella})),notas:items.filter(x=>x.d.note&&!x.d.arch).slice(0,40).map(x=>l1(x.d.tit||txt(x)))})}catch(e){return''}};
+window.ctxQ=()=>{try{return JSON.stringify({app:'Tareas',hoy:today(),gastos:G&&G.resumen()||undefined,pendiente:hlista().slice(0,200).map(x=>({dia:x.dia,tipo:x.tipo,txt:x.txt,era_del:x.era_del,estrella:x.estrella})),notas:items.filter(x=>x.d.note).slice(0,40).map(x=>l1(x.d.tit||txt(x)))})}catch(e){return''}};
 window.hablar=async(text,pics,opt)=>{if(!loaded){await load(true);if(!loaded)return{ok:false,msg:'No se han podido cargar tus tareas.'}}
   try{const{tx,res}=await hRun(String(text||''),opt&&opt.pri,pics);if(!res.n)return{ok:false,msg:tx};if(res.undo)toast(tx.slice(0,120),()=>res.undo().then(draw));return{ok:true,msg:tx.slice(0,160)}}
   catch(e){return{ok:false,msg:hErr(e)}}};

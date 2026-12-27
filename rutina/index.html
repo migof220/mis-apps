@@ -169,7 +169,7 @@ function recoveryFromHash(){const h=new URLSearchParams(location.hash.slice(1));
    if(!r.ok){$('rcM').textContent=/expired|invalid/i.test(j.msg||j.error_description||'')?'El enlace ha caducado. Vuelve a pedir el correo.':'No se pudo cambiar: '+(j.msg||r.status);return}
    entra({access_token:tok,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+ex,user:j});d.remove();start()}catch(err){$('rcM').textContent='Sin conexión. Inténtalo cuando tengas internet.'}});return true}
 window.logout=function(silent){const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
- AUTH=null;const keep=['rut.tab'];Object.keys(localStorage).forEach(k=>{if(!keep.includes(k))try{localStorage.removeItem(k)}catch(e){}});location.reload()};
+ AUTH=null;const keep=['rut.tab','rut.nohuella'];Object.keys(localStorage).forEach(k=>{if(!keep.includes(k))try{localStorage.removeItem(k)}catch(e){}});location.reload()};
 
 function pendingCount(){let n=0;try{n+=(LS.get('ent.pend',[])||[]).length;n+=Object.keys(LS.get('plato.dirty',{})||{}).length;n+=Object.keys(LS.get('tar.dirty',{})||{}).length+Object.keys(LS.get('gas.dirty',{})||{}).length}catch(e){}return n}
 /* ---- IA (Gemini a través de Supabase) ---- */
@@ -184,7 +184,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=212;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=213;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -269,7 +269,7 @@ function CAPX(){try{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isN
 function natCall(m,o){const c=CAPX();if(!c)return Promise.reject('web');const P=c.Plugins&&c.Plugins.Rutina;return (P&&P[m])?P[m](o||{}):c.nativePromise('Rutina',m,o||{})}
 async function huOk(){if(CAPX()){try{return !!(await natCall('bioOk')).ok}catch(e){return false}}try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
 async function huPaint(b){if(!b)return;const ok=await huOk();b.hidden=!ok&&!huOn();b.textContent=huOn()?'Quitar el bloqueo con huella':'Bloquear con huella al abrir'}
-async function huToggle(b){if(huOn()){localStorage.removeItem(LKK);huPaint(b);return}const u=sbUser()||{};b.disabled=true;b.textContent='Pon el dedo en el sensor…';if(CAPX()){try{const r=await natCall('bio',{reason:'Activar el bloqueo con huella'});if(!r||!r.ok)throw 0;localStorage.setItem(LKK,JSON.stringify({id:'native',at:Date.now()}));b.disabled=false;huPaint(b)}catch(e){b.disabled=false;b.textContent='No se pudo activar. Toca para reintentar'}return}
+async function huToggle(b){if(huOn()){localStorage.removeItem(LKK);localStorage.setItem('rut.nohuella','1');huPaint(b);return}localStorage.removeItem('rut.nohuella');const u=sbUser()||{};b.disabled=true;b.textContent='Pon el dedo en el sensor…';if(CAPX()){try{const r=await natCall('bio',{reason:'Activar el bloqueo con huella'});if(!r||!r.ok)throw 0;localStorage.setItem(LKK,JSON.stringify({id:'native',at:Date.now()}));b.disabled=false;huPaint(b)}catch(e){b.disabled=false;b.textContent='No se pudo activar. Toca para reintentar'}return}
  try{const c=await navigator.credentials.create({publicKey:{rp:{name:'Mi rutina'},user:{id:rnd(16),name:u.email||'Mi rutina',displayName:u.email||'Mi rutina'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
   if(!c)throw 0;localStorage.setItem(LKK,JSON.stringify({id:b64u(c.rawId),at:Date.now()}));b.disabled=false;huPaint(b)}
  catch(e){b.disabled=false;b.textContent='No se pudo activar. Toca para reintentar'}}
@@ -278,6 +278,8 @@ let LOCKED=false;
 let PICK=0,EXC=0,UNL=0,PIDE=false,IGN=false;
 function fichero(w){if(!w||w.__fich)return;w.__fich=1;const P=w.HTMLInputElement.prototype,c=P.click;P.click=function(){if(this.type==='file')PICK=Date.now();return c.call(this)};w.document.addEventListener('click',e=>{const t=e.target;if(t&&t.type==='file')PICK=Date.now()},true)}
 fichero(window);
+/* v213: en la app de Android de Miguel el bloqueo va puesto de serie. Al cerrar sesión se borraba el ajuste y ya no volvía: por eso no la pedía. Solo se queda quitado si lo quita él en Ajustes */
+async function huSerie(){const u=sbUser();if(!u||u.id!==OWNER||huOn()||!CAPX()||localStorage.getItem('rut.nohuella'))return;if(!await huOk())return;localStorage.setItem(LKK,JSON.stringify({id:'native',at:Date.now()}));lockShow()}
 async function pideHu(){if(PIDE)return;PIDE=true;try{await huUnlock()}finally{PIDE=false}}
 async function huUnlock(){const l=huOn();if(!l){lockHide();return}const m=$('lockM');const st=m&&m.querySelector('.ls');if(st)st.textContent='';if(l.id==='native'){try{const r=await natCall('bio',{reason:'Desbloquear Mi rutina'});if(r&&r.ok){lockHide();return}}catch(e){}if(st)st.textContent='No se ha reconocido. Vuelve a intentarlo o entra con tu contraseña.';return}
  try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub64(l.id)}],userVerification:'required',timeout:60000}});if(a)lockHide()}
@@ -299,7 +301,7 @@ const auHash=()=>{const m=/^#au=([0-9a-f-]{10,36})(?:@(\d+))?$/.exec(location.ha
 function auGo(a){history.replaceState(null,'',location.pathname+location.search);const f=frame('tareas'),t0=Date.now(),ck=()=>{try{if(f.contentWindow.auOpen){f.contentWindow.auOpen(...a);return}}catch(e){}if(Date.now()-t0<15000)setTimeout(ck,150)};ck()}
 addEventListener('hashchange',()=>{const a=auHash();if(a&&TABS.includes('tareas')){tab('tareas');auGo(a)}});
 const KATTY='19c4d972-4023-4284-acf9-1f9c7c11227b';
-function start(){const u=sbUser();if(!u){showLogin();return}lockShow();setTimeout(()=>window.rtOpen&&window.rtOpen(),1500);TABS=(u.id===OWNER?['entreno']:[]).concat(['plato'],u.id===OWNER?['tareas']:u.id===KATTY?['casa']:[]);/* v212: Katty ve los gastos de la casa, solo para leer */
+function start(){const u=sbUser();if(!u){showLogin();return}lockShow();huSerie();setTimeout(()=>window.rtOpen&&window.rtOpen(),1500);TABS=(u.id===OWNER?['entreno']:[]).concat(['plato'],u.id===OWNER?['tareas']:u.id===KATTY?['casa']:[]);/* v212: Katty ve los gastos de la casa, solo para leer */
  $('nav').innerHTML=TABS.map(t=>`<button data-t="${t}">${ICON[t]}<span>${NAME[t]}</span></button>`).join('')+`<button data-t="perfil" aria-label="Mi perfil"><i class="av">${esc(((u.email||'?')[0]||'?').toUpperCase())}</i><span>v${APPV} ${PLATN()}</span></button>`;$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='perfil'){perfil();return}if(b.dataset.t===cur)homeOf(cur);tab(b.dataset.t)};
  const au=auHash();{const t0=LS.get('rut.tab',TABS[0]);tab(au?'tareas':t0==='hablar'?LS.get('rut.hf',TABS[0]):t0)}if(au)auGo(au);if(u.id===OWNER)setTimeout(()=>{showBal().then(()=>{const b=$('bal');if(b)b.hidden=true})},2500);TABS.filter(t=>t!=='hablar'&&t!==cur).forEach(t=>setTimeout(()=>frame(t),1500))}
 /* ---- Hablar ---- */
