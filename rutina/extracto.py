@@ -17,6 +17,7 @@ SUBIR Y EL CSV: si un movimiento del PDF ya estaba apuntado desde el CSV (misma 
 su tipo, nota y pregunta. Si hay uno muy parecido que no llega a casar (de 3 a 5 días, 1 o 2 céntimos, o partido en varias filas), se para sin subir nada y lo dice. Entonces, en ese movimiento de movs.json:
 "csv":"<id de la fila>" si es el mismo, o "csv":0 si es otro. Si está partido, pártelo igual en movs.json.
 faltan.json: {"c":"P"|"C","movs":[{"i":línea del CSV,"f","d","t","v","nota","q"}],"nominas":[…]}. No cambies i ni f. Para partir uno, repítelo con el mismo i; v tiene que sumar lo mismo. Para no apuntar uno, quítalo.
+En los dos, opcionales: "mm" (mes en que cuenta) y, en la devolución de una factura, "fc" (día en que se pagó), "fi" (importe entero) y "fq" (de quién es). f es siempre la del banco.
 El pase (GAS_TICKET) es temporal: se crea con SQL en public.grab_tickets, kind 'gastos', guardando sha256('gastos:'||pase).
 """
 import csv, datetime, hashlib, io, itertools, json, os, re, sys, time, urllib.error, urllib.request
@@ -25,6 +26,7 @@ import pymupdf
 from PIL import Image, ImageDraw
 
 API = 'https://ywrysnfdytaavzflxjxj.supabase.co/functions/v1/gastos?'
+EXTRA = ('nota', 'q', 'mm', 'fc', 'fi', 'fq')  # lo que puede llevar cada movimiento además de lo suyo
 CUENTA = re.compile(r'\b[A-Z]{2}\d{2}(?: ?[\dA-Z]{4}){3,}|\b\d(?:[ -]?\d){11,}\b')
 
 def abre(f):
@@ -62,7 +64,7 @@ def revisa(d, j):
         if not m.get('d', '').strip(): E.append(q + 'falta el concepto')
         if m.get('t') not in ('sin', 'no') and not re.fullmatch(r'[\w-]{3,60}', m.get('t') or ''): E.append(q + 'falta el tipo')
         if m.get('t') == 'sin' and not m.get('q'): E.append(q + 'sin clasificar y sin pregunta')
-        if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q'))): E.append(q + 'lleva un número de cuenta o de tarjeta')
+        if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q', 'fq'))): E.append(q + 'lleva un número de cuenta o de tarjeta')
         if m.get('l'):
             try:
                 P = [tuple(map(int, x.split('.'))) for x in m['l']]; p = P[0][0]
@@ -76,7 +78,7 @@ def revisa(d, j):
         if not (1 <= p <= len(d) and 0 <= y0 < y1 <= 1 and y1 - y0 < .4): E.append(q + 'sitio raro'); continue
         k = (m['f'], str(v.quantize(Decimal('0.01'))), m['d']); N[k] = N.get(k, 0) + 1
         x = {'f': m['f'], 'd': m['d'].strip(), 'c': j['c'], 't': m['t'], 'v': float(v), 'a': j['n'], 'e': j['slug'], 'p': p, 'y': [round(max(0, y0 - .003), 4), round(min(1, y1 + .003), 4)]}
-        for a in ('nota', 'q'):
+        for a in EXTRA:
             if m.get(a): x[a] = m[a]
         F.append((x, m, m['f'].replace('-', '') + '-' + hashlib.md5('|'.join([j['c'], *k, str(N[k])]).encode()).hexdigest()[:12]))
     dif = Decimal(str(j['fin'])) - Decimal(str(j['ini'])) - suma
@@ -219,13 +221,13 @@ def pasa_csv(a, q):
             if not (m.get('d') or '').strip(): E.append(p + 'falta el concepto')
             if m.get('t') not in ('sin', 'no') and not re.fullmatch(r'[\w-]{3,60}', m.get('t') or ''): E.append(p + 'falta el tipo')
             if m.get('t') == 'sin' and not m.get('q'): E.append(p + 'sin clasificar y sin pregunta')
-            if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q'))): E.append(p + 'lleva un número de cuenta o de tarjeta')
+            if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q', 'fq'))): E.append(p + 'lleva un número de cuenta o de tarjeta')
     if E: raise SystemExit('MAL, no se ha guardado nada:\n- ' + '\n- '.join(E))
     ids = {m['id'] for m in M}
     for i, G in sorted(S.items()):
         if i in ya: continue
         for m in G:
-            d = {'f': m['f'], 'd': m['d'].strip(), 'c': c, 't': m['t'], 'v': float(m['v']), 'csv': 1, **{k: m[k] for k in ('nota', 'q', 'mm') if m.get(k)}}
+            d = {'f': m['f'], 'd': m['d'].strip(), 'c': c, 't': m['t'], 'v': float(m['v']), 'csv': 1, **{k: m[k] for k in EXTRA if m.get(k)}}
             # el id sale de la línea del banco, no del concepto; k distingue dos iguales el mismo día
             h = (K[i]['f'], K[i]['d'], str(Decimal(str(m['v'])).quantize(Decimal('0.01'))))
             while True:
