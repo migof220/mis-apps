@@ -180,7 +180,7 @@ html[data-app=tareas] #gB{background:var(--tarj);border:1.5px solid var(--raya);
 
 /* Gastos y Audios: los mismos recuadros que el resto */
 html[data-app=tareas] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
-html[data-app=tareas] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gk a,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareas] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
 html[data-app=tareas] .gs .gse{background:rgba(0,0,0,.35)}
 html[data-app=tareas] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
 html[data-app=tareas] .gs .gt{color:var(--neon)}
@@ -218,7 +218,7 @@ html[data-app=tareaspc] #q,html[data-app=tareaspc] nav [aria-current=page]{borde
 html[data-app=tareaspc] nav [aria-current=page]{color:var(--neon)}
 html[data-app=tareaspc] dialog{border:1.5px solid var(--raya);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
 html[data-app=tareaspc] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
-html[data-app=tareaspc] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gk a,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareaspc] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
 html[data-app=tareaspc] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
 html[data-app=tareaspc] .gs .gt,html[data-app=tareaspc] .au .ad{color:var(--neon)}
 html[data-app=tareaspc] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
