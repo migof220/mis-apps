@@ -180,7 +180,7 @@ html[data-app=tareas] #gB{background:var(--tarj);border:1.5px solid var(--raya);
 
 /* Gastos y Audios: los mismos recuadros que el resto */
 html[data-app=tareas] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
-html[data-app=tareas] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareas] :is(.gs .gn,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
 html[data-app=tareas] .gs .gse{background:rgba(0,0,0,.35)}
 html[data-app=tareas] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
 html[data-app=tareas] .gs .gt{color:var(--neon)}
@@ -218,7 +218,7 @@ html[data-app=tareaspc] #q,html[data-app=tareaspc] nav [aria-current=page]{borde
 html[data-app=tareaspc] nav [aria-current=page]{color:var(--neon)}
 html[data-app=tareaspc] dialog{border:1.5px solid var(--raya);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
 html[data-app=tareaspc] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
-html[data-app=tareaspc] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareaspc] :is(.gs .gn,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
 html[data-app=tareaspc] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
 html[data-app=tareaspc] .gs .gt,html[data-app=tareaspc] .au .ad{color:var(--neon)}
 html[data-app=tareaspc] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
@@ -341,7 +341,6 @@ html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse{background:rgba(0,0,0,.6
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse button:not([aria-pressed=true]){color:#e8e9ec}
 html[data-app=tareas] .gs .gno{color:#fff;text-shadow:0 0 3px #000}
 html[data-app=tareas] .au .abk,html[data-app=tareas] #pap #pV{background:var(--tarj);color:#fff;border:1.5px solid var(--raya);border-radius:10px;padding:0 12px}
-html[data-app=tareas] .gs .ghd>b{font-size:19px!important;font-weight:800;color:#fff}
 html[data-app=tareas] .au .abk{margin-bottom:8px}
 html[data-app=index] [data-p=hablar] .hbt{color:#fff}
 html[data-app=tareaspc] h1{font-size:19px;font-weight:800}
@@ -438,10 +437,9 @@ html:is([data-app=tareas],[data-app=tareaspc]):root{--ent:#2fa862;--sal:#d5474e;
  --linea-e:color-mix(in srgb,var(--ent) 38%,#23262d);--linea-s:color-mix(in srgb,var(--sal) 38%,#23262d)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin{--gtj:var(--tarj-e);--raya:var(--raya-e);--gf:var(--liso-e);--gl:var(--linea-e)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s);--gfu:color-mix(in srgb,var(--sal) 46%,#1a1d23)}
-/* v228 · el segundo grupo de gastos, con otro tono de rojo (--sal2). .gcab: cabecera de su recuadro; .ggf: su fila en Año y en Previsto */
+/* v228 · el segundo grupo de gastos, con otro tono de rojo (--sal2). .gcab: cabecera de su recuadro; .ggf: su fila en Año */
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou2{--gtj:var(--tarj-s2);--raya:var(--raya-s2);--gf:var(--liso-s2);--gl:var(--linea-s2);--gfu:color-mix(in srgb,var(--sal2) 58%,#1a1d23)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab:not(.to){background:linear-gradient(90deg,var(--gfu),var(--gf))}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou.ggf small,html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab small{color:#dfe2e8}
-html:is([data-app=tareas],[data-app=tareaspc]) :is(.gs .gou .gw.gcab .pv.pv,.gs.gs.gs.gs tr.ggf>.pv){color:#c9ced8}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs :is(.ge,tr:not(.to)>*):is(.gin,.gou,.gin>*,.gou>*){background:var(--gf)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs :is(.ge.ggf,tr.ggf>*):is(.gou,.gou>*){background:var(--gfu)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab small{color:#dfe2e8}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs tr:not(.to)>*:is(.gin>*,.gou>*){background:var(--gf)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs tr.ggf>*:is(.gou>*){background:var(--gfu)}
