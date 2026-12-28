@@ -179,13 +179,12 @@ html[data-app=tareas] #pap .pl{background:var(--tarj);border:1.5px solid var(--r
 html[data-app=tareas] #gB{background:var(--tarj);border:1.5px solid var(--raya);border-radius:12px;color:#fff}
 
 /* Gastos y Audios: los mismos recuadros que el resto */
-html[data-app=tareas] :is(.gs,.gsd,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
+html[data-app=tareas] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
 html[data-app=tareas] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gk a,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
 html[data-app=tareas] .gs .gse{background:rgba(0,0,0,.35)}
 html[data-app=tareas] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
 html[data-app=tareas] .gs .gt{color:var(--neon)}
 html[data-app=tareas] .gs .gno{color:#e3dcc2}
-html[data-app=tareas] .gsd .ch [aria-pressed=true]{background:var(--neon);color:#111;border-color:var(--neon)}
 html[data-app=tareas] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
 html[data-app=tareas] .au .acal{border-color:var(--neon);box-shadow:var(--luz)}
 html[data-app=tareas] .au .acg .t b,html[data-app=tareas] .au .apl .pp,html[data-app=tareas] .au .aac .apr{background:var(--neon);color:#111}
@@ -218,9 +217,9 @@ html[data-app=tareaspc] #g1 .t b{background:var(--neon);color:#111}
 html[data-app=tareaspc] #q,html[data-app=tareaspc] nav [aria-current=page]{border:1.5px solid var(--raya)}
 html[data-app=tareaspc] nav [aria-current=page]{color:var(--neon)}
 html[data-app=tareaspc] dialog{border:1.5px solid var(--raya);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
-html[data-app=tareaspc] :is(.gs,.gsd,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
+html[data-app=tareaspc] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
 html[data-app=tareaspc] :is(.gs .gn,.gs .gpb,.gs .gk div,.gs .gk a,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
-html[data-app=tareaspc] .gs .gse [aria-pressed=true],html[data-app=tareaspc] .gsd .ch [aria-pressed=true]{background:var(--neon);color:#111}
+html[data-app=tareaspc] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
 html[data-app=tareaspc] .gs .gt,html[data-app=tareaspc] .au .ad{color:var(--neon)}
 html[data-app=tareaspc] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
 html[data-app=tareaspc] .au .acg .t b,html[data-app=tareaspc] .au .apl .pp{background:var(--neon);color:#111}
