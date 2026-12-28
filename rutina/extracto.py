@@ -17,7 +17,7 @@ SUBIR Y EL CSV: si un movimiento del PDF ya estaba apuntado desde el CSV (misma 
 su tipo, nota y pregunta. Si hay uno muy parecido que no llega a casar (de 3 a 5 días, 1 o 2 céntimos, o partido en varias filas), se para sin subir nada y lo dice. Entonces, en ese movimiento de movs.json:
 "csv":"<id de la fila>" si es el mismo, o "csv":0 si es otro. Si está partido, pártelo igual en movs.json.
 faltan.json: {"c":"P"|"C","movs":[{"i":línea del CSV,"f","d","t","v","nota","q"}],"nominas":[…]}. No cambies i ni f. Para partir uno, repítelo con el mismo i; v tiene que sumar lo mismo. Para no apuntar uno, quítalo.
-En los dos, opcionales: "mm" (mes en que cuenta) y, en la devolución de una factura, "fc" (día en que se pagó), "fi" (importe entero) y "fq" (de quién es). f es siempre la del banco.
+En los dos, opcionales: "mm" (mes en que cuenta), "gr" (clase de gasto) y, en la devolución de una factura, "fc" (día en que se pagó), "fi" (importe entero) y "fq" (de quién es). f es siempre la del banco.
 El pase (GAS_TICKET) es temporal: se crea con SQL en public.grab_tickets, kind 'gastos', guardando sha256('gastos:'||pase).
 """
 import csv, datetime, hashlib, io, itertools, json, os, re, sys, time, urllib.error, urllib.request
@@ -26,7 +26,7 @@ import pymupdf
 from PIL import Image, ImageDraw
 
 API = 'https://ywrysnfdytaavzflxjxj.supabase.co/functions/v1/gastos?'
-EXTRA = ('nota', 'q', 'mm', 'fc', 'fi', 'fq')  # lo que puede llevar cada movimiento además de lo suyo
+EXTRA = ('nota', 'q', 'mm', 'fc', 'fi', 'fq', 'gr')  # lo que puede llevar cada movimiento además de lo suyo
 CUENTA = re.compile(r'\b[A-Z]{2}\d{2}(?: ?[\dA-Z]{4}){3,}|\b\d(?:[ -]?\d){11,}\b')
 
 def abre(f):
@@ -64,7 +64,7 @@ def revisa(d, j):
         if not m.get('d', '').strip(): E.append(q + 'falta el concepto')
         if m.get('t') not in ('sin', 'no') and not re.fullmatch(r'[\w-]{3,60}', m.get('t') or ''): E.append(q + 'falta el tipo')
         if m.get('t') == 'sin' and not m.get('q'): E.append(q + 'sin clasificar y sin pregunta')
-        if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q', 'fq'))): E.append(q + 'lleva un número de cuenta o de tarjeta')
+        if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q', 'fq', 'gr'))): E.append(q + 'lleva un número de cuenta o de tarjeta')
         if m.get('l'):
             try:
                 P = [tuple(map(int, x.split('.'))) for x in m['l']]; p = P[0][0]
@@ -221,7 +221,7 @@ def pasa_csv(a, q):
             if not (m.get('d') or '').strip(): E.append(p + 'falta el concepto')
             if m.get('t') not in ('sin', 'no') and not re.fullmatch(r'[\w-]{3,60}', m.get('t') or ''): E.append(p + 'falta el tipo')
             if m.get('t') == 'sin' and not m.get('q'): E.append(p + 'sin clasificar y sin pregunta')
-            if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q', 'fq'))): E.append(p + 'lleva un número de cuenta o de tarjeta')
+            if CUENTA.search(' '.join(str(m.get(k) or '') for k in ('d', 'nota', 'q', 'fq', 'gr'))): E.append(p + 'lleva un número de cuenta o de tarjeta')
     if E: raise SystemExit('MAL, no se ha guardado nada:\n- ' + '\n- '.join(E))
     ids = {m['id'] for m in M}
     for i, G in sorted(S.items()):
