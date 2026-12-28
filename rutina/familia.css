@@ -10,6 +10,10 @@ html[data-app]:root{color-scheme:dark;--bg:var(--tema);--card:#16181d;--soft:#27
  /* v213: recuadros con degradado, más color en los bordes y más liso en el centro; botones igual, al revés */
  --tarj:radial-gradient(ellipse 85% 100% at 50% 50%,#1c1f26 0,color-mix(in srgb,var(--neon) 5%,#181b21) 55%,color-mix(in srgb,var(--neon) 19%,#15171c) 100%) #16181d;
  --bot:radial-gradient(ellipse 80% 150% at 50% 50%,color-mix(in srgb,var(--neon) 72%,#fff) 0,var(--neon) 100%) var(--neon);}
+/* v243 · LETRA Y MEDIDAS de toda la app (Miguel, 28/12/2026). Se cambian solo aquí. Inter, cifras del mismo ancho y dos tamaños:
+   --t1: títulos, importes, nombres, botones y donde se escribe · --t2: fechas, notas, detalles y letras de los días. Lo importante se distingue por la negrita y el color
+   --r1: esquina de recuadros y del botón principal · --r2: de los demás botones y de donde se escribe · --sep: entre un recuadro y otro */
+html[data-app]:root{--t1:14px;--t2:12px;--r1:12px;--r2:10px;--sep:7px}
 html[data-app]:is([data-app=entreno],[data-app=plato],[data-app=tareas]){background:var(--tema)}
 html:is([data-app=entreno],[data-app=plato],[data-app=tareas]) body{background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat,var(--tema);font-variant-numeric:tabular-nums}
 html[data-app] :is(h1,h2,h3){font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
@@ -180,10 +184,9 @@ html[data-app=tareas] #gB{background:var(--tarj);border:1.5px solid var(--raya);
 
 /* Gastos y Audios: los mismos recuadros que el resto */
 html[data-app=tareas] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
-html[data-app=tareas] :is(.gs .gn,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareas] :is(.gs .gn,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
 html[data-app=tareas] .gs .gse{background:rgba(0,0,0,.35)}
 html[data-app=tareas] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
-html[data-app=tareas] .gs .gt{color:var(--neon)}
 html[data-app=tareas] .gs .gno{color:#e3dcc2}
 html[data-app=tareas] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
 html[data-app=tareas] .au .acal{border-color:var(--neon);box-shadow:var(--luz)}
@@ -218,9 +221,9 @@ html[data-app=tareaspc] #q,html[data-app=tareaspc] nav [aria-current=page]{borde
 html[data-app=tareaspc] nav [aria-current=page]{color:var(--neon)}
 html[data-app=tareaspc] dialog{border:1.5px solid var(--raya);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
 html[data-app=tareaspc] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
-html[data-app=tareaspc] :is(.gs .gn,.gs .gk div,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
+html[data-app=tareaspc] :is(.gs .gn,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
 html[data-app=tareaspc] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
-html[data-app=tareaspc] .gs .gt,html[data-app=tareaspc] .au .ad{color:var(--neon)}
+html[data-app=tareaspc] .au .ad{color:var(--neon)}
 html[data-app=tareaspc] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
 html[data-app=tareaspc] .au .acg .t b,html[data-app=tareaspc] .au .apl .pp{background:var(--neon);color:#111}
 html.pc[data-app] :is(#pcL,#pcR){background:none;border-color:color-mix(in srgb,var(--neon) 22%,transparent)}
@@ -434,12 +437,19 @@ html:is([data-app=tareas],[data-app=tareaspc]):root{--ent:#2fa862;--sal:#d5474e;
  --tarj-s2:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--sal2) 20%,#191c22) 0,color-mix(in srgb,var(--sal2) 28%,#171a20) 55%,color-mix(in srgb,var(--sal2) 44%,#14161b) 100%) #16181d;
  --raya-s2:color-mix(in srgb,var(--sal2) 70%,#000);--liso-s2:color-mix(in srgb,var(--sal2) 34%,#1a1d23);--linea-s2:color-mix(in srgb,var(--sal2) 48%,#23262d);
  --liso-e:color-mix(in srgb,var(--ent) 25%,#1a1d23);--liso-s:color-mix(in srgb,var(--sal) 25%,#1a1d23);
- --linea-e:color-mix(in srgb,var(--ent) 38%,#23262d);--linea-s:color-mix(in srgb,var(--sal) 38%,#23262d)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin{--gtj:var(--tarj-e);--raya:var(--raya-e);--gf:var(--liso-e);--gl:var(--linea-e)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s);--gfu:color-mix(in srgb,var(--sal) 46%,#1a1d23)}
+ --linea-e:color-mix(in srgb,var(--ent) 38%,#23262d);--linea-s:color-mix(in srgb,var(--sal) 38%,#23262d);
+ /* v243 · el reparto de lo que entra: gastos, ahorro, inversión y lo que queda */
+ --rep-g:color-mix(in srgb,var(--sal) 80%,#fff);--rep-a:color-mix(in srgb,var(--neon) 42%,#fff);--rep-i:color-mix(in srgb,var(--neon) 72%,#000);--rep-q:color-mix(in srgb,#fff 32%,#16181d)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin{--gfi:color-mix(in srgb,var(--ent) 34%,#1a1d23);--gtj:var(--tarj-e);--raya:var(--raya-e);--gf:var(--liso-e);--gl:var(--linea-e)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gfi:color-mix(in srgb,var(--sal) 34%,#1a1d23);--gba:color-mix(in srgb,var(--sal) 78%,#fff);--gri:rgba(0,0,0,.35);--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s);--gfu:color-mix(in srgb,var(--sal) 46%,#1a1d23)}
 /* v228 · el segundo grupo de gastos, con otro tono de rojo (--sal2). .gcab: cabecera de su recuadro; .ggf: su fila en Año */
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou2{--gtj:var(--tarj-s2);--raya:var(--raya-s2);--gf:var(--liso-s2);--gl:var(--linea-s2);--gfu:color-mix(in srgb,var(--sal2) 58%,#1a1d23)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou2{--gfi:color-mix(in srgb,var(--sal2) 44%,#1a1d23);--gba:color-mix(in srgb,var(--sal2) 78%,#fff);--gtj:var(--tarj-s2);--raya:var(--raya-s2);--gf:var(--liso-s2);--gl:var(--linea-s2);--gfu:color-mix(in srgb,var(--sal2) 58%,#1a1d23)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab:not(.to){background:linear-gradient(90deg,var(--gfu),var(--gf))}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab small{color:#dfe2e8}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs tr:not(.to)>*:is(.gin>*,.gou>*){background:var(--gf)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs tr.ggf>*:is(.gou>*){background:var(--gfu)}
+
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gbk{background:rgba(0,0,0,.62);border-radius:12px;padding:0 16px 0 12px;margin-bottom:8px;color:#fff}
+/* v243 · Gastos > Mes: títulos de los recuadros en amarillo y, con un gasto abierto, solo su pantalla */
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gs1:not(.gou)>.gtt h3,html:is([data-app=tareas],[data-app=tareaspc]) .gs .gs1:not(.gou)>.gtt .n{color:var(--neon)}
+html[data-app=tareas] body:has(#est:not([hidden])>#gas.det:not([hidden])) header,html[data-app=tareas] body:has(main>#gas.det)>main>h1{display:none}

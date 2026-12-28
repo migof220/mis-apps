@@ -1,4 +1,4 @@
-/* Estadísticas (Tareas, móvil y ordenador): Gastos (gastos.js) y Puntos, con los mismos botones que Gastos.
+/* Estadísticas (Tareas, móvil y ordenador): Gastos (gastos.js) y Puntos. v243: una sola línea de botones, Personal, Casa y Puntos.
    Puntos: total por mes de los eventos del calendario cuyo título son solo símbolos. Cada símbolo suma 1 (un emoji de varias piezas es uno), menos PUNTOS_NO.
    Un evento de varios días cuenta una vez, en el mes en que empieza. Solo lee: usa la función «calendario», que admite como mucho 120 días por lectura. */
 (()=>{'use strict';
@@ -12,7 +12,7 @@ window.ESTAD=(box,G,opt)=>{
 const LS={get:()=>{try{return JSON.parse(localStorage.getItem('tar.pun')||'null')}catch(e){return null}},set:v=>{try{localStorage.setItem('tar.pun',JSON.stringify(v))}catch(e){}}};
 const nav=box.querySelector('.esn'),gas=box.querySelector('#gas'),pun=box.querySelector('.esp');nav.classList.add('gs');pun.classList.add('gs');
 if(!document.getElementById('punCss')){const s=document.createElement('style');s.id='punCss';s.textContent=`
-.esn{margin-bottom:8px}.esn .gse{display:inline-flex}.esp .gn button:disabled{opacity:.3;cursor:default}
+.esn{margin-bottom:var(--sep)}.esn .gse{display:inline-flex}.esn .gse button{padding:0 16px}.esp .gn button[data-pn]{font-size:22px}@media(max-width:699px){.esn .gse{display:flex}.esn .gse button{flex:1 1 auto;padding:0 8px}}.esp .gn button:disabled{opacity:.3;cursor:default}
 .esp .pg{display:flex;align-items:flex-end;gap:4px;list-style:none;margin:0 0 8px;padding:14px 8px 8px;background:var(--gtj,var(--gc));border:1.5px solid var(--raya);border-radius:12px;--ps:color-mix(in srgb,var(--neon) 48%,var(--gi))}
 .esp .pg>li:nth-child(n){flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-height:0}
 .esp .pg b{font-size:16px;line-height:20px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -27,7 +27,7 @@ const hoy=()=>ym(new Date());
 const media=(m,A,H)=>A.map(a=>{let t=0,n=0;for(let y=a+'-01';y<=a+'-12'&&y<H;y=mv(y,1))if(y>=INI){t+=m[y]||0;n++}return n?`${a}: ${(t/n).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})} al mes`:''}).filter(Boolean).join(' · ');
 const nom=(y,o)=>d1(y).toLocaleDateString('es-ES',o).replace('.','').replace(' de ',' ');
 function paint(){const H=hoy();if(!fin||fin>H)fin=H;const u=mv(INI,11),f=fin<u?u:fin,M=[...Array(12)].map((_,i)=>mv(f,i-11)),m=C&&C.m,mx=Math.max(1,...M.map(y=>m&&m[y]||0));
- nav.innerHTML=`<div class="gse" role="group" aria-label="Estadísticas">${[['g','Gastos'],['p','Puntos']].map(([k,n])=>`<button type="button" data-es="${k}" aria-pressed="${ap===k}">${n}</button>`).join('')}</div>`;
+ nav.innerHTML=`<div class="gse" role="group" aria-label="Estadísticas">${[['P','Personal'],['C','Casa'],['p','Puntos']].map(([k,n])=>`<button type="button" data-es="${k}" aria-pressed="${ap==='p'?k==='p':k===(G?G.cuenta():'P')}">${n}</button>`).join('')}</div>`;
  gas.hidden=ap!=='g';pun.hidden=ap!=='p';if(ap!=='p')return;
  const fk=document.activeElement&&pun.contains(document.activeElement)?document.activeElement.dataset.pn:null;
  const lc=m?ym(new Date(C.at)):'',md=m?media(m,[...new Set(M.map(y=>y.slice(0,4)))],lc<H?lc:H):'';
@@ -41,7 +41,7 @@ function leer(fz){if(lee)return lee;if(!fz&&(C&&!err&&Date.now()-C.at<120000&&Da
  lee=(async()=>{try{if(navigator.onLine===false)throw{code:'off'};let i=0;const uno=async()=>{while(i<T.length){const y=T[i++],j=await opt.req('/functions/v1/calendario',{from:d1(y).toISOString(),to:d1(mv(y,3)).toISOString()});if(!j||!Array.isArray(j.events))throw{code:j&&j.code};L.push(...j.events)}};await Promise.all([uno(),uno(),uno()]);C={at:Date.now(),m:cuenta(L,H)};LS.set(C);err=''}
  catch(e){const c=e&&e.code;err=c==='no_url'?'Tu Google Calendar no está conectado.':c==='bad_url'?'La dirección de tu Google Calendar ya no funciona.':c==='off'||c==='offline'?'Sin conexión.':'No se ha podido leer tu Google Calendar.'}finally{lee=null;paint()}})();paint();return lee}
 const ver=()=>{paint();if(ap==='g')G&&G.show();else leer()};
-box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.es){if(b.dataset.es===ap)return;ap=b.dataset.es;if(ap==='p')fin=null;ver();const x=nav.querySelector(`[data-es="${ap}"]`);x&&x.focus({preventScroll:true});opt.top&&opt.top()}
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.es){const k=b.dataset.es;if(b.getAttribute('aria-pressed')==='true')return;ap=k==='p'?'p':'g';if(ap==='p')fin=null;else G&&G.cuenta(k);ver();const x=nav.querySelector(`[data-es="${k}"]`);x&&x.focus({preventScroll:true});opt.top&&opt.top()}
  else if(b.dataset.pn){const u=mv(INI,11),H=hoy();fin=mv(fin,+b.dataset.pn);if(fin<u)fin=u;if(fin>H)fin=H;paint()}else if('pr' in b.dataset){err='';leer(true)}});
 paint();
 return{show:ver,back(){if(ap==='p'){ap='g';ver();return true}return!!(G&&G.back())},pull(){if(ap==='p'&&box.offsetParent)leer()}}};
