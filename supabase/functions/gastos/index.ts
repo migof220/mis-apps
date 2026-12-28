@@ -33,6 +33,42 @@ Deno.serve(async (req: Request) => {
       if (r.error) throw new Error(r.error.message);
       return J({ ok: true, enviadas: L.length, nuevas: r.data.length });
     }
+    if (a === 'lee') {
+      // lo ya apuntado (movimientos y nóminas), para no repetirlo al pasar un CSV o un PDF
+      const L: unknown[] = [];
+      for (let n = 0; ; n += 1000) {
+        const r = await db.from('docs').select('col,id,data').eq('user_id', uid).eq('app', 'gastos').in('col', ['m', 'n']).eq('deleted', false).order('col').order('id').range(n, n + 999);
+        if (r.error) throw new Error(r.error.message);
+        L.push(...r.data);
+        if (r.data.length < 1000) break;
+      }
+      return J({ ok: true, filas: L });
+    }
+    if (a === 'completa') {
+      // m: ha llegado el PDF de un movimiento del CSV. Se añade dónde está y se quita csv; lo demás se queda como esté (puede estar corregido a mano)
+      // n: la nómina se ha visto en el CSV
+      const L = await req.json();
+      const bien = (x: any) => /^[\w-]{3,90}$/.test(x?.id ?? '') && (x.col === 'n' || x.col === 'm' && SLUG.test(x.e ?? '') && Number.isInteger(x.p) && Array.isArray(x.y) && x.y.length === 2 && x.y.every((v: unknown) => typeof v === 'number') && typeof x.a === 'string' && /^20\d\d-[01]\d-[0-3]\d$/.test(x.f ?? ''));
+      if (!Array.isArray(L) || !L.length || L.length > 1000 || !L.every(bien)) return J({ error: 'datos' }, 400);
+      let hechas = 0; const no: string[] = [];
+      for (const x of L) {
+        const fila = () => db.from('docs').select('data,updated_at').eq('user_id', uid).eq('app', 'gastos').eq('col', x.col).eq('id', x.id).eq('deleted', false).maybeSingle();
+        let ok = false;
+        for (let i = 0; i < 3 && !ok; i++) {
+          const r = await fila();
+          if (r.error) throw new Error(r.error.message);
+          if (!r.data || x.col === 'm' && (!r.data.data.csv || r.data.data.e)) break;
+          const d = { ...r.data.data };
+          if (x.col === 'n') d.csv = 1; else { delete d.csv; Object.assign(d, { e: x.e, p: x.p, y: x.y, a: x.a, f: x.f }); }
+          // solo si nadie la ha cambiado mientras tanto
+          const u = await db.from('docs').update({ data: d }).eq('user_id', uid).eq('app', 'gastos').eq('col', x.col).eq('id', x.id).eq('updated_at', r.data.updated_at).select('id');
+          if (u.error) throw new Error(u.error.message);
+          ok = u.data.length === 1;
+        }
+        if (ok) hechas++; else no.push(x.id);
+      }
+      return J({ ok: true, hechas, no });
+    }
     if (a === 'borra') {
       // quita un extracto subido por error; solo si no le queda ningún movimiento
       const e = q.get('e') ?? '';
