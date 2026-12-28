@@ -13,7 +13,7 @@ html[data-app]:root{color-scheme:dark;--bg:var(--tema);--card:#16181d;--soft:#27
 /* v243 · LETRA Y MEDIDAS de toda la app (Miguel, 28/12/2026). Se cambian solo aquí. Inter, cifras del mismo ancho y dos tamaños:
    --t1: títulos, importes, nombres, botones y donde se escribe · --t2: fechas, notas, detalles y letras de los días. Lo importante se distingue por la negrita y el color
    --r1: esquina de recuadros y del botón principal · --r2: de los demás botones y de donde se escribe · --sep: entre un recuadro y otro */
-html[data-app]:root{--t1:14px;--t2:12px;--r1:12px;--r2:10px;--sep:5px}
+html[data-app]:root{--t1:15px;--t2:13px;--r1:12px;--r2:10px;--sep:5px}
 html[data-app]:is([data-app=entreno],[data-app=plato],[data-app=tareas]){background:var(--tema)}
 html:is([data-app=entreno],[data-app=plato],[data-app=tareas]) body{background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat,var(--tema);font-variant-numeric:tabular-nums}
 html[data-app] :is(h1,h2,h3){font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
@@ -455,7 +455,7 @@ html:is([data-app=tareas],[data-app=tareaspc]) .gs .gs1:not(.gou)>.gtt h3,html:i
 html[data-app=tareas] body:has(#est:not([hidden])>#gas.det:not([hidden])) header,html[data-app=tareas] body:has(main>#gas.det)>main>h1{display:none}
 
 /* ==== v244 · la misma letra y las mismas medidas en toda la app ====
-   Letra: --t1 (14) y --t2 (12), nada más. Recuadro: esquina --r1, línea --lin, relleno --rel, separación --sep.
+   Letra: --t1 (15) y --t2 (13), nada más. Recuadro: esquina --r1, línea --lin, relleno --rel, separación --sep.
    Botón principal: --alto y --r1. Los demás: --bot2 y --r2. Fila que se toca: --fila como poco, con --rf de relleno arriba y abajo.
    Donde se escribe: --campo y --r2. Casillas de las series: --cas. Ventanas: esquina --r3, relleno --rv. */
 html[data-app]:root{--lin:1.5px;--rel:6px 14px;--rf:4px;--alto:44px;--fila:40px;--bot2:36px;--campo:40px;--cas:28px;--r3:16px;--rv:14px;
@@ -519,7 +519,7 @@ html[data-app=plato] .btn.red.wide{min-height:var(--alto);border-radius:var(--r1
 html[data-app=plato] dialog{border-radius:var(--r3) var(--r3) 0 0!important}
 html[data-app=plato] dialog :is(.dh,.db){padding-left:var(--rv);padding-right:var(--rv)}
 html[data-app=plato] .obox{border-radius:var(--r3) var(--r3) 0 0}
-html[data-app=plato] #spark text,html[data-app=plato] #wMini text,html[data-app=plato] #gHist text{font-size:12px}
+html[data-app=plato] #spark text,html[data-app=plato] #wMini text,html[data-app=plato] #gHist text{font-size:var(--t2)}
 
 /* --- Tareas, Notas, Puntos y Audios --- */
 html[data-app=tareas] header .seg{border-radius:13px}
@@ -617,4 +617,16 @@ html.pc[data-app=plato] #pcL #spark{height:200px}
 
 /* en un iPhone, por debajo de 16 la pantalla se acerca sola al escribir */
 @supports(-webkit-touch-callout:none){html[data-app] :is(input,textarea,select){font-size:16px!important}}
-
+/* ==== v245 · la letra, un punto más (15 y 13): donde no cabe, se ajusta el hueco, nunca la letra ==== */
+html[data-app=entreno] .stp span{letter-spacing:-.02em}html[data-app=entreno] .stp.nx span{letter-spacing:-.045em}html[data-app=entreno] .stp b{letter-spacing:-.03em}
+html[data-app=plato] .mesv .mcal .ev{padding:4px 0!important}
+@media(max-width:380px){
+ html[data-app=entreno]:not(.pc) header{gap:6px;padding:0 10px}html[data-app=entreno]:not(.pc) header h1{white-space:nowrap}
+ html[data-app=entreno]:not(.pc) .sum3{gap:3px!important}html[data-app=entreno]:not(.pc) .sum3 button{padding:2px 4px 3px;min-width:40px}
+ html[data-app=plato] .mesv .mcal .ev{border-width:1px;letter-spacing:-.03em}
+ html[data-app=tareas] #mes .mg{gap:1px;padding:2px}html[data-app=tareas] #mes .mg button{padding-left:0;padding-right:0}html[data-app=tareas] #mes .mg span{padding:0;letter-spacing:-.04em}
+ html[data-app=entreno] .track{display:flex;justify-content:space-between;gap:0}html[data-app=entreno] .track>*{flex:none;width:auto;min-width:0}
+ html[data-app=entreno] .cal .wkr .dc{padding-left:0;padding-right:0}
+ html[data-app=entreno] .cal .pill{padding-left:0;padding-right:0;letter-spacing:-.05em}
+ html[data-app=entreno] button.sl2 small{letter-spacing:-.02em}
+}
