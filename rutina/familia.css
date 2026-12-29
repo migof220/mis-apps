@@ -623,3 +623,13 @@ html[data-app=entreno] .tin::placeholder{color:#7a808c}
 html[data-app=entreno] .rmb.tp{background:none;padding:0;white-space:normal}html[data-app=entreno] .rmb.tp .top{margin-left:0}
 html[data-app=entreno] .msb{flex-wrap:wrap}
 html.pc[data-app=entreno] .cal .pill{font-size:var(--t2);padding-left:0;padding-right:0;letter-spacing:-.02em}
+/* v249 · Entreno: Guía con un solo círculo de correr, y elegir suave o intensa */
+html[data-app=entreno] .track{display:flex;justify-content:space-around}html[data-app=entreno] .track>*{flex:none}
+html[data-app=entreno] .stp.co b{width:auto;min-width:36px;padding:0 9px}
+html[data-app=entreno] .stp.o{opacity:.75}
+html[data-app=entreno] .pill.plan.opt.opt{font-weight:500!important}
+html[data-app=entreno] .elc{display:grid;grid-template-columns:1fr 1fr;gap:var(--sep);margin:0 0 var(--sep)}
+html[data-app=entreno] .elc button{min-height:var(--bot2);border:1.5px solid var(--raya);border-radius:var(--r2);background:var(--tarj);color:var(--ink);font-size:var(--t1);font-weight:600}
+html[data-app=entreno] .elc [aria-pressed=true]{background:var(--cr);border-color:var(--cr);color:#5a1216}
+html[data-app=entreno] :is(.wd,.cal) .pill.r{font-size:var(--t2);letter-spacing:-.045em;line-height:14px;padding-left:0;padding-right:0;white-space:normal}
+html[data-app=entreno] :is(.wd,.cal) .pill.plan.r{padding-top:3px;padding-bottom:3px;min-height:25px}html[data-app=entreno]:not(.pc) .cal .pill.plan.r{min-height:29px}html.pc[data-app=entreno] .cal .pill.plan.r{min-height:26px}
