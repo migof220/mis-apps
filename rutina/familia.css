@@ -50,7 +50,6 @@ html[data-app=entreno] .cal .wkr{border-bottom-color:var(--line)}
 html[data-app=entreno] .cal .dc,html[data-app=entreno] .cal .wkr .dc{border-color:var(--line)!important}
 html[data-app=entreno] .cal .dc.o,html[data-app=entreno] .cal .wkr .dc.o{background:#101216!important}
 html[data-app=entreno] .cal .dc.t .dn2{background:var(--neon)!important;color:var(--sobre)!important}
-html[data-app=entreno] .dc.mz.H{--mzc:#2c2546}html[data-app=entreno] .dc.mz.F{--mzc:#22304a}html[data-app=entreno] .dc.mz.M{--mzc:#442338}html[data-app=entreno] .dc.mz.dl{--mzc:#1c3b28}html[data-app=entreno] .dc.mz.T{--mzc:#40351a}
 html[data-app=entreno] .pill.g{background:#4a1d21;color:#ffb0b2}
 html[data-app=entreno] .pill.r{background:#1d3357;color:#a9ccff}
 html[data-app=entreno] .pill.e{background:#443613;color:#ffd77a}
@@ -68,8 +67,7 @@ html[data-app=entreno] .stp[aria-pressed=true].e b{background:#f59e0b;border-col
 html[data-app=entreno] .lt tr.cur td{background:#1d3357}
 html[data-app=entreno] .pvt li:is(.kw,.kx){background:#4a1d21;color:#ffb0b2}
 html[data-app=entreno] .pvt li.kp,html[data-app=entreno] .pvn{background:#272b52;color:#c3caff}
-html[data-app=entreno] :is(.imp,.sdb .imp,.msb.dl){background:#16301f}html[data-app=entreno] .imp.dw{background:#3b1d20}
-html[data-app=entreno] .msb.dl b{color:#4cd17e}
+html[data-app=entreno] :is(.imp,.sdb .imp){background:#16301f}html[data-app=entreno] .imp.dw{background:#3b1d20}
 html[data-app=entreno] .rmb .top{background:#443613;color:#ffd77a}
 html[data-app=entreno] :is(.sd,.xq){background:rgba(0,0,0,.6)}
 
@@ -272,15 +270,10 @@ html[data-app=entreno] .pill.w{background:var(--cw);color:#f3e6e7}
 html[data-app=entreno] .pill.plan.g{border-color:var(--neon);color:#ff8f94}
 html[data-app=entreno] .pill.plan.r{border-color:var(--cr);color:var(--cr)}
 html[data-app=entreno] .pill.plan.e{border-color:#a5464c;color:#f0a9ad}
-html[data-app=entreno] .key:not(.mk) span:nth-child(1) i{background:var(--cg)!important}
-html[data-app=entreno] .key:not(.mk) span:nth-child(2) i{background:var(--cr)!important}
-html[data-app=entreno] .key:not(.mk) span:nth-child(3) i{background:var(--ce)!important}
-html[data-app=entreno] .key:not(.mk) span:nth-child(4) i{background:var(--cw)!important}
-html[data-app=entreno] .mzb.H,html[data-app=entreno] .key.mk i.H{background:#8f2328!important}
-html[data-app=entreno] .mzb.M,html[data-app=entreno] .key.mk i.M{background:#a85a3c!important}
-html[data-app=entreno] .mzb.F,html[data-app=entreno] .key.mk i.F{background:#e8787c!important}
-html[data-app=entreno] .mzb.F{color:#2a0d10}
-html[data-app=entreno] .mzb.D,html[data-app=entreno] .key.mk i.D{background:#5c5255!important}
+html[data-app=entreno] .key span:nth-child(1) i{background:var(--cg)!important}
+html[data-app=entreno] .key span:nth-child(2) i{background:var(--cr)!important}
+html[data-app=entreno] .key span:nth-child(3) i{background:var(--ce)!important}
+html[data-app=entreno] .key span:nth-child(4) i{background:var(--cw)!important}
 html[data-app=entreno] .stp.g b{background:#4a1519;border-color:var(--neon);color:#ff9da1}
 html[data-app=entreno] .stp.r b{background:#33191c;border-color:var(--cr);color:var(--cr)}
 html[data-app=entreno] .stp.e b{background:#2a1113;border-color:#a5464c;color:#f0a9ad}
@@ -347,7 +340,7 @@ html[data-app=tareas] .au .abk,html[data-app=tareas] #pap #pV{background:var(--t
 html[data-app=tareas] .au .abk{margin-bottom:8px}
 html[data-app=index] [data-p=hablar] .hbt{color:#fff}
 html[data-app=tareaspc] h1{font-size:var(--t1);font-weight:800}
-html.pc[data-app=entreno] :is(.seqh,.stp span,.rst span){color:#f0dcdd}
+html.pc[data-app=entreno] :is(.seqh,.stp span){color:#f0dcdd}
 html[data-app=plato] .wrng button[aria-pressed=true]{background:#2468d8;border-color:#2468d8}
 
 /* v210 · pantalla de apuntar: sale al añadir algo, con el color de cada app */
@@ -398,12 +391,6 @@ html[data-app=plato] :is(.btn.red,.ib.ok){background:radial-gradient(ellipse 80%
 html[data-app=tareas] #Du>li[data-k]{background:#123163;box-shadow:inset 5px 0 0 #2f7bff;--blue:#ffd629}
 html[data-app=tareas] #Du li.lb{background:#0e2147;color:#a9ccff}
 html[data-app=tareaspc]:root{--dub:#123163;--dui:#a9ccff}
-html[data-app=entreno] [data-meso]{cursor:pointer}html[data-app=entreno] .msb[data-meso] b{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1.5px}
-html[data-app=entreno] .key.mk span[data-meso]{min-height:32px;display:inline-flex;align-items:center;text-decoration:underline dotted;text-underline-offset:4px}
-html[data-app=entreno] .mex{display:grid;gap:10px;margin:8px 0}html[data-app=entreno] .mex .pvr{display:block}html[data-app=entreno] .mex b{display:block;font-size:var(--t1);color:var(--neon)}html[data-app=entreno] .mex span{display:block;font-size:var(--t1);line-height:20px;color:var(--ink);text-align:left}
-/* v213 · Entreno: los recuadros llevan el color de su mesociclo, el mismo del calendario */
-html[data-app=entreno] #form[data-mz=H]{--mc:#c22f37;--mb:#8f2328}html[data-app=entreno] #form[data-mz=M]{--mc:#c86a45;--mb:#a85a3c}html[data-app=entreno] #form[data-mz=F]{--mc:#f08a8e;--mb:#e8787c}html[data-app=entreno] #form[data-mz=D]{--mc:#8a7c80;--mb:#5c5255}
-html[data-app=entreno] #form[data-mz]:not([data-mz=""]) :is(.ex,.msb){background:radial-gradient(ellipse 85% 100% at 50% 50%,#1c1f26 0,color-mix(in srgb,var(--mc) 12%,#181b21) 50%,color-mix(in srgb,var(--mc) 42%,#15171c) 100%) #16181d;border-color:var(--mb)!important}
 /* contadores de arriba: botones */
 html[data-app=entreno] .sum3{gap:5px!important}
 html[data-app=entreno] .sum3 button{background:radial-gradient(ellipse 85% 110% at 50% 40%,rgba(20,6,8,.42),rgba(20,6,8,.62));border:1.5px solid rgba(255,255,255,.55);border-radius:10px;padding:2px 7px 3px;min-width:46px;min-height:38px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
@@ -630,3 +617,9 @@ html[data-app=plato] .mesv .mcal .ev{padding:4px 0!important}
  html[data-app=entreno] .cal .pill{padding-left:0;padding-right:0;letter-spacing:-.05em}
  html[data-app=entreno] button.sl2 small{letter-spacing:-.02em}
 }
+/* v248 · Entreno: el objetivo, en gris dentro de cada casilla; lo escrito, en blanco */
+html[data-app=entreno] :is(.in,.tin)::placeholder{color:#8b919d;opacity:1;font-weight:400}
+html[data-app=entreno] .tin::placeholder{color:#7a808c}
+html[data-app=entreno] .rmb.tp{background:none;padding:0;white-space:normal}html[data-app=entreno] .rmb.tp .top{margin-left:0}
+html[data-app=entreno] .msb{flex-wrap:wrap}
+html.pc[data-app=entreno] .cal .pill{font-size:var(--t2);padding-left:0;padding-right:0;letter-spacing:-.02em}
