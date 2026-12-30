@@ -20,3 +20,6 @@ window.DOS=(()=>{
  /* v194: doble check en todas las listas de la descripción, menos las de Claude (cl, ask), gastos-, extractos-, papeles- y retoideas; data.dos=0 lo quita, 1 lo fuerza */
  const lista=(id,d)=>!!d&&d.dos!==0;
  return{es,ped,pon,quita,parte,tog,orden,lista}})();
+/* v254: la primera línea que dice algo del detalle de una tarea o cita, sin signos ni enlaces; las de fecha de aviso se saltan, salvo que no haya otra */
+window.DET=x=>{const L=String(x||'').split('\n').map(l=>l.replace(/^\s*(?:#+\s+|[•✓-]\s*(?:\[[ xX]?\]\s*)?)/,'').replace(/\[([^\]]+)\]\(https?:[^)\s]*\)/g,'$1').trim()).filter(l=>l&&!/^[`\-–—=_*•✓]+$/.test(l));
+ return L.find(l=>!/^(avisad[oa]|puest[oa] al d[ií]a|actualizad[oa]) el\b/i.test(l))||L[0]||''};

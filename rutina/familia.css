@@ -164,7 +164,7 @@ html[data-app=index] #bgP.err{background:#4a1d21}
 
 /* Entreno: lo que quedaba suelto */
 html[data-app=entreno] .wo{border:1.5px solid var(--raya);border-radius:12px}
-html[data-app=entreno] .wo[aria-pressed=true]{border-color:var(--neon);background:var(--neon2);box-shadow:var(--luz)}
+html[data-app=entreno] .wo.on{border-color:var(--neon);background:var(--neon2);box-shadow:var(--luz)}
 html[data-app=entreno] .wo em{color:var(--neon)}
 html[data-app=entreno] :is(#dLab,.drow){padding-left:4px}
 html[data-app=entreno] :is(.in,.txt,input[type=date],select){background:var(--soft);border:1.5px solid #3a3f4a}
@@ -398,7 +398,6 @@ html[data-app=entreno]:not(.pc) header{height:50px}html[data-app=entreno]:not(.p
 .sim{font-style:normal;font-size:var(--t2);line-height:13px;letter-spacing:-1px;white-space:nowrap;overflow:hidden;max-width:100%;display:block;text-align:center}
 html[data-app=tareas] .wk.mini .sim{display:inline-block;font-size:var(--t2);line-height:10px}
 html[data-app=tareaspc] #g1 .sim{display:inline-block;font-size:var(--t2);line-height:8px}
-html[data-app=tareas] #cd .cg{display:grid;place-items:center;width:100%;min-height:46px;margin:0 0 8px;border-radius:12px;text-decoration:none;font-weight:700}
 html[data-app=tareas] #mes .mg>button{position:relative}html[data-app=tareas] #mes .sim.sa{position:absolute;top:1px;right:1px;font-size:var(--t2);line-height:10px;max-width:22px}
 html[data-app=plato] #wHist .wd2.up{color:#ff8286}html[data-app=plato] #wHist .wd2.dn{color:#5fe08d}html[data-app=plato] #pesoV :is(.mute,small){color:#b9c0cc}
 html[data-app=index] #prfM .row.o,html[data-app=index] #prfM .row.o svg{color:#ff8286}html[data-app=plato] #pesoV svg text{fill:#d3d8e0}
@@ -406,8 +405,6 @@ html[data-app=index] #prfM .row.o,html[data-app=index] #prfM .row.o svg{color:#f
 /* v217 · «Google Calendar» en el ordenador: mismo botón y misma ventana que en el móvil */
 html[data-app=tareaspc] #cal>.gcb{display:block;width:100%;min-height:32px;margin-top:4px;background:var(--tarj);border:1.5px solid var(--raya);border-radius:10px;color:#fff;font-weight:700;font-size:var(--t2)}
 html[data-app=tareaspc] #cal>.gcb:hover{filter:brightness(1.12)}
-html[data-app=tareaspc] #gcd{width:min(380px,calc(100vw - 24px))}
-html[data-app=tareaspc] #gcd>.btn{display:flex;justify-content:center;width:100%;min-height:40px;margin-top:8px;text-decoration:none}
 html[data-app=tareaspc] #gcr:disabled{opacity:.6;cursor:default}
 html[data-app=tareaspc] #gci{margin-top:10px;min-height:38px}
 html[data-app=tareaspc] #vC .ch h2{line-height:28px}
@@ -511,7 +508,7 @@ html[data-app=tareas] header .seg button{min-height:var(--bot2);border-radius:va
 html[data-app=tareas] header .ib,html[data-app=tareas] .mh .ib,html[data-app=tareas] #mes :is(.mh,.ctop) .ib,html[data-app=tareas] #pap #pC{width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
 html[data-app=tareas] .wk.mini{padding-top:6px;padding-bottom:6px;border-radius:var(--r1);border-width:var(--lin);margin-bottom:var(--sep)}
 html[data-app=tareas] .sheet{border-radius:var(--r1);border-width:var(--lin)}
-html[data-app=tareas] :is(#arT,#cnt,#pV){min-height:var(--bot2);border-radius:var(--r2);font-size:var(--t1)}
+html[data-app=tareas] :is(#arT,#papB,#cnt,#pV){min-height:var(--bot2);border-radius:var(--r2);font-size:var(--t1)}
 html[data-app=tareas] #nn{padding-top:var(--sep);padding-bottom:var(--sep)}html[data-app=tareas] #nn .pri{min-height:var(--alto);border-radius:var(--r1)}
 html[data-app=tareas] #bq input{min-height:var(--campo);border-radius:var(--r2)}html[data-app=tareas] #bq{margin-bottom:var(--sep)}
 html[data-app=tareas] #add #nA{min-height:var(--alto);border-radius:var(--r1)}
@@ -521,7 +518,7 @@ html[data-app=tareas] #to button{min-height:var(--bot2)}
 html[data-app=tareas] dialog{border-radius:var(--r3);padding:var(--rv)}
 html[data-app=tareas] #ed{padding:var(--rv)}html[data-app=tareas] #vw{padding:0}
 html[data-app=tareas] #vw .eh{padding:var(--rv) var(--rv) 10px}html[data-app=tareas] #vB{padding:2px var(--rv) var(--rv)}html[data-app=tareas] #vw .r{padding:10px var(--rv) var(--rv)}
-html[data-app=tareas] :is(#vC,#eC,#ed .hb){width:var(--bot2);height:var(--bot2);border-radius:var(--r2)}
+html[data-app=tareas] :is(#vC,#eC){width:var(--bot2);height:var(--bot2);border-radius:var(--r2)}
 html[data-app=tareas] :is(#vC,#eC):not([hidden]){display:grid;place-items:center;background:var(--soft);color:var(--ink)}
 html[data-app=tareas] dialog .sec{min-height:var(--bot2);border-radius:var(--r2)}
 html[data-app=tareas] #vw .r .sec{min-height:var(--bot2);align-self:center}

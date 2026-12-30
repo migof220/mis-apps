@@ -10,9 +10,6 @@ if(!document.getElementById('audCss')){const s=document.createElement('style');s
 .au *{box-sizing:border-box}.au [hidden]{display:none!important}.au button{cursor:pointer;color:inherit;font:inherit;border:0;background:none}.au :focus-visible{outline:3px solid var(--ab);outline-offset:1px}
 .au .aq{width:100%;height:42px;border:1px solid var(--al);border-radius:12px;background:var(--atj,var(--ac));color:inherit;font:inherit;font-size:var(--t1);padding:0 12px;margin-bottom:6px}
 .au .abx{background:var(--atj,var(--ac));border:1px solid var(--al);border-radius:12px;margin-bottom:8px;overflow:hidden}
-.au .acal{padding:4px 6px 6px;touch-action:pan-y;user-select:none;-webkit-user-select:none}.au .ach{display:flex;align-items:center}.au .ach b{flex:1;padding-left:6px;font-size:var(--t1);font-weight:800}.au .ach b::first-letter{text-transform:uppercase}.au .ach button{min-width:42px;height:38px;padding:0 8px;font-size:var(--t1);font-weight:600;border-radius:10px}.au .ach .ar{font-size:var(--t1)}
-.au .acg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.au .acg>span{font-size:var(--t2);color:var(--am)}.au .acg button{height:42px;padding:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--t1);color:var(--am);font-variant-numeric:tabular-nums}
-.au .acg .has{color:var(--ai);font-weight:700}.au .acg b{font-weight:inherit;min-width:24px;line-height:24px;border-radius:12px}.au .acg .t b{background:var(--ai);color:var(--ac);font-weight:700}.au .acg [aria-pressed=true]{background:var(--ah)}.au .acg i{display:flex;gap:3px;height:5px}.au .acg u{width:5px;height:5px;border-radius:3px;background:var(--ab)}
 .au .ad{padding:6px 12px;font-size:var(--t2);font-weight:800;background:var(--af)}.au .ad::first-letter{text-transform:uppercase}
 .au .ait{position:relative;overflow:hidden;border-top:1px solid var(--al)}.au .ad+.ait{border-top:0}
 .au .ago{position:relative;display:block;width:100%;min-height:var(--fila);text-align:left;padding:var(--rf) 12px;background:var(--atj,var(--ac));touch-action:pan-y;overflow-wrap:anywhere}.au .ago b{display:block;font-weight:600}.au .ago small,.au .ago time{font-size:var(--t1);color:var(--am);font-variant-numeric:tabular-nums}
@@ -24,7 +21,7 @@ if(!document.getElementById('audCss')){const s=document.createElement('style');s
 .au .su{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px}
 .au .atr{padding:4px 6px 10px}.au .ln{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:5px 6px;border-radius:8px;overflow-wrap:anywhere;content-visibility:auto;contain-intrinsic-size:auto 31px}.au .ln time{color:var(--am);font-size:var(--t2);font-variant-numeric:tabular-nums}.au .on{background:var(--ah)}
 .au .sp{display:block;margin:6px 0 0 70px;padding:4px 6px;min-height:32px;font-size:var(--t1);font-weight:700;color:var(--am);text-align:left}.au .ga{margin:10px 0 4px 76px;font-size:var(--t1);color:var(--am)}.au mark{background:var(--ah);color:inherit;border-radius:3px}
-.au .apl{position:sticky;bottom:6px;z-index:5;background:var(--atj,var(--ac));border:1px solid var(--al);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-variant-numeric:tabular-nums}.au .apl button{min-height:42px;min-width:44px;padding:0 9px;border-radius:12px;font-weight:700;font-size:var(--t1)}.au .apl .pp{background:var(--ai);color:var(--ac);min-width:92px}.au .apl input{flex:1 0 100%;height:30px;margin:0;accent-color:var(--ab)}.au .apt{font-size:var(--t1);color:var(--am);flex:1 0 100%}.au .asi{margin-left:auto}.au .asi[aria-pressed=true]{background:var(--ah)}`;document.head.appendChild(s)}
+.au .apl{position:sticky;bottom:6px;z-index:5;background:var(--atj,var(--ac));border:1px solid var(--al);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-variant-numeric:tabular-nums}.au .apl button{min-height:42px;min-width:44px;padding:0 9px;border-radius:12px;font-weight:700;font-size:var(--t1)}.au .apl .pp{background:var(--ai);color:var(--ac);min-width:92px}.au .apl input{flex:1 0 100%;height:30px;margin:0;accent-color:var(--ab)}.au .apt{font-size:var(--t1);color:var(--am);flex:1 0 100%}`;document.head.appendChild(s)}
 root.classList.add('au');
 const el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...k.filter(x=>x!=null));return e};
 const toast=m=>opt.toast(m);
@@ -43,9 +40,9 @@ const day1=k=>f({weekday:'long',day:'numeric',month:'long'},k+'T12:00Z');
 const rango=m=>hm(m.started_at)+(m.ended_at?'–'+hm(m.ended_at)+' · '+dur(m.started_at,m.ended_at):' · subiendo');
 
 // ---- esqueleto ----
-const q=el('input',{className:'aq',type:'search',placeholder:'Buscar en lo que se dijo',autocomplete:'off'}),cb=el('b'),ch=el('button',{textContent:'Hoy'}),cp=el('button',{className:'ar',innerHTML:'<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'}),cn=el('button',{className:'ar',innerHTML:'<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'}),cg=el('div',{className:'acg'}),cal=el('div',{className:'abx acal'},el('div',{className:'ach'},cb,ch,cp,cn),cg),ls=el('div'),li=el('div',{},q,cal,ls),de=el('div',{hidden:true});
-q.setAttribute('aria-label','Buscar en lo que se dijo');cp.setAttribute('aria-label','Mes anterior');cn.setAttribute('aria-label','Mes siguiente');cb.setAttribute('aria-live','polite');
-const b1=el('button',{textContent:'−15 s'}),pp=el('button',{className:'pp',textContent:'Pausa'}),f1=el('button',{textContent:'+15 s'}),si=el('button',{className:'asi',textContent:'Con silencios'}),sk=el('input',{type:'range',min:0,step:1}),pt=el('span',{className:'apt'}),pl=el('div',{className:'apl',hidden:true},b1,pp,f1,si,sk,pt);
+const q=el('input',{className:'aq',type:'search',placeholder:'Buscar en lo que se dijo',autocomplete:'off'}),ls=el('div'),li=el('div',{},q,ls),de=el('div',{hidden:true});
+q.setAttribute('aria-label','Buscar en lo que se dijo');
+const b1=el('button',{textContent:'−15 s'}),pp=el('button',{className:'pp',textContent:'Pausa'}),f1=el('button',{textContent:'+15 s'}),sk=el('input',{type:'range',min:0,step:1}),pt=el('span',{className:'apt'}),pl=el('div',{className:'apl',hidden:true},b1,pp,f1,sk,pt);
 b1.setAttribute('aria-label','Atrás 15 segundos');f1.setAttribute('aria-label','Adelante 15 segundos');sk.setAttribute('aria-label','Posición');root.replaceChildren(li,de,pl);
 
 // ---- lista ----
@@ -54,23 +51,9 @@ const deDia=k=>(M||[]).filter(m=>ymd(m.started_at)===k).sort((a,b)=>a.started_at
 const falta=R=>R.some(m=>m.status!=='resumida');
 const pend=k=>k===ymd(Date.now())?'Se prepara esta noche':'Se prepara de madrugada';
 const tit=k=>D[k]&&D[k].title||(falta(deDia(k))?pend(k):'Sin conversación');
-function list(){pcal();const K=dias();ls.replaceChildren(K.length?el('div',{className:'abx'},...K.map(k=>{const b=el('button',{className:'ago'},el('b',{textContent:day1(k)[0].toUpperCase()+day1(k).slice(1)}),el('small',{textContent:tit(k)}));b.dataset.k=k;b.onclick=()=>open(k);return el('div',{className:'ait'},b)})):el('p',{className:'em',textContent:!M?err?'Sin conexión':'Cargando…':'Todavía no hay nada'}))}
+function list(){const K=dias();ls.replaceChildren(K.length?el('div',{className:'abx'},...K.map(k=>{const b=el('button',{className:'ago'},el('b',{textContent:day1(k)[0].toUpperCase()+day1(k).slice(1)}),el('small',{textContent:tit(k)}));b.dataset.k=k;b.onclick=()=>open(k);return el('div',{className:'ait'},b)})):el('p',{className:'em',textContent:!M?err?'Sin conexión':'Cargando…':'Todavía no hay nada'}))}
 
-// ---- calendario: un punto en los días con algo; tocarlo abre ese día ----
 const ymd=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
-let mon=ymd(Date.now()).slice(0,7);
-function pcal(){const[y,m]=mon.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate(),off=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,hoy=ymd(Date.now()),N=new Set(dias());
-
- cb.textContent=f({month:'long'},mon+'-15T12:00Z')+' '+y;
- const o=[...'LMXJVSD'].map(x=>el('span',{textContent:x,ariaHidden:'true'}));for(let i=0;i<off;i++)o.push(el('span'));
- for(let d=1;d<=n;d++){const k=mon+'-'+String(d).padStart(2,'0'),c=N.has(k),b=el('button',{className:(k===hoy?'t ':'')+(c?'has':'')},el('b',{textContent:d}),el('i',{},...c?[el('u')]:[]));
-  b.dataset.d=k;b.disabled=!c;b.setAttribute('aria-label',f({weekday:'long',day:'numeric',month:'long'},k+'T12:00Z'));o.push(b)}
- cg.replaceChildren(...o)}
-const goM=d=>{const[y,m]=mon.split('-').map(Number);mon=new Date(Date.UTC(y,m-1+d,1)).toISOString().slice(0,7);pcal()};
-cp.onclick=()=>goM(-1);cn.onclick=()=>goM(1);ch.onclick=()=>{mon=ymd(Date.now()).slice(0,7);pcal()};
-let sx=null,sw=0;cal.addEventListener('pointerdown',e=>{sw=0;sx=e.pointerType==='touch'?[e.clientX,e.clientY]:null});
-cal.addEventListener('pointerup',e=>{if(!sx)return;const x=e.clientX-sx[0],y=e.clientY-sx[1];sx=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)){sw=Date.now();goM(x<0?1:-1)}});
-cg.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||Date.now()-sw<400)return;open(b.dataset.d)});
 
 // ---- buscar ----
 let qt=0,qn=0;q.addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(find,300)});
@@ -93,14 +76,14 @@ async function open(k,at){const m0=(M||[]).find(x=>x.id===k);if(m0)k=ymd(m0.star
   if(cur!==c0)return;L=a.sort((x,y)=>new Date(x.t)-new Date(y.t));C=b.filter(c=>!c.deleted_at&&c.idx&&c.idx.length).sort((x,y)=>t0(x)-t0(y));segs()}catch(e){if(cur===c0)de.replaceChildren(bkB(),el('p',{className:'em',textContent:'No se ha podido cargar'}));return}
  draw();if(at){const i=L.findIndex(l=>l.meeting_id+'@'+l.n===at),r=lit(i);if(r)r.scrollIntoView({block:'center'})}}
 function draw(){const k=cur.k,R=cur.R,s=D[k]&&D[k].summary,hay=new Set(C.map(c=>c.meeting_id)),ac=el('div',{className:'aac'});
- if(C.length&&G.length)ac.append(el('button',{className:'apr',textContent:'Escuchar todo',onclick:()=>play(G[0].a)}));
+ if(C.length&&G.length)ac.append(el('button',{className:'apr',textContent:'Escuchar todo',onclick:()=>{SI=false;play(G[0].a)}}));
  if(L.length)ac.append(el('button',{textContent:'Copiar texto',onclick:async()=>{try{await navigator.clipboard.writeText(day(k+'T12:00Z')+'\n\n'+(s?s+'\n\n':'')+L.map(l=>'['+hms(l.t)+'] '+(who(l)?who(l)+': ':'')+l.txt).join('\n'));toast('Copiado')}catch(e){toast('No se ha podido copiar')}}}));
  const hd=el('div',{className:'abx adt'},el('h3',{className:'ati',textContent:D[k]&&D[k].title||day1(k)[0].toUpperCase()+day1(k).slice(1)}),D[k]&&D[k].title?el('p',{className:'me',textContent:day1(k)}):null,falta(R)?el('p',{className:'me',textContent:s?'Falta por añadir lo último. '+pend(k)+'.':pend(k)+'.'}):null,ac.firstChild?ac:null);
  const tr=el('div',{className:'abx atr'+(C.length?' pl':'')});let p=null,t9=0,mt=null;
  L.forEach((l,i)=>{const t=+new Date(l.t);if(t9&&(t-t9>6e5||mt!==l.meeting_id)){if(t-t9>6e4)tr.append(el('div',{className:'ga',textContent:'Pausa de '+Math.round((t-t9)/6e4)+' min'}));p=null}t9=t;mt=l.meeting_id;
   if(l.speaker&&l.speaker!==p){p=l.speaker;tr.append(el('button',{className:'sp',textContent:who(l),ariaLabel:who(l)+', cambiar nombre',onclick:()=>ren(l)}))}
-  const r=el('div',{className:'ln'},el('time',{textContent:hms(l.t)}),el('span',{textContent:l.txt}));r.dataset.i=i;if(hay.has(l.meeting_id))r.onclick=e=>{if(!String(getSelection()))play(tocada(e,r,l))};tr.append(r)});
- const n=R.length,fo=el('details',{className:'abx fo'},el('summary',{},el('i'),'Audios',el('span',{textContent:n})),...R.map(m=>el('div',{className:'ait'},el('div',{className:'fr'},el('span',{textContent:rango(m)}),hay.has(m.id)?el('button',{textContent:'Oír',ariaLabel:'Oír la de las '+hm(m.started_at),onclick:()=>{const c=C.find(c=>c.meeting_id===m.id);SI||L.some(l=>l.meeting_id===m.id)?play(t0(c)):(sil(true),play(t0(c)))}}):el('small',{textContent:m.status==='subiendo'?'':'audio borrado'}),el('button',{className:'ade',textContent:'Borrar',ariaLabel:'Borrar la de las '+hm(m.started_at),onclick:()=>del(m)})))));
+  const r=el('div',{className:'ln'},el('time',{textContent:hms(l.t)}),el('span',{textContent:l.txt}));r.dataset.i=i;if(hay.has(l.meeting_id))r.onclick=e=>{if(!String(getSelection())){SI=false;play(tocada(e,r,l))}};tr.append(r)});
+ const n=R.length,fo=el('details',{className:'abx fo'},el('summary',{},el('i'),'Audios',el('span',{textContent:n})),...R.map(m=>el('div',{className:'ait'},el('div',{className:'fr'},el('span',{textContent:rango(m)}),hay.has(m.id)?el('button',{textContent:'Oír',ariaLabel:'Oír la de las '+hm(m.started_at),onclick:()=>{const c=C.find(c=>c.meeting_id===m.id);SI=!con(m.id);play(t0(c))}}):el('small',{textContent:m.status==='subiendo'?'':'audio borrado'}),el('button',{className:'ade',textContent:'Borrar',ariaLabel:'Borrar la de las '+hm(m.started_at),onclick:()=>del(m)})))));
  fo.querySelector('i').outerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500h6l2 2.500h10v10H3z"/></svg>';fo.open=!!cur.fo;fo.ontoggle=()=>{if(cur)cur.fo=fo.open};
  de.replaceChildren(bkB(),hd,...(s?[el('div',{className:'abx su',textContent:s})]:[]),fo,...(L.length?[tr]:[]))}
 // la palabra tocada -> su hora exacta
@@ -121,28 +104,28 @@ let AC=null,src=null,P=null,bufs={},pid=0;
 const buf=c=>bufs[c.path]=bufs[c.path]||(async()=>AC.decodeAudioData(await(await api('/storage/v1/object/authenticated/grabaciones/'+c.path)).arrayBuffer()))().catch(e=>{delete bufs[c.path];throw e});
 const t0=c=>c.idx[0][1],offs=(c,t)=>{let i=0;c.idx.forEach((x,k)=>{if(x[1]<=t)i=k});const p=c.idx[i],q=c.idx[i+1],o=p[0]/16000+(t-p[1])/1000;/* en un hueco sin guardar: el siguiente tramo */return q?Math.min(o,q[0]/16000):o},wall=(c,o)=>{let p=c.idx[0];for(const x of c.idx)if(x[0]/16000<=o)p=x;return p[1]+(o-p[0]/16000)*1000};
 // tramos con voz: cada frase con un poco de margen; los que están a menos de 1,5 s se juntan
-let G=[],SI=localStorage.getItem('aud.si')==='1';const mmss=x=>{const s=Math.round(x/1000),h=Math.floor(s/3600);return(h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
+let G=[],SI=false;try{localStorage.removeItem('aud.si')}catch(e){}const mmss=x=>{const s=Math.round(x/1000),h=Math.floor(s/3600);return(h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
 function segs(){G=[];G.len=0;for(const l of L){const t=+new Date(l.t),a=t-400,b=t+(l.dur||Math.max(1500,l.txt.length*75))+600,p=G[G.length-1];if(p&&a-p.b<1500)p.b=Math.max(p.b,b);else G.push({a,b})}G.forEach(g=>{g.p=G.len;G.len+=g.b-g.a})}
-const cut=()=>!SI&&G.length>0;
+/* v254: siempre sin silencios. SI, solo mientras suena una grabación sin texto: se oye entera, y al pasar a una con texto se quita */
+const cut=()=>!SI&&G.length>0,con=id=>L.some(l=>l.meeting_id===id),ent=t=>{if(SI){let i=0;C.forEach((c,k)=>{if(t0(c)<=t)i=k});if(con(C[i].meeting_id))SI=false}play(t)};
 // posición dentro de lo que se escucha <-> hora real
 const all0=()=>t0(C[0]),pos=t=>{if(!cut())return t-all0();let p=0;for(const g of G){if(t<g.a)break;p=g.p+Math.min(t,g.b)-g.a}return p},at=p=>{if(!cut())return all0()+p;let g=G[0];for(const x of G)if(x.p<=p)g=x;return Math.min(g.a+p-g.p,g.b)},tot=()=>cut()?G.len:Math.max(1,+new Date(cur.ended_at||L.length&&L[L.length-1].t||all0()+6e5)-all0());
 async function play(t){last=t;let g=null;if(cut()){g=G.find(x=>x.b>t+30);if(!g)return stop();t=Math.max(t,g.a)}
  const id=++pid;AC=AC||new AudioContext({sampleRate:16000});AC.resume();if(src){src.onended=null;src.stop();src=null}P=null;
  let i=0;C.forEach((c,k)=>{if(t0(c)<=t)i=k});pl.hidden=false;pp.textContent='Cargando';
- try{const c=C[i],b=await buf(c);if(id!==pid)return;Object.keys(bufs).forEach(k=>{if(k!==c.path&&k!==(C[i+1]||{}).path)delete bufs[k]});const o=Math.max(0,offs(c,t));if(o>=b.duration-.05){if(C[i+1])return play(t0(C[i+1]));return stop()}
+ try{const c=C[i],b=await buf(c);if(id!==pid)return;Object.keys(bufs).forEach(k=>{if(k!==c.path&&k!==(C[i+1]||{}).path)delete bufs[k]});const o=Math.max(0,offs(c,t));if(o>=b.duration-.05){if(C[i+1])return ent(t0(C[i+1]));return stop()}
   src=AC.createBufferSource();src.buffer=b;const v=AC.createGain(),s=AC.currentTime+.02,left=b.duration-o,d=g?Math.min(left,(g.b-t)/1000):left;src.connect(v);v.connect(AC.destination);
   if(g){v.gain.setValueAtTime(0,s);v.gain.linearRampToValueAtTime(1,s+.015);v.gain.setValueAtTime(1,s+Math.max(.02,d-.03));v.gain.linearRampToValueAtTime(0,s+Math.max(.03,d))}
-  P={c,o,s,d};src.onended=()=>{if(id!==pid)return;if(g&&d<left)play(g.b);else C[i+1]?play(Math.max(t0(C[i+1]),t+1)):stop()};src.start(s,o,d);pp.textContent='Pausa';if(C[i+1])buf(C[i+1]).catch(()=>{})}
+  P={c,o,s,d};src.onended=()=>{if(id!==pid)return;if(g&&d<left)play(g.b);else C[i+1]?ent(Math.max(t0(C[i+1]),t+1)):stop()};src.start(s,o,d);pp.textContent='Pausa';if(C[i+1])buf(C[i+1]).catch(()=>{})}
  catch(e){if(id===pid){pp.textContent='Reintentar';pt.textContent='No se ha podido cargar el audio'}}}
 let last=0;const now=()=>P?wall(P.c,P.o+Math.max(0,Math.min(P.d,AC.currentTime-P.s))):0;
 function stop(){pid++;if(src){src.onended=null;try{src.stop()}catch(e){}src=null}P=null;bufs={};pl.hidden=true;lit(-1);mw()}
 pp.onclick=()=>{if(!P){if(pp.textContent==='Reintentar')play(last);return}if(AC.state==='running'){AC.suspend();pp.textContent='Seguir'}else{AC.resume();pp.textContent='Pausa'}};
-const jump=d=>{if(!P)return;const p=pos(now())+d;if(p>=tot())return stop();play(at(Math.max(0,p)))};b1.onclick=()=>jump(-15e3);f1.onclick=()=>jump(15e3);
-let drag=false;sk.oninput=()=>{drag=true;pt.textContent=mmss(+sk.value)+' / '+mmss(tot())};sk.onchange=()=>{drag=false;play(at(+sk.value))};
-const psi=()=>si.setAttribute('aria-pressed',SI);psi();const sil=v=>{SI=v;localStorage.setItem('aud.si',SI?'1':'0');psi()};si.onclick=()=>{const t=now();sil(!SI);if(P)play(t)};
+const jump=d=>{if(!P)return;const p=pos(now())+d;if(p>=tot())return stop();ent(at(Math.max(0,p)))};b1.onclick=()=>jump(-15e3);f1.onclick=()=>jump(15e3);
+let drag=false;sk.oninput=()=>{drag=true;pt.textContent=mmss(+sk.value)+' / '+mmss(tot())};sk.onchange=()=>{drag=false;ent(at(+sk.value))};
 let on=-1;function lit(i){const a=de.querySelector('.ln.on');if(a)a.classList.remove('on');on=i;const r=de.querySelector('[data-i="'+i+'"]');if(r)r.classList.add('on');return r}
 const HL=window.Highlight&&window.CSS&&CSS.highlights,mw=(l,r,t)=>{if(!HL)return;CSS.highlights.delete('aud-w');if(!l||!r)return;const W=pal(l);let i=0;while(i+1<W.length&&tw(l,i+1)<=t+130)i++;if(!W[i])return;const g=new Range(),x=r.lastChild.firstChild;g.setStart(x,W[i][0]);g.setEnd(x,W[i][1]);CSS.highlights.set('aud-w',new Highlight(g))};
-setInterval(()=>{if(!P||AC.state!=='running')return;si.hidden=!G.length;const t=now();if(!drag){sk.max=tot();sk.value=pos(t);pt.textContent=hms(t)+' · '+mmss(pos(t))+' / '+mmss(tot())}let i=-1;for(let k=0;k<L.length&&+new Date(L[k].t)<=t+150;k++)i=k;if(i>=0&&i!==on){const r=lit(i),b=r.getBoundingClientRect();if(b.top<70||b.bottom>innerHeight-150)r.scrollIntoView({block:'center'})}if(i>=0)mw(L[i],de.querySelector('.ln.on'),t)},120);
+setInterval(()=>{if(!P||AC.state!=='running')return;const t=now();if(!drag){sk.max=tot();sk.value=pos(t);pt.textContent=hms(t)+' · '+mmss(pos(t))+' / '+mmss(tot())}let i=-1;for(let k=0;k<L.length&&+new Date(L[k].t)<=t+150;k++)i=k;if(i>=0&&i!==on){const r=lit(i),b=r.getBoundingClientRect();if(b.top<70||b.bottom>innerHeight-150)r.scrollIntoView({block:'center'})}if(i>=0)mw(L[i],de.querySelector('.ln.on'),t)},120);
 
 // ---- al día: al entrar, al volver y cada minuto (nunca escuchando ni escribiendo) ----
 async function fresh(){if(ld||!vis||document.hidden||P||root.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement!==q)return;const o=cur,h=o&&JSON.stringify([D[o.k],o.R.map(m=>[m.id,m.status])]);
