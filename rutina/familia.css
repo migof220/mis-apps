@@ -461,7 +461,6 @@ html[data-app=entreno] .big{min-height:var(--alto)!important;border-radius:var(-
 html[data-app=entreno] :is(.walkb,.ghost,.tipb,.tmb,.exa .tmb){min-height:var(--bot2)!important;border-radius:var(--r2)!important;font-size:var(--t1)!important}
 html[data-app=entreno] #form :is(.tmb,.exa .tmb){min-height:var(--bot2)!important;border-radius:var(--r2)!important;font-size:var(--t1)!important}
 html[data-app=entreno] .walkb{padding:0 12px}
-html[data-app=entreno] .tipb.rx{min-width:var(--bot2);padding:0;display:grid;place-items:center}
 html[data-app=entreno] :is(.mb,.sdb .mb){width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
 html[data-app=entreno] .sum3 button{min-height:var(--bot2);border-radius:var(--r2)}
 html[data-app=entreno] .exnb{min-height:var(--bot2);text-align:left}
