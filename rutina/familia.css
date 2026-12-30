@@ -491,7 +491,7 @@ html[data-app=plato] #q{padding-top:0;padding-bottom:0}html[data-app=plato] .sic
 html[data-app=plato] .mhab{min-height:var(--campo);padding:0 12px;border-radius:var(--r2)}
 html[data-app=plato] :is(.msi b,#targets .tr b){font-size:var(--t1)}html[data-app=plato] #targets .tr b small{font-size:var(--t2)}
 html[data-app=plato] .msi{min-height:var(--fila);padding:var(--rf) 10px;border-radius:var(--r2)}
-html[data-app=plato] :is(.lr,.it,.hbi,.hpadd,.mnsw){min-height:var(--fila)}
+html[data-app=plato] :is(.lr,.it,.hbi,.hpadd){min-height:var(--fila)}
 html[data-app=plato] .it .n{min-height:var(--fila)}html[data-app=plato] .lr{overflow-wrap:anywhere;padding:var(--rf) 0}html[data-app=plato] .hpadd{padding:var(--rf) 12px}
 html[data-app=plato] :is(.mmore,.back,.shst,.seg button,.glass){min-height:var(--bot2)}
 html[data-app=plato] .shst{padding:0 12px;border-radius:var(--r2)}
