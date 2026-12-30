@@ -264,8 +264,8 @@ const dsc=t=>{const d=DET(t);return d?[el('div','det',d)]:[]};
 function item(x,tag){
   const l=el('li','r'),note=!!x.d.note;l.dataset.id=x.id;if(open&&open.id===x.id)l.classList.add('cu');
   const pd=!note&&DOS.ped(x.id,x.d);if(!note){const c=bt('ck',null,()=>check(x.id),pd?'En proceso. Marcar como hecha':DOS.es(x.id,x.d)?'Poner en proceso':'Marcar como hecha');c.append(el('i'));l.append(c);if(pd)l.classList.add('pd');else if(x.d.pri&&!x.d.arch)l.classList.add('py');if(!pd&&x.d.cl)l.classList.add('cc')}
-  const[b,t]=body(x);t.tabIndex=0;t.setAttribute('role','button');t.classList.add('go');if(tag)t.append(el('span','tag',tag));
-  if(!note){const u=t.classList.contains('fm')&&t.firstElementChild;u?u.after(...dsc(x.d.exp)):t.append(...dsc(x.d.exp))}
+  const v={id:x.id,d:DOS.falta(x.d)},[b,t]=body(v);t.tabIndex=0;t.setAttribute('role','button');t.classList.add('go');if(tag)t.append(el('span','tag',tag));
+  if(!note){const u=t.classList.contains('fm')&&t.firstElementChild;u?u.after(...dsc(v.d.exp)):t.append(...dsc(v.d.exp))}
   b.onclick=e=>{if(!e.target.closest('a,button'))abrir(x.id)};t.onkeydown=e=>{if(e.key==='Enter'&&e.target===t&&!e.ctrlKey){e.preventDefault();abrir(x.id)}};
   l.append(b);
   if(note)l.append(ib('pr ho','pa','Mandar a la papelera',()=>borrar(x.id)));
