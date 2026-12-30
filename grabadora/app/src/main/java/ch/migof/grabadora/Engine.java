@@ -7,7 +7,7 @@ import android.net.*;
 import android.os.*;
 import java.time.*;
 
-/** Graba con el doble toque: uno empieza y otro para. De 0:00 a 8:00 se pausa sola y, si la pausó ella, a las 8:00 sigue sola. Vive fuera de la pantalla: una grabación en marcha no se corta porque se bloquee la tablet. */
+/** Graba con el doble toque: uno empieza y otro para. De 0:00 a 8:00 se pausa sola y a las 8:00 sigue. Si se apaga grabando o en pausa, al encenderla sigue sola; si la paró él, no. Vive fuera de la pantalla: una grabación en marcha no se corta porque se bloquee la tablet. */
 final class Engine implements Recorder.Listener {
     private static Engine me;
     static synchronized Engine get(Context c) { if (me == null) me = new Engine(c.getApplicationContext()); return me; }
@@ -23,7 +23,6 @@ final class Engine implements Recorder.Listener {
     private boolean visible = false;
     private long darkSince = 0, lastToggle = -10_000;
     private static final int WAKE_H = 8;
-    private static final long LATE_MS = 2 * 3600_000L;     // apagada a las 8:00: solo sigue sola si se enciende antes de las 10:00
     private LocalDate day;                           // día en que empezó lo que se está grabando
     private long resumeAt;                           // 0 = no hay nada que reanudar
 
@@ -36,6 +35,7 @@ final class Engine implements Recorder.Listener {
         screen.setReferenceCounted(false);
         HandlerThread t = new HandlerThread("net"); t.start(); net = new Handler(t.getLooper());
         resumeAt = Net.prefs(c).getLong("resume", 0);
+        if (resumeAt == 0 && Net.prefs(c).getBoolean("on", false)) resumeAt = 1;     // se apagó grabando: en cuanto se pueda
         if (resumeAt > 0) arm();
         Store.recover(c);
         UploadJob.schedule(c);
@@ -80,10 +80,10 @@ final class Engine implements Recorder.Listener {
     // ---- noche ----
     /** hora a la que seguirá sola, o 0 */
     long resumeAt() { return rec == null ? resumeAt : 0; }
-    private void night() {
-        setResume(LocalDate.now().atTime(WAKE_H, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
-        stop("noche");
-    }
+    private void night() { setResume(wakeTime()); stop("noche"); }
+    private static long wakeTime() { return LocalDate.now().atTime(WAKE_H, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(); }
+    /** queda apuntado mientras graba: si se apaga de golpe, al encenderla se sabe que tiene que seguir */
+    private void setOn(boolean v) { Net.prefs(c).edit().putBoolean("on", v).commit(); }
     private void setResume(long t) {
         if (t == resumeAt) return;
         resumeAt = t;
@@ -102,11 +102,10 @@ final class Engine implements Recorder.Listener {
         if (!visible) try { c.startActivity(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { android.util.Log.w("grab", "morning", e); }
         ui.postDelayed(this::due, 1500);
     }
-    /** con el reloj a la vista: si ya son las 8:00, sigue */
+    /** con el reloj a la vista: si le toca seguir, sigue; de 0:00 a 8:00 espera a las 8:00 */
     void due() {
-        long late = System.currentTimeMillis() - resumeAt;
-        if (resumeAt == 0 || rec != null || late < 0) return;
-        if (late > LATE_MS) { setResume(0); onChange.run(); return; }
+        if (resumeAt == 0 || rec != null || System.currentTimeMillis() < resumeAt) return;
+        if (LocalTime.now().getHour() < WAKE_H) { setResume(wakeTime()); return; }
         if (!visible || !pm.isInteractive() || !mic()) return;
         micErr = false;
         start();
@@ -118,13 +117,15 @@ final class Engine implements Recorder.Listener {
         long now = SystemClock.elapsedRealtime();
         if (Net.token(c) == null || now - lastToggle < 1500) return;     // toques de más no la vuelven a encender ni a apagar
         lastToggle = now;
-        if (rec != null) stop("a mano");
+        if (rec != null) byHand();
         else { micErr = false; start(); }
     }
     /** ya ha puesto el PIN */
-    void stopNow() { lastToggle = SystemClock.elapsedRealtime(); setResume(0); stop("a mano"); }
+    void stopNow() { lastToggle = SystemClock.elapsedRealtime(); setResume(0); byHand(); }
+    private void byHand() { if (rec != null) { setOn(false); stop("a mano"); } }
     private void start() {        // solo con el reloj a la vista
         if (!visible || !mic()) return;
+        setOn(true);
         setResume(0);
         day = LocalDate.now();
         rec = new Recorder(c, this);
@@ -142,6 +143,7 @@ final class Engine implements Recorder.Listener {
     @Override public void closed(String why) {
         ui.post(() -> {
             rec = null;
+            if (!why.equals("error")) setOn(false);       // al apagarse Android, el micrófono falla antes de que se cierre la app: tiene que seguir al encenderla
             ui.removeCallbacks(watch);
             KeepService.set(c, false);
             cpu.acquire(60_000);                          // un minuto para subir el final

@@ -7,7 +7,7 @@ permissions:
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: grabadora
@@ -17,7 +17,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle --no-daemon assembleDebug && (command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
+      # copias solo para probar: el emulador no tiene micrófono (ruido simulado) y la segunda corta las partes cada 30 s
+      - run: |
+          R=app/src/main/java/ch/migof/grabadora/Recorder.java
+          sed -i 's/boolean v = vad.feed(f);/boolean v = vad.feed(f) | (SystemClock.elapsedRealtime() \/ 4000 % 3 != 0);/' $R; grep -q '4000 % 3' $R
+          gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba1.apk
+          sed -i 's/PART_MS = 2 \* 3600_000L/PART_MS = 30_000L/; s/v ? PART_MS + 60_000 : PART_MS/PART_MS/; s/ | (SystemClock.*!= 0);/ | true;/' $R; grep -q 'PART_MS = 30_000L' $R; grep -q '| true;' $R; ! grep -q '60_000 : PART' $R
+          gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba2.apk
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:

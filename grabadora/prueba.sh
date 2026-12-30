@@ -1,13 +1,14 @@
 #!/bin/bash
 # Prueba en emulador Android 10: la grabación aguanta el botón de apagar y salir de la app
 P=ch.migof.grabadora; F=0
-ok(){ if eval "$2"; then echo "OK    $1"; else echo "FALLO $1"; F=1; fi; }
+ADB=$(command -v adb); adb(){ timeout 60 "$ADB" "$@"; local r=$?; [ $r = 124 ] || return $r; echo "adb atascado: $*" >&2; "$ADB" kill-server; sleep 3; timeout 60 "$ADB" "$@"; }   # el emulador a veces deja de contestar: se reconecta
+ok(){ if eval "$2"; then echo "$(date +%T) OK    $1"; else echo "$(date +%T) FALLO $1"; F=1; fi; }
 txt(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' | tr '\n' ' '; }
 size(){ adb shell run-as $P sh -c "'cat files/rec/*/*.part files/rec/*/*.aac 2>/dev/null | wc -c'" | tr -d '\r '; }
 wake(){ adb shell dumpsys power | grep -m1 mWakefulness= | tr -d '\r '; }
 dt(){ adb shell "input tap 300 300 & sleep 0.12; input tap 300 300"; }
 micr(){ adb shell dumpsys audio | grep -A12 -i "RecordActivityMonitor" | grep -c "$P\|src:VOICE" ; }
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk
+adb install -r -g prueba1.apk
 adb shell run-as $P mkdir -p shared_prefs
 echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="token">prueba</string></map>' | adb shell run-as $P sh -c "'cat > shared_prefs/grab.xml'"
 adb logcat -c
@@ -103,6 +104,33 @@ ok "parada a mano: ni pausa ni sigue sola" '! txt | grep -qE "Transcribing|Pause
 hora 011300302027.00; sleep 2; dt; sleep 4; hora 011307592027.50; sleep 25
 ok "encendida a mano a las 0:30: no se corta" 'txt | grep -q Transcribing'
 hora 011323592027.50; sleep 25; ok "y a la medianoche siguiente se pausa" 'txt | grep -q "Paused until 8:00"'
-hora 011413002027.00; sleep 6; echo "tarde: $(txt)"; ok "si a las 8 estaba apagada y ya es tarde, no se enciende sola" '! txt | grep -qE "Transcribing|Paused"'
+# apagarla de golpe y volver a encenderla: sigue sola si estaba grabando o en pausa
+apaga(){ adb shell am force-stop $P; sleep 2; }
+enciende(){ adb shell input keyevent KEYCODE_WAKEUP; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 5; }
+nuevo(){ adb shell run-as $P sh -c "'cat files/rec/*/start'" | grep -oE '[0-9]{13}' | sort -n | tail -1; }
+graba(){ txt | grep -q Transcribing && crece; }
+apaga; hora 011413002027.00; enciende; echo "a las 13: $(txt)"; ok "en pausa, apagada a las 8 y encendida a las 13: sigue sola" graba
+hora 011415002027.00; sleep 6; ok "a las 15 graba" graba
+apaga; hora 011419002027.00; enciende; echo "a las 19: $(txt)"; ok "apagada grabando a las 15 y encendida a las 19: sigue sola" graba
+ok "lo de antes queda cerrado y sin trozos a medias" 'adb shell run-as $P sh -c "\"cat files/rec/*/end\"" | grep -q apagada && [ "$(adb shell run-as $P sh -c "\"ls files/rec/*/*.part\"" | grep -c part)" = 1 ]'
+para; apaga; enciende; echo "parada: $(txt)"; ok "parada a mano, apagada y encendida: no arranca" '! txt | grep -qE "Transcribing|Paused"'
+dt; sleep 4; apaga; hora 011503002027.00; enciende; echo "a las 3: $(txt)"
+ok "apagada grabando y encendida a las 3: espera a las 8" 'txt | grep -q "Paused until 8:00" && ! txt | grep -q Transcribing'
+hora 011507592027.45; sleep 30; ok "y a las 8 sigue sola" graba
+adb shell locksettings set-pin 4826; dt; sleep 3; apaga; enciende; ok "pide el PIN, nadie lo pone, apagada y encendida: sigue" graba
+dt; sleep 3; adb shell input text 4826; adb shell input keyevent 66; sleep 4; apaga; enciende; echo "con PIN: $(txt)"; ok "parada con el PIN, apagada y encendida: no arranca" '! txt | grep -qE "Transcribing|Paused"'
+adb shell locksettings clear --old 4826
+dt; sleep 4; apaga; hora 010100012020.00; enciende; echo "reloj a cero: $(txt)"; ok "reloj a cero (0:01 de 2020): no graba todavía" '! txt | grep -q Transcribing'
+hora 011615002027.00; sleep 8; echo "en hora: $(nuevo)"; ok "al ponerse en hora sigue, con la fecha buena" 'graba && [ "$(nuevo)" -gt 1800000000000 ]'
+apaga; hora 010110002020.00; enciende; hora 011615302027.00; sleep 20; echo "en hora: $(nuevo)"; ok "reloj a cero (10:00 de 2020): también acaba con la fecha buena" 'graba && [ "$(nuevo)" -gt 1800000000000 ]'
+# las partes: con una copia de prueba que corta cada 30 s, entre una y otra no falta audio
+para; apaga; adb install -r -g prueba2.apk; adb shell run-as $P sh -c "'rm -rf files/rec'"; enciende; dt; sleep 135; para
+adb shell run-as $P sh -c "'cd files && tar cf - rec'" > /dev/null; adb exec-out run-as $P tar cf - -C files rec > rec.tar; ok "partes seguidas, sin huecos" 'python3 partes.py rec.tar'
+adb install -r -g prueba1.apk; enciende
+# reinicio de verdad
+adb shell cmd package set-home-activity $P/.MainActivity; txt | grep -q Transcribing || dt; sleep 5; ok "antes de reiniciar graba" graba
+N=$(adb shell run-as $P ls files/rec | wc -l); adb reboot; sleep 20; adb wait-for-device || { "$ADB" kill-server; adb wait-for-device; }; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 25
+echo "tras reiniciar: $(adb shell date) $(wake) $(txt)"; ok "reinicio de Android grabando: sigue sola" graba
+ok "en una grabación nueva" '[ "$(adb shell run-as $P ls files/rec | wc -l)" -gt "$N" ]'
 adb logcat -d | grep -E "FATAL|E AndroidRuntime| grab " | grep -v "	at " | tail -8
 exit $F

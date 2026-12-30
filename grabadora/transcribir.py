@@ -69,6 +69,14 @@ class Voices:
         else: s.c.append(v); k = len(s.c) - 1
         return f'Persona {k + 1}'
 
+def seguidas(mt):
+    """una grabación larga llega en partes de 2 h: si esta es la continuación de la última transcrita, las voces conservan su número"""
+    import numpy as np
+    try: v = np.load(H + '/voces.npz')
+    except OSError: return []
+    hueco = datetime.fromisoformat(mt['started_at']) - datetime.fromisoformat(str(v['fin']))
+    return list(v['c']) if v['sigue'] and abs(hueco.total_seconds()) < 10 else []
+
 def listen(rec, y, off=0, depth=0):
     """Transcribe y revisa los huecos: si en un mismo tramo cambia el idioma, el modelo puede saltarse el segundo."""
     st = rec.create_stream(); st.accept_waveform(SR, y); rec.decode_stream(st)
@@ -110,7 +118,7 @@ def one(mid):
     if [c['seq'] for c in cs] != list(range(mt['chunks'])): raise SystemExit(f"faltan trozos: {[c['seq'] for c in cs]} de {mt['chunks']}")
     models()
     rec = sx.OfflineRecognizer.from_transducer(encoder=ASR + '/encoder.int8.onnx', decoder=ASR + '/decoder.int8.onnx', joiner=ASR + '/joiner.int8.onnx', tokens=ASR + '/tokens.txt', num_threads=2, model_type='nemo_transducer')
-    voz = Voices(sx); lines = []; t0 = time.time(); total = 0
+    voz = Voices(sx); voz.c = seguidas(mt); lines = []; t0 = time.time(); total = 0
     d = f'{H}/audio/{mid}'; os.makedirs(d, exist_ok=True)
     for c in cs:
         f = f"{d}/{c['seq']:04d}.aac"
@@ -141,6 +149,7 @@ def one(mid):
             vad.accept_waveform(x[i:i + 512]); take()
         vad.flush(); take()
         print(f"trozo {c['seq'] + 1}/{len(cs)} · {total / 60:.0f} min de audio · {time.time() - t0:.0f} s", flush=True)
+    np.savez(H + '/voces.npz', fin=mt['ended_at'], sigue=mt['end_reason'] == 'sigue', c=np.array(voz.c))
     r = api('lines', {'id': mid, 'lines': lines})
     assert r['count'] == len(lines)
     if not lines:       # Miguel: lo que no se consigue transcribir se borra directamente

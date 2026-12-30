@@ -11,7 +11,7 @@ import org.json.JSONObject;
 /** Una sesión de micrófono: de cuando se posa la tablet a cuando se cierra la reunión. */
 final class Recorder extends Thread {
     interface Listener { void mic(boolean on); void closed(String reason); void sealed(); }
-    static final long PART_MS = 12 * 3600_000L;   // no es un tope: cada 12 h guarda lo grabado como una parte y sigue sin parar
+    static final long PART_MS = 2 * 3600_000L;   // no es un tope: cada 2 h cierra lo grabado como una parte y sigue sin parar
     static final int CHUNK_S = 600;
     static final int PRE = 2000 / 30;              // 2 s guardados de antes de que empiece el ruido
     static final long IDLE_MS = 20 * 60_000L;     // con silencio, el trozo no espera más de 20 min para subirse
@@ -72,7 +72,7 @@ final class Recorder extends Thread {
                 if (ch != null && (ch.seconds() > (v ? CHUNK_S + 60 : CHUNK_S) || !v && begin >= PRE && SystemClock.elapsedRealtime() - ch.opened > IDLE_MS)) {
                     Chunk c = ch; ch = null; c.close(); l.sealed();
                 }
-                if (SystemClock.elapsedRealtime() - t0 > PART_MS) {
+                if (SystemClock.elapsedRealtime() - t0 > (v ? PART_MS + 60_000 : PART_MS)) {     // espera a un silencio, un minuto como mucho
                     if (ch != null) { Chunk c = ch; ch = null; c.close(); }
                     Store.end(dir, wall, "sigue");
                     dir = open(); seq = 0; begin = 0; t0 = SystemClock.elapsedRealtime();
