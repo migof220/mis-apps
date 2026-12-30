@@ -172,8 +172,6 @@ html[data-app=entreno] .ex .in{border-color:transparent}
 html[data-app=entreno] .in:focus,html[data-app=entreno] .txt:focus{border-color:var(--neon)}
 html[data-app=entreno] .in.pr{border-color:var(--ok)}
 html[data-app=entreno] #form .tmb:is([data-run],[data-est]){background:var(--tarj);border:1.5px solid var(--raya);border-radius:12px;color:var(--ink);min-height:40px}
-html[data-app=entreno] .ck[aria-pressed=true] i{background:var(--neon);border-color:var(--neon);color:var(--sobre)}
-html[data-app=entreno] .prog div{background:var(--neon)}
 
 /* Tareas: lo que está pedido se ve sin llenar la pantalla de rojo */
 html[data-app=tareas] :is(#L,#Du)>li.cw{background:#1f1719;box-shadow:inset 4px 0 0 #e5585d}
@@ -468,7 +466,7 @@ html[data-app=entreno] .in{min-height:var(--campo);border-radius:var(--r2)}
 html[data-app=entreno] #form :is([id^=k-],[id^=r-],[id^=rk-],[id^=rr-],[id^=sp]).in{min-height:var(--cas)!important;height:var(--cas);padding-top:0;padding-bottom:0;border-radius:8px;line-height:20px}
 html[data-app=entreno] :is(button.sl2,button.sl,.sp button.spn){min-height:var(--cas)}
 html[data-app=entreno] :is(.txt,select,input[type=date]:not(#fecha)){min-height:var(--campo)!important;border-radius:var(--r2)!important}
-html[data-app=entreno] :is(.ck,.lsr){min-height:var(--fila);padding-top:var(--rf);padding-bottom:var(--rf)}
+html[data-app=entreno] .lsr{min-height:var(--fila);padding-top:var(--rf);padding-bottom:var(--rf)}
 html[data-app=entreno] .lsr{padding:var(--rf) 14px;border-radius:var(--r1)}
 html[data-app=entreno] .lsl{gap:var(--sep)}
 html[data-app=entreno] .dlab{min-height:var(--bot2);padding:0}html[data-app=entreno] .drow{margin:-6px 0 2px}
@@ -555,7 +553,6 @@ html[data-app=index] #lgF{min-height:var(--bot2)}
 
 html[data-app] .fl.ch{width:14px;height:14px;margin-top:-2px}html[data-app] .fl.fle{width:11px;height:11px;margin:-2px 2px 0 0}html[data-app] .fl.lle{fill:currentColor;width:14px;height:14px;margin-top:-2px}
 html[data-app=entreno] .up2 .fl{display:block;width:100%;height:100%}
-html[data-app=entreno] .ck i .fl{width:16px;height:16px;stroke-width:3}
 html[data-app=plato] .ley{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle}html[data-app=plato] .ley.pun{width:7px;height:7px;border-radius:50%;background:var(--mute)}
 /* títulos blancos sobre el techo de color: con la letra pequeña necesitan un poco de sombra */
 html[data-app] :is(header h1,#hab h1,.ctop h2,.mh h2,main>h1){text-shadow:0 1px 2px rgba(0,0,0,.45)}

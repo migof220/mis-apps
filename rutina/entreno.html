@@ -52,11 +52,8 @@ main{overflow-y:auto}
 .stp b{font-family:"Barlow Condensed",sans-serif;font-size:var(--t1)}
 .stp.o{border-style:dashed}
 .grp{font-size:var(--t1);margin:12px 0 2px}
-.ck{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 2px;font-size:var(--t1)}
-.ck i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:var(--t2);font-weight:600;color:var(--mut)}
-.ck[aria-pressed=true]{color:var(--mut)}
-.ck[aria-pressed=true] i{background:var(--pr);border-color:var(--pr);color:#141414}
-.prog{height:8px;border-radius:4px;background:var(--line);margin:6px 0 4px;overflow:hidden}.prog div{height:100%;background:var(--pr)}
+/* v253: los estiramientos son una lista para leer, sin casillas */
+.esl{list-style:none;margin:0;padding:0}.esl li{display:flex;gap:8px;padding:var(--rf) 2px;border-bottom:1px solid var(--line);font-size:var(--t1)}.esl b{flex:none;width:1.6em;text-align:right;font-weight:600;color:var(--mut)}.esl small{display:block;color:var(--mut);font-size:var(--t2)}
 .stp span{font-size:var(--t2);color:var(--mut)}
 .stp.g{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}.stp.r{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}.stp.e{border-color:color-mix(in srgb,var(--pr) 60%,var(--line))}
 .stp[aria-pressed=true].g{background:var(--red);color:#fff}.stp[aria-pressed=true].r{background:var(--blue);color:#fff}.stp[aria-pressed=true].e{background:var(--pr);color:#141414}
@@ -279,8 +276,7 @@ h2{font-size:var(--t1);margin:12px 0 6px}
 .f2{gap:6px;margin-bottom:8px}.f2 .out{min-height:32px;font-size:var(--t1)}
 .sp{gap:4px 6px}.spn{font-size:var(--t1)}.spd{font-size:var(--t2)}
 .mx button{min-height:36px;font-size:var(--t1);border-radius:9px}
-.ck{min-height:38px;font-size:var(--t1);padding:4px 2px}.ck i{width:24px;height:24px;font-size:var(--t2)}.grp{font-size:var(--t1);margin:8px 0 0}
-.prog{height:6px}
+.grp{font-size:var(--t1);margin:8px 0 0}
 .lb{font-size:var(--t2)}
 .txt{min-height:34px;font-size:var(--t1)}
 nav a{min-height:46px;font-size:var(--t2)}
@@ -427,9 +423,6 @@ button.sl2.hecho::after,button.sl.hecho::after{color:var(--doneb)}
 .mx button{border:0;background:var(--soft)}
 .mx button[aria-pressed=true]{background:var(--done);color:var(--ink)}
 #form .tmb[data-run],#form .tmb[data-est]{background:var(--card);border:0;box-shadow:0 1px 2px rgba(16,24,40,.06);color:var(--ink)}
-.ck{border-bottom:1px solid var(--line)}.ck i{border-color:var(--line)}
-.ck[aria-pressed=true] i{background:var(--doneb);border-color:var(--doneb);color:#fff}
-.prog{background:var(--soft)}.prog div{background:var(--doneb)}
 .r4{border-radius:14px}
 /* guardar y navegación */
 .savebar{background:linear-gradient(transparent,var(--bg) 35%)}
@@ -566,7 +559,7 @@ const SUB={1:['izquierda','derecha','delante'],2:['posterior','anterior','tras n
 const subTxt=n=>SUB[n]?` (${SUB[n].length} × 30 s: ${SUB[n].join(', ')})`:'';
 const rg=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const RT={full:{t:'Completa',g:[['De pie',rg(1,12)],['Boca abajo',rg(13,22)],['Boca arriba',rg(23,34)]]}};
-const rtN=k=>RT[k].g.flatMap(x=>x[1]);
+const rtN=()=>RT.full.g.flatMap(x=>x[1]);
 const INFO={walk:'Caminar',d1:'Gym A',d2:'Gym B',d3:'Gym C',cmax:'Correr intenso',c:'Correr suave',est:'Estirar'};
 const CLS={walk:'w',d1:'g',d2:'g',d3:'g',cmax:'r',c:'r',est:'e'};
 const LV=[['4:45','','3:45','1:30','5:40']],LV0=0;
@@ -698,14 +691,14 @@ function spOut(){const c=cur(),a=spArr(c);if(!a||!$('spSum'))return;const tg=spT
  const ok=v.filter(x=>x>0);$('spSum').textContent=!ok.length?'Escribe el tiempo como 7:05 o 7.05. En verde si llegas al objetivo, en rojo si vas más lento.':c.w===3?`Ritmo medio ${mmss(ok[0]/5)} min/km`:c.w===1?`Media ${mmss(spAvg(v))} por 1500 m (${mmss(spAvg(v)/1.5)} min/km)`:`Media ${mmss(spAvg(v))} · más rápida ${mmss(Math.min(...ok))} · más lenta ${mmss(Math.max(...ok))}`}
 const spTxt=s=>!spAvg(s.sp)?'':s.w===3?mmss(s.sp[0])+' ('+mmss(s.sp[0]/5)+' min/km)':'media '+mmss(spAvg(s.sp));
 const spLab=w=>w===1?'Tiempos 1500 m':w===3?'Tiempo 5 km':'Tiempos 400 m';
-const runTxt=s=>{const t=stepOf(s);if(t==='cmax')return (W[(s.w||1)-1]||W[0]).t+(SPN[s.w]&&runDone(s)?' · '+mmss(paceOf(s))+' min/km':'')+(spTxt(s)?' · '+spTxt(s):'')+(s.w===4&&s.mx!==undefined?' · '+s.mx+'/6 sprints':'');if(t==='c')return (s.min||0)+' min'+(s.km?' · '+n1(s.km)+' km · '+mmss(s.min*60/s.km)+'/km':'');if(t==='est')return (s.min||0)+' min'+(s.rt&&RT[s.rt]?' · '+RT[s.rt].t.toLowerCase()+' '+s.done+'/'+s.tot:'');return''};
+const runTxt=s=>{const t=stepOf(s);if(t==='cmax')return (W[(s.w||1)-1]||W[0]).t+(SPN[s.w]&&runDone(s)?' · '+mmss(paceOf(s))+' min/km':'')+(spTxt(s)?' · '+spTxt(s):'')+(s.w===4&&s.mx!==undefined?' · '+s.mx+'/6 sprints':'');if(t==='c')return (s.min||0)+' min'+(s.km?' · '+n1(s.km)+' km · '+mmss(s.min*60/s.km)+'/km':'');if(t==='est')return (s.min||0)+' min'+(s.tot&&RT[s.rt]?' · '+RT[s.rt].t.toLowerCase()+' '+s.done+'/'+s.tot:'');return''};
 
 /* ---- Entrenar ---- */
 function seed(id){if(G[id]){const o={},N=rxOf('Prensa').sets;G[id].ex.forEach(([n,rp])=>{o[n]={s:[...Array(N)].map(()=>['','']),rp:rp?{kg:'',r:['','','','']}:null}});return o}
  if(id==='cmax'){const lc=lastOf('c');return{w:nextW(),lv:curLv(nextW()),feel:0,note:'',alt:false,min:lc&&lc.min?String(lc.min):'',km:lc&&lc.km?String(lc.km).replace('.',','):'',des:lc&&lc.des?String(lc.des):''}}
  if(id==='walk'){const l=lastOf('walk');return{min:l&&l.min?String(l.min):'',km:l&&l.km?String(l.km).replace('.',','):'',st:l&&l.st?String(l.st):'',v:l&&l.kg===0?0:1}}
  if(id==='c'){const l=lastOf('c');return{min:l&&l.min?String(l.min):'',km:l&&l.km?String(l.km).replace('.',','):'',des:l&&l.des?String(l.des):'',feel:0,note:''}}
- return{rt:'full',chk:[],min:15,note:''}}
+ return{min:15,note:''}}
 const DK=()=>(typeof EDID!=='undefined'&&EDID)?'ed:'+EDID:step;
 function cur(){const c=(PV&&PV.st===step?null:draft[DK()])||tmp[step]||(tmp[step]=seed(step));if(G[step]){const N=rxOf('Prensa').sets;let sd=null;G[step].ex.forEach(([n])=>{const v=c[n]||(c[n]=(sd=sd||seed(step))[n]);while(v.s.length<N)v.s.push(['','']);if(v.s.length>N)v.s.length=N})}return c}
 function touch(){if(PV&&PV.st===step)return;const k=DK();if(!draft[k])draft[k]=cur();const c=draft[k];c.tt=Date.now();if(!c.t0)c.t0=c.tt;c.fd=dMode==='x'?$('fecha').value:'';saveDraft()}
@@ -716,7 +709,7 @@ function renderTrack(){const nx=nextStep(),pc=proxC();$('track').innerHTML=STEPS
  $('stTitle').textContent=G[step]?G[step].name:INFO[step];$('skip').hidden=true;
  const b=$('save');b.className='big '+(CLS[step]==='g'?'':CLS[step]);
  {const pn=$('pvN');if(EDID){const es=S.find(x=>x.id===EDID);const d=es?pd(es.date):null;pn.textContent=d?`Editando la sesión del ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`:'Editando sesión';pn.hidden=false}else if(PV&&PV.st===step){const d=pd(PV.ds);pn.textContent=`Previsto para el ${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;pn.hidden=false}else pn.hidden=true}
- $('hint').textContent=G[step]?'':step==='cmax'?'El objetivo es igualar tu mejor ritmo. Si lo superas, ese pasa a ser el objetivo de la próxima vez.':step==='est'?'Rutina de tu PDF de estiramientos. Toca cada uno al terminarlo.':''}
+ $('hint').textContent=G[step]?'':step==='cmax'?'El objetivo es igualar tu mejor ritmo. Si lo superas, ese pasa a ser el objetivo de la próxima vez.':step==='est'?'Rutina de tu PDF de estiramientos.':''}
 /* al apuntar una carrera, se escoge suave o intensa; dentro de intensa, cuál de las cuatro */
 const eligeC=()=>EDID||(PV&&PV.st===step)?'':`<div class="elc" role="group" aria-label="Tipo de carrera">${[['c','Suave'],['cmax','Intensa']].map(([k,t])=>`<button data-elc="${k}" aria-pressed="${step===k}">${t}</button>`).join('')}</div>`;
 let ADF=0;/* semana de adaptación con la que se pintó el formulario */
@@ -742,12 +735,9 @@ function renderForm(){const c=cur();$('allg').hidden=!G[step];setTimeout(()=>{tr
   ${WORD.map(n=>[W[n-1],n-1]).map(([w,i])=>`<button class="wo" data-w="${i+1}" aria-pressed="${c.w===i+1}"><b>${esc(w.t)}${i+1===nw?'<em>siguiente en la rotación</em>':''}</b><span>${wLines(w.d(l))}</span></button>${i===c.w-1&&(SPN[c.w]||c.w===4)?`${c.w===2||c.w===4?`<button class="tmb" data-run="1"><svg class="fl ch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.500v4l2.5 2M9.5 2.500h5"/></svg> Empezar temporizador (1 h)</button>`:``}${i===1?`<div class="r4">${R4}</div><p class="r4n">Tu recorrido de 400 m junto al río: las líneas rojas marcan las referencias. Desliza para verlo entero.</p>`:''}${c.w===4?mxBlock(c):spBlock(l,c)}`:''}`).join('')}`;if(SPN[c.w])spOut();return}
  if(step==='walk'){$('form').innerHTML=`<p class="note" style="margin:0 0 10px">Con chaleco de 20 kg</p><div class="f2"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fSt">Pasos</label><input class="in" id="fSt" data-k="st" inputmode="numeric" value="${esc(c.st)}"></div></div>`;return}
  if(step==='c'){ADF=(fAd(diaF())||{ix:0}).ix;$('form').innerHTML=eligeC()+`<p class="note" style="margin:0 0 10px">${fAd(diaF())?adTxt(fAd(diaF()))+' · ':''}Ritmo suave · ${minC(diaF())===60?'1 hora':minC(diaF())+' minutos'}</p><div class="f2 f4"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div><div><label class="lb" for="fKm">Km</label><input class="in" id="fKm" data-k="km" inputmode="decimal" value="${esc(c.km)}"></div><div><label class="lb" for="fDes">Desnivel m</label><input class="in" id="fDes" data-k="des" inputmode="numeric" value="${esc(c.des)}"></div><div><div class="lb">Ritmo</div><div class="out" id="pace"></div></div></div>`;paceOut();return}
- if(!RT[c.rt])c.rt='full';if(!Array.isArray(c.chk))c.chk=[];
- const all=rtN(c.rt),dn=all.filter(n=>c.chk.includes(n)).length;
  const prevEst=tm.est;tm.est=true;const estT=estPhases().reduce((a,x)=>a+x.d,0);tm.est=prevEst;
- $('form').innerHTML=`<button class="tmb" data-est="1"><svg class="fl ch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.500v4l2.5 2M9.5 2.500h5"/></svg> Temporizador · ${mmss(estT)}${dn&&dn<all.length?' (los que faltan)':''}</button>
- <div class="exh"><div class="lb">Hechos ${dn} de ${all.length}</div><button class="tipb" data-all="1">${dn===all.length?'Desmarcar todos':'Marcar todos'}</button></div><div class="prog"><div style="width:${dn/all.length*100}%"></div></div>
- ${RT[c.rt].g.map(([h,l])=>`${1?`<h3 class="grp">${h}</h3>`:''}${l.map(n=>`<button class="ck" data-ck="${n}" aria-pressed="${c.chk.includes(n)}"><i>${c.chk.includes(n)?'<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':n}</i><span>${esc(ST[n])}${SUB[n]?`<small style="display:block;color:var(--mut);font-size:var(--t2)">${SUB[n].length} × 30 s: ${SUB[n].join(', ')}</small>`:''}</span></button>`).join('')}`).join('')}
+ $('form').innerHTML=`<button class="tmb" data-est="1"><svg class="fl ch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.500v4l2.5 2M9.5 2.500h5"/></svg> Temporizador · ${mmss(estT)}</button>
+ ${RT.full.g.map(([h,l])=>`<h3 class="grp">${h}</h3><ul class="esl">${l.map(n=>`<li><b>${n}</b><span>${esc(ST[n])}${SUB[n]?`<small>${SUB[n].length} × 30 s: ${SUB[n].join(', ')}</small>`:''}</span></li>`).join('')}</ul>`).join('')}
  <div class="f2" style="grid-template-columns:minmax(0,1fr);margin-top:14px"><div><label class="lb" for="fMin">Minutos</label><input class="in" id="fMin" data-k="min" inputmode="numeric" value="${esc(c.min)}"></div></div>${note}`}
 function paceOut(){const c=cur(),m=num(c.min),k=num(c.km);$('pace').textContent=m>0&&k>0?mmss(m*60/k):'–'}
 /* v209: verde = serie hecha y con mejor RM que la última vez (Rueda, con el peso del cuerpo). No cuenta una descarga; al editar una sesión, compara con la anterior a esa */
@@ -789,7 +779,7 @@ $('form').addEventListener('click',e=>{const c=cur(),b=e.target.closest('button'
  if(b.dataset.dn){const[i,j]=b.dataset.dn.split('-').map(Number),n=exN(i);pon(n,j,!(c[n].d||[])[j]);touch();paintDone();return}
  if(b.dataset.dr!==undefined){const n=exN(+b.dataset.dr),all=rdArr(c[n]).every(Boolean);[0,1,2,3].forEach(q=>ponRp(n,q,!all));touch();paintDone();return}
  if(b.dataset.t!==undefined){const p=$('tip'+b.dataset.t),on=!p.classList.contains('on');p.classList.toggle('on',on);b.setAttribute('aria-expanded',on);return}
- if(b.dataset.alt!==undefined){c.alt=b.dataset.alt==='1'}else if(b.dataset.ck){const n=+b.dataset.ck;c.chk=c.chk.includes(n)?c.chk.filter(x=>x!==n):c.chk.concat(n)}else if(b.dataset.all){const a=rtN(c.rt),every=a.every(n=>c.chk.includes(n));c.chk=every?c.chk.filter(n=>!a.includes(n)):[...new Set(c.chk.concat(a))]}else if(b.dataset.rt){c.rt=b.dataset.rt}else if(b.dataset.lv){c.lv=Math.max(0,Math.min(LV.length-1,c.lv+ +b.dataset.lv))}else if(b.dataset.w){c.w=+b.dataset.w}else if(b.dataset.feel){c.feel=+b.dataset.feel}else return;
+ if(b.dataset.alt!==undefined){c.alt=b.dataset.alt==='1'}else if(b.dataset.lv){c.lv=Math.max(0,Math.min(LV.length-1,c.lv+ +b.dataset.lv))}else if(b.dataset.w){c.w=+b.dataset.w}else if(b.dataset.feel){c.feel=+b.dataset.feel}else return;
  touch();renderForm()});
 let PV=null,EDID=null,EDRET=null;
 function pick(id,pv,keepEd){PV=pv||null;if(!keepEd){const e=draft['ed:'+EDID];if(EDID&&e){e.out=1;saveDraft()}EDID=null;EDRET=null}tmp={};step=id;renderTrack();renderForm();$('main').scrollTop=0}
@@ -804,7 +794,7 @@ $('save').addEventListener('click',async()=>{const c=cur();PV=null;let xtra=fals
   if(eorig)['ms','bw','v','cal','calId','src'].forEach(k=>{if(eorig[k]!==undefined)doc[k]=eorig[k]});else{doc.v=2;if(items.some(it=>BWEX.has(it.n)))doc.bw=bwNow()}}
  else if(step==='cmax'&&c.alt){const m=Math.round(num(c.min));if(!m){toast('Apunta los minutos');return}Object.assign(doc,{step:'c',slot:'cmax',min:m,km:num(c.km)});{const ds=Math.round(num(c.des));if(ds)doc.des=ds}}
  else if(step==='cmax'){Object.assign(doc,{w:c.w,row:lvRow()});if(SPN[c.w]){const a=spArr(c).map(psec),mk=spMk(c);if(a.some(v=>v>0))doc.sp=a;doc.rh=[a.filter((v,j)=>v>0||mk[j]).length,a.length]}if(c.w===4&&Array.isArray(c.mx))doc.mx=c.mx.filter(Boolean).length;}
- else{const m=Math.round(num(c.min));const ps=step==='walk'?Math.round(num(c.st))||0:0;if(!m&&!ps){toast(step==='walk'?'Apunta los minutos o los pasos':'Apunta los minutos');return}Object.assign(doc,{min:m,note:String(c.note||'').slice(0,500)});if(step==='c'){doc.km=num(c.km);const ds=Math.round(num(c.des));if(ds)doc.des=ds;delete doc.note}if(step==='walk'){doc.kg=20;doc.km=num(c.km);if(ps)doc.st=ps;delete doc.note}if(step==='est'){const a=rtN(c.rt);Object.assign(doc,{rt:c.rt,done:a.filter(n=>c.chk.includes(n)).length,tot:a.length})}}
+ else{const m=Math.round(num(c.min));const ps=step==='walk'?Math.round(num(c.st))||0:0;if(!m&&!ps){toast(step==='walk'?'Apunta los minutos o los pasos':'Apunta los minutos');return}Object.assign(doc,{min:m,note:String(c.note||'').slice(0,500)});if(step==='c'){doc.km=num(c.km);const ds=Math.round(num(c.des));if(ds)doc.des=ds;delete doc.note}if(step==='walk'){doc.kg=20;doc.km=num(c.km);if(ps)doc.st=ps;delete doc.note}if(eorig&&step==='est')['rt','done','tot'].forEach(k=>{if(eorig[k]!==undefined)doc[k]=eorig[k]})}
  const b=$('save');b.disabled=true;
  if(eorig){if(eorig.t0)doc.t0=eorig.t0}else if(c.t0)doc.t0=c.t0;
  try{if(eorig){doc.ts=eorig.ts||doc.ts;wr({t:'set',id:eorig.id,doc})}else{wr({t:'set',id:'l'+doc.ts+Math.random().toString(36).slice(2,6),doc})}
@@ -845,7 +835,7 @@ let logCol=null;
 function aiFill(d){const st=d.step;picked=true;step=st;tmp={};const c=seed(st);const cs=v=>v?String(v).replace('.',','):'';
  if(st==='c'){c.min=d.min||'';c.km=cs(d.km);c.des=d.des||''}
  else if(st==='walk'){c.min=d.min||'';c.km=cs(d.km);c.st=d.st||'';c.v=1}
- else if(st==='est'){c.min=d.min||''}
+ else if(st==='est'){c.min=d.min||'';c.note=d.note||''}
  else if(st==='cmax'){c.w=d.w;const a=spArr(c);if(a&&Array.isArray(d.sp))d.sp.forEach((v,j)=>{if(v>0&&j<a.length)a[j]=mmss(v)})}
  else if(G[st]){(d.items||[]).forEach(it=>{const v=c[it.n];if(!v)return;const ss=(it.sets||[]).slice(0,3);v.s=[0,1,2].map(j=>ss[j]?[gtx(ss[j][0]),String(ss[j][1])]:['','']);v.d=[0,1,2].map(j=>!!ss[j]);if(v.rp&&it.rp){v.rp={kg:gtx(it.rp.kg),r:[0,1,2,3].map(j=>it.rp.r[j]!=null&&it.rp.r[j]!==''?String(it.rp.r[j]):'')};v.rd=v.rp.r.map(x=>x!==''?1:0)}})}
  c.t0=Date.now();draft[DK()]=c;saveDraft();
@@ -975,8 +965,8 @@ const TDEF={hold:30,chg:5,prep:30,rprep:30,rw1:40,ssw:40,ssr:48,ssr2:15,sets:3,w
 const TLAB={hold:'Estirar',chg:'Cambio de posición',prep:'Preparación',ssw:'Trabajo (cada ej.)',ssr:'Descanso (tras cada ej.)',ssr2:'Descanso (tras cada ej.)',rprep:'Preparación',rw1:'1.ª serie de Rueda',sets:'Series',work:'Trabajo',rest:'Descanso',gap:'Antes del RP',rpn:'Bloques RP',rpw:'Trabajo RP',rpr:'Descanso RP'};
 let TC=Object.assign({},TDEF);let tm={ph:[],i:0,end:0,left:0,run:false,rp:false,name:''},ac=null,tick=null,lastSec=-1,wl=null;
 const isRueda=ix=>(ix||[]).some(i=>G[step]&&G[step].ex[i]&&G[step].ex[i][0]==='Rueda');
-function estPhases(){const c=TC,f=cur(),all=rtN(RT[f.rt]?f.rt:'full'),chk=Array.isArray(f.chk)?f.chk:[];let ns=all.filter(n=>!chk.includes(n));if(!ns.length)ns=all;
- const p=[{t:'Prepárate: '+ST[ns[0]],d:c.chg,k:'p'}];ns.forEach((n,q)=>{if(n===34){for(let i=0;i<10;i++){p.push({t:`Kegel ${i+1} de 10 · contrae`,d:5,k:'x'});p.push({t:`Kegel ${i+1} de 10 · relaja`,d:5,k:'r',n:i===9?34:undefined})}}else if(SUB[n])SUB[n].forEach((sb,k)=>{if(k)p.push({t:`Cambia: ${ST[n].replace(/\.$/,'')} · ${SUB[n][k]}`,d:c.chg,k:'r'});p.push({t:`${n}. ${ST[n].replace(/\.$/,'')} · ${sb}`,d:c.hold,k:'x',n:k===SUB[n].length-1?n:undefined})});else p.push({t:`${n}. ${ST[n]}`,d:c.hold,k:'x',n});if(q<ns.length-1)p.push({t:'Cambia: '+ST[ns[q+1]],d:c.chg,k:'r'})});return p.filter(x=>x.d>0)}
+function estPhases(){const c=TC,ns=rtN();
+ const p=[{t:'Prepárate: '+ST[ns[0]],d:c.chg,k:'p'}];ns.forEach((n,q)=>{if(n===34){for(let i=0;i<10;i++){p.push({t:`Kegel ${i+1} de 10 · contrae`,d:5,k:'x'});p.push({t:`Kegel ${i+1} de 10 · relaja`,d:5,k:'r'})}}else if(SUB[n])SUB[n].forEach((sb,k)=>{if(k)p.push({t:`Cambia: ${ST[n].replace(/\.$/,'')} · ${SUB[n][k]}`,d:c.chg,k:'r'});p.push({t:`${n}. ${ST[n].replace(/\.$/,'')} · ${sb}`,d:c.hold,k:'x'})});else p.push({t:`${n}. ${ST[n]}`,d:c.hold,k:'x'});if(q<ns.length-1)p.push({t:'Cambia: '+ST[ns[q+1]],d:c.chg,k:'r'})});return p.filter(x=>x.d>0)}
 const COOL=600;const RN=w=>w===1?2:w===2||w===4?6:1;
 const warmUp=(w,l)=>{const tg=spTarget(w,l),n=RN(w);const work=w===1?n*tg+(n-1)*120:w===2?n*tg+(n-1)*75:w===3?tg:n*30+(n-1)*90;return Math.max(0,3600-COOL-Math.round(work))};
 function runPhases(){const c=cur(),w=tm.runw,l=LV[c.lv]||LV[0],tg=spTarget(w,l),p=[{t:'Calentamiento · trote suave',d:warmUp(w,l),k:'p'}];
@@ -1038,11 +1028,11 @@ function tmPaint(){setTimeout(tmSave,0);try{natSync()}catch(e){}const ph=tm.ph[t
  $('tmTot').textContent=tm.runw&&tm.runw!==4?`Total aprox. ${mmss(tot)} a ritmo objetivo`:`Total ${mmss(Math.floor(past))} de ${mmss(tot)} · quedan ${mmss(Math.ceil(tot-past))}`;
  let rph=ph;if(ph&&(ph.k==='r'||ph.k==='p')){rph=tm.ph.slice(tm.i+1).find(x=>x.k==='w'||x.k==='x')||null}const row=done||!rph?'':rph.b!==undefined?'rp':'s'+rph.s+(rph.e!==undefined?'-'+rph.e:'');$('tmSets').querySelectorAll('[data-row]').forEach(x=>x.classList.toggle('cur',x.dataset.row===row||(row==='rp'&&rph.b!==undefined&&(x.dataset.row==='rp'||x.dataset.row==='rp'+rph.b))));
  if(tm.runw)runSets();
- if(tm.est){const f=cur(),a=rtN(RT[f.rt]?f.rt:'full');$('tmSets').innerHTML=`<div class="tset" style="display:block;text-align:center;font-size:17px">Hechos ${a.filter(n=>(f.chk||[]).includes(n)).length} de ${a.length} · se marcan solos al terminar cada uno</div>`}
+ if(tm.est)$('tmSets').innerHTML='';
  $('tmGo').textContent=done?'Otra vez':tm.run?'Pausa':tm.i===0&&tm.left===tm.ph[0].d&&!tm.started?'Empezar':'Seguir'}
 function tmStep(){if(!tm.run)return;if(isOpen(tm.ph[tm.i])){tmPaint();return}const left=(tm.end-Date.now())/1000,sl=Math.ceil(left);
  if(sl!==lastSec){lastSec=sl;if(sl<=3&&sl>0){beep(880,220,'square');buzz(80)}}
- if(left<=0){const fin=tm.ph[tm.i];const sw=tm.st0&&(step!==tm.st0||(EDID||null)!==(tm.ed0||null)),sv=[step,EDID,PV,tmp];if(sw){step=tm.st0;EDID=tm.ed0||null;PV=null;tmp={}}try{if(fin&&!tm.est&&G[step]&&tm.ix){if(fin.k==='w'&&fin.s!==undefined)markSet(fin.e!==undefined?fin.e:tm.ix[0],fin.s);if(fin.k==='x'&&fin.b!==undefined)markRp(tm.ix[0],fin.b)}if(fin&&tm.runw===4&&fin.mx!==undefined){const c=cur();if(!Array.isArray(c.mx))c.mx=[0,0,0,0,0,0];c.mx[fin.mx]=1;touch()}if(fin&&fin.n&&tm.est){const f=cur();if(!Array.isArray(f.chk))f.chk=[];if(!f.chk.includes(fin.n)){f.chk.push(fin.n);touch()}}}finally{if(sw){step=sv[0];EDID=sv[1];PV=sv[2];tmp=sv[3];try{paintDone()}catch(e){}}}tm.i++;if(tm.i>=tm.ph.length){tm.run=false;clearInterval(tick);beep(660,700);buzz([300,100,300]);relWake()}else{const nph=tm.ph[tm.i];if(isOpen(nph)){tm.st=tm.end;tm.el=0}else tm.end+=nph.d*1000;if(left>-1.5){beep(nph.k==='r'?520:1040,450);buzz(300)}}}
+ if(left<=0){const fin=tm.ph[tm.i];const sw=tm.st0&&(step!==tm.st0||(EDID||null)!==(tm.ed0||null)),sv=[step,EDID,PV,tmp];if(sw){step=tm.st0;EDID=tm.ed0||null;PV=null;tmp={}}try{if(fin&&!tm.est&&G[step]&&tm.ix){if(fin.k==='w'&&fin.s!==undefined)markSet(fin.e!==undefined?fin.e:tm.ix[0],fin.s);if(fin.k==='x'&&fin.b!==undefined)markRp(tm.ix[0],fin.b)}if(fin&&tm.runw===4&&fin.mx!==undefined){const c=cur();if(!Array.isArray(c.mx))c.mx=[0,0,0,0,0,0];c.mx[fin.mx]=1;touch()}}finally{if(sw){step=sv[0];EDID=sv[1];PV=sv[2];tmp=sv[3];try{paintDone()}catch(e){}}}tm.i++;if(tm.i>=tm.ph.length){tm.run=false;clearInterval(tick);beep(660,700);buzz([300,100,300]);relWake()}else{const nph=tm.ph[tm.i];if(isOpen(nph)){tm.st=tm.end;tm.el=0}else tm.end+=nph.d*1000;if(left>-1.5){beep(nph.k==='r'?520:1040,450);buzz(300)}}}
  tmPaint()}
 async function getWake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
 function relWake(){try{wl&&wl.release()}catch(e){}wl=null}
