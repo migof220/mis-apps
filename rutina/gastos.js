@@ -1,6 +1,6 @@
 /* Gastos: apartado de Tareas y notas (móvil: tareas.html · ordenador: tareas-pc.html).
    Datos en Supabase, public.docs con app='gastos' (nunca importes en este archivo: el repositorio es público):
-   p/<id>        tipo de gasto {c:'P' personal|'C' casa, n:nombre, v:previsto al mes (no se enseña; lo usan la tarea y el orden de las líneas), l:1 marca antigua, ya no se usa, pos, nota,
+   p/<id>        tipo de gasto {c:'P' personal|'C' casa, n:nombre, v:previsto al mes (no se enseña; lo usan la tarea y el orden de las líneas), pos, nota,
                  k:'ahorro'|'inv' (inversión)|'entra' (ingreso; en Personal, además de la nómina)|'grupo' (sin k = gasto normal), g:id del grupo, ref:id cuyo previsto copia, b:1 = se gasta poco a poco (no es un pago único), s:1 = se paga a final de mes para el siguiente, ap:'destino' = dinero que solo pasa por la cuenta: no cuenta en ningún total ni sale en pantalla, tip:'R29, ocio…' = qué cosas entran, sale entre paréntesis y lo tiene al día la tarea Gastos, pr:id del proyecto de ahorro (col a) en cuya línea sale su «Apartado el…»}
                  b, s y v deciden también qué es un pago único («Pagado el…») y qué se abre en grupos
                  en los de k 'inv', od = 'AAAA-MM', primer mes que cuenta para el objetivo; os = {'AAAA-MM':objetivo al mes desde ese mes}; o = objetivo al mes si no hay os o aún no ha llegado su primera fecha: solo una meta, no entra en ningún total;
@@ -9,7 +9,7 @@
                  a:archivo del extracto, nota, q:pregunta para él, r:1 = ha contestado con texto y falta colocarlo, mm:'AAAA-MM' = mes en que cuenta, si no es el que sale solo,
                  e:id del extracto, p:página, y:[arriba, abajo] de 0 a 1 = dónde está, para resaltarlo,
                  csv:1 = visto en la lista CSV del banco, falta el PDF (entonces no lleva e, p ni y; al llegar el PDF, extracto.py completa la misma fila y quita csv), fac:0 = no coincide con su factura (en la app sale como los demás),
-                 v240: solo se enseña y suma lo confirmado: lo que tiene csv o e. Las marcas a mano (col mk) ya no cuentan,
+                 solo se enseña y suma lo confirmado: lo que tiene csv o e,
                  en la devolución de una factura, los pone la tarea: fc:'AAAA-MM-DD' = día en que se pagó o se va a pagar (es la fecha que se enseña; f sigue siendo la del banco), fi = importe entero, en positivo, fq = de quién es, corto,
                  gr = clase de gasto, la pone la tarea en los tipos donde caben cosas distintas: al abrir el gasto se agrupa por ella; sin gr, por d,
                  pr = id del proyecto de ahorro (col 'a') al que pertenece, fu = id en Drive de su factura,
@@ -27,7 +27,7 @@ const LS={get:(k,d)=>{if(CASA)k='casa.'+k;try{const v=localStorage.getItem(k);re
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,f)=>opt&&opt.toast&&opt.toast(m,f);
 if(!document.getElementById('gasCss')){const s=document.createElement('style');s.id='gasCss';s.textContent=`
-.gs{--gi:light-dark(#111827,#eceef2);--gm:light-dark(#5f6673,#a5abb7);--gl:light-dark(#e6e8ec,#2a2d34);--gc:light-dark(#fff,#1a1c20);--gf:light-dark(#f3f4f6,#24272e);--gr:light-dark(#c0211b,#ff8f86);--gg:light-dark(#15803d,#7ddc9a);--gb:light-dark(#1d5fd1,#8fb2ff);--gy:light-dark(#fff3c4,#3a3214);color:var(--gi);font-size:var(--t1);line-height:18px;max-width:900px}
+.gs{--gi:light-dark(#111827,#eceef2);--gm:light-dark(#5f6673,#a5abb7);--gl:light-dark(#e6e8ec,#2a2d34);--gc:light-dark(#fff,#1a1c20);--gf:light-dark(#f3f4f6,#24272e);--gr:light-dark(#c0211b,#ff8f86);--gg:light-dark(#15803d,#7ddc9a);--gb:light-dark(#1d5fd1,#8fb2ff);color:var(--gi);font-size:var(--t1);line-height:18px;max-width:900px}
 .gs *{box-sizing:border-box}.gs button{cursor:pointer;color:inherit;font:inherit}.gs .ghd{display:flex;align-items:center;gap:var(--sep);margin-bottom:var(--sep);flex-wrap:wrap}
 .gs .gn{display:flex;align-items:center;background:var(--gtj,var(--gc));border:1px solid var(--gl);border-radius:var(--r1);flex:1;min-width:176px}.gs .gn b{flex:1;text-align:center;font-weight:800;font-size:var(--t1)}.gs .gn b::first-letter{text-transform:uppercase}.gs .gn button{width:42px;height:39px;border:0;background:none}.gs .gn b button{width:100%;font-size:inherit;font-weight:inherit;padding:0;text-transform:capitalize}
 .gs .gse{display:flex;gap:3px;background:light-dark(rgba(17,24,39,.09),#24272e);border-radius:var(--r1);padding:3px}.gs .gse button{min-height:36px;padding:0 11px;border:0;border-radius:var(--r2);background:none;font-weight:700;font-size:var(--t1);color:var(--gm)}.gs .gse [aria-pressed=true]{background:var(--gtj,var(--gc));color:var(--gi);box-shadow:0 1px 2px rgba(0,0,0,.16)}

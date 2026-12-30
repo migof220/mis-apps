@@ -2,7 +2,7 @@
    Vale para las tareas normales y para las listas con data.dos=1 (una casilla por línea de data.exp: «• Cosa · nota», «• ¿Cosa? · nota», «✓ Cosa · nota»).
    Un solo check: avisos y dudas de Claude (cl, ask), listas de casillas en el texto, y las filas gastos-, extractos-, papeles- y retoideas. Las citas tampoco. */
 window.DOS=(()=>{
- const Q=/^\s*¿.*\?\s*$/,CAS=/^\s*[•✓]\s/m,uno=/^(gastos|extractos|papeles|retoideas)/,l1=t=>String(t||'').split('\n');
+ const Q=/^\s*¿.*\?\s*$/,l1=t=>String(t||'').split('\n');
  /* v196: doble check en todo (lo pidió Miguel el 25.12.2026), menos dudas y notas */const es=(id,d)=>!!d&&!d.ask&&!d.note;
  const ped=(id,d)=>es(id,d)&&Q.test(l1(d.txt)[0]);
  const quita=t=>{const L=l1(t);if(Q.test(L[0]))L[0]=L[0].trim().slice(1,-1).trim();return L.join('\n')};

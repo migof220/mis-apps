@@ -13,26 +13,22 @@
 .pane{position:relative;overflow:hidden}.pane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 .pane>[data-p]{position:absolute;inset:0}.pane>[data-p][hidden]{display:none}[data-p=hablar]{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 nav{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;background:none;font:inherit;font-size:var(--t2);font-weight:600;color:var(--mut);min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px}
-nav button svg{width:22px;height:22px}nav button span{white-space:nowrap}nav button[aria-current=true]{color:var(--ink)}
-#hab{overflow:auto;padding:22px 18px 30px;max-width:620px;margin:0 auto}
+nav button{border:0;background:none;font:inherit;font-weight:600;color:var(--mut);display:grid;justify-items:center;align-content:center}nav button span{white-space:nowrap}nav button[aria-current=true]{color:var(--ink)}
+#hab{overflow:auto;max-width:620px;margin:0 auto}
 h1{font-size:var(--t1);margin:0 0 4px}.mut{color:var(--mut);font-size:var(--t1);margin:0 0 16px}
 textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:var(--t1);background:var(--card);resize:vertical}
 .row{display:flex;gap:10px;margin-top:12px;align-items:center}.ib{flex:none;width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
 .ib svg{width:24px;height:24px}.ib.on{background:var(--red);border-color:var(--red);color:#fff}
-.go{flex:1;height:52px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-weight:600;font-size:var(--t1)}.go:disabled{opacity:.5}
-#msg{margin-top:14px;min-height:22px;font-size:var(--t1)}#msg.err{color:var(--red)}
+.go{flex:1;height:52px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-weight:600;font-size:var(--t1)}.go:disabled{opacity:.5}#msg.err{color:var(--red)}
 .thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.ex{margin-top:22px;font-size:var(--t1);color:var(--mut);line-height:1.6}.ex b{color:var(--ink);font-weight:600}
-.acc{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--t1);color:var(--mut)}
-.acc button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font:inherit;font-size:var(--t1);color:var(--ink)}
+.ex{color:var(--mut)}.ex b{color:var(--ink);font-weight:600}
 #lgn{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
-#lgn form{width:100%;max-width:380px;display:grid;gap:12px}#lgn h1{font-size:var(--t1)}
-#lgn input{height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:var(--t1);background:var(--card)}
+#lgn form{width:100%;display:grid}
+#lgn input{border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:var(--t1);background:var(--card)}
 #lgn .pw{position:relative;display:grid}#lgn .pw input{width:100%;padding-right:52px}#lgn .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;padding:0}#lgn .eye svg{width:22px;height:22px}
-#lgn .sec{height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-weight:600}
-#updB{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;background:#dc2626;color:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(220,38,38,.35);padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:var(--t1)}
-#updB button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;background:#fff;color:#b91c1c}
+#lgn .sec{border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-weight:600}
+#updB{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;background:#dc2626;color:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(220,38,38,.35);display:flex;gap:10px;align-items:center;justify-content:space-between}
+#updB button{border:0;border-radius:10px;font:inherit;font-weight:600;background:#fff;color:#b91c1c}
 #ver{position:absolute;left:6px;top:5px;font-size:var(--t2);font-weight:700;line-height:1;color:#fff;background:rgba(17,24,39,.85);padding:4px 7px;border-radius:8px;pointer-events:none}
 
 [data-p=hablar].dk{--bg:#0b1630;--card:#1b2232;--ink:#e8ecf3;--mut:#9aa3b2;--line:#2a3345;background:linear-gradient(180deg,#0d2a6b 0%,#0b1630 220px,#0b1020 100%);color:var(--ink)}
@@ -41,9 +37,9 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 [data-p=hablar].tk{--bg:#ffe992;--card:#fff;--line:#ecd25e;--mut:#6a5a14;background:#ffe992}#hab .go{display:grid;place-items:center}#hStar{display:none!important}[data-p=hablar].tk:not(.nt) #hStar{display:grid!important}#hStar[aria-pressed=true]{color:#b77f00;border-color:#d99a00}#hStar[aria-pressed=true] path{fill:#ffc933}
 #bgP{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#111827;color:#fff;border-radius:14px;padding:6px 8px 6px 14px;min-height:42px;display:flex;align-items:center;gap:8px;font-size:var(--t1);width:max-content;max-width:calc(100% - 20px);box-shadow:0 6px 20px rgba(0,0,0,.25)}#bgP button{border:0;background:none;color:#ffe992;font:inherit;font-weight:700;min-height:34px;padding:0 8px;flex:none}#bgP .bx{color:#cbd0d8}#bgP.err{background:#9f1d1d}.spn{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spn .8s linear infinite;flex:none}@keyframes spn{to{transform:rotate(360deg)}}
 [data-p=hablar].tk .hbi{cursor:default;display:block}[data-p=hablar].tk .hbi b{font-weight:600}
-.hbt{margin:20px 0 8px;font-weight:700;font-size:var(--t1);color:var(--mut)}
-.hbi{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px;margin:0 0 6px;font:inherit;font-size:var(--t1)}
-.hbi small{display:block;color:var(--mut);font-size:var(--t2)}.hbi b{white-space:nowrap;font-weight:600}.hbn{color:var(--mut);font-size:var(--t1)}
+.hbt{font-weight:700;color:var(--mut)}
+.hbi{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;background:var(--card);color:var(--ink);margin:0 0 6px;font:inherit}
+.hbi small{display:block;color:var(--mut);font-size:var(--t2)}.hbi b{white-space:nowrap;font-weight:600}
 #bal{margin-top:24px;font-size:var(--t1);color:var(--mut)}#bal b{color:var(--ink)}#bal a{color:inherit;margin-left:6px}
 
 /* Respuesta al tocar */
@@ -51,11 +47,6 @@ button,a,[role=button],summary,label[for],.lr,.nv,.hbi{touch-action:pan-y;-webki
 button:active:not(:disabled),a:active,[role=button]:active,summary:active,label[for]:active,.lr:active,.nv:active,.hbi:active{scale:.95;filter:brightness(.88)}
 
 #nav .av{font-style:normal;width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:var(--t2);font-weight:700}
-
-
-
-
-
 
 #nav .av.low{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.25)}
 /* Compacto (v43): en el móvil toda la app va al 90 %, y se ajusta al hueco que deja el teclado */
@@ -109,7 +100,7 @@ nav button{min-height:48px;font-size:var(--t2);gap:2px}nav button svg{width:20px
     <div data-p="hablar" hidden><div id="hab">
       <div class="hhd"><h1 id="hH">Apuntar</h1><button class="ib" id="hX" aria-label="Cerrar"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <input id="hN" placeholder="Título (opcional)" aria-label="Título de la nota" maxlength="200" autocomplete="off" hidden>
-      
+
       <textarea id="hT" placeholder="Ej.: «Hoy 10 km en 52 minutos» · «200 g de arroz y una pechuga» · «Peso 90,8»"></textarea>
       <div class="thumbs" id="hTh"></div>
       <div class="row">
@@ -168,7 +159,7 @@ function recoveryFromHash(){const h=new URLSearchParams(location.hash.slice(1));
   try{const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:SBK,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:p})});const j=await r.json().catch(()=>({}));
    if(!r.ok){$('rcM').textContent=/expired|invalid/i.test(j.msg||j.error_description||'')?'El enlace ha caducado. Vuelve a pedir el correo.':'No se pudo cambiar: '+(j.msg||r.status);return}
    entra({access_token:tok,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+ex,user:j});d.remove();start()}catch(err){$('rcM').textContent='Sin conexión. Inténtalo cuando tengas internet.'}});return true}
-window.logout=function(silent){const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
+window.logout=function(){const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
  AUTH=null;const keep=['rut.tab','rut.nohuella'];Object.keys(localStorage).forEach(k=>{if(!keep.includes(k))try{localStorage.removeItem(k)}catch(e){}});location.reload()};
 
 function pendingCount(){let n=0;try{n+=(LS.get('ent.pend',[])||[]).length;n+=Object.keys(LS.get('plato.dirty',{})||{}).length;n+=Object.keys(LS.get('tar.dirty',{})||{}).length+Object.keys(LS.get('gas.dirty',{})||{}).length}catch(e){}return n}
@@ -184,7 +175,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=256;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=257;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -193,7 +184,6 @@ let TH=[];function tab(t,nb){if(!TABS.includes(t)&&t!=='hablar')t=TABS[0];if(cur
 // v52: tocar la pestaña en la que ya estás te lleva a su pantalla principal (en iPhone no hay botón de atrás)
 function homeOf(t){const f=frames[t];if(!f)return;try{const w=f.contentWindow,d=w.document;if(t==='plato'){if(w.closeOv)w.closeOv();const g=d.getElementById('dlg');if(g&&g.open)g.close();const cb=d.getElementById('cmdBox');if(cb)cb.hidden=true;if(w.location.hash!=='#hoy')w.location.hash='#hoy'}if(t==='entreno'){try{const cd=d.getElementById('calDet');if(cd)cd.hidden=true;const sd=d.getElementById('sd');if(sd&&!sd.hidden&&w.closeSd)w.closeSd();else if(sd)sd.hidden=true}catch(e){}if(w.location.hash!=='#entrenar')w.location.hash='#entrenar'}if(t==='tareas'){const m=d.getElementById('mes'),c=d.getElementById('mC');if(m&&!m.hidden&&c)c.click()}w.scrollTo(0,0);const m=d.scrollingElement;if(m)m.scrollTop=0}catch(e){}}
 function waitApp(t){const f=frame(t);return new Promise((res,rej)=>{const t0=Date.now();const ck=()=>{try{if(f.contentWindow&&f.contentWindow.hablar)return res(f.contentWindow)}catch(e){}if(Date.now()-t0>15000)return rej(new Error('La pestaña no ha cargado'));setTimeout(ck,150)};ck()})}
-window.goTab=tab;
 /* v254: la app de Android mira sola si hay una nueva, al abrir y al volver, como mucho cada 3 horas. rut.apk = {t: última consulta buena, last: la última publicada}. Si falla o no hay conexión, no sale nada */
 const APK_URL='https://github.com/migof220/mis-apps/releases/latest/download/MiRutina.apk';let APKM=false,APKF=0;
 async function apkMira(){if(!CAPX()||APKM||navigator.onLine===false)return;APKM=true;
@@ -210,7 +200,7 @@ async function updAll(r){const lb=r.querySelector('.lb');if(r.dataset.apk){locat
  window.checkUpd&&window.checkUpd(lb)}
 function perfil(){if($('prfM'))return;const u=sbUser()||{};const d=document.createElement('div');d.id='prfM';
  /* v119: menú de perfil como en otras apps: panel desde abajo, cuenta arriba y una lista de opciones con iconos; se cierra tocando fuera */
- const em=u.email||'',ini=esc((em[0]||'?').toUpperCase()),and=/Android/i.test(navigator.userAgent);
+ const em=u.email||'',ini=esc((em[0]||'?').toUpperCase());
  d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Mi perfil" class="sh"><i class="grab"></i>'
   +'<div class="phd"><span class="pav">'+ini+'</span><div><b class="pe"></b><small>Mi rutina v'+APPV+' '+PLATN()+'</small></div></div>'
   +'<div id="balP"></div>'
@@ -221,7 +211,7 @@ function perfil(){if($('prfM'))return;const u=sbUser()||{};const d=document.crea
   +'<button class="row o"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span class="lb">Cerrar sesión</span></button></div>';
  d.querySelector('.pe').textContent=em;
  const hb=d.querySelector('.hu'),hl=hb.querySelector('.lb');Promise.resolve(huPaint(hl)).then(()=>{hb.hidden=hl.hidden;hl.hidden=false});
- 
+
  const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),180)};d._close=close;
  d.onclick=ev=>{const t=ev.target;if(t===d){close();return}const r=t.closest&&t.closest('.row');if(!r)return;
   if(r.classList.contains('hu')){huToggle(r.querySelector('.lb'));return}
@@ -255,17 +245,16 @@ $('hT').addEventListener('input',e=>{if(HF!=='tareas'||HC.modo!=='n'||!(e.inputT
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-ha]');if(!b)return;tab('entreno');homeOf('entreno');try{const w=await waitApp('entreno');w.caminar&&w.caminar()}catch(x){}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-hm]');if(!b)return;const mi=HM,i=+b.dataset.hm;try{const w=await waitApp('plato');tab('plato');w.habMealPick&&w.habMealPick(mi,i)}catch(x){}});
 
-
 /* ---- Tiempo real: avisa a cada pestaña cuando cambian sus datos en otro dispositivo ---- */
-(()=>{let ws=null,abre=false,hb=null,ref=1,retry=1000,timers={},alive=false;
+(()=>{let ws=null,abre=false,hb=null,ref=1,retry=1000,timers={};
  const ping=(app,d)=>{clearTimeout(timers[app]);timers[app]=setTimeout(()=>{try{const f=frames[app];const w=f&&f.contentWindow;if(!w||!w.pullNow)return;const a=w.document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ping(app,3000);return}w.pullNow()}catch(e){}},d||600)};
  const send=o=>{try{ws&&ws.readyState===1&&ws.send(JSON.stringify(o))}catch(e){}};
  async function open(){const u=sbUser();if(!u||navigator.onLine===false)return;if(abre||ws&&ws.readyState<2)return;let t;abre=true;try{t=await sbTok()}catch(e){}abre=false;if(!t)return;
   ws=new WebSocket(SB.replace('https','wss')+'/realtime/v1/websocket?apikey='+SBK+'&vsn=1.0.0');
   ws.onopen=()=>{retry=1000;send({topic:'realtime:docs',event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+u.id}]},access_token:t},ref:String(ref++),join_ref:'1'});clearInterval(hb);hb=setInterval(async()=>{send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(ref++)});try{const t2=await sbTok();if(t2&&t2!==t){t=t2;send({topic:'realtime:docs',event:'access_token',payload:{access_token:t2},ref:String(ref++)})}}catch(e){}},25000)};
-  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data||{};const r=d.record||d.old_record||{};if(r.app)ping(r.app==='gastos'?'tareas':r.app)}else if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok')alive=true}catch(e){}};
-  ws.onclose=()=>{clearInterval(hb);alive=false;ws=null;if(!sbUser())return;setTimeout(open,retry);retry=Math.min(retry*2,60000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
- window.rtOpen=open;window.rtAlive=()=>alive;
+  ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.event==='postgres_changes'){const d=m.payload&&m.payload.data||{};const r=d.record||d.old_record||{};if(r.app)ping(r.app==='gastos'?'tareas':r.app)}}catch(e){}};
+  ws.onclose=()=>{clearInterval(hb);ws=null;if(!sbUser())return;setTimeout(open,retry);retry=Math.min(retry*2,60000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+ window.rtOpen=open;
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)open()});addEventListener('online',open);
 })();
 
@@ -387,19 +376,12 @@ window.voz=async(ta,btn,say2)=>{const y=VZ;if(y&&y.ta===ta){if(y.para||y.vent)re
 const tmoV=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r('tarda'),ms))]);
 $('hMic').onclick=()=>voz($('hT'),$('hMic'),say);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&VZ&&!VZ.vent&&(VZ.listo||VZ.w))vozCorta()});
-const CLS=`Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":"entreno"|"plato"|"tareas"|"pregunta"|"nada"}.
-"entreno": ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.
-"plato": comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).
-"tareas": algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).
-"pregunta": una pregunta o consulta (sobre sus datos, calorías, entreno, tareas o cualquier otra cosa), no algo que apuntar.
-"nada": otra cosa.`;
-/* v89: Hablar genérico. Cada app puede declarar en su página window.hablarInfo={desc:'qué se apunta o se hace en ella'} y
-   exponer window.hablar(text,pics,opt) (acciones; puede devolver {answer:'texto'} para contestar) y window.ctxQ() (sus datos para responder).
-   Una app nueva solo tiene que añadir eso y entrar en TABS: Hablar la tendrá en cuenta para clasificar y para contestar. */
-const DESC0={};CLS.split('\n').forEach(l=>{const m=l.match(/^"([a-z]+)": (.*)$/);if(m&&m[1]!=='pregunta'&&m[1]!=='nada')DESC0[m[1]]=m[2]});
+/* qué se apunta en cada app: con esto clasifica la IA. Cada página expone window.hablar(text,pics,opt) (lo apunta; puede devolver {answer:'texto'}) y window.ctxQ() (sus datos para contestar) */
+const DESC={entreno:'ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.',
+ plato:'comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).',
+ tareas:'algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).'};
 const appsH=()=>TABS.filter(t=>t!=='casa');
-function appDesc(t){try{const w=frames[t]&&frames[t].contentWindow;if(w&&w.hablarInfo&&w.hablarInfo.desc)return String(w.hablarInfo.desc)}catch(e){}return DESC0[t]||('algo para su app «'+(NAME[t]||t)+'»')}
-function clsPrompt(){const A=appsH();return `Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":${A.map(a=>'"'+a+'"').join('|')}|"pregunta"|"nada"}.\n`+A.map(a=>`"${a}": ${appDesc(a)}`).join('\n')+`\n"pregunta": una pregunta o consulta (sobre sus datos de cualquiera de sus apps o cualquier otra cosa), no algo que apuntar ni una orden.\n"nada": otra cosa.`}
+function clsPrompt(){const A=appsH();return `Clasifica lo que cuenta una persona en su app de rutina. Responde SOLO JSON {"app":${A.map(a=>'"'+a+'"').join('|')}|"pregunta"|"nada"}.\n`+A.map(a=>`"${a}": ${DESC[a]}`).join('\n')+`\n"pregunta": una pregunta o consulta (sobre sus datos de cualquiera de sus apps o cualquier otra cosa), no algo que apuntar ni una orden.\n"nada": otra cosa.`}
 /* v62: se compone con calma; al dar al ✓ se vuelve en el acto a la pestaña de origen y la IA trabaja por detrás */
 let BGN=0,pilT;
 function pil(t,o){o=o||{};let d=$('bgP');if(!d){d=document.createElement('div');d.id='bgP';d.setAttribute('role','status');$('app').appendChild(d)}clearTimeout(pilT);d.className=o.err?'err':'';d.innerHTML=(o.spin?'<i class="spn"></i>':'')+'<span></span>'+(o.b?'<button class="b1"></button>':'')+(o.spin?'':'<button class="bx" aria-label="Cerrar"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');d.querySelector('span').textContent=t;
