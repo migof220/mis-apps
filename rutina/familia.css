@@ -339,7 +339,7 @@ html:is([data-app=tareas],[data-app=tareaspc]) li.py :is(.hd,.mv,.st:not([aria-p
 html:is([data-app=tareas],[data-app=tareaspc]) li.pd :is(.hd,.mv,.st:not([aria-pressed=true]),.pr){color:#560f14;opacity:1}
 html[data-app=tareas] li.py .st[aria-pressed=true]{color:#111}html[data-app=tareas] li.py .st[aria-pressed=true] path{fill:#111}
 html[data-app=tareas] li.pd .st[aria-pressed=true]{color:#2a0507}html[data-app=tareas] li.pd .st[aria-pressed=true] path{fill:#2a0507}
-html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.vt,.tx a,.tx small,.pds){color:var(--blue)}
+html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.vt,.tx a,.tx small){color:var(--blue)}
 /* v213 · Plato: cada cifra de calorías con el fondo de su color, suave y con degradado, como en Tareas */
 html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="3fbf6f"]{background:radial-gradient(ellipse 80% 130% at 50% 50%,#c3ecd0,#74c790)!important;border-color:#a9e0bb;color:#062a13}
 html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="f2b134"]{background:radial-gradient(ellipse 80% 130% at 50% 50%,#faecb8,#e6c255)!important;border-color:#f6e19a;color:#1c1700}
