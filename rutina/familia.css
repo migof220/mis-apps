@@ -631,8 +631,6 @@ html[data-app=entreno] .pill.plan.opt.opt{font-weight:500!important}
 html[data-app=entreno] .elc{display:grid;grid-template-columns:1fr 1fr;gap:var(--sep);margin:0 0 var(--sep)}
 html[data-app=entreno] .elc button{min-height:var(--bot2);border:1.5px solid var(--raya);border-radius:var(--r2);background:var(--tarj);color:var(--ink);font-size:var(--t1);font-weight:600}
 html[data-app=entreno] .elc [aria-pressed=true]{background:var(--cr);border-color:var(--cr);color:#5a1216}
-html[data-app=entreno] :is(.wd,.cal) .pill.r{font-size:var(--t2);letter-spacing:-.045em;line-height:14px;padding-left:0;padding-right:0;white-space:normal}
-html[data-app=entreno] :is(.wd,.cal) .pill.plan.r{padding-top:3px;padding-bottom:3px;min-height:25px}html[data-app=entreno]:not(.pc) .cal .pill.plan.r{min-height:29px}html.pc[data-app=entreno] .cal .pill.plan.r{min-height:26px}
 /* v250 · Entreno: lista por año, con flechas y desglose */
 html[data-app=entreno] .anf{display:flex;gap:var(--sep);flex:none}
 html[data-app=entreno] .anf .mb:disabled{opacity:.3;pointer-events:none}
