@@ -199,8 +199,8 @@ html[data-app=entreno] #tm{background:linear-gradient(#5a171c 0,var(--tema) 45%)
 html[data-app=entreno] #tm.p{background:linear-gradient(#22252c 0,#101216 45%);--tn:#fff}
 html[data-app=entreno] #tm:is(.w,.x){color:#fff;--tn:#fff}
 html[data-app=entreno] #tm.d{background:linear-gradient(#fff 0,#ffd9da 60%);--tn:#c4252b}
-html[data-app=entreno] #tm .big2{color:var(--tn);text-shadow:0 0 26px color-mix(in srgb,var(--tn) 45%,transparent)}
-html[data-app=entreno] #tm.d .big2{text-shadow:none}
+html[data-app=entreno] #tm .big2{color:#fff}
+html[data-app=entreno] #tm.d .big2{color:var(--tn)}
 html[data-app=entreno] #tm .bar{background:color-mix(in srgb,var(--tn) 25%,transparent)}
 html[data-app=entreno] #tm .bar div{background:var(--tn);box-shadow:0 0 10px var(--tn)}
 html[data-app=entreno] #tm .ctr button:not(.go),html[data-app=entreno] #tm .cl{border:1.5px solid color-mix(in srgb,var(--tn) 60%,transparent);background:rgba(0,0,0,.18)}
@@ -381,9 +381,9 @@ html:is([data-app=tareas],[data-app=tareaspc]):root{--ent:#2fa862;--sal:#d5474e;
  /* v243 · el reparto de lo que entra: gastos, ahorro, inversión y lo que queda */
  --rep-g:color-mix(in srgb,var(--sal) 80%,#fff);--rep-a:color-mix(in srgb,var(--neon) 42%,#fff);--rep-i:color-mix(in srgb,var(--neon) 72%,#000);--rep-q:color-mix(in srgb,#fff 32%,#16181d)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin{--gfi:color-mix(in srgb,var(--ent) 34%,#1a1d23);--gtj:var(--tarj-e);--raya:var(--raya-e);--gf:var(--liso-e);--gl:var(--linea-e)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gfi:color-mix(in srgb,var(--sal) 34%,#1a1d23);--gba:color-mix(in srgb,var(--sal) 78%,#fff);--gri:rgba(0,0,0,.35);--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s);--gfu:color-mix(in srgb,var(--sal) 46%,#1a1d23)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gfi:color-mix(in srgb,var(--sal) 34%,#1a1d23);--gri:rgba(0,0,0,.35);--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s);--gfu:color-mix(in srgb,var(--sal) 46%,#1a1d23)}
 /* v228 · el segundo grupo de gastos, con otro tono de rojo (--sal2). .gcab: cabecera de su recuadro; .ggf: su fila en Año */
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou2{--gfi:color-mix(in srgb,var(--sal2) 44%,#1a1d23);--gba:color-mix(in srgb,var(--sal2) 78%,#fff);--gtj:var(--tarj-s2);--raya:var(--raya-s2);--gf:var(--liso-s2);--gl:var(--linea-s2);--gfu:color-mix(in srgb,var(--sal2) 58%,#1a1d23)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou2{--gfi:color-mix(in srgb,var(--sal2) 44%,#1a1d23);--gtj:var(--tarj-s2);--raya:var(--raya-s2);--gf:var(--liso-s2);--gl:var(--linea-s2);--gfu:color-mix(in srgb,var(--sal2) 58%,#1a1d23)}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab:not(.to){background:linear-gradient(90deg,var(--gfu),var(--gf))}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab small{color:#dfe2e8}
 html:is([data-app=tareas],[data-app=tareaspc]) .gs tr:not(.to)>*:is(.gin>*,.gou>*){background:var(--gf)}
@@ -567,6 +567,7 @@ html[data-app=plato] .mesv .mcal .ev{padding:4px 0!important}
  html[data-app=entreno] .cal .wkr .dc{padding-left:0;padding-right:0}
  html[data-app=entreno] .cal .pill{padding-left:0;padding-right:0;letter-spacing:-.05em}
  html[data-app=entreno] button.sl2 small{letter-spacing:-.02em}
+ html[data-app=entreno] #tm .ctr button{padding:0 6px}html[data-app=entreno] #tm .ctr{gap:6px}
 }
 /* v248 · Entreno: el objetivo, en gris dentro de cada casilla; lo escrito, en blanco */
 html[data-app=entreno] :is(.in,.tin)::placeholder{color:#8b919d;opacity:1;font-weight:400}
@@ -576,14 +577,11 @@ html[data-app=entreno] .msb{flex-wrap:wrap}
 html.pc[data-app=entreno] .cal .pill{font-size:var(--t2);padding-left:0;padding-right:0;letter-spacing:-.02em}
 /* v249 · Entreno: Guía con un solo círculo de correr, y elegir suave o intensa */
 html[data-app=entreno] .track{display:flex;justify-content:space-around}html[data-app=entreno] .track>*{flex:none}
-html[data-app=entreno] .stp.co b{width:auto;min-width:36px;padding:0 9px}
 html[data-app=entreno] .stp.o{opacity:.75}
 html[data-app=entreno] .pill.plan.opt.opt{font-weight:500!important}
-html[data-app=entreno] .elc{display:grid;grid-template-columns:1fr 1fr;gap:var(--sep);margin:0 0 var(--sep)}
-html[data-app=entreno] .elc button{min-height:var(--bot2);border:1.5px solid var(--raya);border-radius:var(--r2);background:var(--tarj);color:var(--ink);font-size:var(--t1);font-weight:600}
-html[data-app=entreno] .elc [aria-pressed=true]{background:var(--cr);border-color:var(--cr);color:#5a1216}
 /* v250 · Entreno: lista por año, con flechas y desglose */
 html[data-app=entreno] .anf{display:flex;gap:var(--sep);flex:none}
+html[data-app=entreno] .anl{margin:2px 0 0}html[data-app=entreno] .ano{border:0;background:none;padding:4px 0;font:inherit;color:inherit}html[data-app=entreno] .ano[aria-current=true]{color:var(--ink);font-weight:700}
 html[data-app=entreno] .anf .mb:disabled{opacity:.3;pointer-events:none}
 html[data-app=entreno] .dsg{display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0 var(--sep)}html[data-app=entreno] .dsg span{white-space:nowrap}html[data-app=entreno] .dsg b{color:var(--ink)}
 html[data-app=entreno] .lsr .pill{flex:none;box-sizing:border-box;width:52px;height:22px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1}
