@@ -144,6 +144,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
 #mes .mg span{border-radius:8px;font-size:var(--t2);line-height:22px;padding:0 4px;text-align:center}
 #gB{margin:12px auto 0;display:block}
 
+#sS{margin:0 6px 4px;font-size:var(--t2);line-height:18px;color:#fff;text-shadow:0 0 3px #000}
 #L>li.cc{background:#eaf2fe;box-shadow:inset 4px 0 0 #3b82f6}#L>li.cw{background:#fdeced;box-shadow:inset 4px 0 0 #e5484d}
 </style>
 <style>.mpics{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.mpics:empty{display:none}.mp{position:relative}.mp img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}.mp button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#111827;color:#fff;font-size:var(--t1);line-height:22px;padding:0;cursor:pointer}.mbig{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}.mbig img{max-width:96vw;max-height:92vh;border-radius:8px}</style><link rel="stylesheet" href="familia.css"></head>
@@ -153,6 +154,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
   <div class="w"><div class="wk mini" id="wk" role="group" aria-label="Semana · toca el fondo para abrir el calendario"></div><div id="bq" hidden><input type="search" id="bT" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas" autocomplete="off"></div></div>
 </div>
 <main><div class="w">
+  <p id="sS" role="status" hidden></p>
   <div id="cal" hidden><p id="calT"></p><button class="pri" id="calGo"></button></div>
   <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="arT" hidden></button><button id="papB" hidden><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>Papelera</button><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="L"></ul><ul id="D" hidden aria-label="Hechas"></ul><p class="emp" id="emp" hidden></p></section>
   <section id="est" hidden aria-label="Estadísticas"><div class="esn"></div><div id="gas"></div><div class="esp" hidden></div></section>
@@ -198,23 +200,75 @@ const HD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 let docs=LS.get('tar.docs',{}),dirty=LS.get('tar.dirty',{}),last=LS.get('tar.last','1970-01-01T00:00:00Z');
 let EV=LS.get('tar.ev',null),calSt=EV?'ok':'?',calErr=false;
 let day=today(),seen=day,openDone=false,arcV=false,view=LS.get('tar.view','t'),dragging=false,n=0;
-const keep=()=>{LS.set('tar.docs',docs);LS.set('tar.dirty',dirty)};
-function put(k,v){docs[k]=v;dirty[k]=Date.now()+'.'+(++n);keep();flush()}
+/* v262: BS[k] = de lo que está sin subir: b, cómo estaba antes de tocarlo aquí (null = no existía); t, desde cuándo espera; e, lo que se mandó al crearla; w y q, el último texto mandado y con qué cambio. v = pendiente de una versión anterior, que no guardaba b (l = hasta dónde se había leído).
+   BOR = lo borrado con la app abierta, para poder recuperarlo */
+let BS=LS.get('tar.base',{});const BOR={};Object.keys(dirty).forEach(k=>{if(!BS[k])BS[k]={v:1,l:last,t:parseInt(dirty[k])||Date.now()}});
+const keep=()=>{LS.set('tar.base',BS);LS.set('tar.docs',docs);LS.set('tar.dirty',dirty);sinS()};
+function put(k,v,b){if(!BS[k])BS[k]={b:b||docs[k]||BOR[k]||null,t:Date.now()};docs[k]=v;dirty[k]=Date.now()+'.'+(++n);keep();flush()}
+/* deshacer: solo lo que cambió esa acción. Se llama justo después de put */
+const des=(k,o)=>{const v=docs[k];return()=>put(k,docs[k]?une(v,o||{},docs[k]):o||{})};
+/* aviso pequeño si algo lleva más de un minuto sin subir */
+function sinS(){const K=Object.keys(dirty),t=Math.min(...K.map(k=>BS[k]?BS[k].t:Date.now())),v=K.length>0&&Date.now()-t>60000;$('sS').hidden=!v;$('sS').textContent=v?K.length+(K.length>1?' cambios':' cambio')+' sin subir':'';clearTimeout(sinS.h);if(K.length&&!v)sinS.h=setTimeout(sinS,t+60100-Date.now())}
+
+/* ---- juntar lo de aquí con lo que ha cambiado otro (Claude, el ordenador) ---- */
+const ig=(a,b)=>JSON.stringify(a)===JSON.stringify(b),TX=['txt','tit','exp'];
+const dif=(a,b)=>{const s={},r=[];for(const f of new Set([...Object.keys(a),...Object.keys(b)]))if(!ig(a[f],b[f])){if(b[f]!==undefined)s[f]=b[f];else r.push(f)}return{s,r,n:Object.keys(s).length+r.length}};
+/* una línea sin su marca: ni casilla, ni ¿…?, ni «pedido el…». c = 1, tampoco la nota de detrás del « · » */
+const PF=/(?: · |, )pedido el \d+\/\d+/,CJ=/^\s*(?:-\s\[( |x|X)\]|([•✓-]))\s+(\S.*)$/,PE=/pedido el \d+\/\d+/,
+ nuc=(l,c)=>{const m=CJ.exec(l);let x=(m?m[3]:l).replace(PF,'');if(c)x=x.split(' · ')[0];return(m?'•':'')+x.replace(/[¿?]/g,'').trim()},
+ est=l=>{const m=CJ.exec(l);return!m?DOS.quita(l)!==l?1:0:m[2]==='✓'||/x/i.test(m[1]||'')?2:DOS.parte('• '+m[3]).e===1?1:0};
+/* pone en la línea a la marca que tiene la línea l */
+function pone(a,l){const m=CJ.exec(a),e=est(l),tenia=PE.test(a);if(!m)return e?DOS.pon(a):DOS.quita(a);if(m[1]!=null)return a.replace(/\[( |x|X)\]/,e===2?'[x]':'[ ]');if(m[2]==='-')return e===2?a.replace('-','✓'):a;
+ for(let i=0;i<2&&est(a)!==e;i++)a=DOS.tog(a);const p=PE.exec(l);return p?a.replace(PE,p[0]):tenia?a:a.replace(PF,'')}
+/* b = antes, m = aquí, s = lo nuevo del servidor. Manda s: las casillas de aquí se marcan en su línea, buscándola; lo escrito aquí cambia su línea si nadie más la tocó y, si no, va debajo. Sin b (b null), lo de aquí que no esté va debajo */
+function mezcla(b,m,s){const M=m.split('\n'),S=s.split('\n'),B=b==null?S:b.split('\n'),R=[...S],mas=[];let p=0,u=0;while(p<B.length&&p<M.length&&B[p]===M[p])p++;while(u<B.length-p&&u<M.length-p&&B[B.length-1-u]===M[M.length-1-u])u++;
+ const quedan=(X,Y)=>{const c=new Map(),en=(Z,i)=>i>=p&&i<Z.length-u&&!(i<B.length-u&&i<M.length-u&&B[i]===M[i]);Y.forEach((l,i)=>en(Y,i)&&c.set(l,(c.get(l)||0)+1));return X.map((l,i)=>({l,i})).filter(x=>{if(!en(X,x.i))return;const q=c.get(x.l)||0;if(q)c.set(x.l,q-1);return!q&&x.l.trim()})};
+ const A=quedan(M,B),Q=quedan(B,M),usa=new Set(),par=f=>{const i=Q.findIndex(f);return i<0?null:Q.splice(i,1)[0]};
+ const sitio=(o,c)=>{const I=S.map((l,i)=>i).filter(i=>!usa.has(i)&&nuc(S[i],c)===nuc(o.l,c));if(!I.length)return-1;const q=B.slice(0,o.i).filter(l=>nuc(l,c)===nuc(o.l,c)).length;return I[Math.min(q,I.length-1)]};
+ const E=A.map(a=>({a,o:par(q=>q.i===a.i&&nuc(q.l)===nuc(a.l))||par(q=>nuc(q.l)===nuc(a.l))})),fuera=l=>{if(!S.includes(l))mas.push(l)};
+ E.forEach(x=>{const{a}=x;if(x.o){let j=sitio(x.o);if(j<0)j=sitio(x.o,1);if(j<0){if(est(a.l))fuera(a.l);return}usa.add(j);if(b!=null||est(a.l)>est(S[j]))R[j]=S[j]===x.o.l&&b!=null?a.l:pone(S[j],a.l);return}
+  const o=b==null?null:par(q=>q.i===a.i),j=o?S.findIndex((l,i)=>l===o.l&&!usa.has(i)):-1;if(j>=0){usa.add(j);R[j]=a.l}else fuera(a.l)});
+ if(b!=null)Q.forEach(o=>{const j=S.findIndex((l,i)=>l===o.l&&!usa.has(i));if(j>=0){usa.add(j);R[j]=null}});
+ return[...R.filter(l=>l!=null),...mas].join('\n')}
+/* b→m es lo que se hizo aquí; se aplica sobre s campo a campo */
+function une(b,m,s){const r=Object.assign({},s);for(const f of new Set([...Object.keys(b||{}),...Object.keys(m)])){if(b?ig(b[f],m[f]):m[f]===undefined)continue;
+  if(TX.includes(f)&&s[f]!=null&&!ig(s[f],m[f])&&!(b&&ig(s[f],b[f]))){if(m[f]!=null)r[f]=f==='tit'?s[f].split(' · ').includes(m[f])?s[f]:s[f]+' · '+m[f]:mezcla(b?b[f]||'':null,m[f],s[f])}else if(m[f]===undefined)delete r[f];else r[f]=m[f]}return r}
+/* ¿se ha escrito algo, además de marcar? */
+const escrito=(b,m)=>TX.some(f=>{if(!m[f]||ig(b[f],m[f]))return false;const N=String(b[f]||'').split('\n').map(l=>nuc(l));return m[f].split('\n').some(l=>l.trim()&&!N.includes(nuc(l)))});
 
 /* ---- sincronización ---- */
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 async function req(path,body,hd){const t=P!==window&&P.sbTok?await P.sbTok():null;if(!t)throw new Error('noauth');
  const r=await tmo(fetch(SB+path,{method:body?'POST':'GET',headers:Object.assign({apikey:SBK,Authorization:'Bearer '+t,'Content-Type':'application/json'},hd||{}),body:body?JSON.stringify(body):undefined}),30000);
- const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){const e=new Error('http '+r.status);e.code=j&&j.code;throw e}return j}
+ const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){const e=new Error('http '+r.status);e.st=r.status;e.code=j&&j.code;throw e}return j}
 let FL=false;
-async function flush(){if(FL||navigator.onLine===false)return;FL=true;
- try{let ks;while((ks=Object.keys(dirty).slice(0,200)).length){const v={};ks.forEach(k=>v[k]=dirty[k]);
-   await req('/rest/v1/docs?on_conflict=user_id,app,col,id',ks.map(k=>{const i=k.indexOf('/');return{app:'tareas',col:k.slice(0,i),id:k.slice(i+1),data:docs[k]||{},deleted:!!(docs[k]&&docs[k].del)}}),{Prefer:'resolution=merge-duplicates,return=minimal'});
-   ks.forEach(k=>{if(dirty[k]===v[k]){delete dirty[k];if(docs[k]&&docs[k].del)delete docs[k]}});keep()}}catch(e){}finally{FL=false}}
-let PL=false;
-async function pull(){if(PL||navigator.onLine===false)return;PL=true;
+const rpc=(accion,o)=>req('/rest/v1/rpc/tareas_op',{p:Object.assign({accion},o)});
+async function lee(K){const o={};for(const c of['t','ev']){const I=K.filter(k=>k.startsWith(c+'/')).map(k=>'"'+k.slice(c.length+1)+'"');if(I.length)(await req('/rest/v1/docs?app=eq.tareas&col=eq.'+c+'&id=in.('+encodeURIComponent(I.join())+')&select=id,data,deleted,updated_at')||[]).forEach(x=>o[c+'/'+x.id]=x)}return o}
+/* v262: sube un cambio con la función tareas_op, que solo toca los campos que se le dicen. x = cómo está ahora en el servidor, m = cómo está aquí.
+   Devuelve cómo queda (null = borrada). undefined = va en L, con los demás cambios sin texto, o ha cambiado a la vez y hay que volver a mirarlo */
+async function sube(k,x,m,L){const id=k.slice(k.indexOf('/')+1),B=BS[k],s=x?x.data||{}:null;
+ if(m.gone){await rpc('purge',{ids:[id]});return null}
+ /* de una versión anterior: si el servidor no ha cambiado desde lo último que leyó este móvil, lo de aquí es lo último */
+ const b=B.v?x&&x.updated_at<=B.l&&Date.parse(x.updated_at)<parseInt(dirty[k])?s:null:B.b||x&&B.e||null;let w=x?une(b,m,s):m;
+ if(k.startsWith('ev/')){const d=dif(s||{},w);if(d.n)await rpc('evset',{id,s:d.s,r:d.r});return w}
+ const borra=async()=>{await rpc('borrar',{id,add:{del:1}});return null},copia=()=>{if(b&&!escrito(b,m))return null;const v=Object.assign({},m);delete v.del;put(nid(),v);return null};
+ if(!x){const v=Object.assign({},m);delete v.del;B.e=v;keep();try{await rpc('nueva',{id,data:v})}catch(e){if(e.code==='23505')return copia();throw e}return m.del?borra():v}
+ let a=s;
+ if(x.deleted){if(m.del)return null;if(b&&!b.del&&!escrito(b,m))return null;if(s.gone)return copia();await rpc('recuperar',{id});a=Object.assign({},s);delete a.del;delete a.done;w=Object.assign({},w);delete w.del;if(!m.done)delete w.done}
+ const v=Object.assign({},w);delete v.del;const d=dif(a,v);
+ if(d.n){if(TX.some(f=>f in d.s||d.r.includes(f))&&a.txt!=null){/* ya se subió y se perdió la respuesta */if(B.q===dirty[k]&&!dif(B.w,a).n)return m.del?borra():a;B.w=v;B.q=dirty[k];keep();if(!await rpc('guardar',{id,set:d.s,rm:d.r,old:a.txt,ot:a.tit||'',op:a.exp||''}))return}else if(m.del){if(!await rpc('patch',{l:[{id,s:d.s,r:d.r}]}))return}else{L.push({k,w:v,p:{id,s:d.s,r:d.r}});return}}
+ return m.del?borra():v}
+async function flush(){if(FL||navigator.onLine===false)return;FL=true;let ch=false;const N={};
+ try{for(let K;(K=Object.keys(dirty).filter(k=>(N[k]||0)<4).slice(0,40)).length;){const v={},m={},L=[];K.forEach(k=>{N[k]=(N[k]||0)+1;v[k]=dirty[k];m[k]=docs[k]||{}});
+   const S=await lee(K),fin=(k,w)=>{N[k]=0;FN[k]=++n;if(dirty[k]!==v[k]){/* tocada otra vez mientras subía */if(w)docs[k]=une(m[k],docs[k],w);BS[k]={b:w||Object.assign({},m[k],{del:1}),t:Date.now()}}
+     else{delete dirty[k];delete BS[k];if(!w){BOR[k]=m[k];ch=ch||!m[k].del;delete docs[k]}else if(dif(docs[k]||{},w).n){docs[k]=w;ch=true}}keep()};
+   for(const k of K){let w;try{w=await sube(k,S[k],m[k],L)}catch(e){if(e.st>=400&&e.st<500&&![401,403,408,429].includes(e.st))continue;throw e}if(w!==undefined)fin(k,w)}
+   if(L.length&&await rpc('patch',{l:L.map(x=>x.p)})===L.length)L.forEach(x=>fin(x.k,x.w))}}catch(e){}finally{FL=false;if(ch)render()}}
+/* FN = cuándo se subió cada una: una lectura que empezó antes no la devuelve a lo viejo */
+let PL=false;const FN={};
+async function pull(){if(PL||navigator.onLine===false)return;PL=true;const n0=n;
  try{const rows=await req('/rest/v1/docs?app=eq.tareas&col=in.(t,ev,cum)&updated_at=gte.'+encodeURIComponent(last)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=1000');
-  let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.updated_at>last)last=r.updated_at;if(dirty[k])return;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true});
+  let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.updated_at>last)last=r.updated_at;if(dirty[k]||FN[k]>n0)return;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true});
   if(ch){keep();LS.set('tar.last',last);/* v197: las hechas ya no se mandan solas a la papelera */render()}}catch(e){}finally{PL=false}}
 
 /* ---- calendario ---- */
@@ -280,7 +334,7 @@ const resumen=x=>{const q=fold($('bT').value.trim());let L=x.split('\n').filter(
 const ficha=i=>`<div class="bx"><button class="tx pv${i.tit?' ct':''}">${i.tit?`<b class="ti">${esc(i.tit)}</b>`:''}<span>${esc(resumen(i.txt))}</span></button></div>`;
 const enlN=x=>{let i=0,o='';for(const m of x.matchAll(UR)){o+=esc(x.slice(i,m.index))+`<a href="${esc(m[0])}" target="_blank" rel="noopener">${esc(m[0])}</a>`;i=m.index+m[0].length}return o+esc(x.slice(i))};
 const cuerpo=x=>lineas(x).map(l=>l.x?`<div class="sb col"><button class="${l.d?'den':''}${l.e===1?' pd':''}" role="checkbox" aria-checked="${l.e===1?'mixed':l.ok}" data-s="${l.n}">${l.ok?CK2:CK}<span>${esc(l.x)}</span></button></div>`:l.t.trim()?`<div class="ln">${enlN(l.t)}</div>`:'<div class="bl"></div>').join('');
-const casilla=(k,n)=>{const o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:(DOS.parte(x)?DOS.tog(x):x.replace(/^(\s*)([•✓-])\s*/,(_,e,a)=>e+(a==='✓'?'• ':'✓ ')))).join('\n')}));render()};
+const marca=(t,n)=>t.split('\n').map((x,j)=>j!==n?x:(DOS.parte(x)?DOS.tog(x):x.replace(/^(\s*)([•✓-])\s*/,(_,e,a)=>e+(a==='✓'?'• ':'✓ ')))).join('\n');
 function txt(i){if(i.t.note)return ficha(i);const L=lineas(i.txt);if(enOrden(L,!!i.t.note))return formato(i,L);const q=part(i.txt),ic=ico(i);return `<div class="bx"><button class="tx">${i.tit?`<b class="ti">${esc(i.tit)}</b>${ic}`:''}<span>${esc(i.tit&&q.t==='Lista'&&!/^Lista$/m.test(i.txt)?'':vis(q.t))}</span>${i.tit?'':ic}${sub(i)}</button>${q.s.length?`<div class="sb">${q.s.map(x=>`<button role="checkbox" aria-checked="${x.ok}" data-s="${x.n}">${CK}<span>${esc(vis(x.x))}</span></button>`).join('')}</div>`:''}${links(i.txt)}</div>`}
 const vis=x=>x.replace(UR,'').replace(/[ \t]+$/gm,'').trim()||x;
 const name=d=>{const T=today();const c=d===T||d===plus(T,1),l=dt(d).toLocaleDateString('es-ES',c?{weekday:'long',day:'numeric'}:{weekday:'long',day:'numeric',month:'long'});return d===T?'Hoy, '+l:d===plus(T,1)?'Mañana, '+l:l};
@@ -327,14 +381,15 @@ window.apuntar=(x,o)=>{o=o||{};if(o.modo==='n'){const v={txt:x||o.tit,note:1,pos
  if(o.arch){put(nid(),{txt:x,arch:1,pos:Math.max(Date.now(),...archT().map(i=>i.pos+1000))});view='t';arcV=true}else{const T=today();view='t';arcV=false;day=o.dia&&o.dia>T?o.dia:T;put(nid(),Object.assign({txt:x,date:day,pos:endPos()},o.pri?{pri:1}:{}))}
  LS.set('tar.view',view);render();const e=(o.pri&&$('L').querySelector('.s2')||{}).previousElementSibling||$('L').lastElementChild;e&&e.scrollIntoView({block:'nearest'});toast('Apuntada'+(o.arch?' en Archivadas':': '+name(day).toLowerCase()))};
 function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!i)return;const o=docs[k],ps=I.filter(x=>x.pri!==i.pri).map(x=>x.pos);
- put(k,Object.assign({},o,i.cv?{pv:i.pri?0:1}:{},{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',()=>put(k,o||{}))}
-/* tarea hecha = a la papelera (data.done + data.del); las citas hechas se quedan en su día */
+ put(k,Object.assign({},o,i.cv?{pv:i.pri?0:1}:{},{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',des(k,o))}
+/* v195: hecha = tachada al final del día, no a la papelera. pq = estaba en proceso */
+const hecha=(k,o)=>{const D=DOS.es(k.slice(2),o);return Object.assign({},o,{done:today()},D?{txt:DOS.quita(o.txt)}:{},DOS.ped(k.slice(2),o)?{pq:1}:{})};
 /* v177: doble check (dos.js): primero pedida, después hecha; ya=1 la da por hecha de una vez */
-function tick(k,ya){const i=(docs[k]&&docs[k].arch?archT():items(day)).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k],D=DOS.es(k.slice(2),o);if(D&&!ya&&!i.pd){put(k,Object.assign({},o,{txt:DOS.pon(o.txt),pd:today()}));render();toast('En proceso',()=>put(k,o),['Ya está',()=>tick(k,1)]);return}
- /* v195: hecha = tachada al final del día, no a la papelera */put(k,Object.assign({},o,{done:today()},D?{txt:DOS.quita(o.txt)}:{},D&&i.pd?{pq:1}:{}));render();toast('Hecha',()=>put(k,o));return}const old=docs[k],v=Object.assign({},old);
+function tick(k,ya){const i=(docs[k]&&docs[k].arch?archT():items(day)).find(x=>x.k===k);if(!i)return;if(i.t&&!i.done){const o=docs[k],D=DOS.es(k.slice(2),o);if(D&&!ya&&!i.pd){put(k,Object.assign({},o,{txt:DOS.pon(o.txt),pd:today()}));render();toast('En proceso',des(k,o),['Ya está',()=>tick(k,1)]);return}
+ put(k,hecha(k,o));render();toast('Hecha',des(k,o));return}const old=docs[k],v=Object.assign({},old);
  if(i.done){delete v.done;/* v198: si estaba pedida, al desmarcarla vuelve a pedida (roja) */if(i.t&&v.pq){v.txt=DOS.pon(v.txt);delete v.pq}if(i.ev)evVuelve(v);if(i.t&&day!==today())v.date=day}else{v.done=i.t?today():1;if(i.ev)evHoy(k,i.ev,v)}
  put(k,v);render();if(!i.done)toast(i.ev&&day!==today()&&ONE(i.ev)?'Hecha, guardada en hoy':'Hecha',()=>{const o=Object.assign({},docs[k]);delete o.done;if(i.ev)evVuelve(o);put(k,o)})}
-document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,n=+sb.dataset.s,o=docs[k];put(k,Object.assign({},o,{txt:o.txt.split('\n').map((x,j)=>j!==n?x:(DOS.parte(x)?DOS.tog(x):x.replace(/^(\s*)([•✓-])\s*/,(_,e,a)=>e+(a==='✓'?'• ':'✓ ')))).join('\n')}));render()}else if(e.target.closest('[data-evd]'))verEv(l.dataset.k);else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx')){const k=l.dataset.k;docs[k]&&(docs[k].cl||conCas(docs[k].txt)||casX(docs[k].exp))?ver(k):edit(k)}};
+document.querySelector('main').onclick=e=>{const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,o=docs[k];put(k,Object.assign({},o,{txt:marca(o.txt,+sb.dataset.s)}));render()}else if(e.target.closest('[data-evd]'))verEv(l.dataset.k);else if(e.target.closest('[data-ar]'))archivar(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx')){const k=l.dataset.k;docs[k]&&(docs[k].cl||conCas(docs[k].txt)||casX(docs[k].exp))?ver(k):edit(k)}};
 $('arT').onclick=()=>{arcV=true;document.querySelector('main').scrollTop=0;render()};
 $('cnt').onclick=()=>{if(view==='n'||arcV){arcV=!arcV;document.querySelector('main').scrollTop=0;render();return}openDone=!openDone;render();if(openDone)document.querySelector('main').scrollTop=0};
 $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d||plus(day,+b.dataset.w);render();loadCal()};
@@ -346,7 +401,7 @@ const enl=x=>{let h='',i=0;for(const m of x.matchAll(/\[([^\]]+)\]\((https:\/\/[
 const XB=/^(\s*)(?:([•✓])|-\s\[( |x|X)\])\s+(\S.*)$/,casX=x=>String(x||'').split('\n').some(l=>XB.test(l)),
  togX=l=>l.replace(/^(\s*)(?:([•✓])|-\s\[( |x|X)\])/,(_,s,c,m)=>s+(c?(c==='✓'?'•':'✓'):(m===' '?'- [x]':'- [ ]')));
 function expl(x,tick,dos){let h='',ul=0,cp=null;const fin=()=>{if(ul)h+='</ul>';ul=0};
- for(const[n,l]of dos?DOS.orden(x):String(x).split('\n').map((l,n)=>[n,l])){if(tick&&!cp){const m=XB.exec(l);if(m){fin();const ok=m[2]==='✓'||/x/i.test(m[3]||'');const pd=dos&&!ok&&DOS.parte(l).e===1;h+=`<div class="sb col"><button type="button" role="checkbox"${pd?' class="pd"':''} aria-checked="${pd?'mixed':ok}" data-xs="${n}">${dos&&ok?CK2:CK}<span>${enl(m[4])}</span></button></div>`;continue}}if(l.trim()==='```'){fin();if(cp){h+=`<div class="cp"><span>${esc(cp.join('\n'))}</span><button type="button">Copiar</button></div>`;cp=null}else cp=[];continue}if(cp){cp.push(l);continue}
+ for(const[n,l]of dos?DOS.orden(x):String(x).split('\n').map((l,n)=>[n,l])){if(tick&&!cp){const m=XB.exec(l);if(m){fin();const ok=m[2]==='✓'||/x/i.test(m[3]||'');const pd=dos&&!ok&&(DOS.parte(l)||{}).e===1;h+=`<div class="sb col"><button type="button" role="checkbox"${pd?' class="pd"':''} aria-checked="${pd?'mixed':ok}" data-xs="${n}">${dos&&ok?CK2:CK}<span>${enl(m[4])}</span></button></div>`;continue}}if(l.trim()==='```'){fin();if(cp){h+=`<div class="cp"><span>${esc(cp.join('\n'))}</span><button type="button">Copiar</button></div>`;cp=null}else cp=[];continue}if(cp){cp.push(l);continue}
   const b=/^\s*[•-]\s+(.*)/.exec(l);if(b){if(!ul)h+='<ul>';ul=1;h+=`<li>${enl(b[1])}</li>`;continue}fin();if(l.startsWith('## '))h+=`<h4>${esc(l.slice(3))}</h4>`;else if(l.trim())h+=`<p>${enl(l)}</p>`}
  fin();return h+(cp?`<p>${esc(cp.join('\n'))}</p>`:'')}
 let vk=null;
@@ -360,16 +415,20 @@ function mBig(src){const d=document.createElement('div');d.className='mbig';d.in
 /* v95: la descripción de una cita de Google (por ejemplo, la lista de papeles) */
 const dtxt=s=>{s=String(s||'');if(/<[a-z][\s\S]*>/i.test(s)){const d=new DOMParser().parseFromString(s.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'),'text/html');s=d.body.textContent||''}return s.replace(/\n{3,}/g,'\n\n').trim()};
 function verEv(k){const i=items(day).find(x=>x.k===k);if(!i||!i.ev)return;vk=k;$('vD').textContent='Marcar como hecha';$('vH').textContent=i.txt;$('vB').innerHTML=expl(dtxt(i.ev.desc));$('vE').hidden=true;$('vD').hidden=i.done;$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
-function ver(k){const o=docs[k];vk=k;$('vE').hidden=false;if(o.note){$('vH').textContent=o.tit||'Nota';$('vB').innerHTML=cuerpo(o.txt)+(o.exp?expl(o.exp,1,DOS.lista(k,o)):'');$('vD').hidden=true;$('vw').showModal();$('vB').scrollTop=0;$('vB').focus();return}$('vH').textContent=o.tit||vis(o.txt).split('\n')[0];$('vB').innerHTML=(conCas(o.txt)?cuerpo(o.txt):'')+expl(o.exp||'',1,DOS.lista(k,o))+mPicsHTML(o.pics)+(o.ask?'<p class="vch">Contéstame en el chat de Claude.</p>':'');if(o.ask)$('vE').hidden=true;$('vD').textContent='Marcar como hecha';$('vD').hidden=!!(o.note||o.ask);$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
+/* VS = la tarea como se está viendo; si mientras tanto llega un cambio, la casilla se busca en el texto nuevo */
+let VS=null;const vHTML=(k,o)=>o.note?cuerpo(o.txt)+(o.exp?expl(o.exp,1,DOS.lista(k,o)):''):(conCas(o.txt)?cuerpo(o.txt):'')+expl(o.exp||'',1,DOS.lista(k,o))+mPicsHTML(o.pics)+(o.ask?'<p class="vch">Contéstame en el chat de Claude.</p>':'');
+function vMarca(c,t){const m=Object.assign({},VS,{[c]:t});if(!docs[vk])return;put(vk,une(VS,m,docs[vk]));render();VS=docs[vk];const nuevo=VS.txt!==m.txt||VS.exp!==m.exp;if(nuevo)$('vB').innerHTML=vHTML(vk,VS);return nuevo}
+function ver(k){const o=docs[k];vk=k;VS=o;$('vE').hidden=!!o.ask;$('vH').textContent=o.note?o.tit||'Nota':o.tit||vis(o.txt).split('\n')[0];$('vB').innerHTML=vHTML(k,o);$('vD').textContent='Marcar como hecha';$('vD').hidden=!!(o.note||o.ask);$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
 $('vC').onclick=()=>$('vw').close();$('vw').addEventListener('click',e=>{if(e.target===$('vw'))$('vw').close()});$('vE').onclick=()=>{$('vw').close();if(docs[vk])edit(vk)};$('vD').onclick=()=>{$('vw').close();tick(vk,1)};
 $('vw').onclick=e=>{if(e.target===$('vw'))$('vw').close()};
-$('vB').onclick=async e=>{{const t=e.target;const bg=t.closest('[data-big]');if(bg){mBig(bg.src);return}}const xs=e.target.closest('[data-xs]');if(xs){const o=docs[vk];if(!o||!o.exp)return;const n=+xs.dataset.xs,L=o.exp.split('\n');if(!XB.test(L[n]||''))return;const DL=DOS.lista(vk,o);L[n]=DL?DOS.tog(L[n]):togX(L[n]);put(vk,Object.assign({},o,{exp:L.join('\n')}));render();if(DL){$('vB').innerHTML=(o.note?cuerpo(o.txt):conCas(o.txt)?cuerpo(o.txt):'')+expl(L.join('\n'),1,1)+mPicsHTML(o.pics);const b=$('vB').querySelector(`[data-xs="${n}"]`);b&&b.focus({preventScroll:true});return}xs.setAttribute('aria-checked',xs.getAttribute('aria-checked')!=='true');return}const cs=e.target.closest('[data-s]');if(cs){const n=+cs.dataset.s;if(!docs[vk])return;casilla(vk,n);const l=lineas(docs[vk].txt).find(x=>x.n===n);cs.setAttribute('aria-checked',l&&l.e===1?'mixed':!!(l&&l.ok));cs.classList.toggle('pd',!!(l&&l.e===1));if(l){cs.querySelector('i').outerHTML=l.ok?CK2:CK;cs.querySelector('span').textContent=l.x}return}const b=e.target.closest('.cp button');if(!b){if(!e.target.closest('a,.cp')&&vk&&vk.startsWith('t/')&&docs[vk]&&!docs[vk].cl){const k=vk;$('vw').close();edit(k)}return}const s=b.previousElementSibling;try{await navigator.clipboard.writeText(s.textContent);b.textContent='Copiado'}catch(x){getSelection().selectAllChildren(s);b.textContent='Texto seleccionado: cópialo'}};
+$('vB').onclick=async e=>{{const t=e.target;const bg=t.closest('[data-big]');if(bg){mBig(bg.src);return}}const xs=e.target.closest('[data-xs]');if(xs){const o=VS;if(!o||!o.exp)return;const n=+xs.dataset.xs,L=o.exp.split('\n');if(!XB.test(L[n]||''))return;const DL=DOS.lista(vk,o)&&DOS.parte(L[n]);L[n]=DL?DOS.tog(L[n]):togX(L[n]);if(vMarca('exp',L.join('\n')))return;if(DL){$('vB').innerHTML=vHTML(vk,VS);const b=$('vB').querySelector(`[data-xs="${n}"]`);b&&b.focus({preventScroll:true});return}xs.setAttribute('aria-checked',xs.getAttribute('aria-checked')!=='true');return}const cs=e.target.closest('[data-s]');if(cs){const n=+cs.dataset.s;if(!docs[vk]||vMarca('txt',marca(VS.txt,n)))return;const l=lineas(VS.txt).find(x=>x.n===n);cs.setAttribute('aria-checked',l&&l.e===1?'mixed':!!(l&&l.ok));cs.classList.toggle('pd',!!(l&&l.e===1));if(l){cs.querySelector('i').outerHTML=l.ok?CK2:CK;cs.querySelector('span').textContent=l.x}return}const b=e.target.closest('.cp button');if(!b){if(!e.target.closest('a,.cp')&&vk&&vk.startsWith('t/')&&docs[vk]&&!docs[vk].cl){const k=vk;$('vw').close();edit(k)}return}const s=b.previousElementSibling;try{await navigator.clipboard.writeText(s.textContent);b.textContent='Copiado'}catch(x){getSelection().selectAllChildren(s);b.textContent='Texto seleccionado: cópialo'}};
 
-let ek=null;
-function edit(k){ek=k;const o=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').required=!o.arch;$('eD').value=o.arch?'':!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eA').hidden=!k||n;$('eA').textContent=o.arch?'A hoy':'Archivar';$('ed').showModal();$('eT').scrollTop=0;ED0=edS();EL='eT';mPaint()}
+/* EO = la tarea como estaba al abrirla: al guardar solo cuentan los campos tocados, y se juntan con lo que haya llegado mientras tanto */
+let ek=null,EO=null;
+function edit(k){ek=k;const o=EO=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').required=!o.arch;$('eD').value=o.arch?'':!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eA').hidden=!k||n;$('eA').textContent=o.arch?'A hoy':'Archivar';$('ed').showModal();$('eT').scrollTop=0;ED0=edS();EL='eT';mPaint()}
 const conT=(v,t)=>{if(t)v.tit=t;else delete v.tit;return v},tN=()=>$('eN').value.trim();
-function archivar(k,x,ed){const o=docs[k],v=Object.assign({},o,{txt:x||o.txt});if(ed)conP(v);if(o.arch){delete v.arch;v.date=today();v.pos=Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}else{v.arch=1;delete v.date;delete v.pri;v.pos=Math.min(Date.now(),...archT().map(i=>i.pos))-1000}put(k,v);render();toast(o.arch?'Pasada a hoy':'Archivada',()=>put(k,o))}
-$('eA').onclick=()=>{$('ed').close();archivar(ek,limpia($('eT').value),1)};
+function archivar(k,w){const o=docs[k];if(!o)return;const v=Object.assign({},w||o);if(o.arch){delete v.arch;v.date=today();v.pos=Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}else{v.arch=1;delete v.date;delete v.pri;v.pos=Math.min(Date.now(),...archT().map(i=>i.pos))-1000}put(k,v);render();toast(o.arch?'Pasada a hoy':'Archivada',des(k,o))}
+$('eA').onclick=()=>{$('ed').close();archivar(ek,docs[ek]&&une(EO,edV(),docs[ek]))};
 $('nB').onclick=()=>P.hablarDesde('tareas',null,null,{modo:'n',arch:arcV&&!$('bT').value.trim()?1:0});
 const top0=()=>Math.min(Date.now(),...Object.keys(docs).filter(k=>docs[k].note).map(k=>docs[k].pos))-1000;
 let EL='eT';$('eT').addEventListener('focus',()=>EL='eT');$('eP').addEventListener('focus',()=>EL='eP');$('eL').addEventListener('pointerdown',e=>e.preventDefault());
@@ -380,21 +439,23 @@ $('eL').onclick=()=>{const t=$($('eP').hidden?'eT':EL),f=t.id==='eT'?1:0,L=t.val
 const conP=v=>{const p=$('eP').value.trim();if(p)v.exp=p;else delete v.exp;return v};
 function pasar(k){const o=docs[k],x=o.note?nom(o):o.txt;let v;
  if(o.note){v={txt:x,date:today(),pos:Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}}else v={txt:x,note:1,pos:top0()};if(o.exp)v.exp=o.exp;
- put(k,v);render();toast(o.note?'Pasada a tareas de hoy':'Guardada en Notas',()=>put(k,o))}
+ put(k,v);render();toast(o.note?'Pasada a tareas de hoy':'Guardada en Notas',des(k,o))}
 document.querySelectorAll('.seg [data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;arcV=false;LS.set('tar.view',view);$('bT').value='';document.querySelector('main').scrollTop=0;render()});
 $('bT').oninput=render;
 $('eN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('eT').focus()}};
 /* v97: como Google Keep. Al tocar se abre para escribir y al cerrar (✕, Esc o fuera) se guarda solo; las notas con casillas se abren para marcarlas y al tocar el texto se pasa a escribir */
 const conCas=x=>String(x||'').split('\n').some(l=>{const m=BU.exec(l);return m&&(m[2]||'').trim()});
 let ED0='';const edS=()=>[$('eT').value,$('eP').value,$('eN').value,$('eD').value].join('\u0001');
-function cierra(){const f=$('ed').querySelector('form');if(edS()===ED0){$('ed').close();return}const x=limpia($('eT').value),t=tN();if(!x&&!t){$('ed').close();return}if(ek&&docs[ek]&&!docs[ek].note&&!x){$('ed').close();return}f.requestSubmit()}
+function cierra(){const f=$('ed').querySelector('form');if(edS()===ED0){$('ed').close();return}const x=limpia($('eT').value),t=tN();if(!x&&!t){$('ed').close();return}if(ek&&!EO.note&&!x){$('ed').close();return}f.requestSubmit()}
+const tocado=i=>edS().split('\u0001')[i]!==ED0.split('\u0001')[i],edV=()=>{const v=Object.assign({},EO),x=limpia($('eT').value);if(tocado(0)&&(x||EO.note))v.txt=x;if(EO.note){if(tocado(2))conT(v,tN())}else if(tocado(1))conP(v);return v},
+ guarda=v=>{const o=docs[ek];o?put(ek,une(EO,v,o)):put(ek,v,EO);return des(ek,o||EO)};
 $('eC').onclick=cierra;
 $('ed').addEventListener('cancel',e=>{e.preventDefault();cierra()});$('ed').addEventListener('click',e=>{if(e.target===$('ed'))cierra()});
-$('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=limpia($('eT').value),d=$('eD').value;const t=tN();if((x||t)&&(!ek||docs[ek]&&docs[ek].note)){put(ek||'t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),conT(ek?Object.assign({},docs[ek],{txt:x}):Object.assign({txt:x,note:1,pos:top0()},arcV&&!$('bT').value.trim()?{arch:1}:{}),t));$('ed').close();if(!ek)$('bT').value='';render();return}
- if(!x||!docs[ek]||!d&&!docs[ek].arch){$('eT').focus();return}
- if(docs[ek].arch){const o=docs[ek],v=conP(Object.assign({},o,{txt:x}));if(d){delete v.arch;v.date=d;v.pos=Date.now()}put(ek,v);$('ed').close();render();if(d)toast('Pasada a '+name(d).toLowerCase(),()=>put(ek,o));return}
- const o=docs[ek],moved=d!==o.date&&!(o.date<today()&&d===today());put(ek,conP(Object.assign({},o,{txt:x,date:moved?d:o.date})));$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),()=>put(ek,o))};
-function borrar(k){const o=docs[k];if(!o)return;put(k,Object.assign({},o,{del:1}));render();toast('En la papelera',()=>put(k,o))}
+$('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=limpia($('eT').value),d=$('eD').value;const t=tN();if((x||t)&&(!ek||EO.note)){if(ek)guarda(edV());else put(nid(),conT(Object.assign({txt:x,note:1,pos:top0()},arcV&&!$('bT').value.trim()?{arch:1}:{}),t));$('ed').close();if(!ek)$('bT').value='';render();return}
+ if(!x||!d&&!EO.arch){$('eT').focus();return}
+ const v=edV();if(EO.arch){if(d){delete v.arch;v.date=d;v.pos=Date.now()}const u=guarda(v);$('ed').close();render();if(d)toast('Pasada a '+name(d).toLowerCase(),u);return}
+ const moved=d!==EO.date&&!(EO.date<today()&&d===today());if(moved)v.date=d;const u=guarda(v);$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),u)};
+function borrar(k){const o=docs[k];if(!o)return;put(k,Object.assign({},o,{del:1}));render();toast('En la papelera',des(k,o))}
 $('eX').onclick=()=>{$('ed').close();borrar(ek)};
 /* deslizar: izquierda = borrar, derecha = pasar de Tareas a Notas o al revés (las citas no se deslizan) */
 let noClick=0;
@@ -420,7 +481,7 @@ async function papelera(){sure=null;pErr=false;TR=null;$('to').hidden=true;$('pa
 $('papB').onclick=papelera;$('pC').onclick=()=>{$('pap').hidden=true;$('papB').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pap').hidden)$('pC').click()});
 $('pL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.r||b.dataset.x,r=TR.find(x=>x.k===k);if(!r)return;
- if(b.dataset.r){const v=Object.assign({},r.data);delete v.del;delete v.done;put(k,v);toast('Recuperada en '+(v.note?'Notas':v.arch?'Archivadas':'Tareas'))}else if(sure!==k){sure=k;rPap();return}else put(k,{del:1,gone:1});
+ if(b.dataset.r){const v=Object.assign({},r.data);delete v.del;delete v.done;BOR[k]=r.data;put(k,v);toast('Recuperada en '+(v.note?'Notas':v.arch?'Archivadas':'Tareas'))}else if(sure!==k){sure=k;rPap();return}else put(k,{del:1,gone:1});
  sure=null;TR=TR.filter(x=>x!==r);render();rPap()};
 $('pV').onclick=()=>{if(sure!=='*'){sure='*';rPap();return}TR.forEach(r=>put(r.k,{del:1,gone:1}));TR=[];sure=null;render();rPap()};
 
@@ -507,13 +568,13 @@ ${JSON.stringify(LI.map(x=>{const o=Object.assign({},x);delete o._k;delete o._x;
  A.forEach(a=>{const it=LI[a.n-1],k=it._k,x=it._x;sv(k);const o=Object.assign({},docs[k]||{});
   if(a.hacer==='mover'){const d=a.date<T?T:a.date;dest=dest===null?d:dest===d?d:'';const ps=items(d).filter(y=>y.k!==k).map(y=>y.pos+1000);
    if(x.ev){const od=k.slice(k.lastIndexOf('@')+1);if(d===od)delete o.mv;else o.mv=d;delete o.done;delete o.mo}else o.date=d;o.pos=Math.max(Date.now(),...ps);put(k,o)}
-  else if(a.hacer==='hecha'||a.hacer==='borrar'){if(x.ev){o.done=1;evHoy(k,x.ev,o)}else if(a.hacer==='hecha'){o.done=T;o.del=1}else o.del=1;put(k,o)}
-  else{o.pri=a.hacer==='estrella'?1:0;if(x.cv)o.pv=o.pri;put(k,o)}});
+  else if(a.hacer==='hecha'||a.hacer==='borrar'){if(x.ev){o.done=1;evHoy(k,x.ev,o)}else if(a.hacer==='borrar')o.del=1;put(k,x.ev||o.del?o:hecha(k,o))}
+  else{o.pri=a.hacer==='estrella'?1:0;if(x.cv)o.pv=o.pri;put(k,o)}});const U=[...OLD].map(([k,o])=>des(k,o));
  L.forEach((x,i)=>{if(x.nota){const v={txt:x.txt,note:1,pos:top0()};if(opt&&opt.tit)v.tit=opt.tit;else if(x.tit&&x.tit!==x.txt)v.tit=x.tit;if(AR)v.arch=1;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v);return}const ps=items(x.date).map(it=>it.pos+1000);const v={txt:x.txt,date:x.date<T?T:x.date,pos:Math.max(Date.now()+i,...ps)};if(x.pri)v.pri=1;if(AR){v.arch=1;delete v.date}put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v)});
  const tr=L.filter(x=>!x.nota),nn=L.length-tr.length;view=tr.length||A.length?'t':'n';arcV=false;LS.set('tar.view',view);if(tr.length)day=tr[0].date<T?T:tr[0].date;else if(A.length)day=dest||T;render();try{loadCal()}catch(e){}
  let m=String(r&&r.msg||'').trim().slice(0,160);if(!m)m=A.length?'Hecho':!tr.length?(nn===1?'Nota guardada':'Notas guardadas'):tr.length===1&&!nn?'Apuntada: '+name(day).toLowerCase():nn?'Tareas y notas guardadas':'Tareas apuntadas';
- toast(m,A.length?()=>OLD.forEach((o,k)=>put(k,o||{})):null);return{ok:true,msg:m}};
-render();sync();
+ toast(m,A.length?()=>U.forEach(f=>f()):null);return{ok:true,msg:m}};
+sinS();render();sync();
 window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadCal(true);sync()}});setInterval(()=>{if(!document.hidden)sync()},60000);
 }
 </script>
