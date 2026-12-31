@@ -112,7 +112,7 @@ dialog textarea{min-height:66px}dialog.not textarea{min-height:min(42vh,260px)}
 #vB .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding:2px 0}#vB .bl{height:10px}#vB .sb button{min-height:30px;width:100%}
 #eP{margin-top:6px;min-height:min(40vh,320px);max-height:62vh}dialog:not(.not) #eT{min-height:42px;font-weight:600}
 #eC{flex:none;width:34px;height:34px;font-size:var(--t1);color:var(--mut)}
-#ed .r{margin-top:8px;flex-wrap:wrap}#ed .r button{padding:0 9px}
+#ed .r{margin-top:8px}#ed .r button{padding:0 9px;white-space:nowrap}#eG{margin-left:auto}#ed .r .pri{flex:none}
 dialog .sec,dialog .pri,.q .sec{min-height:36px;padding:0 11px;border-radius:10px;font-size:var(--t1)}
 .q,.r{gap:6px;margin-top:7px}.r{margin-top:10px}
 dialog ol,.no,.er{font-size:var(--t1)}
@@ -124,7 +124,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
 #vw .eh{margin:0;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line)}#vw .eh h3{font-size:var(--t1);line-height:22px;overflow-wrap:anywhere}#vC{flex:none;width:44px;height:44px;font-size:var(--t1);color:var(--mut)}
 #vB{overflow-y:auto;padding:4px 14px 14px;font-size:var(--t1);line-height:22px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#vB p{margin:8px 0}#vB h4{margin:16px 0 4px;font-size:var(--t1);font-weight:800}#vB ul{list-style:disc;padding-left:20px;margin:4px 0}#vB li{margin-bottom:5px}
 #vB .cp{background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-line}#vB .cp button{display:block;min-height:40px;margin-top:6px;color:var(--blue);font-weight:700}
-#vw .r{margin:0;padding:8px 14px 12px;border-top:1px solid var(--line)}#vw .r button{min-height:42px}
+#vw .r{margin:0;padding:8px 14px 12px;border-top:1px solid var(--line)}#vw .r button{min-height:42px;padding:0 9px;white-space:nowrap}#vw .r .pri{flex:1 0 auto}
 .mini.pr{transform:scale(.97);filter:brightness(.93)}.mini{transition:transform .12s,filter .12s}.wk.mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.06);padding:8px 6px;margin:2px 0 6px;touch-action:pan-y;cursor:pointer}.wk.mini>button{min-height:0;display:grid;justify-items:center;align-content:start;gap:3px;padding:3px 0;border-radius:12px}.wk.mini small{font-size:var(--t2);line-height:12px;font-weight:600;color:var(--mut)}.wk.mini b{width:24px;height:24px;border-radius:12px;font-size:var(--t2);font-weight:600;box-shadow:none}.wk.mini .t b{background:var(--ink);color:#fff;box-shadow:none}.wk.mini [aria-pressed=true]{background:#fff3c4;box-shadow:inset 0 0 0 2px #e0b400}.wk.mini [aria-pressed=true] b{background:none;color:var(--ink)}.wk.mini .t[aria-pressed=true] b{background:var(--ink);color:#fff}.wk.mini i{min-height:20px;height:auto;width:100%;align-items:center;justify-content:center;font-style:normal;font-size:var(--t2);color:var(--mut)}#wk .prs{transform:scale(.92);filter:brightness(.9)}
 /* v86: calendario como el de Entreno */
 #mes[hidden]{display:none!important}
@@ -164,9 +164,9 @@ dialog ol,.no,.er{font-size:var(--t1)}
 <div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
 
 <dialog id="ed" aria-labelledby="edH"><form method="dialog"><div class="eh"><h3 id="edH">Editar tarea</h3><input id="eN" placeholder="Título" aria-label="Título de la nota" autocomplete="off" enterkeyhint="next" maxlength="200" hidden><button type="button" class="est" id="eE" hidden></button><button type="button" id="eC" aria-label="Cerrar (se guarda solo)" hidden><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="eF" role="group" aria-label="Día"><button type="button" class="sec" id="eH">Hoy</button><input type="date" id="eD" aria-label="Otro día"><button type="button" class="sec" id="eS">Sin fecha</button></div><textarea id="eT" autofocus aria-label="Texto de la tarea" maxlength="20000"></textarea><textarea id="eP" placeholder="Descripción (opcional)" aria-label="Descripción de la tarea" maxlength="20000"></textarea><div class="mpics" id="ePics"></div>
-<div class="r"><button type="button" class="sec del" id="eX">Borrar</button><button type="button" class="sec" id="eA"></button><button type="button" class="sec" id="eL">Casillas</button></div></form></dialog>
+<div class="r"><button type="button" class="sec del" id="eX">Borrar</button><button type="button" class="sec" id="eA"></button><button type="button" class="sec" id="eL">Casillas</button><button type="button" class="sec" id="eG">Guardar</button><button type="button" class="pri" id="eK">Hecha</button></div></form></dialog>
 
-<dialog id="vw" aria-labelledby="vH"><div class="eh"><h3 id="vH"></h3><button type="button" class="est" id="vS" hidden></button><button type="button" id="vC" aria-label="Cerrar"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="vB" tabindex="-1"></div><div class="r"><button type="button" class="sec" id="vE">Editar</button><button type="button" class="sec" id="vM" hidden>Desmarcar todo</button><button type="button" class="sec" id="vP"></button><button type="button" class="pri" id="vD">Marcar como hecha</button></div></dialog>
+<dialog id="vw" aria-labelledby="vH"><div class="eh"><h3 id="vH"></h3><button type="button" class="est" id="vS" hidden></button><button type="button" id="vC" aria-label="Cerrar"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="vB" tabindex="-1"></div><div class="r"><button type="button" class="sec" id="vE">Editar</button><button type="button" class="sec" id="vM" hidden>Desmarcar todo</button><button type="button" class="sec" id="vP"></button><button type="button" class="pri" id="vD">Hecha</button></div></dialog>
 
 <dialog id="cd" aria-labelledby="cdH"><h3 id="cdH">Google Calendar</h3>
 <form id="cF"><ol><li>En un ordenador, abre <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener">los ajustes de Google Calendar</a>.</li><li>A la izquierda, en «Configuración de mis calendarios», elige <b>Mi Calendario</b>.</li><li>Baja hasta <b>Dirección secreta en formato iCal</b> y cópiala.</li><li>Pégala aquí:</li></ol>
@@ -407,13 +407,13 @@ $('ePics').onclick=e=>{const d=e.target.closest('[data-pdel]');if(d&&ek&&docs[ek
 function mBig(src){const d=document.createElement('div');d.className='mbig';d.innerHTML=`<img src="${src}" alt="">`;d.onclick=()=>d.remove();document.body.append(d)}
 /* v95: la descripción de una cita de Google (por ejemplo, la lista de papeles) */
 const dtxt=s=>{s=String(s||'');if(/<[a-z][\s\S]*>/i.test(s)){const d=new DOMParser().parseFromString(s.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'),'text/html');s=d.body.textContent||''}return s.replace(/\n{3,}/g,'\n\n').trim()};
-function verEv(k){const i=items(day).find(x=>x.k===k);if(!i||!i.ev)return;vk=k;$('vD').textContent='Marcar como hecha';$('vH').textContent=i.txt;$('vB').innerHTML=expl(dtxt(i.ev.desc))||sub(i);estB($('vS'),!i.vd&&!i.done&&i);$('vE').hidden=$('vM').hidden=$('vP').hidden=true;$('vD').hidden=i.done||!!i.vd;$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
+function verEv(k){const i=items(day).find(x=>x.k===k);if(!i||!i.ev)return;vk=k;$('vH').textContent=i.txt;$('vB').innerHTML=expl(dtxt(i.ev.desc))||sub(i);estB($('vS'),!i.vd&&!i.done&&i);$('vE').hidden=$('vM').hidden=$('vP').hidden=true;$('vD').hidden=i.done||!!i.vd;$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
 /* VS = la tarea como se está viendo; si mientras tanto llega un cambio, la casilla se busca en el texto nuevo */
 let VS=null;/* v268: VF = el orden en que se quedan las líneas de la descripción hasta 3 segundos después del último toque */let VF=null;
 const quietaV=()=>{VF=VF||DOS.orden(VS.exp).map(a=>a[0]);clearTimeout(quietaV.h);const k=vk;quietaV.h=setTimeout(()=>{if(!VF||vk!==k||!$('vw').open)return;MUEVE([],()=>[...$('vB').children],()=>{VF=null;$('vB').innerHTML=vHTML(VS)})},ESPERA)};
 const vHTML=o=>o.note?cuerpo(o.txt)+(o.exp?expl(o.exp,o):''):(conCas(o.txt)?cuerpo(o.txt,DOS.doble(o)):'')+expl(o.exp||'',o)+mPicsHTML(o.pics)+(o.ask?'<p class="vch">Contéstame en el chat de Claude.</p>':'');
 function vMarca(c,t){const m=Object.assign({},VS,{[c]:t});if(!docs[vk])return;ponQ(vk,une(VS,m,docs[vk]));render();VS=docs[vk];const nuevo=VS.txt!==m.txt||VS.exp!==m.exp;if(nuevo)VF=null;if(nuevo)$('vB').innerHTML=vHTML(VS);$('vM').hidden=!DOS.hay(VS);return nuevo}
-function ver(k){const o=docs[k];vk=k;VS=o;VF=null;estB($('vS'),estT(o));$('vE').hidden=!!o.ask;$('vM').hidden=!DOS.hay(o);$('vH').textContent=o.note?o.tit||'Nota':o.tit||vis(REP.ver(o).txt).split('\n')[0];$('vB').innerHTML=vHTML(o);espBt($('vP'),k,o);$('vD').textContent='Marcar como hecha';$('vD').hidden=!!(o.note||o.ask||o.done);$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
+function ver(k){const o=docs[k];vk=k;VS=o;VF=null;estB($('vS'),estT(o));$('vE').hidden=!!o.ask;$('vM').hidden=!DOS.hay(o);$('vH').textContent=o.note?o.tit||'Nota':o.tit||vis(REP.ver(o).txt).split('\n')[0];$('vB').innerHTML=vHTML(o);espBt($('vP'),k,o);$('vD').hidden=!!(o.note||o.ask||o.done);$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
 $('vC').onclick=()=>$('vw').close();$('vS').onclick=()=>{star(vk);if(vk.startsWith('t/')){VS=docs[vk];estB($('vS'),estT(VS))}else estB($('vS'),items(day).find(x=>x.k===vk))};
 /* al editar, lo que cambia la estrella no es algo escrito: EO se pone al día */$('eE').onclick=()=>{star(ek);const o=docs[ek];EO=Object.assign({},EO,{pri:o.pri,pos:o.pos});estB($('eE'),estT(o))};
 $('vw').addEventListener('click',e=>{if(e.target===$('vw'))$('vw').close()});$('vE').onclick=()=>{$('vw').close();if(docs[vk])edit(vk)};$('vD').onclick=()=>{$('vw').close();tick(vk,'h')};$('vP').onclick=()=>{$('vw').close();espGo(vk)};
@@ -423,17 +423,18 @@ $('vB').onclick=async e=>{{const t=e.target;const bg=t.closest('[data-big]');if(
 
 /* EO = la tarea como estaba al abrirla: al guardar solo cuentan los campos tocados, y se juntan con lo que haya llegado mientras tanto */
 let ek=null,EO=null;
-function edit(k){ek=k;const o=EO=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?'Nueva nota':n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=n?o.txt:REP.frase(o);$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').value=o.arch?'':!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;if(k&&!n)espBt($('eA'),k,o);else $('eA').hidden=true;estB($('eE'),k&&estT(o));diaE();$('ed').showModal();$('eT').scrollTop=0;ED0=edS();EL='eT';mPaint()}
+function edit(k){ek=k;const o=EO=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?'Nueva nota':n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=n?o.txt:REP.frase(o);$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').value=o.arch?'':!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;if(k&&!n)espBt($('eA'),k,o);else $('eA').hidden=true;$('eL').hidden=!n;$('eG').hidden=n;$('eK').hidden=n||!!o.done||DOS.doble(o);estB($('eE'),k&&estT(o));diaE();$('ed').showModal();$('eT').scrollTop=0;ED0=edS();mPaint()}
 const conT=(v,t)=>{if(t)v.tit=t;else delete v.tit;return v},tN=()=>$('eN').value.trim();
 function aHoy(k){const o=docs[k];if(!o)return;put(k,REGLAS.aDia(o,today(),endPos()));render();toast('Pasada a hoy',des(k,o))}
 /* el día: hoy, otro o «Sin fecha» (vacío) */
 const diaE=()=>{const d=$('eD').value;$('eH').setAttribute('aria-pressed',d===today());$('eS').setAttribute('aria-pressed',!d)};$('eD').oninput=diaE;$('eH').onclick=()=>{$('eD').value=today();diaE()};$('eS').onclick=()=>{$('eD').value='';diaE()};
 $('eA').onclick=()=>{const k=ek;cierra();espGo(k)};
+/* «Hecha»: lo escrito se guarda antes y aparte, así «Deshacer» solo quita el hecho */$('eK').onclick=()=>{const k=ek,x=limpia($('eT').value);cierra();if(x){suelta();tick(k,'h')}};
 $('nB').onclick=()=>P.hablarDesde('tareas',null,null,{modo:'n'});
 const top0=()=>Math.min(Date.now(),...Object.keys(docs).filter(k=>docs[k].note).map(k=>docs[k].pos))-1000;
-let EL='eT';$('eT').addEventListener('focus',()=>EL='eT');$('eP').addEventListener('focus',()=>EL='eP');$('eL').addEventListener('pointerdown',e=>e.preventDefault());
-$('eL').onclick=()=>{const t=$($('eP').hidden?'eT':EL),f=t.id==='eT'?1:0,L=t.value.replace(/\s+$/,'').split('\n');
- if(L.filter(x=>x.trim()).length>1&&!L.some(x=>BU.test(x)))t.value=L.map((x,i)=>i>=f&&x.trim()?'• '+x.trim():x).join('\n');else t.value=(L.join('\n')?L.join('\n')+'\n':'')+'• ';t.focus();t.setSelectionRange(t.value.length,t.value.length);t.scrollTop=t.scrollHeight};
+/* tocar un botón de abajo no cierra el teclado: si no, se movería al tocarlo */$('ed').querySelector('.r').addEventListener('pointerdown',e=>e.preventDefault());
+$('eL').onclick=()=>{const t=$('eT'),L=t.value.replace(/\s+$/,'').split('\n');
+ if(L.filter(x=>x.trim()).length>1&&!L.some(x=>BU.test(x)))t.value=L.map((x,i)=>i&&x.trim()?'• '+x.trim():x).join('\n');else t.value=(L.join('\n')?L.join('\n')+'\n':'')+'• ';t.focus();t.setSelectionRange(t.value.length,t.value.length);t.scrollTop=t.scrollHeight};
 ['eT','eP'].forEach(id=>$(id).addEventListener('input',e=>{if(e.inputType!=='insertLineBreak'&&!(e.inputType==='insertText'&&e.data===null)&&e.inputType!=='insertParagraph')return;const t=$(id),p=t.selectionStart,a=t.value.slice(0,p-1),n=a.lastIndexOf('\n')+1,l=a.slice(n);if(t.value[p-1]!=='\n')return;
  if(/^\s*[•✓]\s*$/.test(l))t.setRangeText('',n,p,'end');else if(/^\s*[•✓]\s/.test(l))t.setRangeText('• ',p,p,'end')}));
 const conP=v=>{const p=$('eP').value.trim();if(p)v.exp=p;else delete v.exp;return v};
@@ -449,7 +450,7 @@ let ED0='';const edS=()=>[$('eT').value,$('eP').value,$('eN').value,$('eD').valu
 function cierra(){const f=$('ed').querySelector('form');if(edS()===ED0){$('ed').close();return}const x=limpia($('eT').value),t=tN();if(!x&&!t){$('ed').close();return}if(ek&&!EO.note&&!x){$('ed').close();return}f.requestSubmit()}
 const tocado=i=>edS().split('\u0001')[i]!==ED0.split('\u0001')[i],edV=()=>{const v=Object.assign({},EO),x=limpia($('eT').value);if(tocado(0)&&(x||EO.note)){const e=REP.edita(EO,x,today(),tocado(3)&&$('eD').value||null);Object.keys(v).forEach(f=>f in e||delete v[f]);Object.assign(v,e)}if(EO.note){if(tocado(2))conT(v,tN())}else if(tocado(1))conP(v);return v},
  guarda=v=>{const o=docs[ek];o?put(ek,une(EO,v,o)):put(ek,v,EO);return des(ek,o||EO)};
-$('eC').onclick=cierra;
+$('eC').onclick=$('eG').onclick=cierra;
 $('ed').addEventListener('cancel',e=>{e.preventDefault();cierra()});$('ed').addEventListener('click',e=>{if(e.target===$('ed'))cierra()});
 $('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=limpia($('eT').value),d=$('eD').value;const t=tN();if((x||t)&&(!ek||EO.note)){if(ek)guarda(edV());else put(nid(),conT({txt:x,note:1,pos:top0()},t));$('ed').close();if(!ek)$('bT').value='';render();return}
  if(!x){$('eT').focus();return}

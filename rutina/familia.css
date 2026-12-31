@@ -202,15 +202,15 @@ html[data-app=entreno] .cal .wkr .dc.t,html[data-app=plato] .mesv .mcal .dc.t,ht
 html[data-app=plato] .mesv .mcal .dc.sel,html[data-app=tareas] #mes .mg>button.sel{background:#33363d!important}
 html[data-app=tareas] #mes .mg>.dh{border:0!important}
 
-/* Entreno: gimnasio, rojo; correr, blanco; estirar, gris (la letra dice cuál es) */
-html[data-app=entreno]{--cg:var(--rojo);--cr:#fff;--ce:#8b93a3}
+/* Entreno: gimnasio, rojo; correr, blanco; estirar, amarillo (la letra dice cuál es) */
+html[data-app=entreno]{--cg:var(--rojo);--cr:#fff;--ce:#ffc800}
 html[data-app=entreno] :is(.pill.g){background:var(--cg);color:#fff}
 html[data-app=entreno] .pill.r{background:var(--cr);color:#111}
-html[data-app=entreno] .pill.e{background:var(--ce);color:#111}
+html[data-app=entreno] .pill.e{background:var(--ce);color:var(--tema)}
 
 html[data-app=entreno] .pill.plan.g{border-color:var(--neon);color:var(--rojot)}
 html[data-app=entreno] .pill.plan.r{border-color:var(--cr);color:var(--cr)}
-html[data-app=entreno] .pill.plan.e{border-color:var(--ce);color:var(--mut)}
+html[data-app=entreno] .pill.plan.e{border-color:var(--ce);color:var(--ce)}
 html[data-app=entreno] .key span:nth-child(1) i{background:var(--cg)!important}
 html[data-app=entreno] .key span:nth-child(2) i{background:var(--cr)!important}
 html[data-app=entreno] .key span:nth-child(3) i{background:var(--ce)!important}
@@ -219,7 +219,7 @@ html[data-app=entreno] .stp.r b{background:var(--soft);border-color:var(--cr);co
 html[data-app=entreno] .stp.e b{background:none;border-color:var(--ce);color:var(--mut)}
 html[data-app=entreno] .stp[aria-pressed=true].g b{background:var(--cg);border-color:var(--cg);color:#fff}
 html[data-app=entreno] .stp[aria-pressed=true].r b{background:var(--cr);border-color:var(--cr);color:#111}
-html[data-app=entreno] .stp[aria-pressed=true].e b{background:var(--ce);border-color:var(--ce);color:#111}
+html[data-app=entreno] .stp[aria-pressed=true].e b{background:var(--ce);border-color:var(--ce);color:var(--tema)}
 
 /* Plato: la cifra de cada día */
 html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp[style]){background:var(--soft)!important;color:#fff;border:1.5px solid var(--raya);border-radius:8px!important}
@@ -524,7 +524,7 @@ html[data-app=entreno] .msb{flex-wrap:wrap}
 html.pc[data-app=entreno] .cal .pill{font-size:var(--t2);padding-left:0;padding-right:0;letter-spacing:-.02em}
 /* v249 · Entreno: Guía con un solo círculo de correr, y elegir suave o intensa */
 html[data-app=entreno] .track{display:flex;justify-content:space-around}html[data-app=entreno] .track>*{flex:none}
-html[data-app=entreno] .stp.o{opacity:.75}
+html[data-app=entreno] .stp.o:not([aria-pressed=true]){opacity:.75}
 html[data-app=entreno] .pill.plan.opt.opt{font-weight:500!important}
 /* v250 · Entreno: lista por año, con flechas y desglose */
 html[data-app=entreno] .anf{display:flex;gap:var(--sep);flex:none}

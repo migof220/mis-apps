@@ -445,15 +445,14 @@ function panel(){
 function pie(){
   const f=$('pn').children[3];if(!f)return;const ed=open&&open.ed;f.hidden=!ed;if(!ed)return;f.classList.toggle('w',!!open.sig);
   if(open.sig){const g=open.sig;if(f.dataset.m==='w')return;f.dataset.m='w';f.replaceChildren(el('span','','Tienes cambios sin guardar.'),bt('btn','Guardar',async()=>{open.sig=null;f.dataset.m='';if(await guardar(1))g();else if(open)pie()}),bt('btn alt','No guardar',()=>{open.ed=null;open.sig=null;K1=K2='';g();draw()}),bt('btn alt','Seguir editando',()=>{open.sig=null;f.dataset.m='';pie();$('edv').focus()}));f.querySelector('button').focus();return}
-  if(f.dataset.m==='e')return;f.dataset.m='e';const li=bt('btn alt',null,casillas);li.append(ic('li'),'Casillas');f.replaceChildren(li,el('span','','Se guarda solo al hacer clic fuera, con Esc o al abrir otra cosa'));
+  const m=ed.note?'n':'e';if(f.dataset.m===m)return;f.dataset.m=m;const L=[];if(ed.note){const li=bt('btn alt',null,casillas);li.append(ic('li'),'Casillas');L.push(li)}f.replaceChildren(...L,el('span','','Se guarda solo al hacer clic fuera, con Esc o al abrir otra cosa'));
 }
 function cancelar(){const x=open.id&&cur(open.id);open.ed=null;K1=K2='';if(!x||!(conCas(x)||casX(x.d.exp)))open=null;draw()}
 /* al pulsar Intro dentro de una lista, sigue la lista */
 function lista(e){if(e.inputType!=='insertLineBreak'&&!(e.inputType==='insertText'&&e.data===null)&&e.inputType!=='insertParagraph')return;const t=e.target,p=t.selectionStart,a=t.value.slice(0,p-1),n=a.lastIndexOf('\n')+1,l=a.slice(n);if(t.value[p-1]!=='\n')return;
   if(/^\s*[•✓]\s*$/.test(l))t.setRangeText('',n,p,'end');else if(/^\s*[•✓]\s/.test(l))t.setRangeText(/^\s*/.exec(l)[0]+'• ',p,p,'end')}
 /* pone o quita casilla en las líneas elegidas */
-let LTA=null;document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#pn .bd textarea'))LTA=e.target});
-function casillas(){const t=LTA&&LTA.isConnected?LTA:$('edv'),a=t.value.lastIndexOf('\n',t.selectionStart-1)+1;let b=t.value.indexOf('\n',t.selectionEnd);if(b<0)b=t.value.length;const L=t.value.slice(a,b).split('\n'),q=L.every(l=>!l.trim()||/^\s*[•✓]\s/.test(l))&&L.some(l=>l.trim());
+function casillas(){const t=$('edv'),a=t.value.lastIndexOf('\n',t.selectionStart-1)+1;let b=t.value.indexOf('\n',t.selectionEnd);if(b<0)b=t.value.length;const L=t.value.slice(a,b).split('\n'),q=L.every(l=>!l.trim()||/^\s*[•✓]\s/.test(l))&&L.some(l=>l.trim());
   t.setRangeText(L.map(l=>q?l.replace(/^(\s*)[•✓]\s+/,'$1'):!l.trim()&&L.length>1||/^\s*[•✓]\s/.test(l)?l:l.replace(/^(\s*)(-\s+)?/,'$1• ')).join('\n'),a,b,L.length>1?'select':'end');t.focus();t.dispatchEvent(new Event('input'))}
 async function guardar(sigue){
   const ed=open&&open.ed;if(!ed||ed.busy)return false;const o=open,v=ed.v===ed.v0?ed.old:limpia(ed.v),tv=ed.note?ed.t===ed.ot?ed.ot:ed.t.trim():'';
