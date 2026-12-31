@@ -22,7 +22,6 @@ header{display:flex;align-items:center;gap:4px;padding-top:4px!important;padding
 .ib{width:44px;height:38px;border-radius:22px;display:grid;place-items:center;flex:none}
 .ib svg{width:20px;height:20px}
 .seg{display:flex;gap:4px;margin-right:auto;background:rgba(17,24,39,.09);border-radius:14px;padding:3px}.seg button{min-height:32px;padding:0 11px;border-radius:11px;font-weight:700;font-size:var(--t1);color:var(--mut2)}.seg [aria-selected=true]{background:var(--ink);color:#fff}.seg [data-v=a]{padding:0 9px;display:grid;place-items:center}.seg svg{width:18px;height:18px;display:block}
-#hoy{height:38px;padding:0 6px;white-space:nowrap;font-weight:600;font-size:var(--t1)}
 .wk{display:grid;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px;align-items:center;margin-bottom:4px;touch-action:pan-y}
 .wk>button{min-height:48px;display:grid;justify-items:center;align-content:center;gap:1px}
 .wkl{grid-column:1/-1;text-align:center;font-size:var(--t2);font-weight:600;color:var(--mut2)}
@@ -31,12 +30,12 @@ header{display:flex;align-items:center;gap:4px;padding-top:4px!important;padding
 .wk b{width:26px;height:26px;border-radius:16px;display:grid;place-items:center;font-size:var(--t1);font-weight:600}
 .wk .t b{box-shadow:inset 0 0 0 2px var(--ink)}
 .wk [aria-pressed=true] b{background:var(--ink);color:#fff}
-.wk i{height:6px;display:flex;gap:3px}.wk i span{width:6px;height:6px;border-radius:3px;background:var(--ink)}.wk i .c{background:var(--blue)}
+.wk i{height:6px;display:flex;gap:3px}.wk i span{width:6px;height:6px;border-radius:3px;background:var(--ink)}
 main{overflow-y:auto;overscroll-behavior:contain}
 .sheet{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:6px}
 .sh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 0 12px;min-height:34px;border-bottom:1px solid var(--line)}
 h2{font-size:var(--t1);font-weight:800;margin:0;letter-spacing:-.01em}h2::first-letter{text-transform:uppercase}
-#cnt{font-size:var(--t2);font-weight:600;min-height:34px;padding:0 8px;white-space:nowrap}:is(#arT,#papB){font-size:var(--t2);font-weight:600;min-height:34px;padding:0 8px;white-space:nowrap}.sh h2{margin-right:auto}.sh{gap:2px!important}#arT svg,#papB svg,#cnt svg{vertical-align:-3px;margin-right:5px}#cnt:disabled{color:var(--mut);font-weight:400;cursor:default}
+#cnt{font-size:var(--t2);font-weight:600;min-height:34px;padding:0 8px;white-space:nowrap}:is(#hoy,#arT,#papB){font-size:var(--t2);font-weight:600;min-height:34px;padding:0 8px;white-space:nowrap}.sh h2{margin-right:auto}.sh{gap:2px!important}#arT svg,#papB svg,#cnt svg{vertical-align:-3px;margin-right:5px}#cnt:disabled{color:var(--mut);font-weight:400;cursor:default}
 #D{border-bottom:6px solid var(--bg)}#D li{background:#f7f7f5}
 ul{list-style:none;margin:0;padding:0;position:relative}
 li{display:flex;align-items:stretch;background:var(--card);border-bottom:1px solid var(--line);min-height:29px;font-size:var(--t1);line-height:18px}
@@ -152,13 +151,13 @@ dialog ol,.no,.er{font-size:var(--t1)}
 <style>.mpics{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.mpics:empty{display:none}.mp{position:relative}.mp img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}.mp button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#111827;color:#fff;font-size:var(--t1);line-height:22px;padding:0;cursor:pointer}.mbig{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}.mbig img{max-width:96vw;max-height:92vh;border-radius:8px}</style><link rel="stylesheet" href="familia.css"></head>
 <body>
 <div>
-  <header class="w"><div class="seg" role="tablist" aria-label="Vista"><button role="tab" data-v="t">Tareas</button><button role="tab" data-v="g">Estadísticas</button><button role="tab" data-v="n">Notas</button><button role="tab" data-v="a" aria-label="Audios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg></button></div><button id="hoy" hidden>Ir a hoy</button></header>
+  <header class="w"><div class="seg" role="tablist" aria-label="Vista"><button role="tab" data-v="t">Tareas</button><button role="tab" data-v="g">Estadísticas</button><button role="tab" data-v="n">Notas</button><button role="tab" data-v="a" aria-label="Audios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg></button></div></header>
   <div class="w"><div class="wk mini" id="wk" role="group" aria-label="Semana · toca el fondo para abrir el calendario"></div><div id="bq" hidden><input type="search" id="bT" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas" autocomplete="off"></div></div>
 </div>
 <main><div class="w">
   <p id="sS" role="status" hidden></p>
   <div id="cal" hidden><p id="calT"></p><button class="pri" id="calGo"></button></div>
-  <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="arT" hidden></button><button id="papB" hidden><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>Papelera</button><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="L"></ul><ul id="D" hidden aria-label="Hechas"></ul><p class="emp" id="emp" hidden></p></section>
+  <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="hoy" hidden>Hoy</button><button id="arT" hidden></button><button id="papB" hidden><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>Papelera</button><button id="cnt" aria-controls="D" aria-expanded="false"></button></div><ul id="L"></ul><ul id="D" hidden aria-label="Hechas"></ul><p class="emp" id="emp" hidden></p></section>
   <section id="est" hidden aria-label="Estadísticas"><div class="esn"></div><div id="gas"></div><div class="esp" hidden></div></section>
   <section id="aud" hidden aria-label="Audios"></section>
 </div></main>
@@ -334,7 +333,7 @@ function items(d){const T=today(),r=[],S=sueltas();
  C.forEach(c=>{for(const[k2,e2]of S)if(e2.id===c.e.id&&efe(k2,docs[k2]||{})>=T)return;pe(c.k,c.e,d,c.f)});
  for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||t.note||t.arch&&!t.done||sigH(k,t))continue;if(t.done?t.done===d:d>=T&&(t.date===d||d===T&&t.date<T))r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,pd:!t.done&&DOS.ped(k.slice(2),t),esp:d===T&&DOS.espera(k.slice(2),t,T),old:!!t.pri&&!t.done&&t.date<T,pos:t.pos})}
  /* v254: las citas de días pasados sin marcar van al final de El resto (cv = su día), salvo que él les ponga la estrella ya pasadas (pv) */const z=i=>i.cv&&!i.pri?i.cv:'';
- return r.sort((a,b)=>b.pri-a.pri||(z(a)<z(b)?-1:z(a)>z(b)?1:0)||(a.pri?!!a.pd-!!b.pd:!!b.pd-!!a.pd)/* v214: en El resto, lo que está en proceso va arriba, pegado a Prioritarias */||a.pos-b.pos||(a.k<b.k?-1:1))}
+ return r.filter(i=>!i.ev||!JUNTA(docs[i.k],docs['ev/'+i.ev.id+'@'+odOf(i.ev)])).sort((a,b)=>b.pri-a.pri||(z(a)<z(b)?-1:z(a)>z(b)?1:0)||(a.pri?!!a.pd-!!b.pd:!!b.pd-!!a.pd)/* v214: en El resto, lo que está en proceso va arriba, pegado a Prioritarias */||a.pos-b.pos||(a.k<b.k?-1:1))}
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const nom=o=>[o.tit,o.txt].filter(Boolean).join('\n');
 function notas(){const q=fold($('bT').value.trim());return Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&(!q||fold(nom(docs[k])).includes(q))/* v213: ya no hay notas archivadas */).map(k=>({k,t:docs[k],txt:docs[k].txt,tit:docs[k].tit,pos:docs[k].pos})).sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
@@ -382,7 +381,7 @@ let TVS=[],TV0=null,TBK=false;function render(){if(dragging)return;if(view==='n'
  const I=conH(items(day)),O=I.filter(i=>!hechaZ(i)),D=I.filter(i=>hechaZ(i)&&!i.vd);
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
- $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),J=items(d),o=J.filter(i=>!i.done&&!i.vd&&!i.esp),v=J.some(i=>i.vd&&!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${o.some(i=>i.t)?'<span></span>':''}${v||o.some(i=>i.ev)?'<span class="c"></span>':''}${v||o.length||marc(d)?'':'–'}${marc(d)?`<em class="sim">${esc(marc(d))}</em>`:''}</i></button>`}).join('');
+ $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),J=items(d),o=J.filter(i=>!i.done&&!i.vd&&!i.esp),v=J.some(i=>i.vd&&!i.done);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${v||o.length?'<span></span>':marc(d)?'':'–'}${marc(d)?`<em class="sim">${esc(marc(d))}</em>`:''}</i></button>`}).join('');
  $('hoy').hidden=day===T;$('dia').textContent=name(day)+(marc(day)?' '+marc(day):'');$('cnt').disabled=true;$('cnt').textContent='';$('cnt').setAttribute('aria-expanded',false);
  {const A=O.filter(i=>i.pri),B=O.filter(i=>!i.pri&&!i.esp),W=O.filter(i=>i.esp);$('L').innerHTML=O.length?`<li class="lb s1">Prioritarias</li>${A.map(i=>li(i,1)).join('')||'<li class="hi">Toca la estrella de una tarea, o arrástrala aquí, para ponerla la primera.</li>'}<li class="lb s2">El resto</li>${B.map(i=>li(i,1)).join('')}${W.length?`<li class="lb es"><button id="espB" aria-expanded="${ESP}">En espera · ${W.length}<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>${ESP?W.map(i=>li(i,1)).join(''):''}`:''}`:''}
  $('emp').hidden=!!O.length;$('emp').textContent=D.length?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';

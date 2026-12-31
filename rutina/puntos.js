@@ -19,7 +19,7 @@ if(!document.getElementById('punCss')){const s=document.createElement('style');s
 .esp .pg i{display:block;width:100%;max-width:44px;min-height:3px;margin:3px 0 6px;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--ps) 84%,var(--gc))}
 .esp .pg .z b{font-weight:600;color:var(--gm)}.esp .pg .z i{border-radius:2px;background:var(--gm);opacity:.5}
 .esp .pg span{font-size:var(--t2);line-height:15px;color:var(--gm);white-space:nowrap}.esp .pg small{font-size:var(--t2);line-height:15px;height:15px;color:var(--gm)}
-.esp .pg .h i{background:var(--ps);box-shadow:var(--luz)}.esp .pg .h b,.esp .pg .h span{color:var(--neon)}.esp .pg .h span{font-weight:800}
+.esp .pg .h i{background:var(--ps)}.esp .pg .h b,.esp .pg .h span{color:var(--neon)}.esp .pg .h span{font-weight:800}
 @media(min-width:700px){.esp .pg{gap:10px;padding:18px 16px 10px}.esp .pg b{font-size:var(--t1);line-height:22px}.esp .pg span{font-size:var(--t1)}}`;document.head.appendChild(s)}
 let ap='g',C=LS.get(),fin=null,lee=null,err='',ult=0,vis='';
 const hoy=()=>ym(new Date());

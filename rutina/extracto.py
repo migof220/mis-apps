@@ -26,7 +26,7 @@ import pymupdf
 from PIL import Image, ImageDraw
 
 API = 'https://ywrysnfdytaavzflxjxj.supabase.co/functions/v1/gastos?'
-EXTRA = ('nota', 'q', 'mm', 'fc', 'fi', 'fq', 'gr', 'pr', 'fu', 'pp', 'qn')  # lo que puede llevar cada movimiento además de lo suyo
+EXTRA = ('nota', 'q', 'mm', 'fc', 'fi', 'fq', 'gr', 'pr', 'fu', 'pp', 'qn', 'paso')  # lo que puede llevar cada movimiento además de lo suyo
 CUENTA = re.compile(r'\b[A-Z]{2}\d{2}(?: ?[\dA-Z]{4}){3,}|\b\d(?:[ -]?\d){11,}\b')
 
 def abre(f):

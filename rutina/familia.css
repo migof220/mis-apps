@@ -1,34 +1,34 @@
-/* v203 · Aspecto común de Mi rutina (boceto 14, elegido por Miguel el 27/12/2026).
+/* Aspecto común de Mi rutina: colores lisos (Miguel, 31/12/2026). Un bloque de color vivo arriba y, debajo, gris casi negro. Sin degradados ni brillos.
    Un solo archivo para index, Entreno, Plato y Tareas: mismo molde y un color por app.
    Móvil y ordenador (desde la v205). Lo propio del ordenador está al final: html.pc y data-app=tareaspc.
-   --tema: fondo de noche · --cab: color de arriba · --neon: líneas, títulos y brillo */
-html[data-app=entreno]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60;--neon2:rgba(255,77,83,.16);--sobre:#160204}
-html[data-app=plato]{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff;--neon2:rgba(61,160,255,.16);--sobre:#04101f}
-html[data-app=tareas]{--cab:#b88700;--tema:#261d04;--neon:#ffd629;--neon2:rgba(255,214,41,.16);--sobre:#111}
-html[data-app]:root{color-scheme:dark;--bg:var(--tema);--card:#16181d;--soft:#272a32;--line:#2e323b;--ink:#f3f4f6;--mut:#a9afbb;--mute:#a9afbb;
- --raya:color-mix(in srgb,var(--neon) 70%,#000);--luz:0 0 14px color-mix(in srgb,var(--neon) 50%,transparent);
- /* v213: recuadros con degradado, más color en los bordes y más liso en el centro; botones igual, al revés */
- --tarj:radial-gradient(ellipse 85% 100% at 50% 50%,#1c1f26 0,color-mix(in srgb,var(--neon) 5%,#181b21) 55%,color-mix(in srgb,var(--neon) 19%,#15171c) 100%) #16181d;
- --bot:radial-gradient(ellipse 80% 150% at 50% 50%,color-mix(in srgb,var(--neon) 72%,#fff) 0,var(--neon) 100%) var(--neon);}
+   --cab: color del bloque de arriba · --alto-t: hasta dónde llega · --sobre: letra encima de él · --neon: el color de la app en líneas, botones y marcas · --neon2: el mismo, para fondos con letra encima · --tema: fondo
+   Un solo rojo, verde y amarillo: --rojo, --verde, --ama. --rojot: el rojo cuando es letra sobre oscuro */
+html[data-app=entreno]{--cab:var(--rojo);--neon:var(--rojo);--neon2:var(--rojo);--sobre:#fff;--alto-t:96px}
+html[data-app=plato]{--cab:#1d64dc;--neon:#2f7bff;--neon2:#1d64dc;--sobre:#fff;--alto-t:88px}
+html[data-app=tareas],html[data-app=tareaspc]{--cab:var(--ama);--neon:var(--ama);--neon2:var(--ama);--sobre:#111;--alto-t:92px}
+html[data-app]:root{color-scheme:dark;--rojo:#e02b33;--rojot:#ff7d82;--verde:#2ecc71;--ama:#ffd02b;--tema:#0f1012;--bg:var(--tema);--card:#1b1d21;--tarj:#1b1d21;--gris:#2a2d33;--soft:var(--gris);--line:#363a42;--raya:#363a42;--ink:#fff;--mut:#cfd3da;--mute:#cfd3da}
 /* v243 · LETRA Y MEDIDAS de toda la app (Miguel, 28/12/2026). Se cambian solo aquí. Inter, cifras del mismo ancho y un solo tamaño, 15 (v256):
    --t1: títulos, importes, nombres, botones y donde se escribe · --t2: fechas, notas, detalles y letras de los días. Los dos valen lo mismo: lo importante se distingue por la negrita y el color
    --r1: esquina de recuadros y del botón principal · --r2: de los demás botones y de donde se escribe · --sep: entre un recuadro y otro */
 html[data-app]:root{--t1:15px;--t2:15px;--r1:12px;--r2:10px;--sep:5px}
 html[data-app]:is([data-app=entreno],[data-app=plato],[data-app=tareas]){background:var(--tema)}
-html:is([data-app=entreno],[data-app=plato],[data-app=tareas]) body{background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat,var(--tema);font-variant-numeric:tabular-nums}
+/* el bloque de color, en cada pantalla entera */
+html:is([data-app=entreno],[data-app=plato],[data-app=tareas],[data-app=tareaspc]) body,html[data-app=plato] :is(.mesv,.ov .obox),html[data-app=tareas] :is(#mes,#pap),html[data-app=index] :is([data-p=hablar],#lgn){background:linear-gradient(var(--cab),var(--cab)) 0 0/100% var(--alto-t) no-repeat,var(--tema)}
+html:is([data-app=entreno],[data-app=plato],[data-app=tareas]) body{font-variant-numeric:tabular-nums}
 html[data-app] :is(h1,h2,h3){font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
 
 /* ---- semana: misma tarjeta en las tres ---- */
-html[data-app=entreno] .wks,html[data-app=plato] .wk.mini,html[data-app=tareas] .wk.mini{background:var(--tarj);border:1.5px solid var(--neon);border-radius:14px;box-shadow:var(--luz);margin:0 0 8px}
-html[data-app=entreno] .wd.sel,html[data-app=plato] .wk.mini .wd.sel,html[data-app=tareas] .wk.mini [aria-pressed=true]{background:var(--neon2);box-shadow:inset 0 0 0 2px var(--neon)}
-html[data-app=entreno] .wd.sel :is(.wl,.wn),html[data-app=plato] .wk.mini .wd.sel .wl,html[data-app=tareas] .wk.mini [aria-pressed=true] b{color:var(--ink)}
-html[data-app=entreno] .wd.t .wn,html[data-app=entreno] .wd.sel.t .wn,html[data-app=plato] .wk.mini .wd.tod .wn,html[data-app=tareas] .wk.mini .t b,html[data-app=tareas] .wk.mini .t[aria-pressed=true] b{background:var(--neon);color:var(--sobre)}
+html[data-app=entreno] .wks,html[data-app=plato] .wk.mini,html[data-app=tareas] .wk.mini{background:var(--tarj);border:1.5px solid var(--raya);border-radius:14px;box-shadow:none;margin:0 0 8px}
+html[data-app=entreno] .wd.sel,html[data-app=plato] .wk.mini .wd.sel,html[data-app=tareas] .wk.mini [aria-pressed=true]{background:var(--neon2);box-shadow:none}
+html[data-app=entreno] .wd.sel :is(.wl,.wn),html[data-app=plato] .wk.mini .wd.sel .wl,html[data-app=tareas] .wk.mini [aria-pressed=true] :is(b,small){color:var(--sobre)}
+html[data-app=entreno] .wd.t .wn,html[data-app=plato] .wk.mini .wd.tod .wn,html[data-app=tareas] .wk.mini .t b{background:var(--neon2);color:var(--sobre)}
+html[data-app=entreno] .wd.sel.t .wn,html[data-app=plato] .wk.mini .wd.sel.tod .wn{background:#fff;color:#111}html[data-app=tareas] .wk.mini .t[aria-pressed=true] b{background:#111;color:var(--ama)}
 
 /* ---- Entreno ---- */
 html[data-app=entreno] :is(#main,.view){background:none}
 html[data-app=entreno] #app{background:none}
 html[data-app=entreno] body *{font-family:Inter,system-ui,sans-serif}
-html[data-app=entreno]:root{--blue:#7db0ff;--red:#ff6b70;--ok:#4cd17e;--teal:#3ed0c0}
+html[data-app=entreno]:root{--blue:#7db0ff;--red:var(--rojot);--ok:var(--verde);--teal:#3ed0c0}
 html[data-app=entreno] header{background:none;color:#fff;height:42px;padding:0 14px;align-items:center}
 html[data-app=entreno] header h1{color:#fff;font-size:var(--t1);font-weight:800}
 html[data-app=entreno] .sum3{transform:translateY(4px)}
@@ -40,231 +40,210 @@ html[data-app=entreno] :is(h2,h3){font-size:var(--t1);font-weight:800;padding-le
 html[data-app=entreno] .seqh{padding-left:4px}
 html[data-app=entreno] :is(.ex,.tq,.caldet,.msb,.lvl,.pvt li){background:var(--tarj);border:1.5px solid var(--raya)!important;border-radius:12px;box-shadow:none}
 html[data-app=entreno] .wo{background:var(--tarj);box-shadow:none}
-html[data-app=entreno] :is(.big,.big.r,.big.e,.big.w){color:var(--sobre)!important;border-radius:12px;box-shadow:var(--luz)}
+html[data-app=entreno] :is(.big,.big.r,.big.e,.big.w){background:var(--neon);color:var(--sobre);border-radius:12px;box-shadow:none}
 html[data-app=entreno] .feel button[aria-pressed=true],html[data-app=entreno] .xq1{background:var(--ink);color:#111}
 html[data-app=entreno] .cal .wkr{border-bottom-color:var(--line)}
 html[data-app=entreno] .cal .dc,html[data-app=entreno] .cal .wkr .dc{border-color:var(--line)!important}
 html[data-app=entreno] .cal .dc.o,html[data-app=entreno] .cal .wkr .dc.o{background:#101216!important}
 html[data-app=entreno] .cal .dc.t .dn2{background:var(--neon)!important;color:var(--sobre)!important}
-html[data-app=entreno] .pill.g{background:#4a1d21;color:#ffb0b2}
-html[data-app=entreno] .pill.plan{background:#16181d!important}
-html[data-app=entreno] :is(.imp,.sdb .imp){background:#16301f}html[data-app=entreno] .imp.dw{background:#3b1d20}
-html[data-app=entreno] .rmb .top{background:#443613;color:#ffd77a}
+html[data-app=entreno] .pill.plan{background:none!important}
+html[data-app=entreno] :is(.imp,.sdb .imp){background:var(--soft)}
+html[data-app=entreno] .rmb .top{background:var(--ama);color:#111}
 html[data-app=entreno] :is(.sd,.xq){background:rgba(0,0,0,.6)}
 
 /* ---- Plato ---- */
-html[data-app=plato]:root{--acc:#3d8bff}
-html[data-app=plato] .hd{background:none;padding:0}
+html[data-app=plato]:root{--acc:var(--neon)}
+html[data-app=plato] .hd{padding:0}
 html[data-app=plato] .hd .top{height:42px}
 html[data-app=plato] #dLabel{font-size:var(--t1);font-weight:800;color:#fff}
 html[data-app=plato] .wrap{padding-left:8px;padding-right:8px}
 html[data-app=plato] .wk.mini .wd .wl{color:var(--mut)}
 html[data-app=plato] :is(.card,.mcard){background:var(--tarj);border:1.5px solid var(--raya);border-radius:12px;margin-bottom:6px}
 html[data-app=plato] .card .card{border-color:var(--line)}
-html[data-app=plato] .card.cal{border-color:var(--neon);box-shadow:0 0 12px color-mix(in srgb,var(--neon) 35%,transparent)}
-html[data-app=plato] .bar{background:#3a3f4b}
+html[data-app=plato] .card.cal{border-color:var(--raya)}
+html[data-app=plato] .bar{background:var(--raya)}
 
 /* ---- Tareas ---- */
-html[data-app=tareas]:root{--blue:#ffd629;--red:#ff8f86;--mut2:#d6c68f}
-html[data-app=tareas] header,html[data-app=tareas] header .ib{color:#fff}
-html[data-app=tareas] .seg{background:rgba(0,0,0,.28)}
-html[data-app=tareas] .seg button{color:#fff}
-html[data-app=tareas] .seg [aria-selected=true]{background:var(--neon);color:#111}
-html[data-app=tareas] .wk.mini i span{background:#fff}html[data-app=tareas] .wk.mini i .c{background:#7db0ff}
+html[data-app=tareas]:root{--blue:var(--ama);--red:var(--rojot);--mut2:#cfd3da}
+html[data-app=tareas] header,html[data-app=tareas] header .ib{color:#111}
+html[data-app=tareas] .seg{background:#e0ae00}
+html[data-app=tareas] .seg button{color:#111}
+html[data-app=tareas] .seg [aria-selected=true]{background:#111;color:#fff}
+html[data-app=tareas] .wk.mini i span{background:#fff}html[data-app=tareas] .wk.mini [aria-pressed=true] i span{background:#111}html[data-app=tareas] .wk.mini [aria-pressed=true] i{color:#111}
 html[data-app=tareas] :is(.sheet,#bT,#cal){background:var(--tarj);border:1.5px solid var(--raya)}
-html[data-app=tareas] .sh h2{color:var(--neon);text-shadow:0 0 12px color-mix(in srgb,var(--neon) 50%,transparent)}
-html[data-app=tareas] .pri{color:#111;box-shadow:var(--luz)}
-html[data-app=tareas] li.lb{background:#2a2617;color:var(--neon)}
-html[data-app=tareas] li.lb.s2{background:var(--soft);color:var(--mut)}
-html[data-app=tareas] #D li{background:#121317}
-html[data-app=tareas] :is(#L)>li.cc{background:#1e2026;box-shadow:inset 4px 0 0 var(--neon)}
+html[data-app=tareas] .sh h2{color:#fff}
+html[data-app=tareas] .pri{background:var(--neon);color:#111;box-shadow:none}
+html[data-app=tareas] li.lb{background:none;color:var(--ama)}
+html[data-app=tareas] li.lb.s2{color:var(--mut)}
+html[data-app=tareas] #D li{background:#16181b}
 html[data-app=tareas] .dn .ck i,html[data-app=tareas] .sb [aria-checked=true] i{background:var(--ink);border-color:var(--ink);color:#111}
-html[data-app=tareas] .pd .ck i,html[data-app=tareas] .sb button.pd i{background:#443613;border-color:#f0a53a;color:#ffd77a}
+html[data-app=tareas] .sb button.pd i{background:var(--rojo);border-color:var(--rojo);color:#fff}
 html[data-app=tareas] li.sx::before{background:#2f6fe0}
 html[data-app=tareas] dialog{background:var(--tarj);border:1.5px solid var(--raya)}
-html[data-app=tareas] :is(dialog textarea,dialog input){background:var(--soft);border-color:#3a3f4a;color:var(--ink)}
+html[data-app=tareas] :is(dialog textarea,dialog input){background:var(--soft);border-color:var(--raya);color:var(--ink)}
 html[data-app=tareas] dialog::backdrop{background:rgba(0,0,0,.65)}
 html[data-app=tareas] #mes .mh .ib,html[data-app=tareas] #mes .ctop .ib{background:var(--tarj);color:#fff;box-shadow:none}
-html[data-app=tareas] #mes h2,html[data-app=tareas] #pap h2,html[data-app=plato] .mesv h2{color:var(--neon)}
 html[data-app=tareas] #mes .mg>*{border-color:var(--line)!important}
-html[data-app=tareas] .mg .o,html[data-app=tareas] #mes .mg .o{background:#101216}
+html[data-app=tareas] .mg .o,html[data-app=tareas] #mes .mg .o{background:none}
 html[data-app=tareas] .mg .t b,html[data-app=tareas] #mes .mg .t b{background:var(--neon);color:#111}
 html[data-app=tareas] .mg .sel{box-shadow:inset 0 0 0 2px var(--neon)}
 
 /* ---- index: barra de abajo, Hablar y perfil (mismas pestañas, solo color) ---- */
-html[data-app=index]:root{--tema:#101216;--neon:#8b93a3;--sobre:#111;--red:#ff6b70}
-html[data-app=index],html[data-app=index] body{background:#101216}
-html[data-app=index] #nav .av,html[data-app=index] #prfM .pav{background:#f3f4f6;color:#111}
-html[data-app=index] #nav .av.low{background:#e5484d;color:#fff}
+html[data-app=index]:root{--neon:#8b93a3;--sobre:#111;--red:var(--rojot)}
+html[data-app=index],html[data-app=index] body{background:var(--tema)}
+html[data-app=index] #nav .av,html[data-app=index] #prfM .pav{background:#fff;color:#111}
+html[data-app=index] #nav .av.low{background:var(--rojo);color:#fff}
 html[data-app=index] .go{color:#111}
-html[data-app=index] [data-p=hablar],html[data-app=index] [data-p=hablar].tk,html[data-app=index] [data-p=hablar].dk{--card:#16181d;--ink:#f3f4f6;--mut:#a9afbb;--line:var(--raya);color:var(--ink);
- --raya:color-mix(in srgb,var(--neon) 70%,#000);background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px)}
-html[data-app=index] [data-p=hablar]{--cab:#cf3036;--tema:#2a0d10;--neon:#ff5a60}
-html[data-app=index] [data-p=hablar].dk{--cab:#1a5fd0;--tema:#0a1a36;--neon:#3da0ff}
-html[data-app=index] [data-p=hablar].tk{--cab:#b88700;--tema:#261d04;--neon:#ffd629}
-html[data-app=index] [data-p=hablar] .go{color:#111}
+html[data-app=index] [data-p=hablar]{--line:var(--raya);color:var(--ink)}
+html[data-app=index] [data-p=hablar]{--cab:var(--rojo);--neon:var(--rojo);--neon2:var(--rojo);--sobre:#fff;--alto-t:56px}
+html[data-app=index] [data-p=hablar].dk{--cab:#1d64dc;--neon:#2f7bff;--neon2:#1d64dc}
+html[data-app=index] [data-p=hablar].tk{--cab:var(--ama);--neon:var(--ama);--neon2:var(--ama);--sobre:#111}
+html[data-app=index] [data-p=hablar] .go{background:var(--neon2);color:var(--sobre)}
 
 /* ==== v204 · el resto de pantallas: calendarios, ventanas, avisos, Gastos y Audios ==== */
-html[data-app]:root{--techo:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat}
 
-/* Pantallas enteras (calendario, peso, papelera): mismo techo de color, mismo título y mismos botones redondos */
-html[data-app=plato] .mesv,html[data-app=plato] .ov .obox,html[data-app=tareas] :is(#mes,#pap){background:var(--techo),var(--tema)}
-html[data-app=plato] #pesoV{background:var(--techo),var(--tema)}html[data-app=plato] #pesoV .obox{background:none}
-html[data-app=plato] :is(.mesv .ctop h2,.ov .mh h2),html[data-app=tareas] #mes .ctop h2,html[data-app=tareas] #pap .mh h2,html[data-app=entreno] .calh{font-size:var(--t1)!important;font-weight:800!important;letter-spacing:-.01em;color:#fff;text-shadow:none}
-html[data-app=plato] .mesv .mh h2,html[data-app=tareas] #mes .mh h2,html[data-app=entreno] #mTit{font-size:var(--t1)!important;font-weight:800!important;color:#fff}
+/* Pantallas enteras (calendario, peso, papelera): el bloque acaba detrás del primer recuadro */
+html[data-app=entreno] body:has(#v-historial.on){--alto-t:118px}html[data-app=plato] .mesv{--alto-t:122px}html[data-app=tareas] :is(#mes,#pap){--alto-t:112px}html[data-app=tareas] body:has(#est:not([hidden])){--alto-t:128px}html[data-app=tareas] body:has(#est.gdt0:not([hidden])){--alto-t:62px}
+html[data-app=plato] #pesoV{background:var(--tema)}
+html[data-app=plato] :is(.mesv .ctop h2,.ov .mh h2),html[data-app=tareas] #mes .ctop h2,html[data-app=tareas] #pap .mh h2,html[data-app=entreno] .calh{font-size:var(--t1)!important;font-weight:800!important;letter-spacing:-.01em;color:var(--sobre)}
+html[data-app=plato] .mesv .mh h2,html[data-app=tareas] #mes .mh h2,html[data-app=entreno] #mTit{font-size:var(--t1)!important;font-weight:800!important;color:var(--sobre)}
 html[data-app=plato] :is(.mesv .mb,.ov .mb),html[data-app=tareas] #mes :is(.mh .ib,.ctop .ib),html[data-app=tareas] #pap #pC,html[data-app=entreno] .mb{width:40px!important;height:40px!important;border-radius:20px!important;background:var(--tarj)!important;border:1.5px solid var(--raya)!important;color:#fff;box-shadow:none;display:grid;place-items:center}
 html[data-app=entreno] .calh{margin:0 0 6px;padding-left:4px}
-html[data-app=plato] .mesv .ccard,html[data-app=tareas] #mes .mg,html[data-app=entreno] .cal{background:var(--tarj);border:1.5px solid var(--neon)!important;border-radius:14px!important;box-shadow:var(--luz)!important}
-html[data-app=plato] .mesv .mcal .dc.t .dn2{background:var(--neon)!important;color:var(--sobre)!important}
+html[data-app=plato] .mesv .ccard,html[data-app=tareas] #mes .mg,html[data-app=entreno] .cal{background:var(--tarj);border:1.5px solid var(--raya)!important;border-radius:14px!important;box-shadow:none!important}
+html[data-app=plato] .mesv .mcal .dc.t .dn2{background:var(--neon2)!important;color:var(--sobre)!important}
 html[data-app=plato] .obox #wHist{border:1.5px solid var(--raya);border-radius:12px;overflow:hidden;background:var(--tarj)}
 
 /* Ventanas que suben desde abajo y ventanas centradas: una sola forma */
-html[data-app=entreno] :is(.sdb,.xqb),html[data-app=plato] dialog,html[data-app=index] #prfM .sh{background:var(--tarj);border:1.5px solid var(--raya);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 22px color-mix(in srgb,var(--neon) 22%,transparent)}
+html[data-app=entreno] :is(.sdb,.xqb),html[data-app=plato] dialog,html[data-app=index] #prfM .sh{background:var(--tarj);border:1.5px solid var(--raya);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:none}
 html[data-app=index] #ansV .ansb{border:1.5px solid var(--raya)}
 html[data-app=plato] dialog::backdrop,html[data-app=index] #ansV{background:rgba(0,0,0,.62)}
-html[data-app=tareas] dialog{box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
+html[data-app=tareas] dialog{box-shadow:none}
 html[data-app=tareas] #vw .eh,html[data-app=tareas] #vw .r{border-color:var(--line)}
 html[data-app=entreno] .sdb h3{font-size:var(--t1)}
 html[data-app=entreno] .xq1{background:var(--neon);color:var(--sobre)}
 html[data-app=plato] dialog h3{font-size:var(--t1);font-weight:800}
 
 /* Avisos pequeños de abajo: oscuros con línea de color */
-html[data-app=entreno] .toast,html[data-app=plato] .toast,html[data-app=tareas] #to,html[data-app=index] #bgP{background:#0d0e11;color:#fff;border:1.5px solid var(--neon);border-radius:12px;box-shadow:var(--luz)}
-html[data-app=plato] .toast button,html[data-app=tareas] #to button,html[data-app=index] #bgP button{color:var(--neon)}
-html[data-app=index] #bgP.err{background:#4a1d21}
+html[data-app=entreno] .toast,html[data-app=plato] .toast,html[data-app=tareas] #to,html[data-app=index] #bgP{background:#16181b;color:#fff;border:1.5px solid var(--neon);border-radius:12px;box-shadow:none}
+html[data-app=plato] :is(.toast button,.qty #pk){color:#7db0ff}html[data-app=tareas] #to button,html[data-app=index] #bgP button{color:var(--neon)}
+html[data-app=index] #bgP.err{background:var(--rojo)}
 
 /* Entreno: lo que quedaba suelto */
 html[data-app=entreno] .wo{border:1.5px solid var(--raya);border-radius:12px}
-html[data-app=entreno] .wo.on{border-color:var(--neon);background:var(--neon2);box-shadow:var(--luz)}
-html[data-app=entreno] .wo em{color:var(--neon)}
+html[data-app=entreno] .wo.on{border-color:var(--neon);background:var(--neon2)}html[data-app=entreno] .wo.on :is(b,span,em,i){color:#fff}
+html[data-app=entreno] .wo em{color:var(--rojot)}
 html[data-app=entreno] :is(#dLab,.drow){padding-left:4px}
-html[data-app=entreno] :is(.in,.txt,input[type=date],select){background:var(--soft);border:1.5px solid #3a3f4a}
+html[data-app=entreno] :is(.in,.txt,input[type=date],select){background:var(--soft);border:1.5px solid var(--raya)}
 html[data-app=entreno] .ex .in{border-color:transparent}
 html[data-app=entreno] .in:focus,html[data-app=entreno] .txt:focus{border-color:var(--neon)}
 html[data-app=entreno] .in.pr{border-color:var(--ok)}
 html[data-app=entreno] #form .tmb:is([data-run],[data-est]){background:var(--tarj);border:1.5px solid var(--raya);border-radius:12px;color:var(--ink);min-height:40px}
 
-/* Tareas: lo que está pedido se ve sin llenar la pantalla de rojo */
-html[data-app=tareas] :is(#L)>li.cw{background:#1f1719;box-shadow:inset 4px 0 0 #e5585d}
 html[data-app=tareas] #pap .pl{background:var(--tarj);border:1.5px solid var(--raya);border-radius:12px;margin-top:6px}
 html[data-app=tareas] #gB{background:var(--tarj);border:1.5px solid var(--raya);color:#fff}
 
 /* Gastos y Audios: los mismos recuadros que el resto */
-html[data-app=tareas] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
+html:is([data-app=tareas],[data-app=tareaspc]) :is(.gs,.gsx){--gc:var(--tarj);--gtj:var(--tarj);--gf:var(--gris);--gl:var(--raya);--gb:var(--ama);--gi:var(--ink);--gm:var(--mut);--gfi:var(--gris)}
 html[data-app=tareas] :is(.gs .gn,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
-html[data-app=tareas] .gs .gse{background:rgba(0,0,0,.35)}
-html[data-app=tareas] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
-html[data-app=tareas] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
+html:is([data-app=tareas],[data-app=tareaspc]) .au{--ac:var(--tarj);--atj:var(--tarj);--af:var(--gris);--al:var(--raya);--ab:var(--ama);--ah:#4a4f5a}
 html[data-app=tareas] .au .apl .pp,html[data-app=tareas] .au .aac .apr{background:var(--neon);color:#111}
 html[data-app=tareas] .au .ad{color:var(--neon)}
 
 /* Hablar, perfil y entrar */
 html[data-app=index] [data-p=hablar] :is(textarea,.ib,.hbi){border:1.5px solid var(--raya);background:var(--tarj)}
 html[data-app=index] #prfM .row svg{color:var(--mut)}
-html[data-app=index] #lgn{background:linear-gradient(#1a5fd0 0,#0f2f63 130px,#101216 330px) 0 0/100% 330px no-repeat,#101216}
+html[data-app=index] #lgn{--cab:#1d64dc;--alto-t:96px}
 html[data-app=index] #lgn button:not(.eye){color:#111}html[data-app=index] #lgn button.s,html[data-app=index] #lgn button[type=button]:not(.eye){color:var(--ink)}
 html[data-app=tareas] #vB:focus,html[data-app=tareas] #vB:focus-visible{outline:0}
-html[data-app=plato] #cmdBox{background:var(--tarj)!important;border-top:1.5px solid var(--raya);border-radius:20px 20px 0 0;box-shadow:0 -4px 22px color-mix(in srgb,var(--neon) 22%,transparent)}
+html[data-app=plato] #cmdBox{background:var(--tarj)!important;border-top:1.5px solid var(--raya);border-radius:20px 20px 0 0;box-shadow:none}
 
 /* ==== v205 · ordenador ==== */
-html[data-app=tareaspc]{--cab:#b88700;--tema:#261d04;--neon:#ffd629;--sobre:#111}
-html[data-app=tareaspc]:root{color-scheme:dark;--tarj:radial-gradient(ellipse 85% 100% at 50% 50%,#1c1f26 0,color-mix(in srgb,var(--neon) 5%,#181b21) 55%,color-mix(in srgb,var(--neon) 19%,#15171c) 100%) #16181d;
- --bot:radial-gradient(ellipse 80% 150% at 50% 50%,color-mix(in srgb,var(--neon) 72%,#fff) 0,var(--neon) 100%) var(--neon);--raya:color-mix(in srgb,var(--neon) 55%,#000);--luz:0 0 14px color-mix(in srgb,var(--neon) 45%,transparent);
- --bg:#16181d;--ink:#f3f4f6;--soft:#a9afbb;--line:#2e323b;--side:#261d04;--sideink:#f6ebc2;--sidesoft:#d6c68f;--sideline:#6b5715;--pill:#16181d;--slot:#101216;--paper:#1b1910;--act:#ffd629;--actink:#111;--sel:#3a3010;--field:#22252c;--fl:#4a4f5a}
+html[data-app=tareaspc]:root{--alto-t:48px;--bg:var(--tarj);--soft:var(--mut);--side:var(--tema);--sideink:#fff;--sidesoft:var(--mut);--sideline:var(--raya);--pill:var(--tarj);--slot:var(--tema);--paper:var(--tarj);--act:var(--ama);--actink:#111;--sel:var(--gris);--field:var(--gris);--fl:#4a4f5a;--red:var(--rojot);--star:var(--ama)}
 html[data-app=tareaspc] body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-html[data-app=tareaspc] #A h1{color:#fff}
-html[data-app=tareaspc] body{background:linear-gradient(var(--cab) 0,color-mix(in srgb,var(--cab) 50%,var(--tema)) 130px,var(--tema) 330px) 0 0/100% 330px no-repeat,var(--tema)}
+html[data-app=tareaspc] #A h1{color:#111}
 html[data-app=tareaspc] #A{background:none}
 html[data-app=tareaspc] :is(#M,#S){background:var(--bg);border:1.5px solid var(--raya);border-radius:14px;margin:10px 10px 10px 0}
 html[data-app=tareaspc] #M{margin-left:4px}
 html[data-app=tareaspc] #S.nota{background:var(--paper)}
-html[data-app=tareaspc] #cal{background:var(--bg);border:1.5px solid var(--neon);border-radius:14px;box-shadow:var(--luz);color:#f3f4f6;--soft:#a9afbb}
+html[data-app=tareaspc] #cal{background:var(--bg);border:1.5px solid var(--raya);border-radius:14px;color:#fff;--soft:var(--mut)}
 html[data-app=tareaspc] #g1 .t b{background:var(--neon);color:#111}
 html[data-app=tareaspc] #q,html[data-app=tareaspc] nav [aria-current=page]{border:1.5px solid var(--raya)}
 html[data-app=tareaspc] nav [aria-current=page]{color:var(--neon)}
-html[data-app=tareaspc] dialog{border:1.5px solid var(--raya);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 18%,transparent)}
-html[data-app=tareaspc] :is(.gs,.gsx){--gc:#16181d;--gtj:var(--tarj);--gf:#22252c;--gl:#2e323b;--gb:#ffd629}
+html[data-app=tareaspc] dialog{border:1.5px solid var(--raya);box-shadow:none}
 html[data-app=tareaspc] :is(.gs .gn,.gs .gs1,.gs .gtb,.au .aq,.au .abx,.au .apl){border:1.5px solid var(--raya)}
-html[data-app=tareaspc] .gs .gse [aria-pressed=true]{background:var(--neon);color:#111}
 html[data-app=tareaspc] .au .ad{color:var(--neon)}
-html[data-app=tareaspc] .au{--ac:#16181d;--atj:var(--tarj);--af:#22252c;--al:#2e323b;--ab:#ffd629;--ah:#5a4a10}
 html[data-app=tareaspc] .au .apl .pp{background:var(--neon);color:#111}
-html.pc[data-app] :is(#pcL,#pcR){background:none;border-color:color-mix(in srgb,var(--neon) 22%,transparent)}
-html.pc[data-app=plato] #pcL .hd{background:none}
+html.pc[data-app] :is(#pcL,#pcR){background:none;border-color:var(--raya)}
 html.pc[data-app=entreno] #pcL>header{background:none}
 
-/* ==== v206 · temporizador y días de los calendarios con el color de cada app ==== */
-/* Temporizador: esfuerzo = rojo encendido · descanso = vino oscuro con números de neón · prepárate = noche · hecho = rosa claro */
-html[data-app=entreno] #tm{background:linear-gradient(#5a171c 0,var(--tema) 45%);color:#fff;--tn:#ff7a7f}
-html[data-app=entreno] #tm.p{background:linear-gradient(#22252c 0,#101216 45%);--tn:#fff}
-html[data-app=entreno] #tm:is(.w,.x){color:#fff;--tn:#fff}
-html[data-app=entreno] #tm.d{background:linear-gradient(#fff 0,#ffd9da 60%);--tn:#c4252b}
+/* ==== temporizador y días de los calendarios ==== */
+/* Temporizador: esfuerzo, rojo · descanso y preparación, oscuro · hecho, blanco */
+html[data-app=entreno] #tm{background:var(--tema);color:#fff;--tn:#fff}
+html[data-app=entreno] #tm:is(.w,.x){background:var(--rojo)}
+html[data-app=entreno] #tm.d{background:#fff;--tn:#c01f27}
 html[data-app=entreno] #tm .big2{color:#fff}
 html[data-app=entreno] #tm.d .big2{color:var(--tn)}
 html[data-app=entreno] #tm .bar{background:color-mix(in srgb,var(--tn) 25%,transparent)}
-html[data-app=entreno] #tm .bar div{background:var(--tn);box-shadow:0 0 10px var(--tn)}
+html[data-app=entreno] #tm .bar div{background:var(--tn)}
 html[data-app=entreno] #tm .ctr button:not(.go),html[data-app=entreno] #tm .cl{border:1.5px solid color-mix(in srgb,var(--tn) 60%,transparent);background:rgba(0,0,0,.18)}
-html[data-app=entreno] #tm .ctr .go{background:var(--neon);border-color:var(--neon);color:#111;box-shadow:var(--luz)}
-html[data-app=entreno] #tm:is(.w,.x) .ctr .go{background:#fff;border-color:#fff;color:#8a171c;box-shadow:none}
-html[data-app=entreno] #tm.d .ctr .go{background:#c4252b;border-color:#c4252b;color:#fff;box-shadow:none}
-html[data-app=entreno] #tm .nph.on{background:var(--neon);border-color:var(--neon);color:#111}
-html[data-app=entreno] #tmMini{background:#3a1216;color:#fff;border:1.5px solid var(--neon);box-shadow:var(--luz)}
-html[data-app=entreno] #tmMini.p{background:#16181d}
-html[data-app=entreno] #tmMini:is(.w,.x){background:#d92b32;color:#fff}
-html[data-app=entreno] #tmMini.d{background:#ffd9da;color:#6d1216}
-html[data-app=entreno] .pvt li:is(.kw,.kx){background:#c4252b;color:#fff}
-html[data-app=entreno] .pvt li.kp,html[data-app=entreno] .pvn{background:#22252c;color:#fff}
+html[data-app=entreno] #tm .ctr .go{background:var(--neon);border-color:var(--neon);color:#fff}
+html[data-app=entreno] #tm:is(.w,.x) .ctr .go{background:#fff;border-color:#fff;color:#c01f27}
+html[data-app=entreno] #tm .nph.on{background:var(--neon);border-color:var(--neon);color:#fff}
+html[data-app=entreno] #tmMini{background:var(--tarj);color:#fff;border:1.5px solid var(--neon);box-shadow:none}
+html[data-app=entreno] #tmMini:is(.w,.x){background:var(--rojo)}
+html[data-app=entreno] #tmMini.d{background:#fff;color:#c01f27}
+html[data-app=entreno] .pvt li:is(.kw,.kx){background:var(--rojo);color:#fff}
+html[data-app=entreno] .pvt li.kp,html[data-app=entreno] .pvn{background:var(--soft);color:#fff}
 
 /* Recuadros de los días: la misma casilla redondeada en las tres apps */
 html[data-app=entreno] .cal,html[data-app=plato] .mesv .ccard,html[data-app=tareas] #mes .mg{padding:4px}
 html[data-app=entreno] .cal .wkr{column-gap:3px;border-bottom:0;margin-bottom:3px}
 html[data-app=plato] .mesv .mcal,html[data-app=tareas] #mes .mg{gap:3px}
-html[data-app=entreno] .cal .wkr .dc,html[data-app=plato] .mesv .mcal .dc,html[data-app=tareas] #mes .mg>button,html[data-app=tareas] #mes .mg>.o{background:color-mix(in srgb,var(--tema) 70%,#16181d)!important;border:1px solid color-mix(in srgb,var(--neon) 20%,transparent)!important;border-radius:9px!important}
+html[data-app=entreno] .cal .wkr .dc,html[data-app=plato] .mesv .mcal .dc,html[data-app=tareas] #mes .mg>button,html[data-app=tareas] #mes .mg>.o{background:#22252a!important;border:1px solid #22252a!important;border-radius:9px!important}
 html[data-app=entreno] .cal .wkr .dc.o,html[data-app=plato] .mesv .mcal .dc.o,html[data-app=tareas] #mes .mg>.o{background:none!important;border-color:transparent!important}
 html[data-app=entreno] .cal .wkr .dc.t,html[data-app=plato] .mesv .mcal .dc.t,html[data-app=tareas] #mes .mg>button.t{border:1.5px solid var(--neon)!important}
-html[data-app=plato] .mesv .mcal .dc.sel,html[data-app=tareas] #mes .mg>button.sel{background:color-mix(in srgb,var(--neon) 24%,var(--tema))!important;box-shadow:none}
+html[data-app=plato] .mesv .mcal .dc.sel,html[data-app=tareas] #mes .mg>button.sel{background:#33363d!important}
 html[data-app=tareas] #mes .mg>.dh{border:0!important}
 
-/* Entreno: gimnasio, correr, estirar y caminar en la gama del rojo (la letra dice cuál es) */
-html[data-app=entreno]{--cg:#d92b32;--cr:#ffc7c9;--ce:#7a2a2f;--cw:#4b3f42}
+/* Entreno: gimnasio, rojo; correr, blanco; estirar y caminar, gris (la letra dice cuál es) */
+html[data-app=entreno]{--cg:var(--rojo);--cr:#fff;--ce:#8b93a3;--cw:#5b6270}
 html[data-app=entreno] :is(.pill.g){background:var(--cg);color:#fff}
-html[data-app=entreno] .pill.r{background:var(--cr);color:#5a1216}
-html[data-app=entreno] .pill.e{background:var(--ce);color:#ffd9da}
-html[data-app=entreno] .pill.w{background:var(--cw);color:#f3e6e7}
-html[data-app=entreno] .pill.plan.g{border-color:var(--neon);color:#ff8f94}
+html[data-app=entreno] .pill.r{background:var(--cr);color:#111}
+html[data-app=entreno] .pill.e{background:var(--ce);color:#111}
+html[data-app=entreno] .pill.w{background:var(--cw);color:#fff}
+html[data-app=entreno] .pill.plan.g{border-color:var(--neon);color:var(--rojot)}
 html[data-app=entreno] .pill.plan.r{border-color:var(--cr);color:var(--cr)}
-html[data-app=entreno] .pill.plan.e{border-color:#a5464c;color:#f0a9ad}
+html[data-app=entreno] .pill.plan.e{border-color:var(--ce);color:var(--mut)}
 html[data-app=entreno] .key span:nth-child(1) i{background:var(--cg)!important}
 html[data-app=entreno] .key span:nth-child(2) i{background:var(--cr)!important}
 html[data-app=entreno] .key span:nth-child(3) i{background:var(--ce)!important}
 html[data-app=entreno] .key span:nth-child(4) i{background:var(--cw)!important}
-html[data-app=entreno] .stp.g b{background:#4a1519;border-color:var(--neon);color:#ff9da1}
-html[data-app=entreno] .stp.r b{background:#33191c;border-color:var(--cr);color:var(--cr)}
-html[data-app=entreno] .stp.e b{background:#2a1113;border-color:#a5464c;color:#f0a9ad}
+html[data-app=entreno] .stp.g b{background:var(--soft);border-color:var(--neon);color:#fff}
+html[data-app=entreno] .stp.r b{background:var(--soft);border-color:var(--cr);color:#fff}
+html[data-app=entreno] .stp.e b{background:none;border-color:var(--ce);color:var(--mut)}
 html[data-app=entreno] .stp[aria-pressed=true].g b{background:var(--cg);border-color:var(--cg);color:#fff}
-html[data-app=entreno] .stp[aria-pressed=true].r b{background:var(--cr);border-color:var(--cr);color:#5a1216}
-html[data-app=entreno] .stp[aria-pressed=true].e b{background:#a5464c;border-color:#a5464c;color:#fff}
-html[data-app=entreno] .lt tr.cur td{background:#4a1519}
+html[data-app=entreno] .stp[aria-pressed=true].r b{background:var(--cr);border-color:var(--cr);color:#111}
+html[data-app=entreno] .stp[aria-pressed=true].e b{background:var(--ce);border-color:var(--ce);color:#111}
 
-/* Plato: casilla azul; verde, amarillo y rojo siguen diciendo lo mismo, en letra de neón */
-html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp[style]){background:#0d2345!important;color:#cfe3ff;border:1.5px solid #2f5f9f;border-radius:8px!important}
+/* Plato: la cifra de cada día */
+html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp[style]){background:var(--soft)!important;color:#fff;border:1.5px solid var(--raya);border-radius:8px!important}
 
-/* Tareas: tareas en amarillo lleno, calendario en amarillo apagado */
-html[data-app=tareas] .mg span{background:#4a3a0c;color:#ffe48f;border-radius:6px}
+/* Tareas: las tareas, en amarillo; las citas, en gris */
+html[data-app=tareas] .mg span{background:var(--raya);color:#fff;border-radius:6px}
 html[data-app=tareas] .mg .p{background:var(--neon);color:#111}
 html[data-app=entreno] #tm #tmSets input{background:rgba(10,10,14,.55)!important;color:#fff!important;border:1.5px solid color-mix(in srgb,var(--tn) 35%,transparent)!important;opacity:1}
-html[data-app=entreno] #tm #tmSets .cur input{border-color:var(--tn)!important;box-shadow:0 0 8px color-mix(in srgb,var(--tn) 45%,transparent)}
-html[data-app=entreno] #tm.d #tmSets input{background:#fff!important;color:#6d1216!important}
+html[data-app=entreno] #tm #tmSets .cur input{border-color:var(--tn)!important}
+html[data-app=entreno] #tm.d #tmSets input{background:#fff!important;color:#111!important}html[data-app=entreno] #tm.d #tmSets ::placeholder{color:#4a4f5a}
 html[data-app=entreno] #tm :is(button,input):focus-visible{outline:2px solid #fff;outline-offset:2px}
-html[data-app=entreno] .walkb{background:#3a1a1d;color:#ffc7c9}
+html[data-app=entreno] .walkb{background:var(--soft);color:#fff}
 
 /* Ordenador: los dos calendarios de Tareas con el mismo recuadro */
-html[data-app=tareaspc] #g1 button{background:color-mix(in srgb,var(--tema) 70%,#16181d);border:1px solid color-mix(in srgb,var(--neon) 20%,transparent)}
-html[data-app=tareaspc] #g1 button:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--neon) 24%,var(--tema))}
+html[data-app=tareaspc] #g1 button{background:#22252a;border:1px solid #22252a}
+html[data-app=tareaspc] #g1 button:is(:hover,[aria-pressed=true]){background:#3d414a}
 html[data-app=tareaspc] #g1 button.t{border-color:var(--neon)}
-html[data-app=tareaspc]:root{--evb:#4a3a0c;--evi:#ffe48f}
+html[data-app=tareaspc]:root{--evb:var(--raya);--evi:#fff;--cub:var(--raya);--cui:#fff}
 html[data-app=tareaspc] #g2{gap:4px;border:0}
-html[data-app=tareaspc] #g2>.d2{background:color-mix(in srgb,var(--tema) 70%,#16181d);border:1px solid color-mix(in srgb,var(--neon) 20%,transparent);border-radius:10px}
+html[data-app=tareaspc] #g2>.d2{background:#22252a;border:1px solid #22252a;border-radius:10px}
 html[data-app=tareaspc] #g2>.dh{border:0}
 html[data-app=tareaspc] #g2>.d2.t{border:1.5px solid var(--neon)}
 html[data-app=tareaspc] #g2>:not(.d2):not(.dh){border:0}
@@ -274,93 +253,87 @@ html[data-app=entreno] #tm .ctr button{flex:1 1 auto;padding:0 10px;white-space:
 html[data-app=entreno] #tm .ctr .go{flex:2 1 45%}
 html[data-app=entreno] #tm .ctr button{min-width:max-content}
 html[data-app=entreno] #tm :is(.tot,.nx){opacity:1}
-html[data-app=entreno] #tm:is(.w,.x){background:linear-gradient(#d4282f 0,#bd2329 45%,#8a171c)}
 html[data-app=entreno] .pill .up2{color:#06240f}
-html[data-app=tareas] .mg .v{opacity:1;background:#2e2509;color:#cdb468}
-html[data-app=tareas] .mg .p.v{background:#57470f;color:#ffe48f}
-html[data-app=entreno] #tm.d{color:#3d080b}
-html[data-app=entreno] #tm.d :is(.tl,.tot,summary,label,b,a,button:not(.go)){opacity:1;color:#3d080b}
+html[data-app=tareas] .mg .v{opacity:1;background:var(--soft);color:var(--mut)}
+html[data-app=tareas] .mg .p.v{background:var(--raya);color:var(--mut)}
+html[data-app=entreno] #tm.d{color:#111}
+html[data-app=entreno] #tm.d :is(.tl,.tot,summary,label,b,a,button:not(.go)){opacity:1;color:#111}
 
 /* v207 · serie hecha: casilla llena y ✓, en el temporizador y en el entreno (nunca se confunde con la que toca) */
-html[data-app=entreno]:root{--done:#7a2329;--doneb:#ff7a7f}
-html[data-app=entreno] :is(.in.hecho,.in.hecho:focus){background:var(--done);border-color:var(--neon);color:#fff}
+html[data-app=entreno]:root{--done:#14532d;--doneb:var(--verde)}
+html[data-app=entreno] :is(.in.hecho,.in.hecho:focus){background:var(--done);border-color:var(--verde);color:#fff}
 html[data-app=entreno] .ex .in.hecho.pr{border-color:var(--ok)}
-html[data-app=entreno] #tm #tmSets input.hecho{background:#ffd9da!important;border-color:#ffd9da!important;color:#6d1216!important;font-weight:700}
-html[data-app=entreno] #tm.d #tmSets input.hecho{background:#c4252b!important;border-color:#c4252b!important;color:#fff!important}
+html[data-app=entreno] #tm #tmSets input.hecho{background:#fff!important;border-color:#fff!important;color:#111!important;font-weight:700}
+html[data-app=entreno] #tm.d #tmSets input.hecho{background:var(--rojo)!important;border-color:var(--rojo)!important;color:#fff!important}
 html[data-app=entreno] #tmSets .tl.lista{opacity:1}
 html[data-app=entreno] #tmSets .tl.lista::after{content:' ✓';font-weight:700}
 
-/* v208 · repaso de lectura: letra sobre azul, amarillo y pestañas apagadas */
-html[data-app=plato] :is(.btn.red,.ib.ok,#uSeg [aria-pressed=true]){background:#2468d8;color:#fff}
-html[data-app=plato] .wk.mini .wd .wp:not([style]){color:var(--mut)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse{background:rgba(0,0,0,.62)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse button:not([aria-pressed=true]){color:#e8e9ec}
-html[data-app=tareas] .gs .gno{color:#fff;text-shadow:0 0 3px #000}
+/* botones con letra encima */
+html[data-app=plato] :is(.btn.red,.ib.ok,#uSeg [aria-pressed=true]){background:var(--neon2);color:#fff}
+html[data-app=plato] .wk.mini .wd:not(.sel) .wp:not([style]){color:var(--mut)}html[data-app=plato] .wk.mini .wd.sel .wp:not([style]){color:#fff}
+/* Mes | Año: la elegida, en blanco */
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse{background:var(--gris)}html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse [aria-pressed=true]{background:#fff;color:#111;box-shadow:none}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gse button:not([aria-pressed=true]){color:#fff}
+html[data-app=tareas] .gs .gno{color:var(--mut)}
 html[data-app=tareas] .au .abk,html[data-app=tareas] #pap #pV{background:var(--tarj);color:#fff;border:1.5px solid var(--raya);border-radius:10px;padding:0 12px}
 html[data-app=tareas] .au .abk{margin-bottom:8px}
 html[data-app=index] [data-p=hablar] .hbt{color:#fff}
 html[data-app=tareaspc] h1{font-size:var(--t1);font-weight:800}
-html.pc[data-app=entreno] :is(.seqh,.stp span){color:#f0dcdd}
-html[data-app=plato] .wrng button[aria-pressed=true]{background:#2468d8;border-color:#2468d8}
+html.pc[data-app=entreno] .stp span{color:var(--mut)}html.pc[data-app=entreno] .seqh{color:#fff}
+html.pc[data-app=entreno] body:has(#v-historial){--alto-t:104px}
+html[data-app=plato] .wrng button[aria-pressed=true]{background:var(--neon2);border-color:var(--neon2)}
 
 /* v210 · pantalla de apuntar: sale al añadir algo, con el color de cada app */
 html[data-app=index] #hab [hidden]{display:none!important}
 html[data-app=index] .hhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-html[data-app=index] #hab .hhd h1{margin:0;color:#fff;font-weight:800}
+html[data-app=index] #hab .hhd h1{margin:0;color:var(--sobre);font-weight:800}
 html[data-app=index] #hab #hX{width:40px;height:40px;border-radius:20px;color:#fff;font-size:var(--t1);padding:0}
 html[data-app=index] #hN{width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--raya);background:var(--tarj);color:var(--ink);font:inherit;font-size:var(--t1);font-weight:600}
 html[data-app=index] #habL .hbi.est{display:block;cursor:default}
 html[data-app=index] #habL button.hbi[data-ha] b{display:block}
 html[data-app=index] #habL .hfl{flex:none;color:var(--neon);font-size:var(--t1)}
-html[data-app=index] #hab ::placeholder{color:#a9afbb;opacity:1}
+html[data-app] ::placeholder{color:var(--mut);opacity:1}
 html[data-app=tareas] #add #nA{width:100%!important;height:auto;flex:1;white-space:nowrap;display:block}
 html[data-app=index] [data-p=hablar].nt #hT{min-height:150px}
 html[data-app=index] #hab .row{margin-top:10px}
 
 /* v211 · dudas: se leen aquí y se contestan en el chat */
-html:is([data-app=tareas],[data-app=tareaspc]) .vch{margin:14px 0 0;padding:10px 12px;border:1.5px solid var(--raya,#8a7a2a);border-radius:12px;font-weight:700}
+html:is([data-app=tareas],[data-app=tareaspc]) .vch{margin:14px 0 0;padding:10px 12px;border:1.5px solid var(--raya);border-radius:12px;font-weight:700}
 
-/* v213 · Tareas: cada tarea es una tarjeta, con el color más fuerte en los bordes y más claro en el centro.
-   Amarillo = prioritaria; rojo = en proceso o parada; oscuro = el resto; raya azul = la ha puesto Claude (también las dudas) */
-html[data-app=tareas] #L>li[data-k]:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r{border:1px solid color-mix(in srgb,var(--neon) 30%,#23262d);background:var(--tarj);overflow:clip;overflow-clip-margin:0}
+/* Tareas: cada tarea es una tarjeta gris.
+   Más clara, con casilla y estrella amarillas = prioritaria; borde y casilla rojos = en proceso o parada; raya azul = la ha puesto Claude (también las dudas) */
+html[data-app=tareas] #L>li[data-k]:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r{border:1px solid var(--raya);background:#22252a;overflow:clip;overflow-clip-margin:0}
 html[data-app=tareas] #L>li[data-k]:is(.sw,.sx,.drag):not(.nt){overflow:visible}
-html[data-app=tareas] #L>li.py,html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.py{background:radial-gradient(ellipse 75% 95% at 50% 50%,#faecb8 0,#f3dd8c 55%,#e6c255 100%)!important;border-color:#f6e19a!important;color:#1c1700;--ink:#1c1700;--mut:#4f4108;--mut2:#4f4108;--soft:#4f4108;--blue:#573f00;--acc:#573f00;--red:#8c0f17;--line:#d3b04a;--star:#1c1700}
-html[data-app=tareas] #L>li.pd,html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.pd{background:radial-gradient(ellipse 75% 95% at 50% 50%,#f4c3c2 0,#eaa1a1 55%,#d97577 100%)!important;border-color:#f3bcbb!important;color:#2a0507;--ink:#2a0507;--mut:#560f14;--mut2:#560f14;--soft:#560f14;--blue:#560f14;--acc:#560f14;--red:#560f14;--line:#c9686b;--star:#2a0507;box-shadow:none}
+html[data-app=tareas] #L>li[data-k].py:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.py{background:#33363d;border-color:#33363d;--mut:#d9dce2;--soft:#d9dce2;--line:#4a4f5a}
+html[data-app=tareas] #L>li[data-k].pd:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.pd{background:#22252a;border-color:var(--rojo)}
 html[data-app=tareas] #L>li.cc:not(.pd),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.cc:not(.pd){box-shadow:inset 6px 0 0 #2f7bff}
 html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r:hover{filter:brightness(1.06)}
 html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r:is(.py,.pd).cu{outline:2px solid #fff;outline-offset:-1px}
 html[data-app=tareas] #L>li.lb{border-radius:8px;margin:6px 5px 2px;border:0}
-html:is([data-app=tareas],[data-app=tareaspc]) li.py :is(.ck i,.sb i){border-color:#4d3f00}
-html:is([data-app=tareas],[data-app=tareaspc]) li.py .sb [aria-checked=true] i{background:#111;border-color:#111;color:#ffd629}
-html:is([data-app=tareas],[data-app=tareaspc]) li.py .sb button.pd i{background:#a81c26;border-color:#a81c26;color:#fff}
-html:is([data-app=tareas],[data-app=tareaspc]) li.pd>.ck i{background:#7a1219;border-color:#7a1219;color:#fff}
-html:is([data-app=tareas],[data-app=tareaspc]) li.pd .sb i{border-color:#560f14}
-html:is([data-app=tareas],[data-app=tareaspc]) li.py :is(.hd,.mv,.st:not([aria-pressed=true]),.pr){color:#4d3f00;opacity:1}
-html:is([data-app=tareas],[data-app=tareaspc]) li.pd :is(.hd,.mv,.st:not([aria-pressed=true]),.pr){color:#560f14;opacity:1}
-html[data-app=tareas] li.py .st[aria-pressed=true]{color:#111}html[data-app=tareas] li.py .st[aria-pressed=true] path{fill:#111}
-html[data-app=tareas] li.pd .st[aria-pressed=true]{color:#2a0507}html[data-app=tareas] li.pd .st[aria-pressed=true] path{fill:#2a0507}
-html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.vt,.tx a,.tx small){color:var(--blue)}
-/* v213 · Plato: cada cifra de calorías con el fondo de su color, suave y con degradado, como en Tareas */
-html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="3fbf6f"]{background:radial-gradient(ellipse 80% 130% at 50% 50%,#c3ecd0,#74c790)!important;border-color:#a9e0bb;color:#062a13}
-html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="f2b134"]{background:radial-gradient(ellipse 80% 130% at 50% 50%,#faecb8,#e6c255)!important;border-color:#f6e19a;color:#1c1700}
-html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="e5484d"]{background:radial-gradient(ellipse 80% 130% at 50% 50%,#f4c3c2,#d97577)!important;border-color:#f3bcbb;color:#2a0507}
-/* v213 · botones principales */
-html[data-app=tareas] .pri,html[data-app=entreno] :is(.big,.big.r,.big.e,.big.w),html[data-app=index] [data-p=hablar] .go,html[data-app=plato] :is(.btn.red,.ib.ok){background:var(--bot)!important}
-html[data-app=plato] :is(.btn.red,.ib.ok){background:radial-gradient(ellipse 80% 150% at 50% 50%,#2f6fd8,#1d56b8)!important}
+html:is([data-app=tareas],[data-app=tareaspc]) li.py :is(.ck i,.sb i){border-color:var(--ama)}
+html:is([data-app=tareas],[data-app=tareaspc]) li.py .sb [aria-checked=true] i{background:var(--ama);border-color:var(--ama);color:#111}
+html:is([data-app=tareas],[data-app=tareaspc]) li.pd>.ck i{background:var(--rojo);border-color:var(--rojo);color:#fff}
+html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.hd,.mv,.st:not([aria-pressed=true]),.pr:not([aria-pressed=true])){color:var(--mut);opacity:1}
+html[data-app=tareas] .st[aria-pressed=true]{color:var(--ama)}html[data-app=tareaspc] li.py .pr[aria-pressed=true]{color:var(--ama)}html[data-app=tareas] .st[aria-pressed=true] path{fill:var(--ama)}
+html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.vt,.tx a){color:var(--ama)}
+/* Plato: cada cifra de calorías con el fondo de su color */
+html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="2ecc71"]{background:var(--verde)!important;border-color:var(--verde);color:#04240f}
+html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="ffc800"]{background:#ffc800!important;border-color:#ffc800;color:#1a1500}
+html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="e02b33"]{background:var(--rojo)!important;border-color:var(--rojo);color:#fff}
 /* azul = todo lo que pone Claude; las dudas, con el fondo azul entero porque esperan respuesta */
 html[data-app=tareaspc]:root{--dub:#123163;--dui:#a9ccff}
 /* contadores de arriba: botones */
 html[data-app=entreno] .sum3{gap:5px!important}
-html[data-app=entreno] .sum3 button{background:radial-gradient(ellipse 85% 110% at 50% 40%,rgba(20,6,8,.42),rgba(20,6,8,.62));border:1.5px solid rgba(255,255,255,.55);padding:2px 7px 3px;min-width:46px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
-html[data-app=entreno] .sum3 button:active{transform:translateY(1px);box-shadow:none}
+html[data-app=entreno] .sum3 button{background:#a3141e;border:1.5px solid #a3141e;padding:2px 7px 3px;min-width:46px}
+html[data-app=entreno] .sum3 button:active{transform:translateY(1px)}
 html[data-app=entreno]:not(.pc) header{height:50px}html[data-app=entreno]:not(.pc) .sum3{transform:none}
 /* v214 · puntos y símbolos sueltos del calendario */
 .sim{font-style:normal;line-height:13px;letter-spacing:-1px;white-space:nowrap;overflow:hidden;max-width:100%;display:block;text-align:center}
 html[data-app=tareas] .wk.mini .sim{display:inline-block;line-height:10px}
 html[data-app=tareaspc] #g1 .sim{display:inline-block;line-height:8px}
 html[data-app=tareas] #mes .mg>button{position:relative}html[data-app=tareas] #mes .sim.sa{position:absolute;top:1px;right:1px;font-size:var(--t2);line-height:10px;max-width:22px}
-html[data-app=plato] #wHist .wd2.up{color:#ff8286}html[data-app=plato] #wHist .wd2.dn{color:#5fe08d}html[data-app=plato] #pesoV :is(.mute,small){color:#b9c0cc}
-html[data-app=index] #prfM .row.o,html[data-app=index] #prfM .row.o svg{color:#ff8286}html[data-app=plato] #pesoV svg text{fill:#d3d8e0}
+html[data-app=plato] #wHist .wd2.up{color:var(--rojot)}html[data-app=plato] #wHist .wd2.dn{color:var(--verde)}html[data-app=plato] #pesoV :is(.mute,small){color:var(--mut)}
+html[data-app=index] #prfM .row.o,html[data-app=index] #prfM .row.o svg{color:var(--rojot)}html[data-app=plato] #pesoV svg text{fill:#d3d8e0}
 
 /* v217 · «Google Calendar» en el ordenador: mismo botón y misma ventana que en el móvil */
 html[data-app=tareaspc] #cal>.gcb{display:block;width:100%;min-height:32px;background:var(--tarj);border:1.5px solid var(--raya);border-radius:10px;color:#fff;font-weight:700;font-size:var(--t2)}
@@ -368,34 +341,21 @@ html[data-app=tareaspc] #cal>.gcb:hover{filter:brightness(1.12)}
 html[data-app=tareaspc] #vC .ch h2{line-height:28px}
 @media(max-width:1200px){html[data-app=tareaspc] #vC .ch h2{font-size:var(--t1);white-space:nowrap}html[data-app=tareaspc] #vC .ch .btn{font-size:var(--t2);padding:0 8px}}
 
-/* v223 · Gastos: verde lo que entra (.gin), rojo lo que sale (.gou); ahorro, inversión y «Queda», como siempre.
-   Los dos colores se cambian aquí: --ent y --sal */
-html:is([data-app=tareas],[data-app=tareaspc]):root{--ent:#2fa862;--sal:#d5474e;--sal2:#f0421a;
- --tarj-e:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--ent) 13%,#191c22) 0,color-mix(in srgb,var(--ent) 20%,#171a20) 55%,color-mix(in srgb,var(--ent) 34%,#14161b) 100%) #16181d;
- --tarj-s:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--sal) 13%,#191c22) 0,color-mix(in srgb,var(--sal) 20%,#171a20) 55%,color-mix(in srgb,var(--sal) 34%,#14161b) 100%) #16181d;
- --raya-e:color-mix(in srgb,var(--ent) 70%,#000);--raya-s:color-mix(in srgb,var(--sal) 70%,#000);
- --tarj-s2:radial-gradient(ellipse 85% 100% at 50% 50%,color-mix(in srgb,var(--sal2) 20%,#191c22) 0,color-mix(in srgb,var(--sal2) 28%,#171a20) 55%,color-mix(in srgb,var(--sal2) 44%,#14161b) 100%) #16181d;
- --raya-s2:color-mix(in srgb,var(--sal2) 70%,#000);--liso-s2:color-mix(in srgb,var(--sal2) 34%,#1a1d23);--linea-s2:color-mix(in srgb,var(--sal2) 48%,#23262d);
- --liso-e:color-mix(in srgb,var(--ent) 25%,#1a1d23);--liso-s:color-mix(in srgb,var(--sal) 25%,#1a1d23);
- --linea-e:color-mix(in srgb,var(--ent) 38%,#23262d);--linea-s:color-mix(in srgb,var(--sal) 38%,#23262d);
- /* v243 · el reparto de lo que entra: gastos, ahorro, inversión y lo que queda */
- --rep-g:color-mix(in srgb,var(--sal) 80%,#fff);--rep-a:color-mix(in srgb,var(--neon) 42%,#fff);--rep-i:color-mix(in srgb,var(--neon) 72%,#000);--rep-q:color-mix(in srgb,#fff 32%,#16181d)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin{--gfi:color-mix(in srgb,var(--ent) 34%,#1a1d23);--gtj:var(--tarj-e);--raya:var(--raya-e);--gf:var(--liso-e);--gl:var(--linea-e)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou{--gfi:color-mix(in srgb,var(--sal) 34%,#1a1d23);--gri:rgba(0,0,0,.35);--gtj:var(--tarj-s);--raya:var(--raya-s);--gf:var(--liso-s);--gl:var(--linea-s);--gfu:color-mix(in srgb,var(--sal) 46%,#1a1d23)}
-/* v228 · el segundo grupo de gastos, con otro tono de rojo (--sal2). .gcab: cabecera de su recuadro; .ggf: su fila en Año */
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou2{--gfi:color-mix(in srgb,var(--sal2) 44%,#1a1d23);--gtj:var(--tarj-s2);--raya:var(--raya-s2);--gf:var(--liso-s2);--gl:var(--linea-s2);--gfu:color-mix(in srgb,var(--sal2) 58%,#1a1d23)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab:not(.to){background:linear-gradient(90deg,var(--gfu),var(--gf))}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab small{color:#dfe2e8}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs tr:not(.to)>*:is(.gin>*,.gou>*){background:var(--gf)}
-html:is([data-app=tareas],[data-app=tareaspc]) .gs tr.ggf>*:is(.gou>*){background:var(--gfu)}
+/* Gastos: verde lo que entra (.gin), rojo lo que sale (.gou). .gcab: cabecera de su recuadro; .ggf: su fila en Año. .gen, .gsa: «Queda», cero o más y negativo */
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gen b{color:var(--verde)}html:is([data-app=tareas],[data-app=tareaspc]) .gs :is(.gsa b,.gsu .v){color:var(--rojot)}html:is([data-app=tareas],[data-app=tareaspc]) .gs .gqu~.gsal :is(span,b){color:var(--mut);font-weight:500}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gin :is(.gtt .v,.gcab>:last-child),html:is([data-app=tareas],[data-app=tareaspc]) .gs tr.gin>*{color:var(--verde)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gcab .v,html:is([data-app=tareas],[data-app=tareaspc]) .gs tr.gou.to>*{color:var(--rojot)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gou .gw.gcab small{color:var(--mut)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs tr:not(.to)>th:is(.gin>*,.gou>*){background:var(--gc)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs tr.ggf>*{background:var(--gf)!important}
 
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gbk{background:rgba(0,0,0,.62);border-radius:12px;padding:0 16px 0 12px;margin-bottom:8px;color:#fff}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gbk{background:var(--tarj);border-radius:12px;padding:0 16px 0 12px;margin-bottom:8px;color:#fff}
 /* v243 · Gastos > Mes: títulos de los recuadros en amarillo y, con un gasto abierto, solo su pantalla */
-html:is([data-app=tareas],[data-app=tareaspc]) .gs .gs1:not(.gou)>.gtt h3,html:is([data-app=tareas],[data-app=tareaspc]) .gs .gs1:not(.gou)>.gtt .n{color:var(--neon)}
+html:is([data-app=tareas],[data-app=tareaspc]) .gs .gs1:not(.gou,.gin)>.gtt :is(h3,.n){color:var(--neon)}
 html[data-app=tareas] body:has(#est:not([hidden])>#gas.det:not([hidden])) header,html[data-app=tareas] body:has(main>#gas.det)>main>h1{display:none}
 
 /* ==== v244 · la misma letra y las mismas medidas en toda la app ====
-   Letra: --t1 (15) y --t2 (13), nada más. Recuadro: esquina --r1, línea --lin, relleno --rel, separación --sep.
+   Letra: --t1 y --t2, nada más. Recuadro: esquina --r1, línea --lin, relleno --rel, separación --sep.
    Botón principal: --alto y --r1. Los demás: --bot2 y --r2. Fila que se toca: --fila como poco, con --rf de relleno arriba y abajo.
    Donde se escribe: --campo y --r2. Casillas de las series: --cas. Ventanas: esquina --r3, relleno --rv. */
 html[data-app]:root{--lin:1.5px;--rel:6px 14px;--rf:4px;--alto:44px;--fila:40px;--bot2:36px;--campo:40px;--cas:28px;--r3:16px;--rv:14px;
@@ -461,12 +421,18 @@ html[data-app=plato] .obox{border-radius:var(--r3) var(--r3) 0 0}
 html[data-app=plato] #spark text,html[data-app=plato] #wMini text,html[data-app=plato] #gHist text{font-size:var(--t2)}
 
 /* --- Tareas, Notas, Puntos y Audios --- */
-html[data-app=tareas] header .seg{border-radius:13px}
-html[data-app=tareas] header .seg button{min-height:var(--bot2);border-radius:var(--r2)}
+html[data-app=tareas] header .seg{border-radius:13px;width:100%;margin:0}
+html[data-app=tareas] header .seg button{flex:1 1 auto;min-height:var(--bot2);border-radius:var(--r2)}
+/* Personal, Casa y Puntos: texto con una raya debajo de la elegida */
+html:is([data-app=tareas],[data-app=tareaspc]) .esn .gse{background:none;border-radius:0;gap:0;padding:0}html:is([data-app=tareas],[data-app=tareaspc]) .esn .gse button{border-radius:0;min-height:42px}
+html[data-app=tareas] .esn .gse button:not([aria-pressed=true]){color:#4a3a00;box-shadow:inset 0 -1px 0 #e0ae00}html[data-app=tareas] .esn .gse [aria-pressed=true]{background:none;color:#111;box-shadow:inset 0 -3px 0 #111}
+html[data-app=tareaspc] .esn .gse button:not([aria-pressed=true]){color:var(--mut);box-shadow:inset 0 -1px 0 var(--raya)}html[data-app=tareaspc] .esn .gse [aria-pressed=true]{background:none;color:#fff;box-shadow:inset 0 -3px 0 var(--ama)}
+/* el mes y Mes | Año, en la misma línea, 60 y 40 */
+html[data-app=tareas] .gs .ghd{flex-wrap:nowrap}html[data-app=tareas] .gs .ghd>*{flex:1 1 0;min-width:0}html[data-app=tareas] .gs .ghd>.gn{flex-grow:1.45}html[data-app=tareas] .gs .ghd .gse button{flex:1 1 0;padding:0}
 html[data-app=tareas] header .ib,html[data-app=tareas] .mh .ib,html[data-app=tareas] #mes :is(.mh,.ctop) .ib,html[data-app=tareas] #pap #pC{width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
 html[data-app=tareas] .wk.mini{padding-top:6px;padding-bottom:6px;border-radius:var(--r1);border-width:var(--lin);margin-bottom:var(--sep)}
 html[data-app=tareas] .sheet{border-radius:var(--r1);border-width:var(--lin)}
-html[data-app=tareas] :is(#arT,#papB,#cnt,#pV){min-height:var(--bot2);border-radius:var(--r2);font-size:var(--t1)}
+html[data-app=tareas] :is(#hoy,#arT,#papB,#cnt,#pV){min-height:var(--bot2);border-radius:var(--r2);font-size:var(--t1)}
 html[data-app=tareas] #nn{padding-top:var(--sep);padding-bottom:var(--sep)}html[data-app=tareas] #nn .pri{min-height:var(--alto);border-radius:var(--r1)}
 html[data-app=tareas] #bq input{min-height:var(--campo);border-radius:var(--r2)}html[data-app=tareas] #bq{margin-bottom:var(--sep)}
 html[data-app=tareas] #add #nA{min-height:var(--alto);border-radius:var(--r1)}
@@ -492,7 +458,7 @@ html[data-app]:is([data-app=tareas],[data-app=tareaspc]) :is(.abx.adt,.abx.su,.a
 
 /* --- Hablar, Apuntar, Ajustes y entrar --- */
 html[data-app=index] #hab :is(#hX,.ib){width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
-html[data-app=index] #hab #hX{display:grid;place-items:center;border:0;background:rgba(0,0,0,.5)}
+html[data-app=index] #hab #hX{display:grid;place-items:center;border:0;background:var(--tarj)}
 html[data-app=index] #hab .go{min-height:var(--alto)!important;height:var(--alto)!important;border-radius:var(--r1)!important}
 html[data-app=index] #hab .row{align-items:center}
 html[data-app=index] #hab #hN{min-height:var(--campo);height:var(--campo);padding:0 12px;border-radius:var(--r2)}
@@ -509,8 +475,6 @@ html[data-app=index] #lgF{min-height:var(--bot2)}
 html[data-app] .fl.ch{width:14px;height:14px;margin-top:-2px}html[data-app] .fl.fle{width:11px;height:11px;margin:-2px 2px 0 0}html[data-app] .fl.lle{fill:currentColor;width:14px;height:14px;margin-top:-2px}
 html[data-app=entreno] .up2 .fl{display:block;width:100%;height:100%}
 html[data-app=plato] .ley{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle}html[data-app=plato] .ley.pun{width:7px;height:7px;border-radius:50%;background:var(--mute)}
-/* títulos blancos sobre el techo de color: con la letra pequeña necesitan un poco de sombra */
-html[data-app] :is(header h1,#hab h1,.ctop h2,.mh h2,main>h1){text-shadow:0 1px 2px rgba(0,0,0,.45)}
 
 /* --- Ordenador: Tareas --- */
 html[data-app=tareaspc] .sr>svg{top:50%;transform:translateY(-50%)}
@@ -570,8 +534,8 @@ html[data-app=plato] .mesv .mcal .ev{padding:4px 0!important}
  html[data-app=entreno] #tm .ctr button{padding:0 6px}html[data-app=entreno] #tm .ctr{gap:6px}
 }
 /* v248 · Entreno: el objetivo, en gris dentro de cada casilla; lo escrito, en blanco */
-html[data-app=entreno] :is(.in,.tin)::placeholder{color:#8b919d;opacity:1;font-weight:400}
-html[data-app=entreno] .tin::placeholder{color:#7a808c}
+html[data-app=entreno] :is(.in,.tin)::placeholder{font-weight:500}
+html[data-app=entreno] .ex .in:not(:placeholder-shown){font-weight:800;color:#fff}
 html[data-app=entreno] .rmb.tp{background:none;padding:0;white-space:normal}html[data-app=entreno] .rmb.tp .top{margin-left:0}
 html[data-app=entreno] .msb{flex-wrap:wrap}
 html.pc[data-app=entreno] .cal .pill{font-size:var(--t2);padding-left:0;padding-right:0;letter-spacing:-.02em}
@@ -594,5 +558,6 @@ html[data-app=tareas] .wk.mini>button{padding:4px 0 2px}
 html[data-app=plato] .col b{line-height:15px;margin-bottom:2px}html[data-app=plato] .col b:has(+.today){margin-bottom:6px}html[data-app=plato] .stat{gap:6px 12px}
 @media(max-width:380px){
  html[data-app=tareas] #mes .mg span{padding:0;letter-spacing:-.065em}
+ html[data-app=tareas] :is(#hoy,#arT){padding:0 3px}
  html[data-app=plato] .mesv .mcal .ev{letter-spacing:-.06em}
 }
