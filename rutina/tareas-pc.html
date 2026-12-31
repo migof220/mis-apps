@@ -155,7 +155,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe…" aria-label="Mensaje para Claude"></textarea><button class="btn" id="hgo">Enviar</button></form></dialog>
 <div id="undo" role="status" hidden><span id="undot"></span><button class="btn alt" id="undox" hidden></button><button class="btn" id="undob">Deshacer</button></div>
 <script src="gastos.js"></script><script src="puntos.js"></script><script src="audios.js"></script>
-<script src="dos.js"></script>
+<script src="dos.js"></script><script src="rep.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -186,10 +186,21 @@ function stamp(){$('st').textContent=last?'Al día a las '+new Date(last).toLoca
 async function load(hand){
   if(!mcp||busy||writes||pend||drag||(stop&&!hand))return;busy=true;const s=seq;
   try{const Q0='/rest/v1/docs?app=eq.tareas&deleted=is.false&select=id,data&limit=5000&col=eq.',[r,re,rc]=await Promise.all([req(Q0+'t'),req(Q0+'ev').catch(()=>null),req(Q0+'cum').catch(()=>null)]);if(rc)CUM=rc.map(x=>({id:x.id,d:x.data||{}}));
-    if(s===seq&&!writes&&!pend&&!drag){items=r.map(x=>({id:x.id,d:x.data||{}}));if(re)EVD=Object.fromEntries(re.map(x=>[x.id,x.data||{}]));if(!loaded||stop||hand)say('');loaded=true;last=Date.now();stop=false;stamp();draw()}
+    if(s===seq&&!writes&&!pend&&!drag){items=r.map(x=>({id:x.id,d:x.data||{}}));if(re)EVD=Object.fromEntries(re.map(x=>[x.id,x.data||{}]));if(!loaded||stop||hand)say('');loaded=true;last=Date.now();stop=false;stamp();draw();serie()}
   }catch(e){if(!e.retryable)stop=true;say(why(e),'Reintentar',()=>load(true));$('st').textContent=loaded?'Sin conexión, puede no estar al día':'Sin conexión';if(!loaded)$('lt').replaceChildren(el('p','no','Todavía no se han podido cargar.'))}
   busy=false;
 }
+/* v265: tareas que se repiten: deja una sola abierta en cada serie (REP.cuadra). El id sale de la serie y del día: si el móvil ya la ha puesto, no se crea otra */
+let SER=false;
+async function serie(solo){if(SER||!loaded)return;const O=REP.cuadra(items.filter(x=>x.d.rep),today(),solo);if(!O.length)return;SER=true;seq++;
+  try{for(const o of O){const x=cur(o.id);
+    if(o.nueva){try{await rpc({accion:'nueva',id:o.id,data:o.nueva})}catch(e){if(e.code!=='23505')throw e;const r=(await req('/rest/v1/docs?app=eq.tareas&col=eq.t&id=eq.'+encodeURIComponent(o.id)+'&select=data,deleted'))[0];
+        /* la quitó la app al deshacer: se recupera; si la borró él, no vuelve */
+        if(r&&r.deleted&&r.data.sus){await rpc({accion:'recuperar',id:o.id});await rpc({accion:'patch',l:[{id:o.id,s:o.nueva,r:Object.keys(r.data).filter(k=>!(k in o.nueva)&&k!=='del')}]})}else if(!r||r.deleted)continue;else o.nueva=r.data}
+      if(!cur(o.id))items.push({id:o.id,d:o.nueva})}
+    else if(o.quita){await rpc({accion:'borrar',id:o.id,add:{del:1,sus:1}});items=items.filter(z=>z!==x);if(open&&open.id===o.id&&!sucio())open=null}
+    else{await rpc({accion:'patch',l:[{id:o.id,s:o.s,r:o.r}]});if(x){const d=Object.assign({},x.d,o.s);o.r.forEach(k=>delete d[k]);x.d=d}}}
+  }catch(e){}finally{SER=false;seq++;draw()}}
 async function write(q,back){
   if(!mcp||!loaded){if(back)back();say('Aún no hay conexión con tus tareas, no se ha guardado.','Reintentar',()=>load(true));return false}
   writes++;seq++;$('st').textContent='Guardando…';
@@ -204,6 +215,7 @@ async function patch(L,msg){
   for(const e of L){const x=cur(e.id),d=Object.assign({},x.d);for(const k of e.r||[])delete d[k];x.d=Object.assign(d,e.s)}draw();
   const r=await write(Object.assign({accion:'patch'},{l:L.map(e=>Object.assign({id:e.id,s:e.s||{},r:e.r||[]},e.o!=null?{o:e.o}:{}))}),()=>{for(const[id,d]of was)if(cur(id))cur(id).d=d;draw()});
   if(r===null){await load(true);say('Esto ha cambiado en otro sitio. Ya ves lo último: repite el cambio si hace falta.');return null}
+  if(r&&L.some(e=>cur(e.id)&&cur(e.id).d.rep))await serie();
   if(r&&msg)toast(msg,()=>patch(L.map((e,i)=>{const d=was[i][1],s={},q=[];for(const k of new Set([...Object.keys(e.s||{}),...(e.r||[])]))k in d?s[k]=d[k]:q.push(k);return{id:e.id,s,r:q}})));
   return r;
 }
@@ -264,7 +276,7 @@ const dsc=t=>{const d=DET(t);return d?[el('div','det',d)]:[]};
 function item(x,tag){
   const l=el('li','r'),note=!!x.d.note;l.dataset.id=x.id;if(open&&open.id===x.id)l.classList.add('cu');
   const pd=!note&&DOS.ped(x.id,x.d);if(!note){const c=bt('ck',null,()=>check(x.id),pd?'En proceso. Marcar como hecha':DOS.es(x.id,x.d)?'Poner en proceso':'Marcar como hecha');c.append(el('i'));l.append(c);if(pd)l.classList.add('pd');else if(x.d.pri&&!x.d.arch)l.classList.add('py');if(!pd&&x.d.cl)l.classList.add('cc')}
-  const v={id:x.id,d:DOS.falta(x.d)},[b,t]=body(v);t.tabIndex=0;t.setAttribute('role','button');t.classList.add('go');if(tag)t.append(el('span','tag',tag));
+  const v={id:x.id,d:REP.ver(DOS.falta(x.d))},[b,t]=body(v);t.tabIndex=0;t.setAttribute('role','button');t.classList.add('go');if(tag)t.append(el('span','tag',tag));
   if(!note){const u=t.classList.contains('fm')&&t.firstElementChild;u?u.after(...dsc(v.d.exp)):t.append(...dsc(v.d.exp))}
   b.onclick=e=>{if(!e.target.closest('a,button'))abrir(x.id)};t.onkeydown=e=>{if(e.key==='Enter'&&e.target===t&&!e.ctrlKey){e.preventDefault();abrir(x.id)}};
   l.append(b);
@@ -342,13 +354,15 @@ function alDia(id,d){const x=cur(id);if(!x||!okD(d))return;if(!x.d.arch&&x.d.dat
 const archT=id=>patch([{id,s:{arch:1,pos:Date.now()},r:['date','pri']}],'Pasada a Algún día');
 async function pasar(id){if(!await limpio())return;const x=cur(id);if(!x)return;
   if(x.d.note)return patch([{id,s:{txt:nom(x),date:today()},r:['note','arch','tit'],o:txt(x)}],'Pasada a las tareas de hoy');
-  return patch([{id,s:{note:1},r:['date','pri','arch']}],'Pasada a Notas')}
+  return patch([{id,s:{note:1},r:['date','pri','arch','hora','rep','rd','sig']}],'Pasada a Notas')}
 /* hecha o borrada: las dos van a la papelera, igual que en el móvil */
 /* v177: doble check (dos.js): primero pedida, después hecha */
-async function check(id,ya){const x=cur(id);if(!x)return;if(!DOS.es(id,x.d))return borrar(id,1);if(ya||DOS.ped(id,x.d))return borrar(id,1,{txt:DOS.quita(x.d.txt)});if(!await limpio())return;const o=txt(cur(id)),d0=cur(id).d.pd;
+/* las que se repiten quedan tachadas en su día, como en el móvil, y sale la siguiente */
+async function hechaRep(id){if(!await limpio())return;const x=cur(id),d=x.d,s=Object.assign({done:today()},DOS.es(id,d)?{txt:DOS.quita(d.txt)}:{},DOS.ped(id,d)?{pq:1}:{});if(open&&open.id===id)open=null;await patch([{id,s}],'Hecha')}
+async function check(id,ya){const x=cur(id);if(!x)return;if(x.d.rep&&(ya||DOS.ped(id,x.d)||!DOS.es(id,x.d)))return hechaRep(id);if(!DOS.es(id,x.d))return borrar(id,1);if(ya||DOS.ped(id,x.d))return borrar(id,1,{txt:DOS.quita(x.d.txt)});if(!await limpio())return;const o=txt(cur(id)),d0=cur(id).d.pd;
   if(await patch([{id,s:{txt:DOS.pon(o),pd:today()},o}]))toast('En proceso',()=>patch([{id,s:Object.assign({txt:o},d0?{pd:d0}:{}),r:d0?[]:['pd']}]),['Ya está',()=>check(id,1)])}
 async function borrar(id,h,mas){
-  const x=cur(id);if(!x)return;if(open&&open.id===id&&sucio()&&!await guardar(1))return;
+  const x=cur(id);if(!x)return;if(h&&x.d.rep)return hechaRep(id);if(open&&open.id===id&&sucio()&&!await guardar(1))return;
   const y=cur(id),i=items.indexOf(y);const G=$$('#M .go,#S .go'),k=G.findIndex(g=>g.closest('li').dataset.id===id),had=k>=0&&G[k].closest('li').contains(document.activeElement),nx=had&&(G[k+1]||G[k-1]),nid=nx&&nx.closest('li').dataset.id;
   const was=open;if(open&&open.id===id)open=null;items=items.filter(z=>z!==y);if(view==='n'&&!open&&was)primera();draw();if(nid)foco(nid);
   const r=await write(Object.assign({accion:'borrar'},{id,add:Object.assign(h?{del:1,done:today()}:{del:1},mas)}),()=>{items.splice(i,0,y);draw()});
@@ -370,7 +384,7 @@ const conCas=x=>txt(x).split('\n').some(l=>BU.test(l));
 function abrir(id){if(open&&open.id===id&&id)return;guarda(()=>{const x=id&&cur(id);if(id&&!x)return;open={id:id||null,ed:null};K1=K2='';if(!x||!(x.d.cl||conCas(x)||casX(x.d.exp)))editar();else draw()})}
 function cerrar(){guarda(()=>{const id=open&&open.id;open=null;K1=K2='';draw();if(id)foco(id)})}
 function editar(n){
-  const x=open.id?cur(open.id):{d:{note:1}},o=txt(x),n0=o.replace(/\r\n?/g,'\n'),p=String(x.d.exp||''),pn=p.replace(/\r\n?/g,'\n'),t=String(x.d.tit||'');
+  const x=open.id?cur(open.id):{d:{note:1}},o=txt(x),n0=REP.frase(x.d).replace(/\r\n?/g,'\n'),p=String(x.d.exp||''),pn=p.replace(/\r\n?/g,'\n'),t=String(x.d.tit||'');
   open.ed={note:!!x.d.note,old:o,v0:n0,v:n0,ot:t,t,op:p,p0:pn,p:pn,n};K1=K2='';draw();
 }
 function crece(a){if(CSS.supports('field-sizing','content'))return;const b=a.closest('.bd'),s=b?b.scrollTop:0;a.style.height='auto';a.style.height=a.scrollHeight+2+'px';if(b)b.scrollTop=s}
@@ -397,7 +411,7 @@ function panel(){
   if(!pn.firstChild||!K1&&!K2)pn.replaceChildren(el('div','ph1'),el('div','ac'),el('div','bd'),el('div','pf'));
   const k1=JSON.stringify([x&&x.d,!!ed,today()]);if(k1!==K1&&!(pn.children[1].contains(document.activeElement)&&document.activeElement.type==='date'&&K1)){const h=el('div','ph1'),f=pn.children[0].contains(document.activeElement)||pn.children[1].contains(document.activeElement);
     if(x&&!note){const c=bt('ck'+(DOS.ped(x.id,x.d)?' pd':''),null,()=>check(x.id),DOS.ped(x.id,x.d)?'En proceso. Marcar como hecha':DOS.es(x.id,x.d)?'Poner en proceso':'Marcar como hecha');c.append(el('i'));c.style.marginLeft='-9px';h.append(c)}
-    h.append(el('h2','',!x?open.id?'Ya no está':arcV&&view==='n'?'Nueva nota en Archivadas':'Nueva nota':note?tit(x)||'Nota':ed?'Tarea':txt(x).split('\n').filter(l=>!BU.test(l)).join('\n').trim()||'Lista'));
+    h.append(el('h2','',!x?open.id?'Ya no está':arcV&&view==='n'?'Nueva nota en Archivadas':'Nueva nota':note?tit(x)||'Nota':ed?'Tarea':REP.ver(x.d).txt.split('\n').filter(l=>!BU.test(l)).join('\n').trim()||'Lista'));
     if(!ed&&!(x&&x.d.ask))h.append(bt('btn alt','Editar',()=>editar()));pn.children[0].replaceWith(h);pn.children[1].replaceWith(x?acciones(x):Object.assign(el('div','ac'),{hidden:true}));K1=k1;if(f)h.lastChild.focus()}
   const bd=pn.children[2];
   if(ed){if(K2==='e')return;K2='e';const mk=(l,k,tag,ph)=>{const a=el(tag,'');a.value=ed[k];a.placeholder=ph;a.setAttribute('aria-label',l);if(tag==='textarea'){a.rows=1;a.addEventListener('input',lista)}a.addEventListener('input',()=>{ed[k]=a.value;if(tag==='textarea')crece(a);pie()});return a},L=[];
@@ -428,14 +442,14 @@ async function guardar(sigue){
   if(!v.trim()&&!tv){say('El texto no puede quedar vacío.');return false}ed.busy=1;
   if(!o.id){const d={txt:v,note:1,pos:Math.min(Date.now(),...items.filter(x=>x.d.note).map(x=>+x.d.pos||0))-1000};if(tv)d.tit=tv;if(arcV&&view==='n'&&!Q())d.arch=1;const id=await nueva(d);ed.busy=0;if(!id)return false;o.id=id;o.ed=null;K1=K2='';say('');draw();return true}
   if(!sucio()){ed.busy=0;const x=cur(o.id);if(open===o){o.ed=null;K1=K2='';if(!ed.note&&!sigue&&x&&!x.d.exp&&!conCas(x))open=null;draw()}return true}
-  const set={txt:v},rm=[];if(ed.note){if(tv)set.tit=tv;else rm.push('tit')}else{const p=ed.p===ed.p0?ed.op:ed.p.trim();if(p)set.exp=p;else rm.push('exp')}
+  const y0=cur(o.id),fr=!ed.note&&ed.v!==ed.v0&&y0?REP.edita(y0.d,v,today()):null,set={txt:fr?fr.txt:v},rm=[];if(fr)for(const k of['hora','rep','rd','date','sig'])if(k in fr){if(JSON.stringify(fr[k])!==JSON.stringify(y0.d[k]))set[k]=fr[k]}else if(k in y0.d)rm.push(k);if(ed.note){if(tv)set.tit=tv;else rm.push('tit')}else{const p=ed.p===ed.p0?ed.op:ed.p.trim();if(p)set.exp=p;else rm.push('exp')}
   const r=await write(Object.assign({accion:'guardar'},{id:o.id,set,rm,old:ed.old,ot:ed.ot,op:ed.op}));
   ed.busy=0;
-  if(r){const y=cur(o.id);if(y){const d=Object.assign({},y.d);for(const k of rm)delete d[k];y.d=Object.assign(d,set)}say('');if(open===o){o.ed=null;K1=K2='';if(!ed.note&&!sigue&&y&&!y.d.exp&&!conCas(y))open=null}draw();if(!sigue&&y&&!open)foco(y.id);return true}
-  if(r===null){await load(true);const n=cur(o.id);if(n){ed.old=txt(n);ed.ot=String(n.d.tit||'');ed.op=String(n.d.exp||'');ed.v0=ed.p0=null;say('Esto cambió en otro sitio mientras lo editabas. Ahora pone: «'+nom(n).slice(0,200)+'». Si guardas otra vez, se queda tu texto.')}else say('Esto ya no está: se marcó o se borró en otro sitio. Tu texto sigue aquí por si quieres copiarlo.')}
+  if(r){const y=cur(o.id);if(y){const d=Object.assign({},y.d);for(const k of rm)delete d[k];y.d=Object.assign(d,set)}if(y&&y.d.rep)serie();say('');if(open===o){o.ed=null;K1=K2='';if(!ed.note&&!sigue&&y&&!y.d.exp&&!conCas(y))open=null}draw();if(!sigue&&y&&!open)foco(y.id);return true}
+  if(r===null){await load(true);const n=cur(o.id);if(n){ed.old=txt(n);if(ed.v===ed.v0)ed.v=REP.frase(n.d);ed.ot=String(n.d.tit||'');ed.op=String(n.d.exp||'');ed.v0=ed.p0=null;say('Esto cambió en otro sitio mientras lo editabas. Ahora pone: «'+nom(n).slice(0,200)+'». Si guardas otra vez, se queda tu texto.')}else say('Esto ya no está: se marcó o se borró en otro sitio. Tu texto sigue aquí por si quieres copiarlo.')}
   return false;
 }
-async function nueva(d){const x={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),d};
+async function nueva(d){d=REP.nueva(d,today());const x={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),d};
   const r=await write(Object.assign({accion:'nueva'},{id:x.id,data:d}));if(!r)return null;items.push(x);return x.id}
 /* ---- añadir tarea ---- */
 const A=$('addt'),setAdd=d=>{$('addd').value=d;$$('.dy').forEach(b=>b.setAttribute('aria-pressed',d===add(today(),+b.dataset.n)))};
@@ -444,7 +458,7 @@ $('adds').onclick=()=>{$('adds').setAttribute('aria-pressed',$('adds').getAttrib
 A.oninput=()=>{A.rows=Math.min(8,A.value.split('\n').length)};A.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('af').requestSubmit()}else if(e.key==='Escape'){e.stopPropagation();A.blur()}};
 $('af').onsubmit=async e=>{e.preventDefault();const v=A.value.trim(),f=$('af');if(!v||f.busy)return;f.busy=1;const d={txt:v},ar=arcT&&view==='t';
   if(ar){d.arch=1;d.pos=Date.now()}else{d.date=$('addd').value||today();if(d.date<today())d.date=today();d.pos=fin(d.date);if($('adds').getAttribute('aria-pressed')==='true')d.pri=1}
-  const id=await nueva(d);f.busy=0;if(!id)return;if(A.value.trim()===v){A.value='';A.rows=1}$('adds').setAttribute('aria-pressed',false);draw();const l=$$('li[data-id]').find(z=>z.dataset.id===id);if(l&&l.offsetParent)l.scrollIntoView({block:'nearest'});else toast('Añadida para '+day(d.date).toLowerCase());A.focus({preventScroll:true})};
+  const id=await nueva(d);f.busy=0;if(!id)return;if(A.value.trim()===v){A.value='';A.rows=1}$('adds').setAttribute('aria-pressed',false);draw();const l=$$('li[data-id]').find(z=>z.dataset.id===id);if(l&&l.offsetParent)l.scrollIntoView({block:'nearest'});else toast('Añadida para '+day(cur(id).d.date).toLowerCase());A.focus({preventScroll:true})};
 /* ---- arrastrar: orden, prioridad y día. También se puede soltar en un día del calendario ---- */
 function drop(l){
   const x=cur(l.dataset.id);if(!x)return draw();const ul=l.parentNode,get=e=>e&&e.dataset.id?cur(e.dataset.id):null,skip=e=>e.classList.contains('hint')&&!e.dataset.d||e.classList.contains('evl')||e.classList.contains('es');
@@ -490,7 +504,7 @@ function rTrash(){
 async function purge(L){sure=null;if(await write(Object.assign({accion:'purge'},{ids:L.map(r=>r.id)}))){TR=TR.filter(x=>!L.includes(x));rTrash()}else papelera()}
 async function papelera(){
   if(!mcp)return;TR=null;sure=null;rTrash();
-  try{TR=((await req('/rest/v1/docs?app=eq.tareas&col=eq.t&deleted=is.true&data->>del=eq.1&select=id,data,updated_at&order=updated_at.desc&limit=500'))||[]).filter(x=>x.data&&!('gone' in x.data)&&('txt' in x.data)).map(x=>({id:x.id,data:x.data,at:x.updated_at}));rTrash()}
+  try{TR=((await req('/rest/v1/docs?app=eq.tareas&col=eq.t&deleted=is.true&data->>del=eq.1&select=id,data,updated_at&order=updated_at.desc&limit=500'))||[]).filter(x=>x.data&&!('gone' in x.data)&&!x.data.sus&&('txt' in x.data)).map(x=>({id:x.id,data:x.data,at:x.updated_at}));rTrash()}
   catch(e){$('pe').hidden=false;$('pe').textContent='No se ha podido abrir la papelera. '+why(e)}
 }
 $('pv').onclick=()=>{if(sure!=='*'){sure='*';rTrash()}else purge(TR)};
@@ -530,7 +544,7 @@ function meses(){
   $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d,1)),E=evOn(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),v=E.some(e=>e.eventType!=='BIRTHDAY');if(T)p.append(el('u'));if(v)p.append(el('u','e'));if(c)p.append(el('u','c'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
   if(view==='c'&&!Q())$('g2').replaceChildren(...huecos((d,i)=>{const c=el('div','d2'+(d===t?' t':'')+(d<t?' pa':'')+(d===sel?' on':'')),b=bt('',i,e=>{e.stopPropagation();elige(d)});c.dataset.day=d;b.setAttribute('aria-label',nomDia(d));c.append(b);if(SMD[d])c.append(el('em','sim',SMD[d]));
     for(const e of evOn(d)){const s=el('span',e.eventType==='BIRTHDAY'?'bi':'',(e.start.dateTime?hor(new Date(e.start.dateTime))+' ':'')+(e.summary||'Sin título'));s.title=hh(e)+' · '+(e.summary||'');c.append(s)}
-    for(const x of ta(d)){const s=el('span','tk',txt(x).split('\n')[0]);s.dataset.id=x.id;s.title=txt(x);s.onclick=e=>{e.stopPropagation();sel=d;abrir(x.id)};c.append(s)}
+    for(const x of ta(d)){const s=el('span','tk',REP.ver(x.d).txt.split('\n')[0]);s.dataset.id=x.id;s.title=txt(x);s.onclick=e=>{e.stopPropagation();sel=d;abrir(x.id)};c.append(s)}
     c.onclick=()=>{if(open&&!sucio())open=null;elige(d)};return c}));
   if(view==='c'&&!Q())for(const c of $$('.d2')){const k=[...c.children];if(c.scrollHeight>c.clientHeight+1){const m=el('span','mas','más…');c.append(m);for(let i=k.length-1;i>1&&c.scrollHeight>c.clientHeight+1;i--)k[i].remove()}}
   if(fd){const b=$$('#'+fd[0]+' [data-day]').find(e=>e.dataset.day===fd[1]);if(b)(fd[0]==='g1'?b:b.firstChild).focus({preventScroll:true})}
@@ -622,7 +636,7 @@ async function hAplica(r,LI){const t=today(),A=(r&&Array.isArray(r.acciones)?r.a
   return{n:n+nu.length,undo:U.length?async()=>{for(const f of U.reverse())await f()}:null}}
 function hPrompt(v,pri){const t=today(),LI=hlista(),NT=items.filter(x=>x.d.note).slice(0,80).map(x=>({titulo:l1(x.d.tit||txt(x)),texto:txt(x).slice(0,600),archivada:x.d.arch?1:undefined}));
   return[LI,`Hoy es ${nomDia(t)} de ${t.slice(0,4)} (${t}). Eres el asistente de la lista personal de tareas, notas y citas de quien te escribe. Puede preguntarte algo o pedirte que hagas cosas con su lista: apuntar cosas nuevas, cambiar algo de día («pásalo a mañana», «muévelo al lunes», «aplaza…»), marcarlo como hecho, borrarlo, o ponerle o quitarle la estrella de prioritaria.
-Responde SOLO JSON: {"respuesta":"texto en español para enseñarle: la respuesta a su pregunta y/o lo que has hecho, claro y breve (como mucho unas 90 palabras, sin títulos)","tareas":[{"txt":"texto corto, con la hora si la dice","date":"AAAA-MM-DD","nota":0|1,"tit":"título, solo si es nota"}],"acciones":[{"n":número de la lista,"hacer":"mover"|"hecha"|"borrar"|"estrella"|"sin_estrella","date":"AAAA-MM-DD, solo para mover"}]}
+Responde SOLO JSON: {"respuesta":"texto en español para enseñarle: la respuesta a su pregunta y/o lo que has hecho, claro y breve (como mucho unas 90 palabras, sin títulos)","tareas":[{"txt":"texto corto; si dice una hora, dentro como «a las HH:MM»; si se repite, dentro tal como lo dice: «cada lunes», «cada 15 días», «el 1 de cada mes», «cada año»","date":"AAAA-MM-DD","nota":0|1,"tit":"título, solo si es nota"}],"acciones":[{"n":número de la lista,"hacer":"mover"|"hecha"|"borrar"|"estrella"|"sin_estrella","date":"AAAA-MM-DD, solo para mover"}]}
 Reglas:
 - "tareas" es solo para cosas NUEVAS que pide apuntar. "acciones" solo para elementos de la lista de abajo, por su número "n": nunca inventes uno ni apuntes como nuevo algo que pide cambiar. Si no está claro a cuál se refiere o no está, no hagas nada con él y pregúntaselo en "respuesta".
 - «Las del jueves», «las de ayer» o «lo de hoy» son los elementos con ese "dia" o con ese "era_del" (lo que no se hizo pasa a hoy y conserva en "era_del" su día original). «Todo lo pendiente de hoy» = todos los de ese día.

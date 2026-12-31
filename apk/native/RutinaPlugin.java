@@ -13,6 +13,7 @@ import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -32,6 +33,8 @@ import java.util.ArrayList;
  *      k = listo | parcial | calla | fin | error (cod = código de SpeechRecognizer). n = número de escucha, lo pone la web
  *  vozPara() → deja de escuchar y da el final; vozFuera() → lo corta sin dar nada
  *  vozVentana() → ventana de voz de Google, por si el móvil no deja escuchar desde la app
+ *  avisos({l:[{id,d,h,x}], viv:[id]}) → la lista entera de avisos con hora de Tareas (Avisos.java); contesta {perm, exacta}
+ *  toque() → {id} de la tarea cuyo aviso se ha tocado, una vez; después de tocarlo se llama a window.tareaAbre()
  *  bioOk() / bio({reason}) → huella o PIN del móvil
  */
 @CapacitorPlugin(
@@ -72,6 +75,40 @@ public class RutinaPlugin extends Plugin {
     public void timerStop(PluginCall call) {
         TimerService.stopIt(getContext());
         call.resolve();
+    }
+
+    @PluginMethod
+    public void avisos(PluginCall call) {
+        try {
+            Avisos.lista(getContext(), call.getArray("l", new JSArray()), call.getArray("viv", new JSArray()));
+        } catch (Exception e) {
+            call.reject(String.valueOf(e));
+            return;
+        }
+        SharedPreferences sp = Avisos.sp(getContext());
+        if (Build.VERSION.SDK_INT >= 33 && call.getArray("l", new JSArray()).length() > 0 && getPermissionState("notif") != PermissionState.GRANTED && !sp.getBoolean("pedido", false)) {
+            sp.edit().putBoolean("pedido", true).apply();
+            requestPermissionForAlias("notif", call, "avisosCb");
+            return;
+        }
+        avisosCb(call);
+    }
+
+    @PermissionCallback
+    private void avisosCb(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("perm", androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled());
+        o.put("exacta", Avisos.exacta(getContext()));
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void toque(PluginCall call) {
+        SharedPreferences sp = Avisos.sp(getContext());
+        JSObject o = new JSObject();
+        o.put("id", sp.getString("toque", ""));
+        sp.edit().remove("toque").commit();
+        call.resolve(o);
     }
 
     @PluginMethod

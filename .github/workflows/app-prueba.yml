@@ -1,0 +1,41 @@
+name: App (prueba en emulador)
+on:
+  push:
+    branches: [app-prueba]
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
+    defaults:
+      run:
+        working-directory: apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          cp prueba/index.html www/index.html
+          python3 -c "import json;c=json.load(open('capacitor.config.json'));del c['server'];json.dump(c,open('capacitor.config.json','w'))"
+          npm install --no-audit --no-fund && npx cap add android && python3 patch.py 1 1.0
+          cp prueba/Prueba.java android/app/src/main/java/ch/migof/rutina/
+          sed -i 's#</application>#<receiver android:name=".Prueba" android:exported="true"/></application>#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../prueba.apk
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          working-directory: apk
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash prueba/ci.sh ${{ matrix.api }}

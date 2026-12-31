@@ -178,7 +178,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
 <div class="r"><button type="button" class="sec" data-x>Cancelar</button><button class="pri" id="cS">Conectar</button></div></form></dialog>
 <div id="to" role="status" hidden><span></span><button id="toX" hidden></button><button>Deshacer</button></div>
 <script src="gastos.js"></script><script src="puntos.js"></script><script src="audios.js"></script>
-<script src="dos.js"></script>
+<script src="dos.js"></script><script src="rep.js"></script>
 <script>
 'use strict';{
 const $=id=>document.getElementById(id),P=window.parent;
@@ -202,11 +202,13 @@ let docs=LS.get('tar.docs',{}),dirty=LS.get('tar.dirty',{}),last=LS.get('tar.las
 let EV=LS.get('tar.ev',null),calSt=EV?'ok':'?',calErr=false;
 /* ESP = abierta la fila «En espera»; al entrar en la app, cerrada */
 let ESP=false,day=today(),seen=day,openDone=false,arcV=false,view=LS.get('tar.view','t'),dragging=false,n=0;
-/* v262: BS[k] = de lo que está sin subir: b, cómo estaba antes de tocarlo aquí (null = no existía); t, desde cuándo espera; e, lo que se mandó al crearla; w y q, el último texto mandado y con qué cambio. v = pendiente de una versión anterior, que no guardaba b (l = hasta dónde se había leído).
+/* v262: BS[k] = de lo que está sin subir: b, cómo estaba antes de tocarlo aquí (null = no existía); t, desde cuándo espera; e, lo que se mandó al crearla; w y q, el último texto mandado y con qué cambio; a, cómo la creó la app al repetirse. v = pendiente de una versión anterior, que no guardaba b (l = hasta dónde se había leído).
    BOR = lo borrado con la app abierta, para poder recuperarlo */
 let BS=LS.get('tar.base',{});const BOR={};Object.keys(dirty).forEach(k=>{if(!BS[k])BS[k]={v:1,l:last,t:parseInt(dirty[k])||Date.now()}});
-const keep=()=>{LS.set('tar.base',BS);LS.set('tar.docs',docs);LS.set('tar.dirty',dirty);sinS()};
-function put(k,v,b){if(!BS[k])BS[k]={b:b||docs[k]||BOR[k]||null,t:Date.now()};docs[k]=v;dirty[k]=Date.now()+'.'+(++n);keep();flush()}
+const keep=()=>{LS.set('tar.base',BS);LS.set('tar.docs',docs);LS.set('tar.dirty',dirty);sinS();avisa()};
+function put(k,v,b,a){if(!BS[k]){BS[k]={b:b||docs[k]||BOR[k]||null,t:Date.now()};if(a)BS[k].a=v}docs[k]=v;dirty[k]=Date.now()+'.'+(++n);keep();if(v.rep)serie(REP.base(k.slice(2)));flush()}
+/* v265: tareas que se repiten: deja una sola abierta en cada serie (REP.cuadra). Con solo, la serie que se acaba de tocar; sin solo, todas, recién leídas del servidor */
+function serie(solo){if(serie.on)return;serie.on=1;let ch=false;try{const R=Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].rep).map(k=>({id:k.slice(2),d:docs[k]}));if(R.length)for(const o of REP.cuadra(R,today(),solo)){ch=true;const k='t/'+o.id;if(o.nueva)put(k,o.nueva,null,1);else if(o.quita)put(k,Object.assign({},docs[k],{del:1,sus:1}));else{const v=Object.assign({},docs[k],o.s);o.r.forEach(f=>delete v[f]);put(k,v)}}}finally{serie.on=0}return ch}
 /* deshacer: solo lo que cambió esa acción. Se llama justo después de put */
 const des=(k,o)=>{const v=docs[k];return()=>put(k,docs[k]?une(v,o||{},docs[k]):o||{})};
 /* aviso pequeño si algo lleva más de un minuto sin subir */
@@ -251,13 +253,16 @@ async function lee(K){const o={};for(const c of['t','ev']){const I=K.filter(k=>k
 async function sube(k,x,m,L){const id=k.slice(k.indexOf('/')+1),B=BS[k],s=x?x.data||{}:null;
  if(m.gone){await rpc('purge',{ids:[id]});return null}
  /* de una versión anterior: si el servidor no ha cambiado desde lo último que leyó este móvil, lo de aquí es lo último */
- const b=B.v?x&&x.updated_at<=B.l&&Date.parse(x.updated_at)<parseInt(dirty[k])?s:null:B.b||x&&B.e||null;let w=x?une(b,m,s):m;
+ const b=B.v?x&&x.updated_at<=B.l&&Date.parse(x.updated_at)<parseInt(dirty[k])?s:null:B.a&&x&&!x.deleted?B.a:B.b||x&&B.e||null;let w=x?une(b,m,s):m;
  if(k.startsWith('ev/')){const d=dif(s||{},w);if(d.n)await rpc('evset',{id,s:d.s,r:d.r});return w}
- const borra=async()=>{await rpc('borrar',{id,add:{del:1}});return null},copia=()=>{if(b&&!escrito(b,m))return null;const v=Object.assign({},m);delete v.del;put(nid(),v);return null};
- if(!x){const v=Object.assign({},m);delete v.del;B.e=v;keep();try{await rpc('nueva',{id,data:v})}catch(e){if(e.code==='23505')return copia();throw e}return m.del?borra():v}
+ /* la siguiente de una serie: si otro aparato ya la ha puesto, vale la suya; si él la borró, no vuelve; si la quitó la app, se recupera */
+ if(B.a&&x&&x.deleted&&!s.sus&&!m.del)return null;
+ if(m.sus&&s&&s.done&&!x.deleted)return s;
+ const borra=async()=>{await rpc('borrar',{id,add:m.sus?{del:1,sus:1}:{del:1}});return null},copia=()=>{if(b&&!escrito(b,m))return null;const v=Object.assign({},m);delete v.del;put(nid(),v);return null};
+ if(!x){const v=Object.assign({},m);delete v.del;delete v.sus;B.e=v;keep();try{await rpc('nueva',{id,data:v})}catch(e){if(e.code==='23505')return copia();throw e}return m.del?borra():v}
  let a=s;
- if(x.deleted){if(m.del)return null;if(b&&!b.del&&!escrito(b,m))return null;if(s.gone)return copia();await rpc('recuperar',{id});a=Object.assign({},s);delete a.del;delete a.done;w=Object.assign({},w);delete w.del;if(!m.done)delete w.done}
- const v=Object.assign({},w);delete v.del;const d=dif(a,v);
+ if(x.deleted){if(m.del)return null;if(b&&!b.del&&!escrito(b,m))return null;if(s.gone)return copia();if(B.a)w=m;await rpc('recuperar',{id});a=Object.assign({},s);delete a.del;delete a.done;w=Object.assign({},w);delete w.del;delete w.sus;if(!m.done)delete w.done}
+ const v=Object.assign({},w);delete v.del;delete v.sus;const d=dif(a,v);
  if(d.n){if(TX.some(f=>f in d.s||d.r.includes(f))&&a.txt!=null){/* ya se subió y se perdió la respuesta */if(B.q===dirty[k]&&!dif(B.w,a).n)return m.del?borra():a;B.w=v;B.q=dirty[k];keep();if(!await rpc('guardar',{id,set:d.s,rm:d.r,old:a.txt,ot:a.tit||'',op:a.exp||''}))return}else if(m.del){if(!await rpc('patch',{l:[{id,s:d.s,r:d.r}]}))return}else{L.push({k,w:v,p:{id,s:d.s,r:d.r}});return}}
  return m.del?borra():v}
 async function flush(){if(FL||navigator.onLine===false)return;FL=true;let ch=false;const N={};
@@ -271,7 +276,13 @@ let PL=false;const FN={};
 async function pull(){if(PL||navigator.onLine===false)return;PL=true;const n0=n;
  try{const rows=await req('/rest/v1/docs?app=eq.tareas&col=in.(t,ev,cum)&updated_at=gte.'+encodeURIComponent(last)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=1000');
   let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.updated_at>last)last=r.updated_at;if(dirty[k]||FN[k]>n0)return;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true});
-  if(ch){keep();LS.set('tar.last',last);/* v197: las hechas ya no se mandan solas a la papelera */render()}}catch(e){}finally{PL=false}}
+  if(ch){keep();LS.set('tar.last',last);/* v197: las hechas ya no se mandan solas a la papelera */render()}if(rows){if(serie())render();avisa()}}catch(e){}finally{PL=false}}
+
+/* v265: los avisos con hora los pone la app de Android; se le manda la lista entera cada vez que cambia algo. Una app sin esa función, o la web, no hacen nada */
+let AVU='';
+function avisa(){if(!P.avisosNat||P===window)return;clearTimeout(avisa.h);avisa.h=setTimeout(async()=>{const h=new Date(),a=REP.avisos(Object.keys(docs).filter(k=>k.startsWith('t/')).map(k=>({id:k.slice(2),d:docs[k]})),today(),hm(h)),s=JSON.stringify([a.l.map(x=>[x.id,x.d,x.h,x.x]),a.viv]);if(s===AVU)return;
+ try{const r=await P.avisosNat(a);AVU=s;if(r&&r.perm===false&&a.l.length&&!LS.get('tar.avp',0)){LS.set('tar.avp',1);toast('Guardada, pero no sonará: Mi rutina no tiene permiso para poner notificaciones')}}catch(e){}},300)}
+window.tarOpen=async id=>{const b=REP.base(id),q=()=>docs['t/'+id]&&!docs['t/'+id].del?'t/'+id:Object.keys(docs).find(k=>k.startsWith('t/')&&REP.base(k.slice(2))===b&&!docs[k].del&&!docs[k].done);for(let i=0;i<40&&!q()&&navigator.onLine!==false;i++){await flush();await pull();if(!q())await new Promise(z=>setTimeout(z,250))}const k=q();document.querySelectorAll('dialog[open]').forEach(d=>d.close());view='t';arcV=!!(k&&docs[k].arch);day=today();LS.set('tar.view',view);render();if(k)ver(k);else toast('Esa tarea ya no está')};
 
 /* ---- calendario ---- */
 const range=()=>{if(mes)return[plus(ymd(mes),-7),plus(ymd(mes),40)];const a=[plus(today(),-31),plus(day,-7)].sort()[0],b=[plus(today(),45),plus(day,14)].sort()[1];
@@ -345,7 +356,7 @@ function sub(i){if(i.ev){const e=i.ev;let s;if(e.bd)s='Cumpleaños';else if(i.cv
   return `<small class="ev">${esc(s)}</small>`+(e.loc?`<small>${esc(e.loc)}</small>`:'')}
  return(i.t.arch&&!arcV?'<small>Algún día</small>':'')}
 /* v191: franja de color a la izquierda: azul = lo deja Claude (data.cl), rojo = esperando («¿…?», pedida) */const liC=i=>{const c=[];if(i.t&&i.t.note)c.push('nt');else if(i.done)c.push('dn');else if(i.pd)c.push('pd');if(!(i.t&&i.t.note)&&!i.done){if(i.pd)c.push('cw');else{if(i.t&&i.t.cl)c.push('cc');if(i.pri&&!(i.t&&i.t.arch))c.push('py')}}return c.length?` class="${c.join(' ')}"`:''};
-const enLista=i=>{const t=DOS.falta(i.t);return t===i.t?i:Object.assign({},i,{t,txt:t.txt})};
+const enLista=i=>{const t=REP.ver(DOS.falta(i.t));return t===i.t?i:Object.assign({},i,{t,txt:t.txt})};
 const li=(i,h)=>`<li data-k="${esc(i.k)}"${liC(i)}>${i.t&&i.t.note?'':i.vd?'<span class="ck"></span>':`<button class="ck" role="checkbox" aria-checked="${i.pd?'mixed':i.done}" aria-label="${i.done?'Hecha':i.pd?'En proceso. Marcar como hecha':i.t&&DOS.es(i.k.slice(2),i.t)?'Poner en proceso':'Marcar como hecha'}: ${esc(i.txt)}">${i.done&&i.t&&DOS.es(i.k.slice(2),i.t)?CK2:CK}</button>`}${i.t?txt(enLista(i)):ico(i)?`<div class="bx"><button class="tx" data-evd><span>${esc(i.txt)}</span>${sub(i)}${ico(i)}</button></div>`:`<div class="tx"><span>${esc(i.txt)}</span>${sub(i)}</div>`}${h&&!i.vd&&!(i.t&&(i.t.note||i.t.arch))?`<button class="st" aria-pressed="${i.pri}" aria-label="${i.pri?'Quitar de prioritarias':'Poner en prioritarias'}: ${esc(i.txt)}">${ST}</button>`:''}${i.t&&i.t.arch&&!i.t.note?`<button class="st" data-ar aria-label="${i.t.arch?'Pasar a hoy':'Pasar a Algún día'}: ${esc((i.tit||i.txt).slice(0,60))}">${i.t.arch?UA:AR}</button>`:''}${h&&!i.vd?`<button class="hd" aria-label="Mover ${esc(i.txt)}. Arrastra o usa las flechas arriba y abajo">${HD}</button>`:''}</li>`;
 let TVS=[],TV0=null,TBK=false;function render(){if(dragging)return;if(view==='n')arcV=false;{const sg=view+'|'+(arcV?1:0);if(TV0&&TV0!==sg&&!TBK)TVS.push(TV0);TBK=false;TV0=sg}rMes();const T=today();if(seen!==T){if(day===seen)day=T;seen=T}
  const f=document.activeElement,fk=f&&f.closest&&f.closest('li[data-k]')?[f.closest('li').dataset.k,f.dataset.s?'[data-s="'+f.dataset.s+'"]':f.className?'.'+f.className:'a']:null;
@@ -381,7 +392,7 @@ const endPos=()=>Math.max(Date.now(),...items(day).map(i=>i.pos+1000));
 const nid=()=>'t/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 $('nA').onclick=()=>{const T=today(),d=day<T?T:day;P.hablarDesde('tareas',null,null,arcV?{modo:'t',arch:1}:{modo:'t',dia:d===T?null:d,dt:d===T?'':dt(d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})})};
 window.apuntar=(x,o)=>{o=o||{};if(o.modo==='n'){const v={txt:x||o.tit,note:1,pos:top0()};if(x&&o.tit)v.tit=o.tit;if(o.arch)v.arch=1;put(nid(),v);view='n';arcV=!!o.arch;$('bT').value='';LS.set('tar.view',view);render();document.querySelector('main').scrollTop=0;toast('Nota guardada');return}
- if(o.arch){put(nid(),{txt:x,arch:1,pos:Math.max(Date.now(),...archT().map(i=>i.pos+1000))});view='t';arcV=true}else{const T=today();view='t';arcV=false;day=o.dia&&o.dia>T?o.dia:T;put(nid(),Object.assign({txt:x,date:day,pos:endPos()},o.pri?{pri:1}:{}))}
+ if(o.arch){put(nid(),{txt:x,arch:1,pos:Math.max(Date.now(),...archT().map(i=>i.pos+1000))});view='t';arcV=true}else{const T=today();view='t';arcV=false;day=o.dia&&o.dia>T?o.dia:T;const v=REP.nueva(Object.assign({txt:x,date:day,pos:endPos()},o.pri?{pri:1}:{}),T);day=v.date;put(nid(),v)}
  LS.set('tar.view',view);render();const e=(o.pri&&$('L').querySelector('.s2')||{}).previousElementSibling||$('L').lastElementChild;e&&e.scrollIntoView({block:'nearest'});toast('Apuntada'+(o.arch?' en Algún día':': '+name(day).toLowerCase()))};
 function star(k){const I=items(day).filter(i=>!i.done),i=I.find(x=>x.k===k);if(!i)return;const o=docs[k],ps=I.filter(x=>x.pri!==i.pri).map(x=>x.pos);
  put(k,Object.assign({},o,i.cv?{pv:i.pri?0:1}:{},{pri:i.pri?0:1,pos:ps.length?i.pri?Math.min(...ps)-1000:Math.max(...ps)+1000:i.pos}));render();toast(i.pri?'Quitada de prioritarias':'En prioritarias',des(k,o))}
@@ -421,14 +432,14 @@ function verEv(k){const i=items(day).find(x=>x.k===k);if(!i||!i.ev)return;vk=k;$
 /* VS = la tarea como se está viendo; si mientras tanto llega un cambio, la casilla se busca en el texto nuevo */
 let VS=null;const vHTML=(k,o)=>o.note?cuerpo(o.txt)+(o.exp?expl(o.exp,1,DOS.lista(k,o)):''):(conCas(o.txt)?cuerpo(o.txt):'')+expl(o.exp||'',1,DOS.lista(k,o))+mPicsHTML(o.pics)+(o.ask?'<p class="vch">Contéstame en el chat de Claude.</p>':'');
 function vMarca(c,t){const m=Object.assign({},VS,{[c]:t});if(!docs[vk])return;put(vk,une(VS,m,docs[vk]));render();VS=docs[vk];const nuevo=VS.txt!==m.txt||VS.exp!==m.exp;if(nuevo)$('vB').innerHTML=vHTML(vk,VS);return nuevo}
-function ver(k){const o=docs[k];vk=k;VS=o;$('vE').hidden=!!o.ask;$('vH').textContent=o.note?o.tit||'Nota':o.tit||vis(o.txt).split('\n')[0];$('vB').innerHTML=vHTML(k,o);$('vD').textContent='Marcar como hecha';$('vD').hidden=!!(o.note||o.ask);$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
+function ver(k){const o=docs[k];vk=k;VS=o;$('vE').hidden=!!o.ask;$('vH').textContent=o.note?o.tit||'Nota':o.tit||vis(REP.ver(o).txt).split('\n')[0];$('vB').innerHTML=vHTML(k,o);$('vD').textContent='Marcar como hecha';$('vD').hidden=!!(o.note||o.ask);$('vw').showModal();$('vB').scrollTop=0;$('vB').focus()}
 $('vC').onclick=()=>$('vw').close();$('vw').addEventListener('click',e=>{if(e.target===$('vw'))$('vw').close()});$('vE').onclick=()=>{$('vw').close();if(docs[vk])edit(vk)};$('vD').onclick=()=>{$('vw').close();tick(vk,1)};
 $('vw').onclick=e=>{if(e.target===$('vw'))$('vw').close()};
 $('vB').onclick=async e=>{{const t=e.target;const bg=t.closest('[data-big]');if(bg){mBig(bg.src);return}}const xs=e.target.closest('[data-xs]');if(xs){const o=VS;if(!o||!o.exp)return;const n=+xs.dataset.xs,L=o.exp.split('\n');if(!XB.test(L[n]||''))return;const DL=DOS.lista(vk,o)&&DOS.parte(L[n]);L[n]=DL?DOS.tog(L[n]):togX(L[n]);if(vMarca('exp',L.join('\n')))return;if(DL){$('vB').innerHTML=vHTML(vk,VS);const b=$('vB').querySelector(`[data-xs="${n}"]`);b&&b.focus({preventScroll:true});return}xs.setAttribute('aria-checked',xs.getAttribute('aria-checked')!=='true');return}const cs=e.target.closest('[data-s]');if(cs){const n=+cs.dataset.s;if(!docs[vk]||vMarca('txt',marca(VS.txt,n)))return;const l=lineas(VS.txt).find(x=>x.n===n);cs.setAttribute('aria-checked',l&&l.e===1?'mixed':!!(l&&l.ok));cs.classList.toggle('pd',!!(l&&l.e===1));if(l){cs.querySelector('i').outerHTML=l.ok?CK2:CK;cs.querySelector('span').textContent=l.x}return}const b=e.target.closest('.cp button');if(!b){if(!e.target.closest('a,.cp')&&vk&&vk.startsWith('t/')&&docs[vk]&&!docs[vk].cl){const k=vk;$('vw').close();edit(k)}return}const s=b.previousElementSibling;try{await navigator.clipboard.writeText(s.textContent);b.textContent='Copiado'}catch(x){getSelection().selectAllChildren(s);b.textContent='Texto seleccionado: cópialo'}};
 
 /* EO = la tarea como estaba al abrirla: al guardar solo cuentan los campos tocados, y se juntan con lo que haya llegado mientras tanto */
 let ek=null,EO=null;
-function edit(k){ek=k;const o=EO=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=o.txt;$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').required=!o.arch;$('eD').value=o.arch?'':!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eA').hidden=!k||n;$('eA').textContent=o.arch?'A hoy':'Algún día';$('ed').showModal();$('eT').scrollTop=0;ED0=edS();EL='eT';mPaint()}
+function edit(k){ek=k;const o=EO=k?docs[k]:{txt:'',note:1},n=!!o.note;$('edH').textContent=!k?(arcV&&!$('bT').value.trim()?'Nueva nota en Archivadas':'Nueva nota'):n?'Nota':'Editar tarea';$('edH').hidden=n;$('eN').hidden=!n;$('eN').value=o.tit||'';$('eN').placeholder=!k&&arcV&&!$('bT').value.trim()?'Título (en Archivadas)':'Título';$('eT').placeholder=n?'Nota':'Tarea';$('eT').value=n?o.txt:REP.frase(o);$('eT').setAttribute('aria-label',n?'Texto de la nota':'Texto de la tarea');$('eF').hidden=$('eP').hidden=n;$('eP').value=o.exp||'';$('eT').rows=n?2:Math.min(5,o.txt.split('\n').length);$('eD').required=!o.arch;$('eD').value=o.arch?'':!o.date||o.date<today()&&!o.done?today():o.date;$('ed').classList.toggle('not',n);$('eX').hidden=!k;$('eA').hidden=!k||n;$('eA').textContent=o.arch?'A hoy':'Algún día';$('ed').showModal();$('eT').scrollTop=0;ED0=edS();EL='eT';mPaint()}
 const conT=(v,t)=>{if(t)v.tit=t;else delete v.tit;return v},tN=()=>$('eN').value.trim();
 function archivar(k,w){const o=docs[k];if(!o)return;const v=Object.assign({},w||o);if(o.arch){delete v.arch;v.date=today();v.pos=Math.max(Date.now(),...items(today()).map(i=>i.pos+1000))}else{v.arch=1;delete v.date;delete v.pri;v.pos=Math.min(Date.now(),...archT().map(i=>i.pos))-1000}put(k,v);render();toast(o.arch?'Pasada a hoy':'Pasada a Algún día',des(k,o))}
 $('eA').onclick=()=>{$('ed').close();archivar(ek,docs[ek]&&une(EO,edV(),docs[ek]))};
@@ -450,14 +461,14 @@ $('eN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('
 const conCas=x=>String(x||'').split('\n').some(l=>{const m=BU.exec(l);return m&&(m[2]||'').trim()});
 let ED0='';const edS=()=>[$('eT').value,$('eP').value,$('eN').value,$('eD').value].join('\u0001');
 function cierra(){const f=$('ed').querySelector('form');if(edS()===ED0){$('ed').close();return}const x=limpia($('eT').value),t=tN();if(!x&&!t){$('ed').close();return}if(ek&&!EO.note&&!x){$('ed').close();return}f.requestSubmit()}
-const tocado=i=>edS().split('\u0001')[i]!==ED0.split('\u0001')[i],edV=()=>{const v=Object.assign({},EO),x=limpia($('eT').value);if(tocado(0)&&(x||EO.note))v.txt=x;if(EO.note){if(tocado(2))conT(v,tN())}else if(tocado(1))conP(v);return v},
+const tocado=i=>edS().split('\u0001')[i]!==ED0.split('\u0001')[i],edV=()=>{const v=Object.assign({},EO),x=limpia($('eT').value);if(tocado(0)&&(x||EO.note)){const e=REP.edita(EO,x,today(),tocado(3)&&$('eD').value||null);Object.keys(v).forEach(f=>f in e||delete v[f]);Object.assign(v,e)}if(EO.note){if(tocado(2))conT(v,tN())}else if(tocado(1))conP(v);return v},
  guarda=v=>{const o=docs[ek];o?put(ek,une(EO,v,o)):put(ek,v,EO);return des(ek,o||EO)};
 $('eC').onclick=cierra;
 $('ed').addEventListener('cancel',e=>{e.preventDefault();cierra()});$('ed').addEventListener('click',e=>{if(e.target===$('ed'))cierra()});
 $('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const x=limpia($('eT').value),d=$('eD').value;const t=tN();if((x||t)&&(!ek||EO.note)){if(ek)guarda(edV());else put(nid(),conT(Object.assign({txt:x,note:1,pos:top0()},arcV&&!$('bT').value.trim()?{arch:1}:{}),t));$('ed').close();if(!ek)$('bT').value='';render();return}
  if(!x||!d&&!EO.arch){$('eT').focus();return}
  const v=edV();if(EO.arch){if(d){delete v.arch;v.date=d;v.pos=Date.now()}const u=guarda(v);$('ed').close();render();if(d)toast('Pasada a '+name(d).toLowerCase(),u);return}
- const moved=d!==EO.date&&!(EO.date<today()&&d===today());if(moved)v.date=d;const u=guarda(v);$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),u)};
+ const moved=d!==EO.date&&!(EO.date<today()&&d===today());if(moved&&v.rd===EO.rd)v.date=d;const u=guarda(v);$('ed').close();render();if(moved&&d!==day)toast('Movida a '+name(d).toLowerCase(),u)};
 function borrar(k){const o=docs[k];if(!o)return;put(k,Object.assign({},o,{del:1}));render();toast('En la papelera',des(k,o))}
 $('eX').onclick=()=>{$('ed').close();borrar(ek)};
 /* deslizar: izquierda = borrar, derecha = pasar de Tareas a Notas o al revés (las citas no se deslizan) */
@@ -480,7 +491,7 @@ function rPap(){const L=TR||[];$('pL').innerHTML=L.map(r=>`<li><div><span>${esc(
  $('pV').hidden=L.length<2;$('pV').textContent=sure==='*'?'¿Borrar todo para siempre?':'Vaciar';$('pE').hidden=!!L.length;$('pE').textContent=pErr?'La papelera necesita internet. Prueba otra vez cuando tengas conexión.':TR?'La papelera está vacía.':'Cargando…'}
 async function papelera(){sure=null;pErr=false;TR=null;$('to').hidden=true;$('pap').hidden=false;rPap();
  try{await flush();const r=await req('/rest/v1/docs?app=eq.tareas&col=eq.t&deleted=is.true&data-%3E%3Edel=eq.1&data-%3E%3Egone=is.null&select=id,data,updated_at&order=updated_at.desc&limit=500');
-  TR=(r||[]).map(x=>({k:'t/'+x.id,data:x.data,at:x.updated_at})).filter(x=>!docs[x.k]&&!dirty[x.k]&&nom(x.data))}catch(e){pErr=true;TR=null}rPap()}
+  TR=(r||[]).map(x=>({k:'t/'+x.id,data:x.data,at:x.updated_at})).filter(x=>!docs[x.k]&&!dirty[x.k]&&!x.data.sus&&nom(x.data))}catch(e){pErr=true;TR=null}rPap()}
 $('papB').onclick=papelera;$('pC').onclick=()=>{$('pap').hidden=true;$('papB').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pap').hidden)$('pC').click()});
 $('pL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.r||b.dataset.x,r=TR.find(x=>x.k===k);if(!r)return;
@@ -555,10 +566,10 @@ window.ctxQ=()=>{const T=today(),dias=[];for(let i=0;i<15;i++){const d=plus(T,i)
 window.tarHome=()=>{if(!TVS.length){if(view!=='t'||arcV){TBK=true;view='t';arcV=false;LS.set('tar.view',view);render();return true}return false}const [v,a]=TVS.pop().split('|');TBK=true;view=v;arcV=a==='1';LS.set('tar.view',view);document.querySelector('main').scrollTop=0;render();return true};
 /* v59: Hablar también apunta tareas: la IA las separa y pone el día; se añaden al final de ese día.
    v88: y hace cosas con lo que ya hay (cambiar de día, hecha, borrar, estrella), en tareas y citas */
-function lista(){const T=today(),R=[],vis=new Set();for(let i=0;i<=45;i++){const d=plus(T,i);items(d).forEach(x=>{if(x.done||vis.has(x.k)||x.ev&&!ONE(x.ev)||R.length>=300)return;vis.add(x.k);const o={n:R.length+1,dia:d,tipo:x.ev?'cita':'tarea',txt:String(x.txt||'').split('\n')[0].slice(0,100)};const og=x.ev?efe(x.k,docs[x.k]||{}):x.t.date;if(og&&og<d)o.era_del=og;if(x.pri)o.estrella=1;R.push(Object.assign(o,{_k:x.k,_x:x}))})}return R}
+function lista(){const T=today(),R=[],vis=new Set();for(let i=0;i<=45;i++){const d=plus(T,i);items(d).forEach(x=>{if(x.done||vis.has(x.k)||x.ev&&!ONE(x.ev)||R.length>=300)return;vis.add(x.k);const o={n:R.length+1,dia:d,tipo:x.ev?'cita':'tarea',txt:String(x.txt||'').split('\n')[0].slice(0,100)};const og=x.ev?efe(x.k,docs[x.k]||{}):x.t.date;if(og&&og<d)o.era_del=og;if(x.pri)o.estrella=1;if(x.t&&x.t.hora)o.hora=x.t.hora;R.push(Object.assign(o,{_k:x.k,_x:x}))})}return R}
 window.hablar=async(text,pics,opt)=>{const IA=P&&P.IA,no=m=>({ok:false,msg:m}),PRI=opt&&opt.pri?1:0;const DI=opt&&opt.dia&&opt.dia>today()?opt.dia:today(),IAX=m=>({ok:false,msg:m,ia:1}),NN=opt&&opt.modo?opt.modo==='n':view==='n',AR=opt&&opt.arch?1:0;if(!IA)return no('La IA no está disponible');
  const T=today(),dn=dt(T).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),LI=lista();
- let r;try{r=await IA(`Hoy es ${dn} (${T}). La persona te habla desde su lista de tareas. Puede pedir apuntar cosas nuevas o hacer algo con lo que ya tiene en la lista: cambiarlo de día («pásalo a mañana», «muévelo al lunes», «aplaza…»), marcarlo como hecho, borrarlo, o ponerle o quitarle la estrella de prioritaria. Responde SOLO JSON {"tareas":[{"txt":"texto corto en español, con la hora si la dice","date":"AAAA-MM-DD","nota":0|1,"tit":"título, solo si es nota"}],"acciones":[{"n":número de la lista,"hacer":"mover"|"hecha"|"borrar"|"estrella"|"sin_estrella","date":"AAAA-MM-DD, solo para mover"}],"msg":"frase corta en español que diga lo que has hecho"}.
+ let r;try{r=await IA(`Hoy es ${dn} (${T}). La persona te habla desde su lista de tareas. Puede pedir apuntar cosas nuevas o hacer algo con lo que ya tiene en la lista: cambiarlo de día («pásalo a mañana», «muévelo al lunes», «aplaza…»), marcarlo como hecho, borrarlo, o ponerle o quitarle la estrella de prioritaria. Responde SOLO JSON {"tareas":[{"txt":"texto corto en español; si dice una hora, dentro como «a las HH:MM»; si se repite, dentro tal como lo dice: «cada lunes», «cada 15 días», «el 1 de cada mes», «cada año»","date":"AAAA-MM-DD","nota":0|1,"tit":"título, solo si es nota"}],"acciones":[{"n":número de la lista,"hacer":"mover"|"hecha"|"borrar"|"estrella"|"sin_estrella","date":"AAAA-MM-DD, solo para mover"}],"msg":"frase corta en español que diga lo que has hecho"}.
 "tareas" es solo para cosas NUEVAS. "acciones" solo para elementos de la lista de abajo, por su número "n": nunca inventes uno ni apuntes como nuevo algo que pide cambiar. Si no está claro a cuál se refiere o no está en la lista, no hagas esa acción y dilo en "msg". «Las del jueves», «las de ayer» o «lo de hoy» son los elementos con ese "dia" o con ese "era_del" (lo que no se hizo pasa a hoy y conserva en "era_del" su día original). «Todo lo pendiente», «todo lo de hoy» = todos los de ese día.
 Fechas: «mañana», «el lunes», «el 3». Un día de la semana sin más es el próximo (si es hoy, hoy). Una tarea nueva sin día va a ${DI===T?'hoy':'el '+DI}. "nota":1 si pide guardar una nota o es información para conservar y consultar, no algo que hacer; en una nota, "txt" lleva todo el contenido sin resumir, con sus saltos de línea (los puntos de una lista, con «• »), y "tit" un título de pocas palabras.${NN?' Ahora está en su apartado de Notas: si es algo nuevo, guárdalo como UNA nota salvo que diga claramente que es una tarea o un recordatorio.':''} Si en la foto hay una lista, una tarea por línea. Si no hay nada que hacer: {"tareas":[],"acciones":[],"msg":"…"}.
 
@@ -573,7 +584,7 @@ ${JSON.stringify(LI.map(x=>{const o=Object.assign({},x);delete o._k;delete o._x;
    if(x.ev){const od=k.slice(k.lastIndexOf('@')+1);if(d===od)delete o.mv;else o.mv=d;delete o.done;delete o.mo}else o.date=d;o.pos=Math.max(Date.now(),...ps);put(k,o)}
   else if(a.hacer==='hecha'||a.hacer==='borrar'){if(x.ev){o.done=1;evHoy(k,x.ev,o)}else if(a.hacer==='borrar')o.del=1;put(k,x.ev||o.del?o:hecha(k,o))}
   else{o.pri=a.hacer==='estrella'?1:0;if(x.cv)o.pv=o.pri;put(k,o)}});const U=[...OLD].map(([k,o])=>des(k,o));
- L.forEach((x,i)=>{if(x.nota){const v={txt:x.txt,note:1,pos:top0()};if(opt&&opt.tit)v.tit=opt.tit;else if(x.tit&&x.tit!==x.txt)v.tit=x.tit;if(AR)v.arch=1;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v);return}const ps=items(x.date).map(it=>it.pos+1000);const v={txt:x.txt,date:x.date<T?T:x.date,pos:Math.max(Date.now()+i,...ps)};if(x.pri)v.pri=1;if(AR){v.arch=1;delete v.date}put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v)});
+ L.forEach((x,i)=>{if(x.nota){const v={txt:x.txt,note:1,pos:top0()};if(opt&&opt.tit)v.tit=opt.tit;else if(x.tit&&x.tit!==x.txt)v.tit=x.tit;if(AR)v.arch=1;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v);return}const ps=items(x.date).map(it=>it.pos+1000);let v={txt:x.txt,date:x.date<T?T:x.date,pos:Math.max(Date.now()+i,...ps)};if(x.pri)v.pri=1;if(AR){v.arch=1;delete v.date}v=REP.nueva(v,T);if(v.rep)x.date=v.date;put('t/'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6),v)});
  const tr=L.filter(x=>!x.nota),nn=L.length-tr.length;view=tr.length||A.length?'t':'n';arcV=false;LS.set('tar.view',view);if(tr.length)day=tr[0].date<T?T:tr[0].date;else if(A.length)day=dest||T;render();try{loadCal()}catch(e){}
  let m=String(r&&r.msg||'').trim().slice(0,160);if(!m)m=A.length?'Hecho':!tr.length?(nn===1?'Nota guardada':'Notas guardadas'):tr.length===1&&!nn?'Apuntada: '+name(day).toLowerCase():nn?'Tareas y notas guardadas':'Tareas apuntadas';
  toast(m,A.length?()=>U.forEach(f=>f()):null);return{ok:true,msg:m}};
