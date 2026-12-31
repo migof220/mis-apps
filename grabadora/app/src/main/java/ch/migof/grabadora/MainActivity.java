@@ -12,24 +12,43 @@ import android.view.inputmethod.*;
 import android.widget.*;
 import java.util.Date;
 
-/** Un reloj. Debajo pone «Transcribing» siempre que el micrófono está abierto. */
+/** Un reloj. Justo debajo pone «rec» siempre que el micrófono está abierto. */
 public class MainActivity extends Activity {
+    private static final int AVISO = 0xFF8A8A8A, ERROR = 0xFF9A9A9A;
+    private String puesto = "";      // lo que se ha escrito aquí debajo del reloj que no es del código de vincular
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Engine en;
-    private TextView clock, line, rec, info, upd;
+    private Hora clock;
+    private TextView line, info, upd;
     private EditText code;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setShowWhenLocked(true);
-        LinearLayout v = new LinearLayout(this);
+        // la hora, lo más grande que quepa con todo lo demás entero: si falta sitio, encoge ella
+        LinearLayout v = new LinearLayout(this) {
+            @Override protected void onMeasure(int w, int h) {
+                int an = MeasureSpec.getSize(w), al = MeasureSpec.getSize(h), otros = dp(32);
+                for (int i = 1; i < getChildCount(); i++) {
+                    View c = getChildAt(i);
+                    if (c.getVisibility() == GONE) continue;
+                    measureChildWithMargins(c, w, 0, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), 0);
+                    LayoutParams p = (LayoutParams) c.getLayoutParams();
+                    otros += c.getMeasuredHeight() + p.topMargin + p.bottomMargin;
+                }
+                // con el código a la vista, pequeña: el teclado se come media pantalla
+                clock.cabe(an - dp(80), Math.min(al - otros, code.getVisibility() == GONE ? al : dp(100)));
+                super.onMeasure(w, h);
+            }
+        };
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
         v.setBackgroundColor(Color.BLACK);
-        clock = tv(150, 0xFFFFFFFF, "sans-serif-medium");
-        clock.setIncludeFontPadding(false);
-        line = tv(22, 0xFF9A9A9A, "sans-serif-light");
+        clock = new Hora(this);
+        // aquí salen «rec», la pausa, los errores y el código, de uno en uno: no se pisan y el reloj no se mueve.
+        // 30 sp y este gris son lo mínimo para leer «rec» junto a una hora tan grande: ni más pequeño, ni más oscuro, ni más fino
+        line = tv(30, AVISO, "sans-serif-light");
         line.setLetterSpacing(0.12f);
         info = tv(14, 0xFF8A8A8A, "sans-serif");
         info.setVisibility(View.GONE);
@@ -37,7 +56,9 @@ public class MainActivity extends Activity {
         upd.setPadding(48, 28, 48, 28);
         upd.setVisibility(View.GONE);
         upd.setOnClickListener(x -> update());
-        v.addView(clock); v.addView(line); v.addView(info); v.addView(upd);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = dp(12);
+        v.addView(clock, new LinearLayout.LayoutParams(-2, -2)); v.addView(line, lp); v.addView(info); v.addView(upd);
         code = new EditText(this);
         code.setHint("Código");
         code.setTextSize(24); code.setGravity(Gravity.CENTER); code.setEms(9); code.setSingleLine();
@@ -52,19 +73,11 @@ public class MainActivity extends Activity {
             @Override public void onLongPress(MotionEvent e) { info(); }
         });
         v.setOnTouchListener((x, e) -> g.onTouchEvent(e));
-        // el aviso va aparte, abajo del todo; el reloj se queda solo en el centro
-        rec = tv(15, 0xFF8A8A8A, "sans-serif-light");
-        rec.setLetterSpacing(0.14f);
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
-        root.addView(v);
-        FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        rp.bottomMargin = (int) (28 * getResources().getDisplayMetrics().density);
-        root.addView(rec, rp);
-        setContentView(root);
+        setContentView(v);
         if (!en.mic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
         paint();
     }
+    private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private TextView tv(int sp, int color, String font) {
         TextView t = new TextView(this);
         t.setTextSize(sp); t.setTextColor(color); t.setGravity(Gravity.CENTER); t.setTypeface(Typeface.create(font, Typeface.NORMAL));
@@ -85,9 +98,15 @@ public class MainActivity extends Activity {
         boolean paired = Net.token(this) != null;
         int cv = paired ? View.GONE : View.VISIBLE;
         if (code.getVisibility() != cv) code.setVisibility(cv);
-        if (paired) put(line, en.micOn ? " " : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : " ");
         en.due();
-        put(rec, en.micOn ? "Transcribing" : en.resumeAt() > 0 ? "Paused until " + DateFormat.format("H:mm", new Date(en.resumeAt())) : "");
+        // lo primero, que el micrófono está abierto: eso se ve siempre
+        String err = en.micOn || !paired ? "" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : "";
+        String s = en.micOn ? "rec" : !err.isEmpty() ? err : en.resumeAt() > 0 ? "Paused until " + DateFormat.format("H:mm", new Date(en.resumeAt())) : "";
+        if (!s.isEmpty() || paired || puesto.contentEquals(line.getText())) {      // sin vincular y sin nada que decir, se deja lo del código
+            line.setTextColor(err.isEmpty() ? AVISO : ERROR);
+            puesto = s.isEmpty() ? " " : s;
+            put(line, puesto);
+        }
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float br = 0.3f;
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }

@@ -17,11 +17,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      # copias solo para probar: el emulador no tiene micrófono (ruido simulado) y la segunda corta las partes cada 30 s
+      # copias solo para probar: el emulador no tiene micrófono (ruido simulado) la tercera va en vertical y la segunda corta las partes cada 30 s
       - run: |
           R=app/src/main/java/ch/migof/grabadora/Recorder.java
           sed -i 's/boolean v = vad.feed(f);/boolean v = vad.feed(f) | (SystemClock.elapsedRealtime() \/ 4000 % 3 != 0);/' $R; grep -q '4000 % 3' $R
           gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba1.apk
+          sed -i 's/sensorLandscape/portrait/' app/src/main/AndroidManifest.xml; grep -q '"portrait"' app/src/main/AndroidManifest.xml
+          gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba3.apk
+          sed -i 's/"portrait"/"sensorLandscape"/' app/src/main/AndroidManifest.xml
           sed -i 's/PART_MS = 2 \* 3600_000L/PART_MS = 30_000L/; s/v ? PART_MS + 60_000 : PART_MS/PART_MS/; s/ | (SystemClock.*!= 0);/ | true;/' $R; grep -q 'PART_MS = 30_000L' $R; grep -q '| true;' $R; ! grep -q '60_000 : PART' $R
           gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba2.apk
       - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
@@ -33,3 +36,6 @@ jobs:
           working-directory: grabadora
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: ./ci.sh
+      # las pantallas, para mirarlas: en el propio registro
+      - if: always()
+        run: for f in foto_*.png; do echo "FOTO $f $(base64 -w0 $f)"; done
