@@ -1,5 +1,6 @@
 package ch.migof.rutina;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -20,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RutinaPlugin.class);
         super.onCreate(savedInstanceState);
+        Avisos.tocado(this, getIntent());
         // La web no se mete debajo de la barra de estado (hora, batería) ni de la barra de navegación
         try {
             View wv = getBridge().getWebView();
@@ -49,6 +51,14 @@ public class MainActivity extends BridgeActivity {
                 } catch (Exception e) { moveTaskToBack(true); }
             }
         });
+    }
+
+    /* se ha tocado un aviso con la app ya abierta */
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (!Avisos.tocado(this, i)) return;
+        try { getBridge().getWebView().evaluateJavascript("window.tareaAbre&&window.tareaAbre()", null); } catch (Exception e) { /* lo leerá al cargar */ }
     }
 
     @Override

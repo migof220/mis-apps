@@ -16,8 +16,9 @@ for f in glob.glob('native/*.java'):
 mf = f'{MAIN}/AndroidManifest.xml'
 s = open(mf, encoding='utf-8').read()
 perms = ['POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'WAKE_LOCK', 'VIBRATE',
-         'CAMERA', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'USE_BIOMETRIC']
+         'CAMERA', 'RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'USE_BIOMETRIC', 'RECEIVE_BOOT_COMPLETED', 'USE_EXACT_ALARM']
 add = ''.join(f'    <uses-permission android:name="android.permission.{p}" />\n' for p in perms if f'permission.{p}"' not in s)
+add += '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />\n'
 s = s.replace('</manifest>', add + '</manifest>')
 # desde Android 11 hay que declarar que se usa el servicio de voz del móvil (dictado de Plato)
 s = s.replace('</manifest>', '''    <queries>
@@ -31,7 +32,11 @@ s = s.replace('</manifest>', '''    <queries>
 </manifest>''')
 svc = ('        <service android:name=".TimerService" android:exported="false" android:foregroundServiceType="specialUse">\n'
        '            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Temporizador de descansos del entrenamiento" />\n'
-       '        </service>\n')
+       '        </service>\n'
+       '        <receiver android:name=".Avisos" android:exported="false">\n            <intent-filter>\n'
+       + ''.join(f'                <action android:name="{a}" />\n' for a in ['android.intent.action.BOOT_COMPLETED', 'android.intent.action.MY_PACKAGE_REPLACED',
+           'android.intent.action.TIME_SET', 'android.intent.action.TIMEZONE_CHANGED', 'android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED'])
+       + '            </intent-filter>\n        </receiver>\n')
 s = s.replace('</application>', svc + '    </application>')
 open(mf, 'w', encoding='utf-8').write(s)
 
