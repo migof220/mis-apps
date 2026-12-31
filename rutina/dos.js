@@ -35,8 +35,7 @@ window.DOS=(()=>{
  const bajo=(d,m)=>{const x=DET(d.exp);if(m==='a')return[!d.arch&&okd(d.date)?dia(d.date):'',x].filter(Boolean).join(' · ');if(m!=='e')return x;
   const f=l1(d.falta).find(l=>l.trim())||x,z=okd(d.desde)?'desde el '+ +d.desde.slice(8)+'/'+ +d.desde.slice(5,7):'';return[f.trim(),z].filter(Boolean).join(' · ').replace(/^desde/,'Desde')};
  /* el título de cada mes en «Más adelante»; sin día, «Sin fecha» */const mes=(d,t)=>{if(d.arch||!okd(d.date))return'Sin fecha';const x=new Date(d.date+'T12:00').toLocaleDateString('es-ES',{month:'long'});return x[0].toUpperCase()+x.slice(1)+(d.date.slice(0,4)===t.slice(0,4)?'':' '+d.date.slice(0,4))};
- /* lo que se le quita al decir «Ya no espera», además de los ¿…? */const LIBRE=['pd','insiste','falta','desde','arch'];
- return{doble,bajo,mes,LIBRE,es,ped,desm,hay,espera,pon,quita,parte,tog,orden,lista,falta}})();
+ return{doble,bajo,mes,es,ped,desm,hay,espera,pon,quita,parte,tog,orden,lista,falta}})();
 /* v254: la primera línea que dice algo del detalle de una tarea o cita, sin signos ni enlaces; las de fecha de aviso se saltan, salvo que no haya otra */
 window.DET=x=>{const L=String(x||'').split('\n').map(l=>l.replace(/^\s*(?:#+\s+|[•✓-]\s*(?:\[[ xX]?\]\s*)?)/,'').replace(/\[([^\]]+)\]\(https?:[^)\s]*\)/g,'$1').trim()).filter(l=>l&&!/^[`\-–—=_*•✓]+$/.test(l));
  return L.find(l=>!/^(avisad[oa]|puest[oa] al d[ií]a|actualizad[oa]) el\b/i.test(l))||L[0]||''};
@@ -49,7 +48,3 @@ window.ESPERA=3000;window.MUEVE=async(T,R,f)=>{const no=matchMedia('(prefers-red
  R().forEach(l=>{const y=Y.get(k(l)),r=l.getBoundingClientRect(),d=y==null?0:(y-r.top)*(l.offsetHeight/r.height||1);if(y==null)l.animate([{opacity:0},{opacity:1}],200);else if(Math.abs(d)>1)l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:250,easing:'ease'})})};
 /* v263: citas de varios días: hasta cuándo, siendo z el último día y t hoy */
 window.HASTA=(z,t)=>{const d=new Date(z+'T12:00'),n=Math.round((d-new Date(t+'T12:00'))/864e5);return n===0?'Hasta hoy':'Hasta el '+d.toLocaleDateString('es-ES',n>0&&n<=7?{weekday:'long'}:{day:'numeric',month:'long'})};
-/* cita juntada en una tarea: sus marcas llevan ser y done; no se ve en ningún sitio. La de varios días, en la fila del primer día o en la de cada uno */
-window.JUNTA=(...M)=>M.some(m=>m&&m.ser&&m.done);
-/* v263: rutinas de día entero (id = uid|fecha): de cada una solo queda pendiente la última que ya ha llegado, esté hecha o no; una movida a mano, mientras no llegue otra. L = [{id, od: su día}]; devuelve si una {id, od, f: día en que sale, mv: movida} sigue pendiente */
-window.RUTINA=(L,t)=>{const u={},k=id=>{const i=id.indexOf('|');return i>0?id.slice(0,i):''};L.forEach(x=>{const r=k(x.id);if(r&&x.od<=t&&!(u[r]>x.od))u[r]=x.od});return x=>{const q=u[k(x.id)];return!q||x.od===q||!!x.mv&&x.f>=q}};

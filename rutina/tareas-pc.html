@@ -151,7 +151,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe…" aria-label="Mensaje para Claude"></textarea><button class="btn" id="hgo">Enviar</button></form></dialog>
 <div id="undo" role="status" hidden><span id="undot"></span><button class="btn alt" id="undox" hidden></button><button class="btn" id="undob">Deshacer</button></div>
 <script src="audios.js"></script>
-<script src="dos.js"></script><script src="rep.js"></script>
+<script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -302,9 +302,9 @@ const enV=()=>[view,sel,Q(),today()].join('|'),suelta=()=>{if(HOLD){clearTimeout
  toca=(k,p,haz,n,x)=>{const H=mano(),m=H.M.get(k)||{st:0,a:0,c:Promise.resolve()};H.M.set(k,m);m.st=m.st?0:1;if(m.st)m.p=p;
   const sigue=()=>{m.c=m.c.then(()=>calla(async()=>{while(m.a!==m.st){if(!m.st){await m.d();m.a=0}else{const u=await haz(m.p);if(!u){m.st=0;$('undo').hidden=true;if(HOLD===H)suelta();break}m.d=u;m.a=1}}})).then(()=>draw())},vuelve=()=>{m.st=0;if(HOLD===H)rearma();draw();sigue()};
   rearma();draw();sigue();if(m.st&&p!=='n')toast(p==='p'?'En espera':'Hecha',vuelve,x&&[x[0],async()=>{vuelve();await m.c;x[1]()}],n);else if(!m.st){$('undo').hidden=true;undoF=null}};
-const by=(a,b)=>(b.d.pri?1:0)-(a.d.pri?1:0)||(+a.d.pos||0)-(+b.d.pos||0);
+const sit=x=>({pri:x.d.pri,pos:+x.d.pos||0}),by=(a,b)=>REGLAS.orden(sit(a),sit(b));
 const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d),vivas=()=>items.filter(x=>!x.d.note&&!x.d.done),/* las que se pintan */vivasH=()=>(HOLD?HOLD.I:items).filter(x=>!x.d.note&&!x.d.done);
-/* las listas de documentos solo salen entre las tareas si tienen estrella, y en hoy */const enDia=x=>DOS.doble(x.d)?!!x.d.pri:!x.d.arch,kd=x=>DOS.doble(x.d)?today():okD(x.d.date)?x.d.date<today()?today():x.d.date:'9999';
+/* kt = la tarea, sin su fecha si está mal escrita; kd = en qué día sale ('' = en ninguno) */const kt=x=>x.d.date&&!okD(x.d.date)?Object.assign({},x.d,{date:''}):x.d,kd=x=>REGLAS.dia(kt(x),today()),enDia=x=>!!kd(x);
 const lab=(c,x,k)=>{const h=el('li',c);h.append(el('span','',x));if(k)h.dataset.d=k;return h};
 const uld=L=>{const u=el('ul','dl');u.append(...L);return u};
 /* v95: la descripción de una cita de Google se abre aquí */
@@ -316,24 +316,22 @@ function evs(d,pas){return evOn(d).filter(e=>pas==null||(VD(e)?pas>1&&!evM(uid(e
 async function evSet(k,s,r){const was=EVD[k];const d=Object.assign({},was||{});for(const x of r||[])delete d[x];EVD[k]=Object.assign(d,s);draw();
   const ok=await write(Object.assign({accion:'evset'},{id:k,s:s||{},r:r||[]}),()=>{if(was)EVD[k]=was;else delete EVD[k];draw()});return ok}
 const evUndo=(k,old)=>()=>{const now=EVD[k]||{},s={},r=[];for(const x of new Set([...Object.keys(now),...Object.keys(old||{})]))if(old&&x in old)s[x]=old[x];else r.push(x);return evSet(k,s,r)};
-/* v176: una cita se guarda como hecha en el día en que se marca; mo recuerda dónde estaba */
-function evHecha(e){const k=ekey(e),dn=!!evM(k).done;toca('ev/'+k,dn?'n':'h',async()=>{const old=Object.assign({},EVD[k]||{}),s={},r=[];if(dn){r.push('done');if('mo' in old){if(old.mo)s.mv=old.mo;else r.push('mv');r.push('mo')}}else{s.done=1;if((old.mv||odOf(e))!==today()){s.mo=old.mv||'';s.mv=today()}}return await evSet(k,s,r)?evUndo(k,old):null},e.summary)}
+function evHecha(e){const k=ekey(e),dn=!!evM(k).done;toca('ev/'+k,dn?'n':'h',async()=>{const old=Object.assign({},EVD[k]||{}),{s,r}=REGLAS.dif(old,REGLAS.marca(old,ci(e),today(),!dn));return await evSet(k,s,r)?evUndo(k,old):null},e.summary)}
 /* v169: la columna grande enseña el día elegido en el calendario (sel), no solo hoy */
 /* AB = las filas abiertas: m más adelante, e en espera, h hechas. Se cierran al entrar y al cambiar de día o de apartado (ABK) */
-const AB=new Set();let ABK='';const esp=x=>DOS.espera(x.id,x.d,today())&&kd(x)===today();{let t0=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)t0=Date.now();else if(t0&&Date.now()-t0>=9e5&&AB.size){AB.clear();draw()}})}
+const AB=new Set();let ABK='';const esp=x=>REGLAS.espera(x.id,kt(x),today());{let t0=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)t0=Date.now();else if(t0&&Date.now()-t0>=9e5&&AB.size){AB.clear();draw()}})}
 function fila(c,t,n,f){const l=el('li','es'),b=bt('',null,()=>{AB.has(c)?AB.delete(c):AB.add(c);draw();$('ab'+c).focus({preventScroll:true})});b.id='ab'+c;l.dataset.k='f'+c;b.setAttribute('aria-expanded',AB.has(c));b.append(el('span','',t+(n?' · '+n:'')));b.insertAdjacentHTML('beforeend','<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');l.append(b);return[l,...(AB.has(c)?f():[])]}
 function tareas(){
   const t=today(),D=sel,hoy=D===t,pas=D<t,V=vivasH(),T=V.filter(enDia).sort(by),g=new Map();for(const x of T){const k=kd(x);g.has(k)||g.set(k,[]);g.get(k).push(x)}
   $('th').replaceChildren(day(D)+(SMD[D]?' '+SMD[D]:''),...(!hoy&&D!==add(t,1)?[]:[el('small','',nomDia(D))]));$('thoy').hidden=hoy;$('af').hidden=pas;
   /* hoy: lo de varios días, las citas, las tareas (con estrella, arriba) y las citas de días pasados sin marcar */
-  const E=[...evs(D,2),...evs(D,0)],P=hoy?evs(D,1):[],ab=l=>!l.z,L=pas?T.filter(x=>x.d.date===D):(g.get(D)||[]).filter(x=>!hoy||!esp(x)),W=hoy?V.filter(x=>DOS.espera(x.id,x.d,t)).sort(by):[],
-    sf=x=>!!x.d.arch||!okD(x.d.date),A=hoy?V.filter(x=>!DOS.doble(x.d)&&!W.includes(x)&&(sf(x)||x.d.date>t)).sort((a,b)=>sf(a)-sf(b)||(sf(a)?0:a.d.date<b.d.date?-1:a.d.date>b.d.date?1:0)||by(a,b)):[],
-    H=(HOLD?HOLD.I:items).filter(x=>!x.d.note&&x.d.done===D).sort(by),C=[...E,...P].filter(l=>l.z),u=uld([...E.filter(ab),...(pas&&L.length?[el('li','hint','Se quedaron sin hacer: también salen en Hoy.')]:[]),...L.map(x=>item(x)),...P.filter(ab)]);
+  const E=[...evs(D,2),...evs(D,0)],P=hoy?evs(D,1):[],ab=l=>!l.z,X=HOLD?HOLD.I:items,en=f=>X.filter(x=>REGLAS.fila(x.id,kt(x),D,t)===f).sort(by),L=pas?T.filter(x=>x.d.date===D):en('t'),W=en('e'),A=en('m').sort((a,b)=>REGLAS.ordenMas(kt(a),kt(b),sit(a),sit(b))),H=en('h'),
+    C=[...E,...P].filter(l=>l.z),u=uld([...E.filter(ab),...(pas&&L.length?[el('li','hint','Se quedaron sin hacer: también salen en Hoy.')]:[]),...L.map(x=>item(x)),...P.filter(ab)]);
   if(pas)u.classList.remove('dl');else u.dataset.d=D;if(!u.children.length)u.append(el('li','hint',H.length||C.length?'Todo hecho.':pas?'No quedó nada apuntado este día.':'Nada para este día.'));
   const f=el('ul'),pp=()=>{const l=el('li','es'),b=bt('',null,()=>ir('p'));b.id='papB';b.append(el('span','','Papelera'),ic('pa'));l.append(b);return l};
   f.append(...(hoy?fila('m','Más adelante',A.length,()=>[...A.flatMap((x,i)=>{const m=DOS.mes(x.d,t);return[...(i&&m===DOS.mes(A[i-1].d,t)?[]:[lab('h',m)]),item(x,'','a')]}),pp()]):[]),...(W.length?fila('e','En espera',W.length,()=>W.map(x=>item(x,'','e'))):[]),...(H.length+C.length?fila('h','Hechas',H.length+C.length,()=>[...C,...H.map(x=>item(x,'','h'))]):[]));
   $('lt').replaceChildren(u,f);
-  const K=new Set([...g.keys()].filter(k=>k>t&&k!=='9999'));for(let i=1;i<=14;i++){const d=add(t,i);if(evOn(d).some(e=>ONE(e)&&!evM(ekey(e)).done))K.add(d)}K.add(add(t,1));K.delete(D);
+  const K=new Set([...g.keys()].filter(k=>k>t));for(let i=1;i<=14;i++){const d=add(t,i);if(evOn(d).some(e=>ONE(e)&&!evM(ekey(e)).done))K.add(d)}K.add(add(t,1));K.delete(D);
   const out=[];for(const k of [...K].sort()){const h=lab('h',day(k),k);h.append(ib('ib','ma','Añadir tarea: '+day(k),()=>{setAdd(k);$('addt').focus()}));
     const L=g.get(k)||[],E=[...evs(k,3),...evs(k,0)],F=evs(k,1);out.push(h,...E,...L.map(x=>item(x)),...F);if(!L.length&&!E.length&&!F.length)out.push(el('li','hint','Nada por ahora.'))}
   const h=el('div','hd');h.append(el('h2','','Próximos días'));$('sl').replaceChildren(h,uld(out));
@@ -365,26 +363,24 @@ function draw(){
 }
 /* ---- acciones ---- */
 const fin=k=>Math.max(Date.now(),...vivas().filter(x=>enDia(x)&&kd(x)===k).map(x=>(+x.d.pos||0)+1000));
+/* de cómo está a cómo queda (v): solo lo que cambia */const cambio=(id,v)=>{const{s,r}=REGLAS.dif(cur(id).d,v);return{id,s,r}};
 const star=id=>{const x=cur(id);return patch([x.d.pri?{id,r:['pri']}:{id,s:{pri:1}}])};
-function alDia(id,d){const x=cur(id);if(!x||!okD(d))return;if(!x.d.arch&&x.d.date===d)return draw();return patch([{id,s:{date:d,pos:fin(d)},r:x.d.arch?['arch']:[]}],'Pasada a '+day(d).toLowerCase())}
+function alDia(id,d){const x=cur(id);if(!x||!okD(d))return;if(!x.d.arch&&x.d.date===d)return draw();return patch([cambio(id,REGLAS.aDia(x.d,d,fin(d)))],'Pasada a '+day(d).toLowerCase())}
 const sinF=id=>patch([{id,s:{arch:1,pos:Date.now()},r:['date','pri']}],'Pasada a Sin fecha');
-/* «Ya no espera»: fuera los ¿…? y lo que decía qué falta, y queda en hoy */
-const yaNo=id=>{const x=cur(id),o=txt(x);return patch([{id,s:Object.assign({txt:DOS.quita(o),date:today()},x.d.arch?{pos:fin(today())}:{}),r:DOS.LIBRE.filter(k=>k in x.d),o}],'Ya no espera')};
+const yaNo=id=>{const x=cur(id);return patch([Object.assign(cambio(id,REGLAS.libra(x.d,today(),fin(today()))),{o:txt(x)})],'Ya no espera')};
 async function pasar(id){if(!await limpio())return;const x=cur(id);if(!x||DOS.doble(x.d))return;
   if(x.d.note)return patch([{id,s:{txt:nom(x),date:today()},r:['note','arch','tit'],o:txt(x)}],'Pasada a las tareas de hoy');
   return patch([{id,s:{note:1},r:['date','pri','arch','hora','rep','rd','sig']}],'Pasada a Notas')}
 /* hecha: queda tachada en su día, como en el móvil. Da cómo deshacerlo, o null */
-async function hecha(id){const x=cur(id);if(!x)return null;const d=x.d;let u=null;await patch([{id,s:Object.assign({done:today()},DOS.es(id,d)?{txt:DOS.quita(d.txt)}:{},DOS.ped(id,d)?{pq:1}:{})}],f=>u=f);return u}
+async function hecha(id){const x=cur(id);if(!x)return null;let u=null;await patch([cambio(id,REGLAS.tarea(id,x.d,'h',today()))],f=>u=f);return u}
 /* a la papelera */
 async function quitar(y){const id=y.id,i=items.indexOf(y);items=items.filter(z=>z!==y);draw();
   const r=await write({accion:'borrar',id,add:{del:1}},()=>{items.splice(i,0,y);draw()});if(!r){if(r===null)load(true);return null}if(view==='p')papelera();
   return async()=>{if(await write({accion:'recuperar',id})){if(!cur(id))items.push(y);draw();if(view==='p')papelera()}}}
 /* un toque = hecha (o sin hacer, si lo estaba). q = 'p', en espera */
-const puedeE=x=>DOS.es(x.id,x.d)&&!DOS.ped(x.id,x.d)&&!DOS.doble(x.d)&&!x.d.done;
+const puedeE=x=>REGLAS.puedeE(x.id,x.d);
 async function check(id,q){if(open&&open.id===id&&!await limpio())return;const x=mano().I.find(z=>z.id===id);if(!x)return;const dn=!!x.d.done;
-  toca(id,q||(dn?'n':'h'),async p=>{if(p==='h'){if(open&&open.id===id)open=null;return hecha(id)}const y=cur(id);if(!y)return null;const o=txt(y);let u=null;
-    if(p==='p')await patch([{id,s:Object.assign({txt:DOS.pon(o),pd:today()},y.d.arch?{date:today()}:{}),r:y.d.arch?['arch']:[],o}],f=>u=f);
-    else await patch([{id,s:Object.assign(y.d.pq?{txt:DOS.pon(o)}:{},view==='t'&&sel!==today()&&!y.d.arch?{date:sel}:{}),r:['done','pq'].filter(k=>k in y.d)}],f=>u=f);return u},x.d.tit||x.d.txt,!q&&puedeE(x)?['En espera',()=>check(id,'p')]:null)}
+  toca(id,q||(dn?'n':'h'),async p=>{if(p==='h'){if(open&&open.id===id)open=null;return hecha(id)}const y=cur(id);if(!y)return null;let u=null;await patch([Object.assign(cambio(id,REGLAS.tarea(id,y.d,p,today(),view==='t'?sel:today())),p==='p'?{o:txt(y)}:{})],f=>u=f);return u},x.d.tit||x.d.txt,!q&&puedeE(x)?['En espera',()=>check(id,'p')]:null)}
 async function borrar(id,h){
   const x=cur(id);if(!x)return;if(h)return hecha(id);if(open&&open.id===id&&sucio()&&!await guardar(1))return;
   const y=cur(id),G=$$('#M .go,#S .go'),k=G.findIndex(g=>g.closest('li').dataset.id===id),had=k>=0&&G[k].closest('li').contains(document.activeElement),nx=had&&(G[k+1]||G[k-1]),nid=nx&&nx.closest('li').dataset.id;
@@ -487,10 +483,9 @@ function drop(l){
   const near=dir=>{let e=l[dir];while(e&&skip(e))e=e[dir];return get(e)};
   const a=near('previousElementSibling'),b=near('nextElementSibling'),s={},r=[];let msg='';
   if(!x.d.note){let h=l.previousElementSibling;while(h&&!h.dataset.d)h=h.previousElementSibling;const k=(h||ul).dataset.d;if(!k)return draw();
-    /* con estrella, arriba: la que se suelta delante de una con estrella la gana, y la que se suelta detrás de una sin ella la pierde */
-    const pr=b&&b.d.pri?1:a&&!a.d.pri?0:x.d.pri?1:0;if(!!pr!==!!x.d.pri)pr?s.pri=1:r.push('pri');if(!DOS.doble(x.d)&&(x.d.arch||k!==kd(x))){s.date=k;msg='Pasada a '+day(k).toLowerCase();if(x.d.arch)r.push('arch')}}
+    const pr=REGLAS.estrella(x.d,a&&a.d,b&&b.d);if(pr!==!!x.d.pri)pr?s.pri=1:r.push('pri');if(!DOS.doble(x.d)&&(x.d.arch||k!==kd(x))){s.date=k;msg='Pasada a '+day(k).toLowerCase();if(x.d.arch)r.push('arch')}}
   const pr=s.pri?true:r.includes('pri')?false:!!x.d.pri,ok=y=>y&&!!y.d.pri===pr?+y.d.pos||0:null,p=ok(a),n=ok(b);
-  s.pos=p==null&&n==null?(+x.d.pos||Date.now()):p==null?n-1000:n==null?p+1000:(p+n)/2;
+  s.pos=REGLAS.hueco(p,n,+x.d.pos||Date.now());
   let L=[{id:x.id,s,r}];
   if(p!=null&&n!=null&&(s.pos-p<1e-3||n-s.pos<1e-3)){const z=Date.now();L=[...ul.children].map(get).filter(y=>y&&(y===x||!!y.d.pri===pr)).map((y,i)=>y===x?{id:y.id,s:Object.assign({},s,{pos:z+i*1000}),r}:{id:y.id,s:{pos:z+i*1000}})}
   return patch(L,msg);
@@ -542,20 +537,17 @@ const list=async(a,b,t)=>{const T=t||TY,out=[];
     for(const e of j.events)if(/[\p{L}\p{N}]/u.test(e.title||''))out.push({id:e.id,iCalUID:e.id,summary:e.title,location:e.loc||'',description:e.desc||'',eventType:'DEFAULT',start:e.allDay?{date:e.start}:{dateTime:e.start},end:e.allDay?{date:e.end}:{dateTime:e.end}})}
   if(T.includes('BIRTHDAY'))for(let d=a;d<b;d=add(d,1)){const md=d.slice(5);for(const c of CUM)if(c.d.md===md&&c.d.n)out.push({id:'cum-'+c.id+'-'+d,summary:c.d.n,eventType:'BIRTHDAY',start:{date:d},end:{date:add(d,1)}})}
   return out.sort((x,y)=>String(x.start.date||x.start.dateTime).localeCompare(String(y.start.date||y.start.dateTime)))};
-const on=(e,d)=>{const s=e.start||{},z=e.end||{};if(s.date)return s.date<=d&&(d<(z.date||'')||s.date===d);const a=new Date(s.dateTime),b=new Date(Math.max(+a,new Date(z.dateTime||s.dateTime)-1));return iso(a)<=d&&d<=iso(b)};
+/* la cita de Google como la entienden las reglas */const CI=new WeakMap(),ci=e=>{let c=CI.get(e);if(!c){const s=e.start||{},z=e.end||{};CI.set(e,c=REGLAS.cita(uid(e),!!s.date,s.date||s.dateTime,s.date?z.date||s.date:z.dateTime||s.dateTime,e.eventType==='BIRTHDAY'))}return c},on=(e,d)=>REGLAS.en(ci(e),d);
 /* citas de un solo día: se marcan como hechas, se pueden mover de día (solo en la app, ev.mv) y las de día entero sin hacer pasan a hoy, como en el móvil. Comparten estado con el móvil: docs col='ev', id = <UID de iCal>@<día> */
 let EVD={},PAST=[];const CV=new Set();
 const uid=e=>e.iCalUID||String(e.id||'').replace(/_\d{8}(T\d{6}Z?)?$/,'')+'@google.com';
-const odOf=e=>e.start.date||iso(new Date(e.start.dateTime));
-const ONE=e=>e.eventType!=='BIRTHDAY'&&(e.start.date?add(e.start.date,1)>=((e.end||{}).date||e.start.date):iso(new Date(e.start.dateTime))===iso(new Date(Math.max(+new Date(e.start.dateTime),new Date((e.end||{}).dateTime||e.start.dateTime)-1))));
-/* v263: de día entero y más de un día: solo informa */const VD=e=>e.eventType!=='BIRTHDAY'&&!!e.start.date&&!ONE(e);
+const odOf=e=>ci(e).od,ONE=e=>ci(e).uno,VD=e=>ci(e).vd;
 /* las de un día en el calendario: sin las de varios días que ese día están hechas */const evV=d=>evOn(d).filter(e=>!(VD(e)&&evM(uid(e)+'@'+d).done));
 const ekey=e=>uid(e)+'@'+odOf(e),evM=k=>(HOLD?HOLD.E:EVD)[k]||{},efe=e=>evM(ekey(e)).mv||odOf(e);
-function pool(){const m=new Map();for(const L of [PAST,UP,...Object.values(ME)])for(const e of L||[])if(e&&e.start&&ONE(e)){const k=ekey(e);if(!m.has(k))m.set(k,e)}return m}
-const evOn=d=>{const t=today(),S=pool(),r=(ME[d.slice(0,8)+'01']||UP).filter(e=>on(e,d)&&!ONE(e)),C=new Map(),sigue=d===t&&RUTINA([...S.values()].filter(e=>e.start.date).map(e=>({id:uid(e),od:odOf(e)})),t);if(d===t)CV.clear();
-  for(const[k,e]of S){const m=evM(k),f=m.mv||odOf(e);if(f===d){if(!(d<t&&!m.done&&e.start.date&&odOf(e)>=add(t,-31)))r.push(e)}else if(d===t&&f<t&&!m.done&&e.start.date&&odOf(e)>=add(t,-31)&&sigue({id:uid(e),od:odOf(e),f,mv:m.mv})){const c=C.get(uid(e));if(!c||efe(c)<f)C.set(uid(e),e)}}
-  if(d===t)C.forEach(e=>{for(const[,e2]of S)if(uid(e2)===uid(e)&&efe(e2)>=t)return;CV.add(ekey(e));r.push(e)});
-  return r.filter(e=>!JUNTA(EVD[ekey(e)],EVD[uid(e)+'@'+d])).sort((a,b)=>(a.start.date?0:1)-(b.start.date?0:1)||String(a.start.dateTime||'').localeCompare(String(b.start.dateTime||'')))},hor=d=>d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+function pool(){const m=new Map();for(const L of [PAST,UP,...Object.values(ME)])for(const e of L||[])if(e&&e.start&&ONE(e)){const k=ekey(e);if(!m.has(k)){const c=ci(e);c.e=e;m.set(k,c)}}return m}
+const evOn=d=>{const t=today(),r=(ME[d.slice(0,8)+'01']||UP).filter(e=>on(e,d)&&!ONE(e));if(d===t)CV.clear();
+  for(const x of REGLAS.citas(pool(),evM,d,t)){if(x.cv)CV.add(x.k);r.push(x.c.e)}
+  return r.filter(e=>!REGLAS.junta(EVD[ekey(e)],EVD[uid(e)+'@'+d])).sort((a,b)=>(a.start.date?0:1)-(b.start.date?0:1)||String(a.start.dateTime||'').localeCompare(String(b.start.dateTime||'')))},hor=d=>d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const hh=e=>e.eventType==='BIRTHDAY'?'Cumple':e.start.date?'Todo el día':hor(new Date(e.start.dateTime)),pasado=e=>{const z=e.end&&(e.end.dateTime||e.end.date&&e.end.date+'T00:00');return !!z&&new Date(z)<=Date.now()};
 function evDiv(a,e){const w=el('div','ev'+(e.eventType==='BIRTHDAY'?' cu2':'')+(e.start&&pasado(e)?' pas':'')),b=el('span','',e.summary||'Sin título');if(e.location)b.append(el('small','',e.location));w.append(el('span','',a),b);return w}
 const evRow=(a,e)=>{const l=el('li');l.append(evDiv(a,e));return l};
@@ -564,7 +556,7 @@ function huecos(f){const y=mon.getFullYear(),m=mon.getMonth(),off=(mon.getDay()+
 function meses(){
   const t=today(),V=vivasH().filter(enDia),ta=d=>d<t?[]:V.filter(x=>kd(x)===d&&!esp(x)).sort(by);$$('.mt').forEach(e=>e.textContent=mon.toLocaleDateString('es-ES',{month:'long'})+' '+mon.getFullYear());
   const fd=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#g1,#g2')&&[document.activeElement.closest('#g1')?'g1':'g2',document.activeElement.dataset.day||document.activeElement.parentNode.dataset.day];
-  $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d)),E=evV(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),v=E.some(e=>e.eventType!=='BIRTHDAY'&&!(ONE(e)&&evM(ekey(e)).done));/* un punto si hay algo por hacer, tarea o cita */if(T||v)p.append(el('u'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
+  $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d)),E=evV(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),L=E.map(e=>({c:ci(e),done:ONE(e)&&!!evM(ekey(e)).done})),v=REGLAS.punto(0,L);if(REGLAS.punto(T,L))p.append(el('u'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
   if(view==='c'&&!Q())$('g2').replaceChildren(...huecos((d,i)=>{const c=el('div','d2'+(d===t?' t':'')+(d<t?' pa':'')+(d===sel?' on':'')),b=bt('',i,e=>{e.stopPropagation();elige(d)});c.dataset.day=d;b.setAttribute('aria-label',nomDia(d));c.append(b);if(SMD[d])c.append(el('em','sim',SMD[d]));
     for(const e of evV(d)){const s=el('span',e.eventType==='BIRTHDAY'?'bi':'',(e.start.dateTime?hor(new Date(e.start.dateTime))+' ':'')+(e.summary||'Sin título'));s.title=hh(e)+' · '+(e.summary||'');c.append(s)}
     for(const x of ta(d)){const s=el('span','tk',REP.ver(x.d).txt.split('\n')[0]);s.dataset.id=x.id;s.title=txt(x);s.onclick=e=>{e.stopPropagation();sel=d;abrir(x.id)};c.append(s)}
@@ -572,7 +564,7 @@ function meses(){
   if(view==='c'&&!Q())for(const c of $$('.d2')){const k=[...c.children];if(c.scrollHeight>c.clientHeight+1){const m=el('span','mas','más…');c.append(m);for(let i=k.length-1;i>1&&c.scrollHeight>c.clientHeight+1;i--)k[i].remove()}}
   if(fd){const b=$$('#'+fd[0]+' [data-day]').find(e=>e.dataset.day===fd[1]);if(b)(fd[0]==='g1'?b:b.firstChild).focus({preventScroll:true})}
   const ag=sel!==t&&view!=='c'&&(view!=='t'||!!Q());$('ag').hidden=!ag;if(ag){const E=evV(sel),T=V.filter(x=>x.d.date===sel);$('agh').textContent=day(sel);$('agl').replaceChildren(...(E.length||T.length?[...E.map(e=>evRow(hh(e),e)),...T.map(x=>evRow('Tarea',{summary:txt(x).split('\n')[0]}))]:[el('li','hint',calErr?'':'Sin citas este día.')]))}
-  const N=UP.filter(e=>!pasado(e)&&!JUNTA(EVD[ekey(e)])&&!(ONE(e)&&(efe(e)!==odOf(e)||(EVD[ekey(e)]||{}).done))).slice(0,8),R=()=>N.map(e=>{const s=e.start||{},d=new Date(s.dateTime||s.date+'T12:00'),k=iso(d),q=k<=t?'Hoy':k===add(t,1)?'Mañana':d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+(k.slice(0,7)!==t.slice(0,7)?' '+d.toLocaleDateString('es-ES',{month:'short'}):'');const l=evRow(q.replace(',','')+(s.dateTime?' '+hor(d):''),{summary:e.summary,location:e.location});return l});
+  const N=UP.filter(e=>!pasado(e)&&!REGLAS.junta(EVD[ekey(e)])&&!(ONE(e)&&(efe(e)!==odOf(e)||(EVD[ekey(e)]||{}).done))).slice(0,8),R=()=>N.map(e=>{const s=e.start||{},d=new Date(s.dateTime||s.date+'T12:00'),k=iso(d),q=k<=t?'Hoy':k===add(t,1)?'Mañana':d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+(k.slice(0,7)!==t.slice(0,7)?' '+d.toLocaleDateString('es-ES',{month:'short'}):'');const l=evRow(q.replace(',','')+(s.dateTime?' '+hor(d):''),{summary:e.summary,location:e.location});return l});
   $('pc').hidden=!N.length||view==='c';$('pcl').replaceChildren(...R());const z=$('pc2');if(z){z.hidden=!N.length;z.replaceChildren(el('h3','t3','Próximas citas'),...R());z.firstChild.style.marginTop='14px'}
   $('ca').hidden=!calErr;if(calErr)$('ca').replaceChildren('No se ha podido leer tu Google Calendar. '+calErr+' ',bt('lk','Reintentar',()=>calendar()));
 }
@@ -631,7 +623,7 @@ function hlista(){const t=today(),R=[],vis=new Set();
   for(let i=0;i<=45;i++){const d=add(t,i);
     for(const e of evOn(d)){if(!ONE(e))continue;const k=ekey(e);if(vis.has(k)||(EVD[k]||{}).done)continue;vis.add(k);const o={n:R.length+1,dia:d,tipo:'cita',txt:l1(e.summary)};if(e.start.dateTime)o.hora=hor(new Date(e.start.dateTime));if(odOf(e)<d)o.era_del=odOf(e);R.push(Object.assign(o,{_e:e}))}
     for(const x of vivas().filter(x=>enDia(x)&&kd(x)===d).sort(by)){vis.add(x.id);const o={n:R.length+1,dia:d,tipo:'tarea',txt:l1(txt(x))};if(x.d.date<d)o.era_del=x.d.date;if(x.d.pri)o.estrella=1;R.push(Object.assign(o,{_x:x}))}}
-  for(const x of vivas().filter(x=>!vis.has(x.id)))R.push({n:R.length+1,dia:x.d.arch?'sin fecha':kd(x),tipo:'tarea',txt:l1(txt(x)),_x:x});
+  for(const x of vivas().filter(x=>!vis.has(x.id)))R.push({n:R.length+1,dia:kd(x)||'sin fecha',tipo:'tarea',txt:l1(txt(x)),_x:x});
   return R.slice(0,400)}
 function hotras(){const t=today(),o=[];for(let i=0;i<=30;i++){const d=add(t,i);for(const e of evOn(d))if(!ONE(e))o.push(d+': '+(e.eventType==='BIRTHDAY'?'cumpleaños ':'')+l1(e.summary))}return [...new Set(o)].slice(0,60)}
 async function hAplica(r,LI){const t=today(),A=(r&&Array.isArray(r.acciones)?r.acciones:[]).filter(a=>a&&LI[(+a.n)-1]&&['mover','hecha','borrar','estrella','sin_estrella'].includes(a.hacer)&&(a.hacer!=='mover'||okD(a.date))).slice(0,60);
@@ -640,7 +632,7 @@ async function hAplica(r,LI){const t=today(),A=(r&&Array.isArray(r.acciones)?r.a
   for(const a of A){const it=LI[a.n-1];
     if(it._e){const e=it._e,k=ekey(e),old=Object.assign({},EVD[k]||{});const s={},rm=[];
       if(a.hacer==='mover'){const d=a.date<t?t:a.date;rm.push('done','mo');if(d===odOf(e))rm.push('mv');else s.mv=d}
-      else if(a.hacer==='hecha'||a.hacer==='borrar'){s.done=1;if(efe(e)!==t){s.mo=old.mv||'';s.mv=t}}
+      else if(a.hacer==='hecha'||a.hacer==='borrar'){const c=REGLAS.dif(old,REGLAS.marca(old,ci(e),t,true));Object.assign(s,c.s)}
       else s.pri=a.hacer==='estrella'?1:0;
       if(await evSet(k,s,rm)){U.push(evUndo(k,old));n++}}
     else{const x=it._x;if(!cur(x.id))continue;
