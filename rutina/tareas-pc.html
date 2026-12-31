@@ -62,7 +62,7 @@ li.r{display:flex;align-items:flex-start;border-bottom:1px solid var(--line);pos
 .ck{width:32px;height:30px;display:grid;place-items:center;flex:none}.ck i{width:18px;height:18px;border:2px solid var(--soft);border-radius:50%;display:block}.ck:hover i{background:var(--act);border-color:var(--act)}
 .bx{flex:1}.tx{padding:5.5px 4px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;border-radius:6px}.tx a,.bd a{color:var(--act);text-decoration:underline;text-underline-offset:2px}.ti{display:block;font-weight:700}
 .tag{font-size:var(--t2);color:var(--soft);margin-left:8px;white-space:nowrap}
-.pr,.mv{width:30px;height:30px;display:grid;place-items:center;flex:none;color:var(--soft);border-radius:7px}.pr:hover{color:var(--ink);background:color-mix(in srgb,currentColor 10%,transparent)}.pr[aria-pressed=true]{color:var(--star)}.mv{width:24px;cursor:grab;touch-action:none;opacity:.55}.mv svg{width:14px;height:14px}
+.pr,.mv{width:30px;height:30px;display:grid;place-items:center;flex:none;color:var(--soft);border-radius:7px}.pr:hover{color:var(--ink);background:color-mix(in srgb,currentColor 10%,transparent)}/* el hueco de la estrella en una prioritaria */.prh{width:30px;flex:none}.mv{width:24px;cursor:grab;touch-action:none;opacity:.55}.mv svg{width:14px;height:14px}
 @media(hover:hover){.ho{opacity:0}li:hover .ho,li:focus-within .ho,.ho:focus-visible{opacity:1}li.r:not(:hover) .mv{opacity:.3}}
 .sb{display:flex;flex-wrap:wrap;gap:0 14px;padding:0 4px 4px}.sb.col{flex-direction:column;flex-wrap:nowrap;padding-bottom:0}.sb.col .den{padding-left:22px}.sb button{padding:3px 0;display:flex;gap:7px;text-align:left;overflow-wrap:anywhere}
 .sb i,.ln i{flex:none;width:16px;height:16px;margin-top:1.5px;border:1.5px solid var(--soft);border-radius:4px;display:grid;place-items:center;font:700 var(--t2)/1 system-ui}.sb button:hover i,.ln:hover>i{border-color:var(--act)}[role=checkbox][aria-checked=true]{color:var(--soft)}[role=checkbox][aria-checked=true]>span{text-decoration:line-through}[role=checkbox][aria-checked=true] i{background:var(--act);border-color:var(--act);color:var(--actink)}[role=checkbox][aria-checked=true] i::before{content:'✓'}
@@ -143,7 +143,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <aside id="S" data-col aria-label="Próximos días y detalle"><div id="sl"></div><div id="pn" hidden style="display:contents"></div></aside>
 </div>
 <dialog id="hd" aria-labelledby="hh"><div class="hd"><h2 id="hh">Atajos de teclado</h2><button class="btn alt" id="hc">Cerrar</button></div>
-<dl><dt><kbd>T</kbd></dt><dd>Nueva tarea</dd><dt><kbd>N</kbd></dt><dd>Nueva nota</dd><dt><kbd>B</kbd> o <kbd>/</kbd></dt><dd>Buscar</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></dt><dd>Tareas, Notas, Calendario, Papelera, Audios</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Moverse por la lista</dd><dt><kbd>Intro</kbd></dt><dd>Abrir la tarea o la nota</dd><dt><kbd>E</kbd></dt><dd>Editar lo que está abierto</dd><dt><kbd>H</kbd></dt><dd>Marcar la tarea como hecha</dd><dt><kbd>P</kbd></dt><dd>Poner o quitar la estrella</dd><dt><kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Cambiar el orden</dd><dt><kbd>Supr</kbd></dt><dd>Mandar a la papelera</dd><dt><kbd>Ctrl</kbd> + <kbd>Intro</kbd></dt><dd>Guardar</dd><dt><kbd>C</kbd></dt><dd>Hablar</dd><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Deshacer lo último</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar</dd></dl>
+<dl><dt><kbd>T</kbd></dt><dd>Nueva tarea</dd><dt><kbd>N</kbd></dt><dd>Nueva nota</dd><dt><kbd>B</kbd> o <kbd>/</kbd></dt><dd>Buscar</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></dt><dd>Tareas, Notas, Calendario, Papelera, Audios</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Moverse por la lista</dd><dt><kbd>Intro</kbd></dt><dd>Abrir la tarea o la nota</dd><dt><kbd>E</kbd></dt><dd>Editar lo que está abierto</dd><dt><kbd>H</kbd></dt><dd>Marcar la tarea como hecha</dd><dt><kbd>P</kbd></dt><dd>Poner o quitar la prioridad</dd><dt><kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Cambiar el orden</dd><dt><kbd>Supr</kbd></dt><dd>Mandar a la papelera</dd><dt><kbd>Ctrl</kbd> + <kbd>Intro</kbd></dt><dd>Guardar</dd><dt><kbd>C</kbd></dt><dd>Hablar</dd><dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Deshacer lo último</dd><dt><kbd>Esc</kbd></dt><dd>Cerrar</dd></dl>
 <p class="no">Con el ratón: arrastra una tarea para ordenarla, o suéltala en un día del calendario para cambiarla de día.</p></dialog>
 <dialog id="evd" aria-labelledby="evdh"><div class="hd"><h2 id="evdh"></h2><button class="btn alt" id="evdc">Cerrar</button></div><div id="evdb" class="bd" style="padding:4px 4px 8px"></div></dialog>
 <dialog id="hab" aria-labelledby="habh"><div class="hd"><h2 id="habh">Hablar</h2><button class="btn alt" id="habc">Cerrar</button></div>
@@ -276,14 +276,14 @@ const dsc=t=>{const d=DET(t);return d?[el('div','det',d)]:[]};
 /* m: 'a' y 'e', en una fila que se abre (más adelante, en espera); 'h', hechas; 'd', lista de documentos en Notas */
 function item(x,tag,m){
   const l=el('li','r'),note=!!x.d.note;l.dataset.id=x.id;if(open&&open.id===x.id)l.classList.add('cu');
-  const p=paso(x.id),dn=!note&&(p?p==='h':!!x.d.done);if(p)l.classList.add('kt');if(dn)l.classList.add('qd');if(!note&&m!=='d'){const c=bt('ck',null,()=>check(x.id),dn?'Hecha. Desmarcar':'Marcar como hecha');c.append(el('i'));l.append(c)}if(!note&&!dn&&x.d.cl)l.classList.add('cc');
+  const p=paso(x.id),dn=!note&&(p?p==='h':!!x.d.done);if(p)l.classList.add('kt');if(dn)l.classList.add('qd');if(!note&&m!=='d'){const c=bt('ck',null,()=>check(x.id),dn?'Hecha. Desmarcar':'Marcar como hecha');c.append(el('i'));l.append(c)}if(!note&&!dn&&x.d.cl)l.classList.add('cc');const py=!note&&!dn&&!!x.d.pri;if(py)l.classList.add('py');
   const v={id:x.id,d:REP.ver(DOS.falta(m==='e'?Object.assign({},x.d,{txt:DOS.quita(txt(x))}):x.d))},[b,t]=body(v);t.tabIndex=0;t.setAttribute('role','button');t.classList.add('go');if(tag)t.append(el('span','tag',tag));
   if(!note){const u=t.classList.contains('fm')&&t.firstElementChild,z=dsc(DOS.bajo(v.d,m));u?u.after(...z):t.append(...z)}
   b.onclick=e=>{if(!e.target.closest('a,button'))abrir(x.id)};t.onkeydown=e=>{if(e.key==='Enter'&&e.target===t&&!e.ctrlKey){e.preventDefault();abrir(x.id)}};
   l.append(b);
   if(note)l.append(ib('pr ho','pa','Mandar a la papelera',()=>borrar(x.id)));
   else if(m==='a'&&x.d.arch)l.append(bt('lk','A hoy',()=>alDia(x.id,today())));
-  else if(m!=='h'){const p=ib('pr','st',x.d.pri?'Quitar la estrella':'Poner estrella',()=>star(x.id));p.setAttribute('aria-pressed',!!x.d.pri);l.append(p)}
+  else if(m!=='h')l.append(py?el('span','prh'):ib('pr','st','Poner prioridad',()=>star(x.id)));
   if(!Q()&&!m){const h=ib('mv','mv','Arrastra para mover');h.tabIndex=-1;l.append(h)}
   return l;
 }
@@ -410,7 +410,7 @@ function acciones(x){
   const a=el('div','ac'),id=x.id;const c=(n,t,f,k)=>{const b=bt('chip'+(k||''),null,f);b.append(ic(n,n==='st'?'es':''),t);return b};
   if(!x.d.note){const t=today();for(const[n,s]of[[t,'Hoy'],[add(t,1),'Mañana']]){const b=bt('chip',s,()=>alDia(id,n));b.setAttribute('aria-pressed',!x.d.arch&&kd(x)===n);a.append(b)}
     const d=el('input');d.type='date';d.value=x.d.arch?'':x.d.date||'';d.setAttribute('aria-label','Día');d.onchange=()=>{if(d.value&&d.value>='2000')alDia(id,d.value)};const z=bt('chip','Sin fecha',()=>x.d.arch?0:sinF(id));z.setAttribute('aria-pressed',!!x.d.arch);a.append(d,z);
-    if(!x.d.arch){const s=c('st','Con estrella',()=>star(id),' sr2');s.setAttribute('aria-pressed',!!x.d.pri);a.append(s)}}
+    if(!x.d.arch){const s=c('st','Prioridad',()=>star(id),' sr2');s.setAttribute('aria-pressed',!!x.d.pri);s.setAttribute('aria-label',x.d.pri?'Quitar prioridad':'Poner prioridad');a.append(s)}}
   const e=!x.d.note&&!x.d.done&&DOS.ped(id,x.d);if(!x.d.note&&(e||puedeE(x)))a.append(bt('chip',e?'Ya no espera':'En espera',()=>e?yaNo(id):check(id,'p')));
   a.append(el('span','sp'),...(DOS.doble(x.d)?[]:[x.d.note?c('ta','Pasar a tareas',()=>pasar(id)):c('no','Pasar a notas',()=>pasar(id))]));
   a.append(c('pa','Borrar',()=>borrar(id),' red'));return a;

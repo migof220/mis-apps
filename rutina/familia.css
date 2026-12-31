@@ -300,7 +300,9 @@ html[data-app=tareas] :is(#L,#F)>li[data-k]:is(.sw,.sx,.drag):not(.nt){overflow:
 html[data-app=tareas] :is(#L,#F)>li.cc,html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r.cc{box-shadow:inset 6px 0 0 #2f7bff}
 html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r:hover{filter:brightness(1.06)}
 html[data-app=tareas] :is(#L,#F)>li.lb{border-radius:8px;margin:6px 5px 2px;border:0}
-html[data-app=tareas] .st[aria-pressed=true]{color:var(--ama)}html[data-app=tareas] .st[aria-pressed=true] path{fill:var(--ama)}
+/* prioritaria sin hacer: la fila entera en el amarillo de la pestaña y todo lo de dentro en casi negro, sin estrella */
+html:is([data-app=tareas],[data-app=tareaspc]) li.py:not(#_#_){background:var(--ama);border-color:var(--ama);color:var(--tema)}html:is([data-app=tareas],[data-app=tareaspc]) li.py:not(#_#_) :is(.tx,.tx *,.bx a,.vt,.lk,.hd,.mv,.sb button){color:var(--tema)}html:is([data-app=tareas],[data-app=tareaspc]) li.py:not(#_#_) :is(.ck i,.sb i){border-color:var(--tema)}html:is([data-app=tareas],[data-app=tareaspc]) li.py:not(#_#_) :is(.ck:hover i,[aria-checked=true] i){background:var(--tema);color:var(--ama)}html:is([data-app=tareas],[data-app=tareaspc]) li.py :focus-visible{outline-color:var(--tema)}html[data-app=tareaspc] li.py .mv{opacity:.8}
+/* la estrella de dentro de la tarea: como la X */html[data-app=tareas] .est[aria-pressed=true][aria-pressed]{color:var(--ama)}html[data-app=tareas] .est[aria-pressed=true] path{fill:var(--ama)}html[data-app=tareas] .est svg{width:18px;height:18px}
 /* Plato: cada cifra de calorías con el fondo de su color */
 html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="2ecc71"]{background:var(--verde)!important;border-color:var(--verde);color:#04240f}
 html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="ffc800"]{background:#ffc800!important;border-color:#ffc800;color:#1a1500}
@@ -425,8 +427,8 @@ html[data-app=tareas] #to button{min-height:var(--bot2)}
 html[data-app=tareas] dialog{border-radius:var(--r3);padding:var(--rv)}
 html[data-app=tareas] #ed{padding:var(--rv)}html[data-app=tareas] #vw{padding:0}
 html[data-app=tareas] #vw .eh{padding:var(--rv) var(--rv) 10px}html[data-app=tareas] #vB{padding:2px var(--rv) var(--rv)}html[data-app=tareas] #vw .r{padding:10px var(--rv) var(--rv)}
-html[data-app=tareas] :is(#vC,#eC){width:var(--bot2);height:var(--bot2);border-radius:var(--r2)}
-html[data-app=tareas] :is(#vC,#eC):not([hidden]){display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+html[data-app=tareas] :is(#vC,#eC,.est){width:var(--bot2);height:var(--bot2);border-radius:var(--r2)}
+html[data-app=tareas] :is(#vC,#eC,.est):not([hidden]){display:grid;place-items:center;background:var(--soft);color:var(--ink)}
 html[data-app=tareas] dialog .sec{min-height:var(--bot2);border-radius:var(--r2)}
 html[data-app=tareas] #vw .r .sec{min-height:var(--bot2);align-self:center}
 html[data-app=tareas] :is(dialog .pri,#vw .r .pri){min-height:var(--alto);border-radius:var(--r1)}
