@@ -15,10 +15,12 @@ window.DOS=(()=>{
  const sin=n=>n.replace(/(^|, )pedido el \d+\/\d+/i,'').trim();
  const tog=l=>{const p=parte(l);if(!p)return l;const n=quita(p.nom),j=(a,b)=>p.s+a+(b?' · '+b:'');
   return p.e===0?j('• '+pon(n),[sin(p.nota),cuando()].filter(Boolean).join(', ')):p.e===1?j('✓ '+n,p.nota):j('• '+n,sin(p.nota))};
- /* orden en pantalla (el texto guardado no se mueve): dentro de cada grupo «## », lo que falta por pedir, lo pedido y lo recibido; y arriba los grupos con algo por pedir */
- const orden=x=>{const G=[{h:[],c:[]}];String(x).split('\n').forEach((l,n)=>{if(l.startsWith('## '))G.push({h:[],c:[]});const g=G[G.length-1],p=parte(l);if(p)g.c.push([n,l,p.e]);else if(l.trim())g.h.push([n,l])});
-  const f=g=>g.c.length?Math.min(...g.c.map(c=>c[2])):3;
-  return[G[0],...G.slice(1).map((g,i)=>[g,i]).sort((a,b)=>f(a[0])-f(b[0])||a[1]-b[1]).map(a=>a[0])].flatMap(g=>[...g.h,...g.c.map((c,i)=>[c,i]).sort((a,b)=>a[0][2]-b[0][2]||a[1]-b[1]).map(a=>a[0])])};
+ /* orden en pantalla (el texto guardado no se mueve): dentro de cada grupo «## », lo que falta por pedir, lo pedido y lo recibido; y arriba los grupos con algo por pedir.
+    v268: lo escrito detrás de una casilla es suyo y va con ella (un bloque ``` va entero); lo de antes de la primera, arriba. Las «- [ ]» no se ordenan por hechas. F = los números de línea en el orden en que se quedan mientras se tocan casillas */
+ const orden=(x,F)=>{const T=String(x).split('\n');if(F)return F.map(n=>[n,T[n]]);const G=[{h:[],c:[]}];let cp=0;T.forEach((l,n)=>{const z=l.trim()==='```';if(!cp&&l.startsWith('## '))G.push({h:[],c:[]});const g=G[G.length-1],m=!cp&&!z&&/^\s*(?:[•✓]|(-)\s\[[ xX]\])\s+\S/.exec(l);
+   if(m)g.c.push({L:[[n,l]],e:m[1]?0:parte(l).e,b:m[1]});else if(cp||l.trim())(g.c.length?g.c[g.c.length-1].L:g.h).push([n,l]);if(z)cp=!cp});
+  const f=g=>Math.min(3,...g.c.filter(c=>!c.b).map(c=>c.e));
+  return[G[0],...G.slice(1).map((g,i)=>[g,i]).sort((a,b)=>f(a[0])-f(b[0])||a[1]-b[1]).map(a=>a[0])].flatMap(g=>[...g.h,...g.c.map((c,i)=>[c,i]).sort((a,b)=>a[0].e-b[0].e||a[1]-b[1]).flatMap(a=>a[0].L)])};
  /* v194: doble check en todas las listas de la descripción, menos las de Claude (cl, ask), gastos-, extractos-, papeles- y retoideas; data.dos=0 lo quita, 1 lo fuerza */
  const lista=(id,d)=>!!d&&d.dos!==0;
  /* con alguna casilla de la descripción hecha y alguna sin hacer, en la lista se ve solo lo que falta: devuelve cómo se enseña {txt, exp}; lo guardado no cambia. Pedida (¿…?) cuenta como que falta */
@@ -29,6 +31,13 @@ window.DOS=(()=>{
 /* v254: la primera línea que dice algo del detalle de una tarea o cita, sin signos ni enlaces; las de fecha de aviso se saltan, salvo que no haya otra */
 window.DET=x=>{const L=String(x||'').split('\n').map(l=>l.replace(/^\s*(?:#+\s+|[•✓-]\s*(?:\[[ xX]?\]\s*)?)/,'').replace(/\[([^\]]+)\]\(https?:[^)\s]*\)/g,'$1').trim()).filter(l=>l&&!/^[`\-–—=_*•✓]+$/.test(l));
  return L.find(l=>!/^(avisad[oa]|puest[oa] al d[ií]a|actualizad[oa]) el\b/i.test(l))||L[0]||''};
+/* v268: el título para un aviso: su primera línea, sin ¿…?, casilla ni direcciones */
+window.TITU=x=>{const t=DOS.quita(String(x||'').split('\n').find(l=>l.trim())||'').replace(/^\s*[•✓-]\s+/,'').trim();return t.replace(/\[([^\]]+)\]\(https?:\S*\)/g,'$1').replace(/https?:\/\/\S+/g,'').trim()||t};
+/* v268: al marcar, nada se mueve hasta ESPERA ms después del último toque; entonces las tocadas (T) se apagan y, al volver a pintar (f), las demás filas (R) se deslizan a su sitio */
+window.ESPERA=3000;window.MUEVE=async(T,R,f)=>{const no=matchMedia('(prefers-reduced-motion:reduce)').matches,k=l=>l.dataset.k||l.dataset.id||l.textContent;if(no)return f();
+ T.forEach(l=>l.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}));if(T.length)await new Promise(r=>setTimeout(r,200));
+ const Y=new Map(R().map(l=>[k(l),l.getBoundingClientRect().top]));if(f()===false)return;
+ R().forEach(l=>{const y=Y.get(k(l)),r=l.getBoundingClientRect(),d=y==null?0:(y-r.top)*(l.offsetHeight/r.height||1);if(y==null)l.animate([{opacity:0},{opacity:1}],200);else if(Math.abs(d)>1)l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:250,easing:'ease'})})};
 /* v263: citas de varios días: hasta cuándo, siendo z el último día y t hoy */
 window.HASTA=(z,t)=>{const d=new Date(z+'T12:00'),n=Math.round((d-new Date(t+'T12:00'))/864e5);return n===0?'Hasta hoy':'Hasta el '+d.toLocaleDateString('es-ES',n>0&&n<=7?{weekday:'long'}:{day:'numeric',month:'long'})};
 /* v263: rutinas de día entero (id = uid|fecha): de cada una solo queda pendiente la última que ya ha llegado, esté hecha o no; una movida a mano, mientras no llegue otra. L = [{id, od: su día}]; devuelve si una {id, od, f: día en que sale, mv: movida} sigue pendiente */
