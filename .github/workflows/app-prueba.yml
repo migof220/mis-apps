@@ -27,6 +27,7 @@ jobs:
           python3 -c "import json;c=json.load(open('capacitor.config.json'));del c['server'];json.dump(c,open('capacitor.config.json','w'))"
           npm install --no-audit --no-fund && npx cap add android && python3 patch.py 1 1.0
           cp prueba/Prueba.java android/app/src/main/java/ch/migof/rutina/
+          sed -i 's#    static boolean tocado(Context c, Intent i) {#&android.util.Log.i("PRUEBA","TOCADO "+i+" "+(i==null?0:Integer.toHexString(i.getFlags()))+" "+(i==null?"":i.getStringExtra("tarea")));#' android/app/src/main/java/ch/migof/rutina/Avisos.java
           sed -i 's#</application>#<receiver android:name=".Prueba" android:exported="true"/></application>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../prueba.apk

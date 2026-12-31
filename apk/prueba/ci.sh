@@ -12,9 +12,10 @@ ya(){ sh date +%s; }
 # el siguiente minuto en punto con al menos $1 segundos por delante
 prox(){ local n=$(( $(ya) + $1 )); echo $(( (n/60+1)*60 )); }
 borra(){ sh service call notification 1 >/dev/null; }
-sh settings put global auto_time 0; sh settings put global auto_time_zone 0; sh cmd alarm set-timezone Europe/Zurich; sh settings put secure immersive_mode_confirmations confirmed
+tz(){ sh cmd alarm set-timezone $1 >/dev/null; sh service call alarm 3 s16 $1 >/dev/null; sleep 2; echo "zona: $(sh getprop persist.sys.timezone) $(sh date +%Z)"; }
+adb root; sleep 3; adb wait-for-device; sh settings put global auto_time 0; sh settings put global auto_time_zone 0; tz Europe/Zurich; sh settings put secure immersive_mode_confirmations confirmed
 adb install -r -g prueba.apk; adb logcat -c
-sh am start -W -n $P/.MainActivity >/dev/null; sleep 12; adb logcat -d | grep -o "PUENTE.*\|TOQUE\[[^]]*\]" | head -3
+sh am start -W -n $P/.MainActivity >/dev/null; for i in $(seq 1 40); do adb logcat -d | grep -q PUENTE && break; sleep 2; done; adb logcat -d | grep -iE "chromium|Capacitor" | grep -iE "error|console" | tail -5 | cut -c1-250; adb logcat -d | grep -o "PUENTE.*\|TOQUE\[[^]]*\]" | head -3
 ok "$(adb logcat -d | grep -c 'PUENTE {\"perm\":true' | sed 's/[1-9].*/1/')" "puente: la web manda la lista y contesta"
 echo "exacta: $(adb logcat -d | grep -o 'exacta":[a-z]*' | head -1)"
 # 1 app abierta
@@ -33,12 +34,12 @@ t=$(prox 20); set -- $(dh $t) $(dh $((t+60))); lista "[$(it s $1 $2 Primera),$(i
 esp Cerrada 90 && ok 1 "suena con la app cerrada" || ok 0 "suena con la app cerrada"; ok "$([ "$(hayn Primera)" = 1 ] && echo 1)" "dos a la misma hora, las dos"
 esp Segunda 90 && ok 1 "después suena la siguiente de la serie" || ok 0 "siguiente de la serie"; ok "$([ "$(hayn Primera)" = 0 ] && echo 1)" "la nueva sustituye a la anterior de la serie"
 # 4 tocar
-toca(){ sh cmd statusbar expand-notifications; sleep 3; sh uiautomator dump /sdcard/u.xml >/dev/null; b=$(sh cat /sdcard/u.xml | grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]'); set -- $(echo "$b" | tr '[],' '   '); [ -z "$4" ] && { echo "no encuentro el aviso"; return; }; sh input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep ${W:-12}; }
-sh am kill $P; adb logcat -c; toca Cerrada; ok "$(adb logcat -d | grep -c 'TOQUE\[c\]' | sed 's/[1-9].*/1/')" "tocarlo con la app cerrada abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]"
-adb logcat -c; W=4 toca Segunda; ok "$(adb logcat -d | grep -c 'TOQUE\[s~2\]' | sed 's/[1-9].*/1/')" "tocarlo con la app abierta abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]"
+toca(){ sh cmd statusbar expand-notifications; sleep 3; sh uiautomator dump /sdcard/u.xml >/dev/null; b=$(sh cat /sdcard/u.xml | grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]'); set -- $(echo "$b" | tr '[],' '   '); [ -z "$4" ] && { echo "no encuentro el aviso: $(sh cat /sdcard/u.xml | grep -o 'text="[^"]\+"' | tr '\n' ' ' | cut -c1-600)"; return; }; echo "toco en $*"; sh input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep ${W:-12}; }
+sh am kill $P; adb logcat -c; toca Cerrada; ok "$(adb logcat -d | grep -c 'TOQUE\[c\]' | sed 's/[1-9].*/1/')" "tocarlo con la app cerrada abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]\|TOCADO.*"
+adb logcat -c; W=4 toca Segunda; ok "$(adb logcat -d | grep -c 'TOQUE\[s~2\]' | sed 's/[1-9].*/1/')" "tocarlo con la app abierta abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]\|TOCADO.*"
 adb logcat -c; sh input keyevent HOME; sleep 1; sh am start -n $P/.MainActivity >/dev/null; sleep 3; ok "$([ "$(adb logcat -d | grep -c 'TOQUE\[[a-z]')" = 0 ] && echo 1)" "al volver a entrar no la abre otra vez"
 # 5 reiniciar
-t=$(prox 240); set -- $(dh $t); q=$(prox 5); set -- $1 $2 $(dh $q); lista "[$(it r $1 $2 Reinicio),$(it u $3 $4 Apagado)]"; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 90); do [ "$(sh getprop sys.boot_completed)" = 1 ] && break; sleep 2; done; sleep 5; sh input keyevent 82; echo "encendido a falta de $(( t - $(ya) )) s"
+t=$(prox 240); set -- $(dh $t); q=$(prox 5); set -- $1 $2 $(dh $q); lista "[$(it r $1 $2 Reinicio),$(it u $3 $4 Apagado)]"; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 90); do [ "$(sh getprop sys.boot_completed)" = 1 ] && break; sleep 2; done; sleep 5; sh input keyevent 82; adb root >/dev/null; sleep 3; adb wait-for-device; echo "zona al encender: $(sh getprop persist.sys.timezone)"; tz Europe/Zurich; echo "encendido a falta de $(( t - $(ya) )) s"
 esp Reinicio 300 && ok 1 "suena después de reiniciar, sin abrir la app" || { ok 0 "suena después de reiniciar"; sh dumpsys alarm | grep -m5 rutina; }; ok "$([ "$(hayn Apagado)" = 0 ] && echo 1)" "lo que pasó con el móvil apagado no suena"
 # 6 cambio de hora de marzo
 adb logcat -c; adb shell "am broadcast -n $P/.Prueba --es c 2027-03-28 --es h 09:00" >/dev/null; adb shell "am broadcast -n $P/.Prueba --es c 2027-03-28 --es h 02:30" >/dev/null; sleep 2; C=$(adb logcat -d | grep -o "CUANDO [0-9]*" | tr '\n' ' '); echo "$C"; ok "$([ "$C" = 'CUANDO 1806217200000 CUANDO 1806197400000 ' ] && echo 1)" "28/03/2027: las 9:00 son las 9:00 de verano y las 02:30 no se pierden"
