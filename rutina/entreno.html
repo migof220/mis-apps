@@ -530,7 +530,7 @@ const sec=t=>{const[m,s]=String(t).split(':').map(Number);return m*60+s};
 const mmss=x=>{x=Math.round(x);return Math.floor(x/60)+':'+pad(x%60)};
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S=[],col=null,CS=[],PEND=LS.get('ent.pend',[]),FL=false,step=null,draft=LS.get('ent.draft3',{}),tmp={};
+let S=[],col=false,CS=[],PEND=LS.get('ent.pend',[]),FL=false,step=null,draft=LS.get('ent.draft3',{}),tmp={};
 /* v252: lo escrito y sin guardar (draft) se queda en el móvil ese día y al siguiente se borra solo (caduca). t0, cuándo empezó; tt, última vez que escribió; fd, el día elegido a mano; out, edición que dejó sin guardar */
 const saveDraft=()=>LS.set('ent.draft3',draft);try{localStorage.removeItem('ent.draftbk3')}catch(e){}
 let TMMIN=false;
@@ -710,19 +710,20 @@ let PV=null,EDID=null,EDRET=null;
 function pick(id,pv,keepEd){PV=pv||null;if(!keepEd){const e=draft['ed:'+EDID];if(EDID&&e){e.out=1;saveDraft()}EDID=null;EDRET=null}tmp={};WX=0;OTRA=false;step=id;renderTrack();renderForm();$('main').scrollTop=0}
 $('track').addEventListener('click',e=>{const b=e.target.closest('.stp');if(b){picked=true;pick(b.dataset.s);location.hash='#entrenar'}});
 window.caminar=()=>{picked=true;pick('walk')};$('walkB').addEventListener('click',()=>{if(parent!==window&&parent.hablarDesde)parent.hablarDesde('entreno');else window.caminar()});
-$('save').addEventListener('click',async()=>{const c=cur();PV=null;let xtra=false;const eorig=EDID?S.find(x=>x.id===EDID):null;if(eorig)xtra=!!eorig.extra;else{if(dMode!=='x')setDate(dMode);const nx=nextStep(),cor=x=>x==='c'||x==='cmax';if(PLAN&&step!=='walk'&&step!=='est'&&diaF()>=PLAN.start&&step!==nx&&!(cor(step)&&cor(nx))){const a=await askExtra();if(!a)return;xtra=a==='x'}}let doc={date:$('fecha').value||ymd(new Date()),step,ts:Date.now()};if(xtra)doc.extra=true;
+/* la sesión tal como está en el formulario; null si falta algo (di lo dice) */
+function arma(c,di){const doc={date:$('fecha').value||ymd(new Date()),step};
  if(G[step]){const mal=[];const items=G[step].ex.map(([n])=>{const v=c[n],g=gris(n,v),dd=v.d||[],rb=rdArr(v),val=(x,y)=>x!==''?x:y;
   const sets=v.s.map((s,j)=>[val(s[0],g.s[j][0]),Math.round(num(val(s[1],g.s[j][1])))]).filter((s,j)=>{if(!dd[j])return false;if(s[0]===''||!(s[1]>0)){if(!mal.includes(n))mal.push(n);return false}return true}).map(s=>[num(s[0]),s[1]]);
   const p=rxOf(n).rp&&v.rp?g.rp||{kg:'',r:[]}:null,rr=p?v.rp.r.map((x,j)=>rb[j]?Math.round(num(val(x,p.r[j]))):0):[];const rp=p&&rr.some(x=>x>0)?{kg:num(val(v.rp.kg,p.kg)),r:rr}:null;return sets.length||rp?{n,sets,rp}:null}).filter(Boolean);
-  if(mal.length){toast('Falta el peso o las repeticiones en: '+mal.join(', ')+'. Escríbelo o desmarca la serie');return}
-  if(!items.length){toast('No hay series marcadas: usa el temporizador o toca S1, S2, S3 en las que hayas hecho');return}doc.day=step;doc.items=items;
-  if(eorig)['ms','bw','v','cal','calId','src'].forEach(k=>{if(eorig[k]!==undefined)doc[k]=eorig[k]});else{doc.v=2;if(items.some(it=>BWEX.has(it.n)))doc.bw=bwNow()}}
- else if(step==='cmax'&&c.alt){const m=Math.round(num(c.min));if(!m){toast('Apunta los minutos');return}Object.assign(doc,{step:'c',slot:'cmax',min:m,km:num(c.km)});{const ds=Math.round(num(c.des));if(ds)doc.des=ds}}
+  if(mal.length){di('Falta el peso o las repeticiones en: '+mal.join(', ')+'. Escríbelo o desmarca la serie');return null}
+  if(!items.length){di('No hay series marcadas: usa el temporizador o toca S1, S2, S3 en las que hayas hecho');return null}doc.day=step;doc.items=items;}
+ else if(step==='cmax'&&c.alt){const m=Math.round(num(c.min));if(!m){di('Apunta los minutos');return null}Object.assign(doc,{step:'c',slot:'cmax',min:m,km:num(c.km)});{const ds=Math.round(num(c.des));if(ds)doc.des=ds}}
  else if(step==='cmax'){Object.assign(doc,{w:c.w,row:lvRow()});if(SPN[c.w]){const a=spArr(c).map(psec),mk=spMk(c);if(a.some(v=>v>0))doc.sp=a;doc.rh=[a.filter((v,j)=>v>0||mk[j]).length,a.length]}if(c.w===4&&Array.isArray(c.mx))doc.mx=c.mx.filter(Boolean).length;}
- else{const m=Math.round(num(c.min));const ps=step==='walk'?Math.round(num(c.st))||0:0;if(!m&&!ps){toast(step==='walk'?'Apunta los minutos o los pasos':'Apunta los minutos');return}Object.assign(doc,{min:m,note:String(c.note||'').slice(0,500)});if(step==='c'){doc.km=num(c.km);const ds=Math.round(num(c.des));if(ds)doc.des=ds;delete doc.note}if(step==='walk'){doc.kg=20;doc.km=num(c.km);if(ps)doc.st=ps;delete doc.note}if(eorig&&step==='est')['rt','done','tot'].forEach(k=>{if(eorig[k]!==undefined)doc[k]=eorig[k]})}
+ else{const m=Math.round(num(c.min));const ps=step==='walk'?Math.round(num(c.st))||0:0;if(!m&&!ps){di(step==='walk'?'Apunta los minutos o los pasos':'Apunta los minutos');return null}Object.assign(doc,{min:m,note:String(c.note||'').slice(0,500)});if(step==='c'){doc.km=num(c.km);const ds=Math.round(num(c.des));if(ds)doc.des=ds;delete doc.note}if(step==='walk'){doc.kg=20;doc.km=num(c.km);if(ps)doc.st=ps;delete doc.note}}
+ return doc}
+$('save').addEventListener('click',async()=>{const c=cur();PV=null;let xtra=false;/* eb: la sesión al abrirla (b) y cómo la enseñaba el formulario sin tocar (m0): solo cuenta lo que cambia desde ahí */const eb=EDID&&c.eb||{},eorig=EDID?S.find(x=>x.id===EDID)||eb.b&&Object.assign({id:EDID},eb.b):null;if(!eorig){if(dMode!=='x')setDate(dMode);const nx=nextStep(),cor=x=>x==='c'||x==='cmax';if(PLAN&&step!=='walk'&&step!=='est'&&diaF()>=PLAN.start&&step!==nx&&!(cor(step)&&cor(nx))){const a=await askExtra();if(!a)return;xtra=a==='x'}}const doc=arma(c,toast);if(!doc)return;
  const b=$('save');b.disabled=true;
- if(eorig){if(eorig.t0)doc.t0=eorig.t0}else if(c.t0)doc.t0=c.t0;
- try{if(eorig){doc.ts=eorig.ts||doc.ts;wr({t:'set',id:eorig.id,doc})}else{wr({t:'set',id:'l'+doc.ts+Math.random().toString(36).slice(2,6),doc})}
+ try{if(eorig){const b=eb.b||sinId(eorig);if(doc.row)doc.row=(eb.m0||b).row;/* el objetivo es el de aquel día */wr({t:'set',id:eorig.id,b,doc:une(eb.m0||b,doc,b,true)})}else{doc.ts=Date.now();if(xtra)doc.extra=true;if(doc.items){doc.v=2;if(doc.items.some(it=>BWEX.has(it.n)))doc.bw=bwNow()}if(c.t0)doc.t0=c.t0;wr({t:'set',id:'l'+doc.ts+Math.random().toString(36).slice(2,6),doc})}
   delete draft[DK()];tmp={};saveDraft();picked=false;renderAll();let nxs='';try{nxs=nextStep()}catch(e){}toast((eorig?'Sesión actualizada':doc.extra?'Guardado como sesión extra':'Guardado. Siguiente: '+(INFO[nxs]||''))+(col&&navigator.onLine!==false?'':' · se subirá al volver la conexión'));$('main').scrollTop=0;EDID=null;if(EDRET){EDRET=null;location.hash='#historial'}
  }catch(e){toast(e&&e.code==='quota_exceeded'?'No queda espacio: borra sesiones antiguas':'No se pudo guardar. Prueba otra vez.')}
  b.disabled=false});
@@ -863,7 +864,7 @@ function sdBody0(s){const t=stepOf(s);
  else if(t==='est'){L.push((s.min||0)+' min');if(s.tot)L.push('Estiramientos: '+(s.done||0)+' de '+s.tot)}
  if(s.note)L.push(s.note);return `<ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
 let SDIN=false;const sdTarget=()=>SDIN?$('calDet'):$('sdb');function sdShow(){if(SDIN){const c=$('calDet');c.hidden=false;setTimeout(()=>{try{c.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},30)}else $('sd').hidden=false}
-function editSession(id,ret){const s0=S.find(x=>x.id===id);if(!s0)return;const st=stepOf(s0);picked=true;pick(st==='c'&&s0.slot==='cmax'?'cmax':st,null);EDID=s0.id;EDRET=ret||null;tmp={};const k='ed:'+s0.id,g=draft[k];if(g&&g.tt){delete g.out;fechaDe(g.fd);renderTrack();renderForm()}else{delete draft[k];aiFill(Object.assign({},s0,{step:st}))}renderTrack();if(location.hash!=='#entrenar')location.hash='#entrenar';$('main').scrollTop=0}
+function editSession(id,ret){const s0=S.find(x=>x.id===id);if(!s0)return;const st=stepOf(s0);picked=true;pick(st==='c'&&s0.slot==='cmax'?'cmax':st,null);EDID=s0.id;EDRET=ret||null;tmp={};const k='ed:'+s0.id,g=draft[k];if(g&&g.tt){delete g.out;fechaDe(g.fd);renderTrack();renderForm()}else{delete draft[k];aiFill(Object.assign({},s0,{step:st}));draft[k].eb={b:sinId(s0),m0:arma(cur(),()=>{})};saveDraft()}renderTrack();if(location.hash!=='#entrenar')location.hash='#entrenar';$('main').scrollTop=0}
 function openSd(id,keep){const s=S.find(x=>x.id===id);if(!s){closeSd();return}const t=stepOf(s),d=pd(s.date),im=improv(s),resp=im.p&&(GN[t]&&!esV(s)?'respecto a la última vez':`respecto al ${esc(codeS(s))} del ${esc(fd(im.p.date))}`);if(SDIN)$('calDet').dataset.sid=id;else $('sd').dataset.sid=id;
  sdTarget().innerHTML=`<div class="exh"><h3 id="sdT">${esc(infoS(s))}</h3><button class="mb" id="sdX" aria-label="Cerrar"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <p class="note" style="margin:2px 0 6px">${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}</p>${sdBody(s)}
@@ -975,11 +976,11 @@ $('form').addEventListener('click',e=>{const b=e.target.closest('.tmb');if(!b)re
  /* v254: se abre directamente, parado. Si está minimizado el de este mismo ejercicio, se vuelve a él */if(TMMIN&&tm.name===a[0]&&tm.st0===step&&(tm.ed0||null)===(EDID||null)){$('tmMini').click();return}tmOpen(...a)});
 
 /* ---- Borrar / deshacer ---- */
-async function delSession(id){try{wr({t:'del',id})}catch(err){toast('No se pudo borrar la sesión');return}
+async function delSession(id){try{const s=S.find(x=>x.id===id);wr({t:'del',id,b:s&&sinId(s)})}catch(err){toast('No se pudo borrar la sesión');return}
  toast('Sesión borrada')}
 /* ---- Cambiar día ---- */
 async function moveSession(id,date){const s=S.find(x=>x.id===id);if(!s||!date||date===s.date)return;
- try{wr({t:'upd',id,doc:{date}})}catch(e){toast('No se pudo cambiar el día');return}
+ try{wr({t:'set',id,b:sinId(s),doc:Object.assign(sinId(s),{date})})}catch(e){toast('No se pudo cambiar el día');return}
 toast('Día cambiado al '+fd(date))}
 
 /* ---- Router & data ---- */
@@ -1056,27 +1057,59 @@ function caduca(){const h=ymd(new Date()),n=Date.now(),kT=t=>t.ed0||t.ed?'ed:'+(
 setInterval(caduca,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)caduca()});
 setDate('0');caduca();{const u=ultimo();if(u&&!u.startsWith('ed:')){picked=true;step=u;fechaDe(draft[u].fd)}}renderAll();show();
 /* ---- Sin conexión: caché local + cola de cambios ---- */
-function applyP(base){let a=base.map(x=>Object.assign({},x));PEND.forEach(o=>{const k=a.findIndex(x=>x.id===o.id);if(o.t==='set'){const d=Object.assign({id:o.id},o.doc);if(k<0)a.push(d);else a[k]=d}else if(o.t==='del'){if(k>=0)a.splice(k,1)}else if(o.t==='upd'){if(k>=0)Object.assign(a[k],o.doc)}});return a}
+/* v266: PEND = cambios sin subir, en orden: {t:'set'|'del', id, doc, b: cómo estaba antes de tocarla aquí (sin b y con doc, nueva: b null), at: cuándo}. Los de antes de la v266 no llevan b ni at, y los 'upd' solo traen lo cambiado */
+const sinId=x=>{const o=JSON.parse(JSON.stringify(x));delete o.id;return o};
+const jo=o=>o&&typeof o==='object'?Array.isArray(o)?'['+o.map(jo).join()+']':'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>k+':'+jo(o[k])).join()+'}':JSON.stringify(o)||'',ig=(a,b)=>jo(a)===jo(b),ob=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+/* b = antes, m = aquí, s = lo del servidor. Lo que ha cambiado solo uno, de ese; si los dos han cambiado el mismo dato, g: true, lo de aquí; false, lo del servidor */
+function m3(b,m,s,g){if(ig(m,b))return s;if(ig(s,b)||ig(s,m))return m;
+ if(ob(m)&&ob(s)){const o={};for(const k of new Set([...Object.keys(s),...Object.keys(m)])){const v=m3(ob(b)?b[k]:undefined,m[k],s[k],g);if(v!==undefined)o[k]=v}return o}
+ if(Array.isArray(m)&&Array.isArray(s)&&m.length===s.length&&(!Array.isArray(b)||b.length<=m.length))return m.map((x,i)=>m3(b?b[i]:undefined,x,s[i],g));
+ return g?m:s}
+/* las series de un ejercicio: si uno ha añadido o quitado alguna, los cambios del otro van a su misma serie */
+function mSets(b,m,s,g){if(!Array.isArray(b)||!Array.isArray(m)||!Array.isArray(s)||ig(m,b)||ig(s,b)||m.length===s.length||m.length!==b.length&&s.length!==b.length)return m3(b,m,s,g);
+ const mio=m.length===b.length,x=mio?m:s,y=mio?s:m,gx=mio?g:!g,r=[...y],D=y.length-b.length;let p=0,q=0;while(p<b.length&&p<y.length&&ig(b[p],y[p]))p++;while(q<b.length-p&&q<y.length-p&&ig(b[b.length-1-q],y[y.length-1-q]))q++;
+ for(let i=b.length-1;i>=0;i--){if(ig(x[i],b[i]))continue;const j=i<p?i:i>=b.length-q?i+D:D>0?i:-1;if(j>=0)r[j]=m3(b[i],x[i],y[j],gx);else if(gx)r.splice(Math.min(i,r.length),0,x[i])}return r}
+function mItems(b,m,s,g){const M=x=>new Map((x||[]).map(i=>[i.n,i]));if(![m,s].every(Array.isArray)||[b||[],m,s].some(x=>M(x).size!==x.length))return m3(b,m,s,g);
+ const B=M(b),Y=M(m),Z=M(s),v=n=>{const a=B.get(n),y=Y.get(n),z=Z.get(n);if(!a&&!b&&!y)return z;if(ig(y,a))return z;if(ig(z,a)||ig(z,y))return y;if(!y||!z)return g?y:z;const o=m3(a,y,z,g),t=mSets(a&&a.sets,y.sets,z.sets,g);if(t)o.sets=t;return o};
+ const N=m.map(i=>i.n);s.forEach((i,k)=>{if(!N.includes(i.n)){const a=k?N.indexOf(s[k-1].n):-1;N.splice(a+1,0,i.n)}});return N.map(v).filter(Boolean)}
+function une(b,m,s,g){const o={},a=b||{};for(const k of new Set([...Object.keys(s),...Object.keys(m)])){const v=k==='items'?mItems(a.items,m.items,s.items,g):m3(a[k],m[k],s[k],g);if(v!==undefined)o[k]=v}
+ /* si ha cambiado qué carrera intensa es, sus tiempos van con ella */
+ if(b&&!ig(m.w,s.w)){const x=ig(m.w,b.w)?s:ig(s.w,b.w)||g?m:s;['w','sp','rh','mx','row'].forEach(k=>{if(x[k]===undefined)delete o[k];else o[k]=x[k]})}
+ else if(o.sp&&o.rh&&!ig(o.sp,m.sp)&&!ig(o.sp,s.sp))o.rh=[Math.max(o.rh[0],o.sp.filter(x=>x>0).length),o.sp.length];
+ return o}
+function applyP(base){let a=base.map(x=>Object.assign({},x));PEND.forEach(o=>{const k=a.findIndex(x=>x.id===o.id);if(o.t==='del'){if(k>=0)a.splice(k,1)}else if(k>=0)a[k]=Object.assign({id:o.id},une(o.b,o.doc,sinId(a[k]),true));else if(o.t==='set')a.push(Object.assign({id:o.id},o.doc))});return a}
 function refreshS(){S=applyP(CS);renderAll()}
-function wr(o){if(o.doc){o.doc=JSON.parse(JSON.stringify(o.doc));delete o.doc.id}PEND.push(o);LS.set('ent.pend',PEND);refreshS();flush()}
+function wr(o){if(o.doc)o.doc=sinId(o.doc);if(o.t==='set'&&!o.b)o.b=null;o.at=Date.now();PEND.push(o);LS.set('ent.pend',PEND);refreshS();flush()}
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-async function flush(){if(!col||FL||!PEND.length||navigator.onLine===false)return;FL=true;
- try{while(PEND.length){const o=PEND[0];try{if(o.t==='set')await tmo(col.doc(o.id).set(o.doc),15000);else if(o.t==='del')await tmo(col.doc(o.id).delete(),15000);else if(o.t==='upd')await tmo(col.doc(o.id).update(o.doc),15000)}
-   catch(e){if(e&&(e.code==='not_found'||/not.?found/i.test(e.message||''))){}else if(e&&e.code==='quota_exceeded'){toast('No queda espacio: borra sesiones antiguas');break}else break}
-   PEND.shift();LS.set('ent.pend',PEND)}}finally{FL=false}}
+/* sube un cambio: mira cómo está la sesión ahora, junta y solo escribe si nadie la ha tocado mientras tanto (updated_at). Devuelve cómo queda (null = borrada) */
+async function sube(o){const q='docs?app=eq.'+APPN+'&col=eq.sessions&id=eq.'+encodeURIComponent(o.id),H={Prefer:'return=representation'};
+ for(let i=0;i<6;i++){const x=((await sbReq(q+'&select=data,deleted,updated_at'))||[])[0];
+  if(!x){if(o.t!=='set')return null;const r=await sbReq('docs?on_conflict=user_id,app,col,id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify({app:APPN,col:'sessions',id:o.id,data:o.doc,deleted:false})});if(r&&r.length)return o.doc;continue}
+  const g=!o.at||o.at>=Date.parse(x.updated_at);let d;
+  if(x.deleted){if(o.t!=='set'||!g||o.b===undefined&&x.updated_at>LASTP)return null;d={data:o.doc,deleted:false}}
+  else if(o.t==='del'){if(!g&&o.b&&!ig(x.data,o.b))return x.data;d={data:{},deleted:true}}
+  else if(o.b===null)return x.data;/* la nueva ya había llegado y se perdió la respuesta */
+  else{const w=une(o.b,o.doc,x.data,g);if(ig(w,x.data))return x.data;d={data:w}}
+  const r=await sbReq(q+'&updated_at=eq.'+encodeURIComponent(x.updated_at),{method:'PATCH',headers:H,body:JSON.stringify(d)});if(r&&r.length)return d.deleted?null:d.data}
+ throw new Error('otra vez')}
+/* FN = cuándo se subió cada una: una lectura que empezó antes no la devuelve a lo viejo */
+const FN={};let nf=0;
+async function flush(){if(!col||FL||!PEND.length||navigator.onLine===false)return;FL=true;const mal=new Set();let ch=false;
+ try{for(let o;o=PEND.find(x=>!mal.has(x.id));){let w;try{w=await sube(o)}catch(e){if(e&&(e.status>=400&&e.status<500&&![401,403,408,429].includes(e.status)||e.message==='otra vez')){mal.add(o.id);continue}break}
+   const k='sessions/'+o.id;FN[k]=++nf;if(w)DOCS[k]=w;else delete DOCS[k];PEND.splice(PEND.indexOf(o),1);LS.set('ent.docs',DOCS);LS.set('ent.pend',PEND);
+   CS=CS.filter(x=>x.id!==o.id);if(w)CS.push(Object.assign({id:o.id},w));const v=S.find(x=>x.id===o.id),n=applyP(CS).find(x=>x.id===o.id);if(!ig(v,n))ch=true}}finally{FL=false;if(ch)applyDocs()}}
 const SB='https://ywrysnfdytaavzflxjxj.supabase.co',SBK='sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',APPN='entreno';
 let AUTH=LS.get('sb.auth',null),DOCS=LS.get('ent.docs',{}),LASTP=LS.get('ent.last','1970-01-01T00:00:00Z'),PULLING=false;
 async function sbTok(){if(window.parent!==window&&window.parent.sbTok){AUTH=LS.get('sb.auth',null);return window.parent.sbTok()}if(!AUTH)return null;if((AUTH.expires_at||0)*1000<Date.now()+60000){const r=await tmo(fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.refresh_token})}),15000);
-  if(r.ok){AUTH=await r.json();LS.set('sb.auth',AUTH)}else if(r.status>=400&&r.status<500){AUTH=null;LS.set('sb.auth',null);col=null;showLogin();return null}else throw new Error('net')}return AUTH.access_token}
+  if(r.ok){AUTH=await r.json();LS.set('sb.auth',AUTH)}else if(r.status>=400&&r.status<500){AUTH=null;LS.set('sb.auth',null);col=false;showLogin();return null}else throw new Error('net')}return AUTH.access_token}
 async function sbReq(path,opt){opt=opt||{};const t=await sbTok();if(!t)throw new Error('noauth');const r=await tmo(fetch(SB+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:SBK,Authorization:'Bearer '+t,'Content-Type':'application/json'},opt.headers||{})})),20000);
  if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}const tx=await r.text();return tx?JSON.parse(tx):null}
-const sbUp=(c,id,data,del)=>sbReq('docs?on_conflict=user_id,app,col,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({app:APPN,col:c,id,data:data||{},deleted:!!del})});
-function mkCol(){return{doc:id=>({set:d=>sbUp('sessions',id,d),delete:()=>sbUp('sessions',id,{},true),update:d=>{const cur=Object.assign({},DOCS['sessions/'+id]||{},d);return sbUp('sessions',id,cur)}})}}
+const sbUp=(c,id,data)=>sbReq('docs?on_conflict=user_id,app,col,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({app:APPN,col:c,id,data,deleted:false})});
 function applyDocs(){CS=Object.entries(DOCS).filter(([k,v])=>v&&k.startsWith('sessions/')).map(([k,v])=>Object.assign({id:k.slice(9)},v));PLAN=DOCS['config/plan']||null;BW=DOCS['config/bw']||null;{const pb=LS.get('ent.pbw',null);if(pb&&(!BW||String(pb.d)>=String(BW.d||'')))BW=pb}LS.set('ent.cache',CS);LS.set('ent.plan',PLAN);LS.set('ent.bw',BW);tmp={};refreshS()}
-window.pullNow=()=>{try{window.__pulled=0;return pull()}catch(e){}};async function pull(){if(!AUTH||PULLING||navigator.onLine===false)return;PULLING=true;try{const rows=await sbReq('docs?app=eq.'+APPN+'&updated_at=gte.'+encodeURIComponent(LASTP)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=10000');
-  let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.deleted){if(k in DOCS){delete DOCS[k];ch=true}}else{DOCS[k]=r.data;ch=true}if(r.updated_at>LASTP)LASTP=r.updated_at});
+window.pullNow=()=>{try{window.__pulled=0;return pull()}catch(e){}};async function pull(){if(!AUTH||PULLING||navigator.onLine===false)return;PULLING=true;const n0=nf;try{const rows=await sbReq('docs?app=eq.'+APPN+'&updated_at=gte.'+encodeURIComponent(LASTP)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=10000');
+  let ch=false,sk=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(FN[k]>n0){sk=true;return}if(r.deleted){if(k in DOCS){delete DOCS[k];ch=true}}else{DOCS[k]=r.data;ch=true}if(!sk&&r.updated_at>LASTP)LASTP=r.updated_at});
   try{const pr=await sbReq('docs?app=eq.plato&col=eq.root&id=eq.root&select=data');const ws=pr&&pr[0]&&pr[0].data&&pr[0].data.weights;if(Array.isArray(ws)&&ws.length){const l=ws.slice().sort((a,b)=>a.d<b.d?-1:1).pop();const o=LS.get('ent.pbw',null);if(!o||o.d!==l.d||o.w!==l.w){LS.set('ent.pbw',{w:l.w,d:l.d,src:'Plato'});ch=true}LS.set('ent.pws',ws.filter(x=>x&&x.d&&x.w>0).sort((a,b)=>a.d<b.d?-1:1).slice(-60))}}catch(e){}LS.set('ent.docs',DOCS);LS.set('ent.last',LASTP);if(ch||!window.__pulled)applyDocs();window.__pulled=1}catch(e){}finally{PULLING=false}}
-async function connect(){renderPrf();if(!AUTH){showLogin();return}if(!col)col=mkCol();await pull();flush()}
+async function connect(){renderPrf();if(!AUTH){showLogin();return}col=true;await pull();flush()}
 function showLogin(){if(window.parent!==window&&window.parent.logout){return}if($('lgn'))return;const d=document.createElement('div');d.id='lgn';d.className='xq';d.innerHTML=`<form class="xqb" style="gap:10px;display:grid"><b>Entra en Mi entreno</b><p style="margin:0">Con tu correo y una contraseña. Si es la primera vez, pulsa «Crear cuenta».</p><input class="in" id="lgE" type="email" autocomplete="email" placeholder="Correo" required><input class="in" id="lgP" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 6)" minlength="6" required><button class="xq1" type="submit">Entrar</button><button class="xq3" type="button" id="lgS">Crear cuenta</button><p class="note" id="lgM" style="margin:0"></p></form>`;document.body.appendChild(d);
  const go=async su=>{const e=$('lgE').value.trim(),p=$('lgP').value;if(!e||p.length<6){$('lgM').textContent='Pon tu correo y una contraseña de al menos 6 caracteres.';return}$('lgM').textContent='Un momento…';
   try{const r=await fetch(SB+(su?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});const j=await r.json().catch(()=>({}));
@@ -1090,7 +1123,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  d.innerHTML=`<div class="xqb" role="dialog" aria-modal="true" aria-label="Mi perfil"><b>Mi perfil</b><p style="margin:0">${esc(e)}</p>${pn?`<p class="note" style="margin:0;color:var(--red)">Tienes ${pn} cambio${pn>1?'s':''} sin subir. Si cierras sesión ahora se perderán; espera a tener conexión.</p>`:''}<button class="xq1" data-a="out">Cerrar sesión</button><button class="xq3" data-a="">Cancelar</button></div>`;
  d.addEventListener('click',x=>{const t=x.target.closest('[data-a]');if(!t&&x.target!==d)return;d.remove();if(t&&t.dataset.a==='out')logout()});document.body.appendChild(d)});
 function logout(){if(window.parent!==window&&window.parent.logout){window.parent.logout();return}const t=AUTH&&AUTH.access_token;if(t)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+t}}).catch(()=>{});
- AUTH=null;col=null;DOCS={};LASTP='1970-01-01T00:00:00Z';PEND=[];CS=[];PLAN=null;BW=null;['sb.auth','ent.docs','ent.last','ent.cache','ent.plan','ent.bw','ent.pend','ent.draft3','ent.tm'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__pulled=0;refreshS();renderPrf();showLogin()}
+ AUTH=null;col=false;DOCS={};LASTP='1970-01-01T00:00:00Z';PEND=[];CS=[];PLAN=null;BW=null;['sb.auth','ent.docs','ent.last','ent.cache','ent.plan','ent.bw','ent.pend','ent.draft3','ent.tm'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__pulled=0;refreshS();renderPrf();showLogin()}
 /* actualización de la app */
 
 {const c=LS.get('ent.cache',null);PLAN=LS.get('ent.plan',null);BW=LS.get('ent.bw',null);CS=c||[];if(c||PEND.length)refreshS()}
