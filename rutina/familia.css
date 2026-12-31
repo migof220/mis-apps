@@ -38,7 +38,7 @@ html[data-app=entreno] #main .wrap{padding-left:8px;padding-right:8px;padding-to
 html[data-app=entreno] .today{margin:4px 0 6px;min-height:34px;padding-left:4px}
 html[data-app=entreno] :is(h2,h3){font-size:var(--t1);font-weight:800;padding-left:4px;color:#fff}
 html[data-app=entreno] .seqh{padding-left:4px}
-html[data-app=entreno] :is(.ex,.tq,.msb,.lvl){background:var(--tarj);border:1.5px solid var(--raya)!important;border-radius:12px;box-shadow:none}
+html[data-app=entreno] :is(.ex,.tq,.lvl){background:var(--tarj);border:1.5px solid var(--raya)!important;border-radius:12px;box-shadow:none}
 html[data-app=entreno] .wo{background:var(--tarj);box-shadow:none}
 html[data-app=entreno] :is(.big,.big.r,.big.e){background:var(--neon);color:var(--sobre);border-radius:12px;box-shadow:none}
 html[data-app=entreno] .feel button[aria-pressed=true],html[data-app=entreno] .xq1{background:var(--ink);color:#111}
@@ -520,7 +520,6 @@ html[data-app=plato] .mesv .mcal .ev{padding:4px 0!important}
 html[data-app=entreno] :is(.in,.tin)::placeholder{font-weight:500}
 html[data-app=entreno] .ex .in:not(:placeholder-shown){font-weight:800;color:#fff}
 html[data-app=entreno] .rmb.tp{background:none;padding:0;white-space:normal}html[data-app=entreno] .rmb.tp .top{margin-left:0}
-html[data-app=entreno] .msb{flex-wrap:wrap}
 html.pc[data-app=entreno] .cal .pill{font-size:var(--t2);padding-left:0;padding-right:0;letter-spacing:-.02em}
 /* v249 · Entreno: Guía con un solo círculo de correr, y elegir suave o intensa */
 html[data-app=entreno] .track{display:flex;justify-content:space-around}html[data-app=entreno] .track>*{flex:none}
