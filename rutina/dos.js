@@ -2,14 +2,15 @@
    Vale para las tareas normales y para las listas con data.dos=1 (una casilla por línea de data.exp: «• Cosa · nota», «• ¿Cosa? · nota», «✓ Cosa · nota»).
    Un solo check: avisos y dudas de Claude (cl, ask), listas de casillas en el texto, y las filas gastos-, extractos-, papeles- y retoideas. Las citas tampoco. */
 window.DOS=(()=>{
- const Q=/^\s*¿.*\?\s*$/,l1=t=>String(t||'').split('\n');
+ /* v267: un enlace, [texto](dirección) o una dirección suelta: sus «¿», «?» y « · » no son del texto */const EN=/\[[^\]]*\]\(\S*\)|(?:https?:\/\/|www\.)\S+/g;
+ /* pedida: ¿…?. Si acaba en una dirección y la pregunta ya se había cerrado antes, el último «?» es de la dirección */const Q={test:t=>{const s=t.replace(EN,'_').trim();return/^\s*¿.*\?\s*$/.test(t)&&(s.endsWith('?')||!s.includes('?'))}},l1=t=>String(t||'').split('\n');
  /* v196: doble check en todo (lo pidió Miguel el 25.12.2026), menos dudas y notas */const es=(id,d)=>!!d&&!d.ask&&!d.note;
  const ped=(id,d)=>es(id,d)&&Q.test(l1(d.txt)[0]);
  /* v264: en espera y recogida en la fila «En espera» de hoy: no con estrella, ni las listas de documentos (dos = 1), ni si data.insiste (AAAA-MM-DD, la pone la tarea «Tareas») ya ha llegado */const espera=(id,d,t)=>ped(id,d)&&!d.pri&&!d.done&&!d.arch&&d.dos!==1&&!(d.insiste&&String(d.insiste).slice(0,10)<=t);
  const quita=t=>{const L=l1(t);if(Q.test(L[0]))L[0]=L[0].trim().slice(1,-1).trim();return L.join('\n')};
- const pon=t=>{const L=l1(t);L[0]='¿'+L[0].replace(/[¿?]/g,'').trim()+'?';return L.join('\n')};
+ const pon=t=>{const L=l1(t);L[0]='¿'+L[0].replace(new RegExp(EN.source+'|[¿?]','g'),x=>x.length>1?x:'').trim()+'?';return L.join('\n')};
  const R=/^(\s*)([•✓])\s+(\S.*)$/;
- const parte=l=>{const m=R.exec(l);if(!m)return null;const i=m[3].indexOf(' · '),nom=i<0?m[3]:m[3].slice(0,i),nota=i<0?'':m[3].slice(i+3);return{s:m[1],nom:nom.trim(),nota,e:m[2]==='✓'?2:Q.test(nom)?1:0}};
+ const parte=l=>{const m=R.exec(l);if(!m)return null;const i=m[3].replace(EN,x=>'_'.repeat(x.length)).indexOf(' · '),nom=i<0?m[3]:m[3].slice(0,i),nota=i<0?'':m[3].slice(i+3);return{s:m[1],nom:nom.trim(),nota,e:m[2]==='✓'?2:Q.test(nom)?1:0}};
  const cuando=()=>{const d=new Date();return'pedido el '+d.getDate()+'/'+(d.getMonth()+1)};
  const sin=n=>n.replace(/(^|, )pedido el \d+\/\d+/i,'').trim();
  const tog=l=>{const p=parte(l);if(!p)return l;const n=quita(p.nom),j=(a,b)=>p.s+a+(b?' · '+b:'');

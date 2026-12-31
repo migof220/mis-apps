@@ -223,9 +223,9 @@ async function patch(L,msg){
 const txt=x=>String(x.d.txt??''),tit=x=>x.d.note&&x.d.tit?String(x.d.tit):'',nom=x=>[tit(x),txt(x)].filter(Boolean).join('\n');
 const BU=/^\s*([•✓-])(?:\s+(.*))?$/,limpia=v=>v.replace(/^\s*\n/,'').trimEnd();
 const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const LK=/\[([^\]]+)\]\((https:\/\/[^\s)<>"']+)\)|https:\/\/[^\s<>"')]+/g;
-function enl(e,t,re){let i=0;for(const m of t.matchAll(re||LK)){e.append(t.slice(i,m.index));const a=el('a','',m[1]||m[0]);a.href=m[2]||m[0];a.target='_blank';a.rel='noopener noreferrer';e.append(a);i=m.index+m[0].length}e.append(t.slice(i));return e}
-const text=t=>enl(el('div','tx'),t,/https:\/\/[^\s<>"]+/g);
+const LK=/\[([^\]]+)\]\((https:\/\/[^\s)<>"']+)\)|https:\/\/[^\s<>"')]*[^\s<>"')?]/g,/* en el texto de una tarea o nota */LT=/https:\/\/[^\s<>"]*[^\s<>"?]/g;
+function enl(e,t,re){let i=0;for(const m of t.matchAll(re||LK)){e.append(t.slice(i,m.index));const a=el('a','',m[1]||m[0]);a.href=m[2]||m[0];a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>e.stopPropagation();e.append(a);i=m.index+m[0].length}e.append(t.slice(i));return e}
+const text=t=>enl(el('div','tx'),t,LT);
 /* explicación (data.exp): «## » título, «• » punto, [texto](https://…) enlace, y entre dos líneas ``` un texto para copiar */
 /* v99: casillas también en la descripción: «• texto» / «✓ texto», o «- [ ] texto» / «- [x] texto» */
 const XB=/^(\s*)(?:([•✓])|-\s\[( |x|X)\])\s+(\S.*)$/,casX=x=>String(x||'').split('\n').some(l=>XB.test(l)),
@@ -399,7 +399,7 @@ function acciones(x){
 }
 function lineas(x){
   const out=[],T=txt(x).split('\n'),B=T.map(l=>BU.exec(l));let oc=false;
-  T.forEach((l,n)=>{const m=B[n];if(m){if(!(m[2]||'').trim())return;if(oc)return;const c=casilla(x,{n,ok:m[1]==='✓',x:''});c.className='ln';c.style.paddingLeft=Math.min(6,/^\s*/.exec(l)[0].replace(/\t/g,'  ').length)*9+'px';enl(c.lastChild,m[2],/https:\/\/[^\s<>"]+/g);c.lastChild.querySelectorAll('a').forEach(a=>a.onclick=e=>e.stopPropagation());out.push(c);return}
+  T.forEach((l,n)=>{const m=B[n];if(m){if(!(m[2]||'').trim())return;if(oc)return;const c=casilla(x,{n,ok:m[1]==='✓',x:''});c.className='ln';c.style.paddingLeft=Math.min(6,/^\s*/.exec(l)[0].replace(/\t/g,'  ').length)*9+'px';enl(c.lastChild,m[2],LT);out.push(c);return}
     oc=false;if(!l.trim()){const b=el('div','bl');b.dataset.n=n;out.push(b);return}
     const d=text(l);d.className='ln';d.dataset.n=n;const nx=B[n+1];if(nx&&(nx[2]||'').trim()){const k=x.id+'|'+l,f=DOB.has(k);oc=f;const b=ib('fo','ab',f?'Desplegar':'Plegar',e=>{e.stopPropagation();f?DOB.delete(k):DOB.add(k);K2='';draw()});b.setAttribute('aria-expanded',!f);b.dataset.f='f|'+k;d.prepend(b)}out.push(d)});
   return out;
@@ -527,6 +527,7 @@ const uid=e=>e.iCalUID||String(e.id||'').replace(/_\d{8}(T\d{6}Z?)?$/,'')+'@goog
 const odOf=e=>e.start.date||iso(new Date(e.start.dateTime));
 const ONE=e=>e.eventType!=='BIRTHDAY'&&(e.start.date?add(e.start.date,1)>=((e.end||{}).date||e.start.date):iso(new Date(e.start.dateTime))===iso(new Date(Math.max(+new Date(e.start.dateTime),new Date((e.end||{}).dateTime||e.start.dateTime)-1))));
 /* v263: de día entero y más de un día: solo informa */const VD=e=>e.eventType!=='BIRTHDAY'&&!!e.start.date&&!ONE(e);
+/* las de un día en el calendario: sin las de varios días que ese día están hechas */const evV=d=>evOn(d).filter(e=>!(VD(e)&&(EVD[uid(e)+'@'+d]||{}).done));
 const ekey=e=>uid(e)+'@'+odOf(e),efe=e=>(EVD[ekey(e)]||{}).mv||odOf(e);
 function pool(){const m=new Map();for(const L of [PAST,UP,...Object.values(ME)])for(const e of L||[])if(e&&e.start&&ONE(e)){const k=ekey(e);if(!m.has(k))m.set(k,e)}return m}
 const evOn=d=>{const t=today(),S=pool(),r=(ME[d.slice(0,8)+'01']||UP).filter(e=>on(e,d)&&!ONE(e)),C=new Map(),sigue=d===t&&RUTINA([...S.values()].filter(e=>e.start.date).map(e=>({id:uid(e),od:odOf(e)})),t);if(d===t)CV.clear();
@@ -541,14 +542,14 @@ function huecos(f){const y=mon.getFullYear(),m=mon.getMonth(),off=(mon.getDay()+
 function meses(){
   const t=today(),V=vivas().filter(x=>!x.d.arch),ta=d=>d<t?[]:V.filter(x=>kd(x)===d&&!esp(x)).sort(by);$$('.mt').forEach(e=>e.textContent=mon.toLocaleDateString('es-ES',{month:'long'})+' '+mon.getFullYear());
   const fd=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#g1,#g2')&&[document.activeElement.closest('#g1')?'g1':'g2',document.activeElement.dataset.day||document.activeElement.parentNode.dataset.day];
-  $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d,1)),E=evOn(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),v=E.some(e=>e.eventType!=='BIRTHDAY');if(T)p.append(el('u'));if(v)p.append(el('u','e'));if(c)p.append(el('u','c'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
+  $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d,1)),E=evV(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),v=E.some(e=>e.eventType!=='BIRTHDAY');if(T)p.append(el('u'));if(v)p.append(el('u','e'));if(c)p.append(el('u','c'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
   if(view==='c'&&!Q())$('g2').replaceChildren(...huecos((d,i)=>{const c=el('div','d2'+(d===t?' t':'')+(d<t?' pa':'')+(d===sel?' on':'')),b=bt('',i,e=>{e.stopPropagation();elige(d)});c.dataset.day=d;b.setAttribute('aria-label',nomDia(d));c.append(b);if(SMD[d])c.append(el('em','sim',SMD[d]));
-    for(const e of evOn(d)){const s=el('span',e.eventType==='BIRTHDAY'?'bi':'',(e.start.dateTime?hor(new Date(e.start.dateTime))+' ':'')+(e.summary||'Sin título'));s.title=hh(e)+' · '+(e.summary||'');c.append(s)}
+    for(const e of evV(d)){const s=el('span',e.eventType==='BIRTHDAY'?'bi':'',(e.start.dateTime?hor(new Date(e.start.dateTime))+' ':'')+(e.summary||'Sin título'));s.title=hh(e)+' · '+(e.summary||'');c.append(s)}
     for(const x of ta(d)){const s=el('span','tk',REP.ver(x.d).txt.split('\n')[0]);s.dataset.id=x.id;s.title=txt(x);s.onclick=e=>{e.stopPropagation();sel=d;abrir(x.id)};c.append(s)}
     c.onclick=()=>{if(open&&!sucio())open=null;elige(d)};return c}));
   if(view==='c'&&!Q())for(const c of $$('.d2')){const k=[...c.children];if(c.scrollHeight>c.clientHeight+1){const m=el('span','mas','más…');c.append(m);for(let i=k.length-1;i>1&&c.scrollHeight>c.clientHeight+1;i--)k[i].remove()}}
   if(fd){const b=$$('#'+fd[0]+' [data-day]').find(e=>e.dataset.day===fd[1]);if(b)(fd[0]==='g1'?b:b.firstChild).focus({preventScroll:true})}
-  const ag=sel!==t&&view!=='c'&&(view!=='t'||arcT||!!Q());$('ag').hidden=!ag;if(ag){const E=evOn(sel),T=V.filter(x=>x.d.date===sel);$('agh').textContent=day(sel);$('agl').replaceChildren(...(E.length||T.length?[...E.map(e=>evRow(hh(e),e)),...T.map(x=>evRow('Tarea',{summary:txt(x).split('\n')[0]}))]:[el('li','hint',calErr?'':'Sin citas este día.')]))}
+  const ag=sel!==t&&view!=='c'&&(view!=='t'||arcT||!!Q());$('ag').hidden=!ag;if(ag){const E=evV(sel),T=V.filter(x=>x.d.date===sel);$('agh').textContent=day(sel);$('agl').replaceChildren(...(E.length||T.length?[...E.map(e=>evRow(hh(e),e)),...T.map(x=>evRow('Tarea',{summary:txt(x).split('\n')[0]}))]:[el('li','hint',calErr?'':'Sin citas este día.')]))}
   const N=UP.filter(e=>!pasado(e)&&!(ONE(e)&&(efe(e)!==odOf(e)||(EVD[ekey(e)]||{}).done))).slice(0,8),R=()=>N.map(e=>{const s=e.start||{},d=new Date(s.dateTime||s.date+'T12:00'),k=iso(d),q=k<=t?'Hoy':k===add(t,1)?'Mañana':d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+(k.slice(0,7)!==t.slice(0,7)?' '+d.toLocaleDateString('es-ES',{month:'short'}):'');const l=evRow(q.replace(',','')+(s.dateTime?' '+hor(d):''),{summary:e.summary,location:e.location});return l});
   $('pc').hidden=!N.length||view==='c';$('pcl').replaceChildren(...R());const z=$('pc2');if(z){z.hidden=!N.length;z.replaceChildren(el('h3','t3','Próximas citas'),...R());z.firstChild.style.marginTop='14px'}
   $('ca').hidden=!calErr;if(calErr)$('ca').replaceChildren('No se ha podido leer tu Google Calendar. '+calErr+' ',bt('lk','Reintentar',()=>calendar()));
