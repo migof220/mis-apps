@@ -148,14 +148,13 @@ dialog ol,.no,.er{font-size:var(--t1)}
 <style>.mpics{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.mpics:empty{display:none}.mp{position:relative}.mp img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}.mp button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#111827;color:#fff;font-size:var(--t1);line-height:22px;padding:0;cursor:pointer}.mbig{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}.mbig img{max-width:96vw;max-height:92vh;border-radius:8px}</style><link rel="stylesheet" href="familia.css"></head>
 <body>
 <div>
-  <header class="w"><div class="seg" role="tablist" aria-label="Vista"><button role="tab" data-v="t">Tareas</button><button role="tab" data-v="g">Estadísticas</button><button role="tab" data-v="n">Notas</button><button role="tab" data-v="a" aria-label="Audios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg></button></div></header>
+  <header class="w"><div class="seg" role="tablist" aria-label="Vista"><button role="tab" data-v="t">Tareas</button><button role="tab" data-v="n">Notas</button><button role="tab" data-v="a" aria-label="Audios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg></button></div></header>
   <div class="w"><div class="wk mini" id="wk" role="group" aria-label="Semana · toca el fondo para abrir el calendario"></div><div id="bq" hidden><input type="search" id="bT" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas" autocomplete="off"></div></div>
 </div>
 <main><div class="w">
   <p id="sS" role="status" hidden></p>
   <div id="cal" hidden><p id="calT"></p><button class="pri" id="calGo"></button></div>
   <section class="sheet"><div class="sh"><h2 id="dia"></h2><button id="hoy" hidden>Hoy</button></div><ul id="L"></ul><p class="emp" id="emp" hidden></p><ul id="F"></ul></section>
-  <section id="est" hidden aria-label="Estadísticas"><div class="esn"></div><div id="gas"></div><div class="esp" hidden></div></section>
   <section id="aud" hidden aria-label="Audios"></section>
 </div></main>
 <section id="pap" hidden aria-label="Papelera"><div class="mh"><h2>Papelera</h2><button id="pV" hidden></button><button class="ib" id="pC" aria-label="Cerrar papelera" style="font-size:var(--t1)"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pl"><ul id="pL"></ul><p class="emp" id="pE" role="status"></p></div></section>
@@ -174,7 +173,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
 <input type="password" id="cU" aria-label="Dirección secreta en formato iCal" placeholder="https://calendar.google.com/…" autocomplete="off" required><p class="er" id="cE" role="alert"></p><p class="no">Solo sirve para leer. Queda guardada en tu base de datos, dentro de tu cuenta. No la compartas: quien la tenga puede ver tu calendario.</p>
 <div class="r"><button type="button" class="sec" data-x>Cancelar</button><button class="pri" id="cS">Conectar</button></div></form></dialog>
 <div id="to" role="status" hidden><span></span><button id="toX" hidden></button><button>Deshacer</button></div>
-<script src="gastos.js"></script><script src="puntos.js"></script><script src="audios.js"></script>
+<script src="audios.js"></script>
 <script src="dos.js"></script><script src="rep.js"></script>
 <script>
 'use strict';{
@@ -198,7 +197,7 @@ const HD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 let docs=LS.get('tar.docs',{}),dirty=LS.get('tar.dirty',{}),last=LS.get('tar.last','1970-01-01T00:00:00Z');
 let EV=LS.get('tar.ev',null),calSt=EV?'ok':'?',calErr=false;
 /* AB = las filas abiertas: m más adelante, e en espera, h hechas. Se cierran al entrar y al cambiar de día o de apartado (ABK) */
-const AB=new Set();let ABK='',day=today(),seen=day,view=LS.get('tar.view','t'),dragging=false,n=0;
+const AB=new Set();let ABK='',day=today(),seen=day,view=['n','a'].includes(LS.get('tar.view'))?LS.get('tar.view'):'t',dragging=false,n=0;
 /* v262: BS[k] = de lo que está sin subir: b, cómo estaba antes de tocarlo aquí (null = no existía); t, desde cuándo espera; e, lo que se mandó al crearla; w y q, el último texto mandado y con qué cambio; a, cómo la creó la app al repetirse. v = pendiente de una versión anterior, que no guardaba b (l = hasta dónde se había leído).
    BOR = lo borrado con la app abierta, para poder recuperarlo */
 let BS=LS.get('tar.base',{});const BOR={};Object.keys(dirty).forEach(k=>{if(!BS[k])BS[k]={v:1,l:last,t:parseInt(dirty[k])||Date.now()}});
@@ -374,7 +373,7 @@ let TVS=[],TV0=null,TBK=false;function render(){if(dragging)return;const mn=docu
 function pinta(){{const sg=view;if(TV0&&TV0!==sg&&!TBK)TVS.push(TV0);TBK=false;TV0=sg}rMes();const T=today();if(seen!==T){if(day===seen)day=T;seen=T}if(ABK!==view+day){ABK=view+day;AB.clear()}
  const f=document.activeElement,fk=f&&f.closest&&f.closest('li[data-k]')?[f.closest('li').dataset.k,f.dataset.s?'[data-s="'+f.dataset.s+'"]':f.className?'.'+f.className:'a']:null;
  const N=view==='n';document.querySelectorAll('.seg [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
- {const AV=view==='a',GV=view==='g'||AV;$('est').hidden=view!=='g';$('aud').hidden=!AV;if(AU&&!AV)AU.hide();document.querySelector('.sheet').hidden=GV;if(GV){['hoy','wk','bq','nn','add','cal'].forEach(x=>$(x).hidden=true);if(AV)AU&&AU.show();else ES&&ES.show();return}}
+ {const AV=view==='a';$('aud').hidden=!AV;if(AU&&!AV)AU.hide();document.querySelector('.sheet').hidden=AV;if(AV){['hoy','wk','bq','nn','add','cal'].forEach(x=>$(x).hidden=true);AU&&AU.show();return}}
  $('F').hidden=$('wk').hidden=N;$('bq').hidden=$('nn').hidden=!N;
  if(N){const O=notas(),P=papeles(),q=$('bT').value.trim();$('hoy').hidden=$('cal').hidden=$('add').hidden=true;$('dia').textContent=q?'Resultados':P.length?'Documentos':'Notas';
   $('L').innerHTML=P.map(i=>li(i,1)).join('')+(P.length&&!q?'<li class="lb">Notas</li>':'')+O.map(i=>li(i,!q)).join('');$('emp').hidden=!!(O.length||q&&P.length);$('emp').textContent=q?'Ninguna nota contiene «'+q+'».':'Guarda aquí lo que quieras conservar y consultar, sin día ni casilla.';foc(fk);return}
@@ -573,19 +572,15 @@ $('cF').onsubmit=async e=>{e.preventDefault();const url=$('cU').value.trim();$('
  finally{$('cS').disabled=false;$('cS').textContent='Conectar'}};
 
 /* ---- arranque ---- */
-/* Gastos (gastos.js): tercer apartado, el mismo en móvil y ordenador */
 /* al deslizar, el color se queda solo en la cabecera */
 {const m=document.querySelector('main');m.addEventListener('scroll',()=>document.body.classList.toggle('sc',m.scrollTop>2),{passive:true})}
-const G=window.GASTOS?window.GASTOS($('gas'),{toast,top:()=>document.querySelector('main').scrollTop=0}):null;
-/* Estadísticas (puntos.js): Gastos y Puntos */
-const ES=G&&window.ESTAD?window.ESTAD($('est'),G,{req,top:()=>document.querySelector('main').scrollTop=0}):null;window.gasBack=()=>!!(ES&&view==='g'&&ES.back()||AU&&view==='a'&&AU.back());
-/* Audios (audios.js): cuarto apartado, solo con icono */
-const AU=window.AUDIOS?window.AUDIOS($('aud'),{toast,scroll:()=>document.querySelector('main')}):null;window.auOpen=(id,n)=>{view='a';LS.set('tar.view',view);render();AU&&AU.open(id,n)};
-const sync=()=>{G&&G.pull();ES&&ES.pull();render();flush().then(pull);loadCal()};
+/* Audios (audios.js): solo con icono */
+const AU=window.AUDIOS?window.AUDIOS($('aud'),{toast,scroll:()=>document.querySelector('main')}):null;window.auBack=()=>!!(AU&&view==='a'&&AU.back());window.auOpen=(id,n)=>{view='a';LS.set('tar.view',view);render();AU&&AU.open(id,n)};
+const sync=()=>{render();flush().then(pull);loadCal()};
 window.pullNow=sync;
 window.ctxQ=()=>{const T=today(),dias=[];for(let i=0;i<15;i++){const d=plus(T,i),L=items(d).filter(x=>!x.done).map(x=>(x.ev?'[cita] ':'')+(x.pri?'[prioritaria] ':'')+String(x.txt||'').split('\n')[0].slice(0,120));if(L.length)dias.push({dia:d,pendiente:L.slice(0,40)})}
  const nts=Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del).map(k=>String(docs[k].tit||docs[k].txt||'').split('\n')[0].slice(0,80)).slice(0,40);
- return JSON.stringify({app:'Tareas',hoy:T,gastos:G&&G.resumen()||undefined,proximos_dias:dias,notas:nts})};
+ return JSON.stringify({app:'Tareas',hoy:T,gastos:P.gastosQ&&P.gastosQ()||undefined,proximos_dias:dias,notas:nts})};
 window.tarHome=()=>{if(!TVS.length){if(view!=='t'){TBK=true;view='t';LS.set('tar.view',view);render();return true}return false}TBK=true;view=TVS.pop();LS.set('tar.view',view);document.querySelector('main').scrollTop=0;render();return true};
 /* v59: Hablar también apunta tareas: la IA las separa y pone el día; se añaden al final de ese día.
    v88: y hace cosas con lo que ya hay (cambiar de día, hecha, borrar, estrella), en tareas y citas */
@@ -617,7 +612,7 @@ window.addEventListener('online',sync);{let t0=0;document.addEventListener('visi
 </script>
 <script>(()=>{const v=document.getElementById('mes');if(!v)return;const mh=v.querySelector('.mh'),t=document.getElementById('mT'),p=document.getElementById('mP'),n=document.getElementById('mN'),c=document.getElementById('mC');
 const top=document.createElement('div');top.className='ctop';top.innerHTML='<h2>Calendario</h2>';top.appendChild(c);v.insertBefore(top,mh);mh.insertBefore(p,t);mh.appendChild(n)})();</script><script>/* v146: botón Atrás de Android */
-window.rutBack=()=>{try{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}if(window.gasBack&&window.gasBack())return true;
+window.rutBack=()=>{try{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}if(window.auBack())return true;
  const vis=()=>['pap','mes','vE','to'].filter(i=>{const e=document.getElementById(i);return e&&!e.hidden}).length;const a=vis();if(a){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));if(vis()<a)return true;const p=document.getElementById('pC');if(p&&!document.getElementById('pap').hidden){p.click();return true}}
  if(window.tarHome&&window.tarHome())return true}catch(e){}return false};
 </script></body>

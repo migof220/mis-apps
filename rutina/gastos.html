@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" data-app="gastos">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gastos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Gastos: Personal, Casa y Puntos (gastos.js y puntos.js). Solo para mirar, igual en móvil y ordenador */
+:root{--ink:#111827;--mut:#6b7280;--line:#e6e8ec;--card:#fff;--soft:#f3f4f6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:var(--t1)/1.4 Inter,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr);-webkit-tap-highlight-color:transparent}
+#est{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#est:has(.gdt0){grid-template-rows:minmax(0,1fr)}#est:has(.gdt0)>.esn{display:none}
+.esn,.w{width:100%;max-width:900px;margin:0 auto;padding:0 8px}
+main{overflow-y:auto;overscroll-behavior:contain;padding:var(--sep) 0 16px}
+#to{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;padding:10px 14px;width:max-content;max-width:calc(100% - 24px)}
+</style>
+<link rel="stylesheet" href="familia.css">
+</head>
+<body><div id="est"><div class="esn"></div><main><div class="w"><div id="gas"></div><div class="esp" hidden></div></div></main></div>
+<div id="to" role="status" hidden></div>
+<script src="gastos.js"></script><script src="puntos.js"></script>
+<script>
+const $=id=>document.getElementById(id),P=window.parent,mn=document.querySelector('main'),top0=()=>mn.scrollTop=0;
+const toast=m=>{$('to').textContent=m;$('to').hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>$('to').hidden=true,5000)};
+async function req(path,body){const t=await P.sbTok(),r=await fetch('https://ywrysnfdytaavzflxjxj.supabase.co'+path,{method:'POST',headers:{apikey:'sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+const G=window.GASTOS($('gas'),{toast,top:top0}),ES=window.ESTAD($('est'),G,{req,top:top0});
+mn.addEventListener('scroll',()=>document.body.classList.toggle('sc',mn.scrollTop>2),{passive:true});
+window.pullNow=()=>{G.pull();ES.pull()};
+window.rutBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}return ES.back()};
+/* al tocar la pestaña estando en ella: su pantalla principal */
+window.inicio=()=>{while(window.rutBack());top0()};
+/* los datos con los que contesta la IA (los pide Tareas) */window.resumen=()=>G.resumen();
+ES.show();G.pull();
+addEventListener('online',window.pullNow);document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.pullNow()});setInterval(()=>{if(!document.hidden)G.pull()},60000);
+/* la pestaña puede cargarse escondida: al verse, se pinta */
+new IntersectionObserver(L=>{if(L.some(x=>x.isIntersecting)){ES.show();G.pull()}}).observe(mn);
+</script></body></html>
