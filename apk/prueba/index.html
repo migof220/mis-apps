@@ -1,5 +1,5 @@
 <!doctype html><meta charset=utf-8><body>prueba<script>
 const R=(m,o)=>window.Capacitor.nativePromise('Rutina',m,o||{});
 window.tareaAbre=async()=>{const r=await R('toque');console.log('TOQUE['+r.id+']')};
-(async()=>{try{const r=await R('avisos',{l:[{id:'web',d:'2040-01-01',h:'10:00',x:'web'}],viv:[]});console.log('PUENTE '+JSON.stringify(r))}catch(e){console.log('PUENTE mal '+e)}window.tareaAbre()})();
+(async()=>{try{const r=await R('avisos',{l:[{id:'web',d:'2040-01-01',h:'10:00',x:'web'}],viv:['s','c']});console.log('PUENTE '+JSON.stringify(r))}catch(e){console.log('PUENTE mal '+e)}window.tareaAbre()})();
 </script>
