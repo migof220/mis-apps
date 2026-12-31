@@ -73,7 +73,7 @@ li.r{display:flex;align-items:flex-start;border-bottom:1px solid var(--line);pos
 li.p{font-size:var(--t2);font-weight:800;padding:9px 4px 3px;color:var(--star);border-bottom:1px solid var(--line)}li.p.re{color:var(--soft)}
 li.h{display:flex;align-items:center;font-weight:800;padding:9px 0 1px 4px;border-bottom:1px solid var(--line)}li.h:first-child{padding-top:0}li.h span{flex:1}
 li.hint,.no{color:var(--soft);padding:6px 4px;font-size:var(--t1)}
-.evl{padding:0}.evl .ev{grid-template-columns:78px minmax(0,1fr);margin:3px 0;padding:3px 8px;border-radius:6px;background:var(--evb);color:var(--evi);font-weight:600;font-size:var(--t1)}.evl .ev>span:first-child,.evl small{color:inherit;font-weight:500}.evl .ev.vd{grid-template-columns:auto minmax(0,1fr)}.evl .cu2{background:var(--cub);color:var(--cui)}.evl .pas{opacity:.55}
+li.es button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:var(--fila);padding:0 10px;font-weight:700;color:var(--soft);text-align:left}li.es [aria-expanded=true] svg{transform:rotate(180deg)}.evl{padding:0}.evl .ev{grid-template-columns:78px minmax(0,1fr);margin:3px 0;padding:3px 8px;border-radius:6px;background:var(--evb);color:var(--evi);font-weight:600;font-size:var(--t1)}.evl .ev>span:first-child,.evl small{color:inherit;font-weight:500}.evl .ev.vd{grid-template-columns:auto minmax(0,1fr)}.evl .cu2{background:var(--cub);color:var(--cui)}.evl .pas{opacity:.55}
 #hoyE:not(:empty){margin-bottom:4px}
 .det:not(#gas){font-size:var(--t2);line-height:15px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}.bx,.tx,.ev>span{min-width:0}.evx{cursor:pointer}.evl{display:flex;align-items:center;gap:2px}.evl .ev{flex:1}.evl .ck{height:28px;width:30px}.evl .ck i{width:16px;height:16px;border-color:var(--evi)}.evl.hc .ev{text-decoration:line-through;opacity:.5}.evl.hc .ck i{background:var(--evi);border-color:var(--evi)}.evl .era{font-weight:500;font-size:var(--t2);opacity:.8;margin-left:6px}
 #hab{width:min(620px,calc(100vw - 24px));padding:0;display:flex;flex-direction:column;max-height:min(720px,calc(100vh - 40px))}#hab:not([open]){display:none}
@@ -134,7 +134,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 </aside>
 <div id="msg" role="alert" hidden><span id="msgt"></span><button id="msgb" class="btn alt" hidden></button></div>
 <main id="M" data-col>
- <div id="vT"><div class="hd"><h2 id="th">Hoy</h2><button class="lk" id="thoy" hidden>Volver a hoy</button><div class="seg" id="sgT"><button data-a="0">Por hacer</button><button data-a="1">Archivadas</button></div><button class="lk" id="papB" hidden>Papelera</button></div><div id="mf">
+ <div id="vT"><div class="hd"><h2 id="th">Hoy</h2><button class="lk" id="thoy" hidden>Volver a hoy</button><div class="seg" id="sgT"><button data-a="0">Por hacer</button><button data-a="1">Algún día</button></div><button class="lk" id="papB" hidden>Papelera</button></div><div id="mf">
   <form id="af"><textarea id="addt" rows="1" placeholder="Nueva tarea" aria-label="Nueva tarea"></textarea><div class="ro"><button type="button" class="chip dy" data-n="0">Hoy</button><input type="date" id="addd" aria-label="Otro día"><button type="button" class="chip sr2" id="adds" aria-pressed="false" title="Prioritaria"><svg viewBox="0 0 24 24"><path class="es" d="m12 3 2.8 5.8 6.2.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"/></svg>Prioritaria</button><button class="btn">Añadir</button></div></form></div>
   <div id="hoyE"></div><div id="lt"><p class="no">Cargando tus tareas…</p></div></div>
  <div id="vN" hidden><div class="hd"><h2>Notas</h2></div><button class="btn" id="nn" style="margin-bottom:8px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Nueva nota</span></button><div id="ln"></div></div>
@@ -293,15 +293,18 @@ async function evSet(k,s,r){const was=EVD[k];const d=Object.assign({},was||{});f
 const evUndo=(k,old)=>()=>{const now=EVD[k]||{},s={},r=[];for(const x of new Set([...Object.keys(now),...Object.keys(old||{})]))if(old&&x in old)s[x]=old[x];else r.push(x);return evSet(k,s,r)};
 async function evHecha(e){const k=ekey(e),old=Object.assign({},EVD[k]||{}),dn=!!old.done;if(dn){const s={},r=['done'];if('mo' in old){if(old.mo)s.mv=old.mo;else r.push('mv');r.push('mo')}if(await evSet(k,s,r))toast('Cita desmarcada',evUndo(k,old))}else{/* v176: se guarda en el día en que se marca; mo recuerda dónde estaba */const s={done:1};if(efe(e)!==today()){s.mo=old.mv||'';s.mv=today()}if(await evSet(k,s))toast('Cita hecha',evUndo(k,old))}}
 /* v169: la columna grande enseña el día elegido en el calendario (sel), no solo hoy */
+/* v264: ESP = abierta la fila «En espera» de hoy; al entrar, cerrada */
+let ESP=false;const esp=x=>DOS.espera(x.id,x.d,today())&&kd(x)===today();{let t0=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)t0=Date.now();else if(t0&&Date.now()-t0>=9e5&&ESP){ESP=false;draw()}})}
+function enEspera(W){if(!W.length)return[];const l=el('li','es'),b=bt('',null,()=>{ESP=!ESP;draw();$('espB').focus({preventScroll:true})});b.id='espB';b.setAttribute('aria-expanded',ESP);b.append(el('span','','En espera · '+W.length));b.insertAdjacentHTML('beforeend','<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');l.append(b);return[l,...(ESP?W.map(x=>item(x)):[])]}
 function tareas(){
   const t=today(),D=sel,hoy=D===t,pas=D<t,T=vivas().filter(x=>!x.d.arch).sort(by),g=new Map();for(const x of T){const k=kd(x);g.has(k)||g.set(k,[]);g.get(k).push(x)}
-  $('th').replaceChildren(arcT?'Archivadas':day(D)+(SMD[D]?' '+SMD[D]:''),...(arcT||!hoy&&D!==add(t,1)?[]:[el('small','',nomDia(D))]));$('thoy').hidden=arcT||hoy;$('papB').hidden=!arcT;$('af').hidden=pas&&!arcT;
+  $('th').replaceChildren(arcT?'Algún día':day(D)+(SMD[D]?' '+SMD[D]:''),...(arcT||!hoy&&D!==add(t,1)?[]:[el('small','',nomDia(D))]));$('thoy').hidden=arcT||hoy;$('papB').hidden=!arcT;$('af').hidden=pas&&!arcT;
   $$('#sgT button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='1')===arcT));
   $('hoyE').replaceChildren(...(arcT?[]:[(u=>(u.append(...evs(D,hoy?0:null)),u))(el('ul'))]));if(arcT||!$('hoyE').firstChild.children.length)$('hoyE').replaceChildren();
-  if(arcT){const A=vivas().filter(x=>x.d.arch).sort(by),h=el('li','hint',A.length?'Tareas sin día. Arrastra una a un día cuando le toque.':'No hay tareas archivadas. Aquí van las que no tienen día.');h.dataset.d='arch';$('lt').replaceChildren(uld([h,...A.map(x=>item(x))]))}
+  if(arcT){const A=vivas().filter(x=>x.d.arch).sort(by),h=el('li','hint',A.length?'Tareas sin día. Arrastra una a un día cuando le toque.':'No hay nada en Algún día. Aquí van las tareas que no tienen día.');h.dataset.d='arch';$('lt').replaceChildren(uld([h,...A.map(x=>item(x))]))}
   else if(pas){const L=T.filter(x=>x.d.date===D);$('lt').replaceChildren(...(L.length?[(u=>(u.classList.remove('dl'),u))(uld([el('li','hint','Se quedaron sin hacer: también salen en Hoy.'),...L.map(x=>item(x))]))]:[el('p','no','No quedó ninguna tarea sin hacer.')]))}
-  else{const L=g.get(D)||[],A=L.filter(x=>x.d.pri),B=L.filter(x=>!x.d.pri);
-    $('lt').replaceChildren(uld([lab('p','Prioritarias',D,1),...(A.length?A.map(x=>item(x)):[el('li','hint','Pulsa la estrella o arrastra aquí lo más importante.')]),lab('p re','El resto',D,0),...evs(D,2),...(B.length?B.map(x=>item(x)):A.length||evs(D,2).length?[]:[el('li','hint',hoy?'No tienes nada más para hoy.':'Nada más este día.')]),...(hoy?evs(D,1):[])]))}
+  else{const L=g.get(D)||[],A=L.filter(x=>x.d.pri),W=hoy?L.filter(esp):[],B=L.filter(x=>!x.d.pri&&!W.includes(x));
+    $('lt').replaceChildren(uld([lab('p','Prioritarias',D,1),...(A.length?A.map(x=>item(x)):[el('li','hint','Pulsa la estrella o arrastra aquí lo más importante.')]),lab('p re','El resto',D,0),...evs(D,2),...(B.length?B.map(x=>item(x)):A.length||W.length||evs(D,2).length?[]:[el('li','hint',hoy?'No tienes nada más para hoy.':'Nada más este día.')]),...(hoy?evs(D,1):[]),...enEspera(W)]))}
   const K=new Set([...g.keys()].filter(k=>k>t||arcT));if(arcT)K.add(t);if(!arcT)for(let i=1;i<=14;i++){const d=add(t,i);if(evOn(d).some(e=>ONE(e)&&!(EVD[ekey(e)]||{}).done))K.add(d)}K.add(add(t,1));if(!arcT)K.delete(D);
   const out=[];for(const k of [...K].sort()){const h=lab('h',k==='9999'?'Sin día':day(k),k);if(k!=='9999')h.append(ib('ib','ma','Añadir tarea: '+day(k),()=>{setAdd(k);if(arcT){arcT=false;draw()}$('addt').focus()}));
     const L=g.get(k)||[],E=k==='9999'?[]:[...evs(k,3),...evs(k,0)],F=k==='9999'?[]:evs(k,1);out.push(h,...E,...L.map(x=>item(x)),...F);if(!L.length&&!E.length&&!F.length)out.push(el('li','hint','Nada por ahora.'))}
@@ -315,7 +318,7 @@ function notas(){
 }
 function busca(q){
   const hit=x=>flat(nom(x)+'\n'+(x.d.exp||'')).includes(q),T=vivas().filter(hit).sort(by),N=items.filter(x=>x.d.note&&hit(x)).sort(by);
-  $('lq').replaceChildren(uld([lab('h','Tareas',''),...(T.length?T.map(x=>item(x,x.d.arch?'Archivada':okD(x.d.date)?day(kd(x)):'')):[el('li','hint','Ninguna tarea coincide.')]),lab('h','Notas',''),...(N.length?N.map(x=>item(x,'')):[el('li','hint','Ninguna nota coincide.')])]));
+  $('lq').replaceChildren(uld([lab('h','Tareas',''),...(T.length?T.map(x=>item(x,x.d.arch?'Algún día':okD(x.d.date)?day(kd(x)):'')):[el('li','hint','Ninguna tarea coincide.')]),lab('h','Notas',''),...(N.length?N.map(x=>item(x,'')):[el('li','hint','Ninguna nota coincide.')])]));
   $('sl').replaceChildren(el('p','va','Pulsa un resultado para abrirlo aquí.'));
 }
 let D0=today();
@@ -336,7 +339,7 @@ function draw(){
 const fin=k=>Math.max(Date.now(),...vivas().filter(x=>!x.d.arch&&kd(x)===k).map(x=>(+x.d.pos||0)+1000));
 const star=id=>{const x=cur(id);return patch([x.d.pri?{id,r:['pri']}:{id,s:{pri:1}}])};
 function alDia(id,d){const x=cur(id);if(!x||!okD(d))return;if(!x.d.arch&&x.d.date===d)return draw();return patch([{id,s:{date:d,pos:fin(d)},r:x.d.arch?['arch']:[]}],'Pasada a '+day(d).toLowerCase())}
-const archT=id=>patch([{id,s:{arch:1,pos:Date.now()},r:['date','pri']}],'Archivada, sin día');
+const archT=id=>patch([{id,s:{arch:1,pos:Date.now()},r:['date','pri']}],'Pasada a Algún día');
 async function pasar(id){if(!await limpio())return;const x=cur(id);if(!x)return;
   if(x.d.note)return patch([{id,s:{txt:nom(x),date:today()},r:['note','arch','tit'],o:txt(x)}],'Pasada a las tareas de hoy');
   return patch([{id,s:{note:1},r:['date','pri','arch']}],'Pasada a Notas')}
@@ -377,7 +380,7 @@ function acciones(x){
     const d=el('input');d.type='date';d.value=x.d.arch?'':x.d.date||'';d.setAttribute('aria-label','Día');d.onchange=()=>{if(d.value&&d.value>='2000')alDia(id,d.value)};a.append(d);
     if(!x.d.arch){const s=c('st','Prioritaria',()=>star(id),' sr2');s.setAttribute('aria-pressed',!!x.d.pri);a.append(s)}}
   a.append(el('span','sp'),x.d.note?c('ta','Pasar a tareas',()=>pasar(id)):c('no','Pasar a notas',()=>pasar(id)));
-  if(!x.d.note&&!x.d.arch)a.append(c('ar','Dejar sin día',()=>archT(id)));
+  if(!x.d.note&&!x.d.arch)a.append(c('ar','Pasar a Algún día',()=>archT(id)));
   a.append(c('pa','Borrar',()=>borrar(id),' red'));return a;
 }
 function lineas(x){
@@ -444,11 +447,11 @@ $('af').onsubmit=async e=>{e.preventDefault();const v=A.value.trim(),f=$('af');i
   const id=await nueva(d);f.busy=0;if(!id)return;if(A.value.trim()===v){A.value='';A.rows=1}$('adds').setAttribute('aria-pressed',false);draw();const l=$$('li[data-id]').find(z=>z.dataset.id===id);if(l&&l.offsetParent)l.scrollIntoView({block:'nearest'});else toast('Añadida para '+day(d.date).toLowerCase());A.focus({preventScroll:true})};
 /* ---- arrastrar: orden, prioridad y día. También se puede soltar en un día del calendario ---- */
 function drop(l){
-  const x=cur(l.dataset.id);if(!x)return draw();const ul=l.parentNode,get=e=>e&&e.dataset.id?cur(e.dataset.id):null,skip=e=>e.classList.contains('hint')&&!e.dataset.d||e.classList.contains('evl');
+  const x=cur(l.dataset.id);if(!x)return draw();const ul=l.parentNode,get=e=>e&&e.dataset.id?cur(e.dataset.id):null,skip=e=>e.classList.contains('hint')&&!e.dataset.d||e.classList.contains('evl')||e.classList.contains('es');
   const near=dir=>{let e=l[dir];while(e&&skip(e))e=e[dir];return get(e)};
   const a=near('previousElementSibling'),b=near('nextElementSibling'),s={},r=[];let msg='';
   if(!x.d.note){let h=l.previousElementSibling;while(h&&!h.dataset.d)h=h.previousElementSibling;h=h||ul.querySelector('[data-d]');const k=h.dataset.d;
-    if(k==='arch'){if(!x.d.arch){s.arch=1;r.push('date','pri');msg='Archivada, sin día'}}
+    if(k==='arch'){if(!x.d.arch){s.arch=1;r.push('date','pri');msg='Pasada a Algún día'}}
     else{const pr=h.dataset.p!=null?+h.dataset.p:(a||b||x).d.pri?1:0;if(!!pr!==!!x.d.pri)pr?s.pri=1:r.push('pri');if(k!=='9999'&&(x.d.arch||k!==kd(x))){s.date=k;msg='Pasada a '+day(k).toLowerCase()}if(x.d.arch&&k!=='9999')r.push('arch')}}
   const pr=s.pri?true:r.includes('pri')?false:!!x.d.pri,ig=y=>x.d.note||DOS.ped(y.id,y.d)===DOS.ped(x.id,x.d),ok=y=>y&&!!y.d.pri===pr&&ig(y)?+y.d.pos||0:null,p=ok(a),n=ok(b);
   s.pos=p==null&&n==null?(+x.d.pos||Date.now()):p==null?n-1000:n==null?p+1000:(p+n)/2;
@@ -473,7 +476,7 @@ document.addEventListener('pointerdown',e=>{
   const esc=v=>{if(v.key==='Escape'&&g){v.preventDefault();v.stopPropagation();end({type:'x'})}};
   addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('keydown',esc,true)});
 document.addEventListener('dragstart',e=>e.preventDefault());
-function mueve(l,up){const ul=l.parentNode,bad=e=>e&&(e.classList.contains('evl')||e.classList.contains('hint')&&!e.dataset.d);let s=up?l.previousElementSibling:l.nextElementSibling;while(bad(s))s=up?s.previousElementSibling:s.nextElementSibling;
+function mueve(l,up){const ul=l.parentNode,bad=e=>e&&(e.classList.contains('evl')||e.classList.contains('es')||e.classList.contains('hint')&&!e.dataset.d);let s=up?l.previousElementSibling:l.nextElementSibling;while(bad(s))s=up?s.previousElementSibling:s.nextElementSibling;
   if(!s||up&&s===ul.firstElementChild&&s.dataset.d!=null)return;ul.insertBefore(l,up?s:s.nextElementSibling);const id=l.dataset.id;drop(l);foco(id)}
 /* ---- papelera ---- */
 let TR=null,sure=null;
@@ -522,7 +525,7 @@ const evRow=(a,e)=>{const l=el('li');l.append(evDiv(a,e));return l};
 const elige=(d,b)=>{const o=sel;sel=d;if(d>=today())setAdd(d);if(view==='t'&&!Q()){if(b)arcT=false;if(d!==o&&open&&!sucio()&&wide())open=null;if(d!==o)$('M').scrollTop=0}draw()};$('thoy').onclick=()=>{mon=new Date(new Date().getFullYear(),new Date().getMonth(),1);elige(today(),1);calendar()};
 function huecos(f){const y=mon.getFullYear(),m=mon.getMonth(),off=(mon.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),out=[...'LMXJVSD'].map(x=>el('div','dh',x));for(let i=0;i<off;i++)out.push(el('div'));for(let i=1;i<=n;i++)out.push(f(iso(new Date(y,m,i)),i));for(let i=(off+n)%7;i&&i<7;i++)out.push(el('div'));return out}
 function meses(){
-  const t=today(),V=vivas().filter(x=>!x.d.arch),ta=d=>d<t?[]:V.filter(x=>kd(x)===d).sort(by);$$('.mt').forEach(e=>e.textContent=mon.toLocaleDateString('es-ES',{month:'long'})+' '+mon.getFullYear());
+  const t=today(),V=vivas().filter(x=>!x.d.arch),ta=d=>d<t?[]:V.filter(x=>kd(x)===d&&!esp(x)).sort(by);$$('.mt').forEach(e=>e.textContent=mon.toLocaleDateString('es-ES',{month:'long'})+' '+mon.getFullYear());
   const fd=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#g1,#g2')&&[document.activeElement.closest('#g1')?'g1':'g2',document.activeElement.dataset.day||document.activeElement.parentNode.dataset.day];
   $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d,1)),E=evOn(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),v=E.some(e=>e.eventType!=='BIRTHDAY');if(T)p.append(el('u'));if(v)p.append(el('u','e'));if(c)p.append(el('u','c'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
   if(view==='c'&&!Q())$('g2').replaceChildren(...huecos((d,i)=>{const c=el('div','d2'+(d===t?' t':'')+(d<t?' pa':'')+(d===sel?' on':'')),b=bt('',i,e=>{e.stopPropagation();elige(d)});c.dataset.day=d;b.setAttribute('aria-label',nomDia(d));c.append(b);if(SMD[d])c.append(el('em','sim',SMD[d]));
@@ -596,7 +599,7 @@ function hlista(){const t=today(),R=[],vis=new Set();
   for(let i=0;i<=45;i++){const d=add(t,i);
     for(const e of evOn(d)){if(!ONE(e))continue;const k=ekey(e);if(vis.has(k)||(EVD[k]||{}).done)continue;vis.add(k);const o={n:R.length+1,dia:d,tipo:'cita',txt:l1(e.summary)};if(e.start.dateTime)o.hora=hor(new Date(e.start.dateTime));if(odOf(e)<d)o.era_del=odOf(e);R.push(Object.assign(o,{_e:e}))}
     for(const x of vivas().filter(x=>!x.d.arch&&kd(x)===d).sort(by)){vis.add(x.id);const o={n:R.length+1,dia:d,tipo:'tarea',txt:l1(txt(x))};if(x.d.date<d)o.era_del=x.d.date;if(x.d.pri)o.estrella=1;R.push(Object.assign(o,{_x:x}))}}
-  for(const x of vivas().filter(x=>!vis.has(x.id)))R.push({n:R.length+1,dia:x.d.arch?'sin día (archivada)':kd(x),tipo:'tarea',txt:l1(txt(x)),_x:x});
+  for(const x of vivas().filter(x=>!vis.has(x.id)))R.push({n:R.length+1,dia:x.d.arch?'algún día (sin día)':kd(x),tipo:'tarea',txt:l1(txt(x)),_x:x});
   return R.slice(0,400)}
 function hotras(){const t=today(),o=[];for(let i=0;i<=30;i++){const d=add(t,i);for(const e of evOn(d))if(!ONE(e))o.push(d+': '+(e.eventType==='BIRTHDAY'?'cumpleaños ':'')+l1(e.summary))}return [...new Set(o)].slice(0,60)}
 async function hAplica(r,LI){const t=today(),A=(r&&Array.isArray(r.acciones)?r.acciones:[]).filter(a=>a&&LI[(+a.n)-1]&&['mover','hecha','borrar','estrella','sin_estrella'].includes(a.hacer)&&(a.hacer!=='mover'||okD(a.date))).slice(0,60);

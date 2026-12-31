@@ -175,7 +175,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=263;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=264;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -225,7 +225,7 @@ function abreHab(from,c){if(cur==='hablar')borr();if(!TABS.includes(from))from=T
 const tarj=(t,L)=>'<div class="hbt">'+t+'</div>'+L.map(x=>x[2]?`<button class="hbi" data-ha="${x[2]}"><span><b>${x[0]}</b><small>${x[1]}</small></span><span class="hfl"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>`:`<div class="hbi est"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
 async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p=hablar]'),K=HF==='tareas',E=HF==='entreno',N=K&&HC.modo==='n';pn.classList.toggle('tk',K);pn.classList.toggle('dk',HF==='plato');pn.classList.toggle('nt',N||!!HC.arch);
  $('hN').hidden=$('hCas').hidden=!N;$('hCam').hidden=$('hGal').hidden=HF!=='plato';$('hMic').hidden=HF!=='plato'||!vozHay();/* v219: fotos, solo en Plato */
- if(K){$('hH').textContent=N?(HC.arch?'Nota en Archivadas':'Apuntar una nota'):HC.arch?'Tarea en Archivadas':'Apuntar tareas';
+ if(K){$('hH').textContent=N?(HC.arch?'Nota en Archivadas':'Apuntar una nota'):HC.arch?'Tarea en Algún día':'Apuntar tareas';
   ph(N?'Escribe aquí la nota':HC.arch?'Algo sin día':HC.dt?'Nueva tarea para el '+HC.dt:'Ej.: «Mañana llamar al banco y comprar pilas»');
   el.innerHTML='';return}
  if(E){$('hH').textContent='Apuntar entreno';ph('Ej.: «Hoy 10 km en 52 minutos»');el.innerHTML=tarj('Puedes poner',[['Una carrera','«Ayer corrí 8 km en 45 min con 80 m de desnivel»']])+tarj('O rellenarlo a mano',[['Caminar','Minutos, kilómetros y chaleco','walk']]);return}

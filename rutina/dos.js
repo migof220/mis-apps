@@ -5,6 +5,7 @@ window.DOS=(()=>{
  const Q=/^\s*¿.*\?\s*$/,l1=t=>String(t||'').split('\n');
  /* v196: doble check en todo (lo pidió Miguel el 25.12.2026), menos dudas y notas */const es=(id,d)=>!!d&&!d.ask&&!d.note;
  const ped=(id,d)=>es(id,d)&&Q.test(l1(d.txt)[0]);
+ /* v264: en espera y recogida en la fila «En espera» de hoy: no con estrella, ni las listas de documentos (dos = 1), ni si data.insiste (AAAA-MM-DD, la pone la tarea «Tareas») ya ha llegado */const espera=(id,d,t)=>ped(id,d)&&!d.pri&&!d.done&&!d.arch&&d.dos!==1&&!(d.insiste&&String(d.insiste).slice(0,10)<=t);
  const quita=t=>{const L=l1(t);if(Q.test(L[0]))L[0]=L[0].trim().slice(1,-1).trim();return L.join('\n')};
  const pon=t=>{const L=l1(t);L[0]='¿'+L[0].replace(/[¿?]/g,'').trim()+'?';return L.join('\n')};
  const R=/^(\s*)([•✓])\s+(\S.*)$/;
@@ -23,7 +24,7 @@ window.DOS=(()=>{
  const falta=d=>{if(!d||d.note||d.done)return d;let cp=0,n=0;const F=[];for(const l of l1(d.exp)){if(l.trim()==='```'){cp=!cp;continue}const m=!cp&&/^\s*(?:([•✓])|-\s\[( |x|X)\])\s+(\S.*)$/.exec(l);if(!m)continue;n++;if(m[1]!=='✓'&&!/x/i.test(m[2]||''))F.push(parte('• '+m[3]).nom)}
   const T=l1(d.txt),q=Q.test(T[0]);if(!F.length||F.length===n||!T[0].trim()||R.test(T[0]))return d;
   const t=(q?quita(T[0]):T[0]).trim(),c=t.search(/:(\s|$)/),t1=c>0?t.slice(0,c).trim():t;T[0]=(q?'¿'+t1+'?':t1)+` (falta ${F.length} de ${n})`;return Object.assign({},d,{txt:T.join('\n'),exp:F.join(' · ')})};
- return{es,ped,pon,quita,parte,tog,orden,lista,falta}})();
+ return{es,ped,espera,pon,quita,parte,tog,orden,lista,falta}})();
 /* v254: la primera línea que dice algo del detalle de una tarea o cita, sin signos ni enlaces; las de fecha de aviso se saltan, salvo que no haya otra */
 window.DET=x=>{const L=String(x||'').split('\n').map(l=>l.replace(/^\s*(?:#+\s+|[•✓-]\s*(?:\[[ xX]?\]\s*)?)/,'').replace(/\[([^\]]+)\]\(https?:[^)\s]*\)/g,'$1').trim()).filter(l=>l&&!/^[`\-–—=_*•✓]+$/.test(l));
  return L.find(l=>!/^(avisad[oa]|puest[oa] al d[ií]a|actualizad[oa]) el\b/i.test(l))||L[0]||''};
