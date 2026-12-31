@@ -28,7 +28,7 @@ html[data-app=entreno] .wd.sel.t .wn,html[data-app=plato] .wk.mini .wd.sel.tod .
 html[data-app=entreno] :is(#main,.view){background:none}
 html[data-app=entreno] #app{background:none}
 html[data-app=entreno] body *{font-family:Inter,system-ui,sans-serif}
-html[data-app=entreno]:root{--blue:#7db0ff;--red:var(--rojot);--ok:var(--verde);--teal:#3ed0c0}
+html[data-app=entreno]:root{--blue:#7db0ff;--red:var(--rojot);--ok:var(--verde)}
 html[data-app=entreno] header{background:none;color:#fff;height:42px;padding:0 14px;align-items:center}
 html[data-app=entreno] header h1{color:#fff;font-size:var(--t1);font-weight:800}
 html[data-app=entreno] .sum3{transform:translateY(4px)}
@@ -40,7 +40,7 @@ html[data-app=entreno] :is(h2,h3){font-size:var(--t1);font-weight:800;padding-le
 html[data-app=entreno] .seqh{padding-left:4px}
 html[data-app=entreno] :is(.ex,.tq,.caldet,.msb,.lvl,.pvt li){background:var(--tarj);border:1.5px solid var(--raya)!important;border-radius:12px;box-shadow:none}
 html[data-app=entreno] .wo{background:var(--tarj);box-shadow:none}
-html[data-app=entreno] :is(.big,.big.r,.big.e,.big.w){background:var(--neon);color:var(--sobre);border-radius:12px;box-shadow:none}
+html[data-app=entreno] :is(.big,.big.r,.big.e){background:var(--neon);color:var(--sobre);border-radius:12px;box-shadow:none}
 html[data-app=entreno] .feel button[aria-pressed=true],html[data-app=entreno] .xq1{background:var(--ink);color:#111}
 html[data-app=entreno] .cal .wkr{border-bottom-color:var(--line)}
 html[data-app=entreno] .cal .dc,html[data-app=entreno] .cal .wkr .dc{border-color:var(--line)!important}
@@ -60,7 +60,7 @@ html[data-app=plato] .wrap{padding-left:8px;padding-right:8px}
 html[data-app=plato] .wk.mini .wd .wl{color:var(--mut)}
 html[data-app=plato] :is(.card,.mcard){background:var(--tarj);border:1.5px solid var(--raya);border-radius:12px;margin-bottom:6px}
 html[data-app=plato] .card .card{border-color:var(--line)}
-html[data-app=plato] .card.cal{border-color:var(--raya)}
+html[data-app=plato] :is(.kl.si,.kl.no) b{color:var(--verde)}html[data-app=plato] .kl.no b{color:var(--rojot)}html[data-app=plato] .kl.me b{color:#7db0ff}html[data-app=plato] .tot{padding:var(--rf) 14px;margin-bottom:var(--sep)}html[data-app=plato] #macros{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}html[data-app=plato] #sum:empty+#macros{border:0;padding:0;margin:0}
 html[data-app=plato] .bar{background:var(--raya)}
 
 /* ---- Tareas ---- */
@@ -95,15 +95,14 @@ html[data-app=index] #nav .av,html[data-app=index] #prfM .pav{background:#fff;co
 html[data-app=index] #nav .av.low{background:var(--rojo);color:#fff}
 html[data-app=index] .go{color:#111}
 html[data-app=index] [data-p=hablar]{--line:var(--raya);color:var(--ink)}
-html[data-app=index] [data-p=hablar]{--cab:var(--rojo);--neon:var(--rojo);--neon2:var(--rojo);--sobre:#fff;--alto-t:56px}
-html[data-app=index] [data-p=hablar].dk{--cab:#1d64dc;--neon:#2f7bff;--neon2:#1d64dc}
+html[data-app=index] [data-p=hablar]{--cab:#1d64dc;--neon:#2f7bff;--neon2:#1d64dc;--sobre:#fff;--alto-t:56px}
 html[data-app=index] [data-p=hablar].tk{--cab:var(--ama);--neon:var(--ama);--neon2:var(--ama);--sobre:#111}
 html[data-app=index] [data-p=hablar] .go{background:var(--neon2);color:var(--sobre)}
 
 /* ==== v204 · el resto de pantallas: calendarios, ventanas, avisos, Gastos y Audios ==== */
 
 /* Pantallas enteras (calendario, peso, papelera): el bloque acaba detrás del primer recuadro */
-html[data-app=entreno] body:has(#v-historial.on){--alto-t:118px}html[data-app=plato] .mesv{--alto-t:122px}html[data-app=tareas] :is(#mes,#pap){--alto-t:112px}html[data-app=tareas] body:has(#est:not([hidden])){--alto-t:128px}html[data-app=tareas] body:has(#est.gdt0:not([hidden])){--alto-t:62px}
+html[data-app=entreno] body:has(#v-historial.on){--alto-t:96px}html:is([data-app=entreno]:not(.pc),[data-app=tareas]) body.sc.sc.sc.sc{--alto-t:50px}html[data-app=tareas] body.sc.sc.sc.sc:has(#est.gdt0:not([hidden])){--alto-t:0px}html[data-app=plato] .mesv{--alto-t:122px}html[data-app=tareas] :is(#mes,#pap){--alto-t:112px}html[data-app=tareas] body:has(#est:not([hidden])){--alto-t:128px}html[data-app=tareas] body:has(#est.gdt0:not([hidden])){--alto-t:62px}
 html[data-app=plato] #pesoV{background:var(--tema)}
 html[data-app=plato] :is(.mesv .ctop h2,.ov .mh h2),html[data-app=tareas] #mes .ctop h2,html[data-app=tareas] #pap .mh h2,html[data-app=entreno] .calh{font-size:var(--t1)!important;font-weight:800!important;letter-spacing:-.01em;color:var(--sobre)}
 html[data-app=plato] .mesv .mh h2,html[data-app=tareas] #mes .mh h2,html[data-app=entreno] #mTit{font-size:var(--t1)!important;font-weight:800!important;color:var(--sobre)}
@@ -205,19 +204,18 @@ html[data-app=entreno] .cal .wkr .dc.t,html[data-app=plato] .mesv .mcal .dc.t,ht
 html[data-app=plato] .mesv .mcal .dc.sel,html[data-app=tareas] #mes .mg>button.sel{background:#33363d!important}
 html[data-app=tareas] #mes .mg>.dh{border:0!important}
 
-/* Entreno: gimnasio, rojo; correr, blanco; estirar y caminar, gris (la letra dice cuál es) */
-html[data-app=entreno]{--cg:var(--rojo);--cr:#fff;--ce:#8b93a3;--cw:#5b6270}
+/* Entreno: gimnasio, rojo; correr, blanco; estirar, gris (la letra dice cuál es) */
+html[data-app=entreno]{--cg:var(--rojo);--cr:#fff;--ce:#8b93a3}
 html[data-app=entreno] :is(.pill.g){background:var(--cg);color:#fff}
 html[data-app=entreno] .pill.r{background:var(--cr);color:#111}
 html[data-app=entreno] .pill.e{background:var(--ce);color:#111}
-html[data-app=entreno] .pill.w{background:var(--cw);color:#fff}
+
 html[data-app=entreno] .pill.plan.g{border-color:var(--neon);color:var(--rojot)}
 html[data-app=entreno] .pill.plan.r{border-color:var(--cr);color:var(--cr)}
 html[data-app=entreno] .pill.plan.e{border-color:var(--ce);color:var(--mut)}
 html[data-app=entreno] .key span:nth-child(1) i{background:var(--cg)!important}
 html[data-app=entreno] .key span:nth-child(2) i{background:var(--cr)!important}
 html[data-app=entreno] .key span:nth-child(3) i{background:var(--ce)!important}
-html[data-app=entreno] .key span:nth-child(4) i{background:var(--cw)!important}
 html[data-app=entreno] .stp.g b{background:var(--soft);border-color:var(--neon);color:#fff}
 html[data-app=entreno] .stp.r b{background:var(--soft);border-color:var(--cr);color:#fff}
 html[data-app=entreno] .stp.e b{background:none;border-color:var(--ce);color:var(--mut)}
@@ -235,7 +233,6 @@ html[data-app=entreno] #tm #tmSets input{background:rgba(10,10,14,.55)!important
 html[data-app=entreno] #tm #tmSets .cur input{border-color:var(--tn)!important}
 html[data-app=entreno] #tm.d #tmSets input{background:#fff!important;color:#111!important}html[data-app=entreno] #tm.d #tmSets ::placeholder{color:#4a4f5a}
 html[data-app=entreno] #tm :is(button,input):focus-visible{outline:2px solid #fff;outline-offset:2px}
-html[data-app=entreno] .walkb{background:var(--soft);color:#fff}
 
 /* Ordenador: los dos calendarios de Tareas con el mismo recuadro */
 html[data-app=tareaspc] #g1 button{background:#22252a;border:1px solid #22252a}
@@ -289,9 +286,7 @@ html[data-app=index] .hhd{display:flex;align-items:center;justify-content:space-
 html[data-app=index] #hab .hhd h1{margin:0;color:var(--sobre);font-weight:800}
 html[data-app=index] #hab #hX{width:40px;height:40px;border-radius:20px;color:#fff;font-size:var(--t1);padding:0}
 html[data-app=index] #hN{width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--raya);background:var(--tarj);color:var(--ink);font:inherit;font-size:var(--t1);font-weight:600}
-html[data-app=index] #habL .hbi.est{display:block;cursor:default}
 html[data-app=index] #habL button.hbi[data-ha] b{display:block}
-html[data-app=index] #habL .hfl{flex:none;color:var(--neon);font-size:var(--t1)}
 html[data-app] ::placeholder{color:var(--mut);opacity:1}
 html[data-app=tareas] #add #nA{width:100%!important;height:auto;flex:1;white-space:nowrap;display:block}
 html[data-app=index] [data-p=hablar].nt #hT{min-height:150px}
@@ -371,9 +366,8 @@ html[data-app=entreno] .wks{margin-bottom:var(--sep)!important}
 html[data-app=entreno] :is(.caldet,.lvl,.wo){padding:var(--rel)!important;border-radius:var(--r1)!important;border-width:var(--lin)!important}
 html[data-app=entreno] :is(.lvl,.wo){margin-bottom:var(--sep)!important}
 html[data-app=entreno] .big{min-height:var(--alto)!important;border-radius:var(--r1)!important}
-html[data-app=entreno] :is(.walkb,.ghost,.tipb,.tmb,.exa .tmb){min-height:var(--bot2)!important;border-radius:var(--r2)!important;font-size:var(--t1)!important}
+html[data-app=entreno] :is(.ghost,.tipb,.tmb,.exa .tmb){min-height:var(--bot2)!important;border-radius:var(--r2)!important;font-size:var(--t1)!important}
 html[data-app=entreno] #form :is(.tmb,.exa .tmb){min-height:var(--bot2)!important;border-radius:var(--r2)!important;font-size:var(--t1)!important}
-html[data-app=entreno] .walkb{padding:0 12px}
 html[data-app=entreno] :is(.mb,.sdb .mb){width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
 html[data-app=entreno] .sum3 button{min-height:var(--bot2);border-radius:var(--r2)}
 html[data-app=entreno] .exnb{min-height:var(--bot2);text-align:left}
@@ -398,15 +392,13 @@ html[data-app=plato] :is(.card,.mcard,.ccard,.wk.mini,#wHist){border-radius:var(
 html[data-app=plato] :is(.card,.mcard,.wk.mini){margin-bottom:var(--sep)!important}
 html[data-app=plato] .card{padding:var(--rel)!important}
 html[data-app=plato] .mcard{padding:var(--rel)!important}
-html[data-app=plato] .mcard .mrow{min-height:var(--fila);margin:-4px 0}
-html[data-app=plato] .mcard:not(.shut) .mrow{margin-bottom:0}html[data-app=plato] .mcard:not(.shut) .mbody{padding-top:0}
+html[data-app=plato] .mrow{min-height:var(--fila)}html[data-app=plato] .mrow b{line-height:18px;display:block}html[data-app=plato] .mrow small{line-height:17px}html[data-app=plato] .mmas{width:var(--bot2);height:var(--bot2);border-radius:var(--r2)}
 html[data-app=plato] .hd .datenav button{height:var(--bot2);border-radius:var(--r2)}
 html[data-app=plato] :is(.mb,.x,.ib,.mesv .mb,.ov .mb){width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
 html[data-app=plato] #wQ{height:var(--campo)!important;min-height:var(--campo);border-radius:var(--r2)!important}
 html[data-app=plato] :is(#wQs){width:var(--campo)!important;height:var(--campo)!important;border-radius:var(--r2)!important}
 html[data-app=plato] :is(#pName,#pg,#q,.form input,.form select,#goals input,#goals select){min-height:var(--campo)!important;height:var(--campo)!important;border-radius:var(--r2)!important;box-sizing:border-box}
 html[data-app=plato] #q{padding-top:0;padding-bottom:0}html[data-app=plato] .sicons{top:2px;right:2px}
-html[data-app=plato] .mhab{min-height:var(--campo);padding:0 12px;border-radius:var(--r2)}
 html[data-app=plato] :is(.msi b,#targets .tr b){font-size:var(--t1)}html[data-app=plato] #targets .tr b small{font-size:var(--t2)}
 html[data-app=plato] .msi{min-height:var(--fila);padding:var(--rf) 10px;border-radius:var(--r2)}
 html[data-app=plato] :is(.lr,.it,.hbi,.hpadd){min-height:var(--fila)}

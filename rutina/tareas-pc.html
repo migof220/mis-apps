@@ -220,6 +220,8 @@ async function patch(L,msg){
   if(r&&msg)(typeof msg==='function'?msg:f=>toast(msg,f))(()=>patch(L.map((e,i)=>{const d=was[i][1],s={},q=[];for(const k of new Set([...Object.keys(e.s||{}),...(e.r||[])]))k in d?s[k]=d[k]:q.push(k);return{id:e.id,s,r:q}})));
   return r;
 }
+/* quita todas las marcas de una nota o tarea; se deshace desde el aviso */
+const desmarca=id=>{const x=cur(id),e={id,s:{}};if(!x)return;for(const f of['txt','exp'])if(x.d[f]){const v=DOS.desm(x.d[f],f);if(v!==String(x.d[f]))e.s[f]=v}if('txt'in e.s)e.o=txt(x);return patch([e],'Casillas desmarcadas')};
 /* ---- texto ---- */
 const txt=x=>String(x.d.txt??''),tit=x=>x.d.note&&x.d.tit?String(x.d.tit):'',nom=x=>[tit(x),txt(x)].filter(Boolean).join('\n');
 const BU=/^\s*([•✓-])(?:\s+(.*))?$/,limpia=v=>v.replace(/^\s*\n/,'').trimEnd();
@@ -429,7 +431,7 @@ function panel(){
   const k1=JSON.stringify([x&&x.d,!!ed,today()]);if(k1!==K1&&!(pn.children[1].contains(document.activeElement)&&document.activeElement.type==='date'&&K1)){const h=el('div','ph1'),f=pn.children[0].contains(document.activeElement)||pn.children[1].contains(document.activeElement);
     if(x&&!note){const c=bt('ck'+(DOS.ped(x.id,x.d)?' pd':''),null,()=>check(x.id),DOS.ped(x.id,x.d)?'En proceso. Marcar como hecha':DOS.es(x.id,x.d)?'Poner en proceso':'Marcar como hecha');c.append(el('i'));c.style.marginLeft='-9px';h.append(c)}
     h.append(el('h2','',!x?open.id?'Ya no está':arcV&&view==='n'?'Nueva nota en Archivadas':'Nueva nota':note?tit(x)||'Nota':ed?'Tarea':REP.ver(x.d).txt.split('\n').filter(l=>!BU.test(l)).join('\n').trim()||'Lista'));
-    if(!ed&&!(x&&x.d.ask))h.append(bt('btn alt','Editar',()=>editar()));pn.children[0].replaceWith(h);pn.children[1].replaceWith(x?acciones(x):Object.assign(el('div','ac'),{hidden:true}));K1=k1;if(f)h.lastChild.focus()}
+    if(!ed&&!(x&&x.d.ask)){h.append(bt('btn alt','Editar',()=>editar()));if(x&&DOS.hay(x.d))h.append(bt('btn alt','Desmarcar todo',()=>desmarca(x.id)))}pn.children[0].replaceWith(h);pn.children[1].replaceWith(x?acciones(x):Object.assign(el('div','ac'),{hidden:true}));K1=k1;if(f)h.lastChild.focus()}
   const bd=pn.children[2];
   if(ed){if(K2==='e')return;K2='e';const mk=(l,k,tag,ph)=>{const a=el(tag,'');a.value=ed[k];a.placeholder=ph;a.setAttribute('aria-label',l);if(tag==='textarea'){a.rows=1;a.addEventListener('input',lista)}a.addEventListener('input',()=>{ed[k]=a.value;if(tag==='textarea')crece(a);pie()});return a},L=[];
     let h;if(ed.note){h=mk('Título','t','input','Título (opcional)');h.maxLength=Math.max(200,ed.t.length);L.push(h)}

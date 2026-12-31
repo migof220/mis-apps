@@ -33,7 +33,6 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 
 #hab .go{display:grid;place-items:center}#hStar{display:none!important}[data-p=hablar].tk:not(.nt) #hStar{display:grid!important}#hStar[aria-pressed=true]{color:var(--ama);border-color:var(--ama)}#hStar[aria-pressed=true] path{fill:var(--ama)}
 #bgP{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:#111827;color:#fff;border-radius:14px;padding:6px 8px 6px 14px;min-height:42px;display:flex;align-items:center;gap:8px;font-size:var(--t1);width:max-content;max-width:calc(100% - 20px);box-shadow:0 6px 20px rgba(0,0,0,.25)}#bgP button{border:0;background:none;color:#ffe992;font:inherit;font-weight:700;min-height:34px;padding:0 8px;flex:none}#bgP .bx{color:#cbd0d8}#bgP.err{background:#9f1d1d}.spn{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spn .8s linear infinite;flex:none}@keyframes spn{to{transform:rotate(360deg)}}
-[data-p=hablar].tk .hbi{cursor:default;display:block}[data-p=hablar].tk .hbi b{font-weight:600}
 .hbt{font-weight:700;color:var(--mut)}
 .hbi{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;background:var(--card);color:var(--ink);margin:0 0 6px;font:inherit}
 .hbi small{display:block;color:var(--mut);font-size:var(--t2)}.hbi b{white-space:nowrap;font-weight:600}
@@ -174,7 +173,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=270;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=271;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -221,19 +220,16 @@ var HC={},DRH={};const hKey=()=>HF+'|'+(HC.modo||'')+(HC.arch?'a':'');
 /* lo que se deja a medias se guarda por sitio, para que no se cuele en otra app */
 function borr(){vozCorta();if(!HC.k)return;const o={t:$('hT').value,n:$('hN').value,p:PICS.slice(),s:$('hStar').getAttribute('aria-pressed')==='true'};if(o.t.trim()||o.n.trim()||o.p.length)DRH[HC.k]=o;else delete DRH[HC.k];HC.k=null;$('hT').value='';$('hN').value='';PICS=[];thumbs();estrella(false);say('')}
 function abreHab(from,c){if(cur==='hablar')borr();if(!TABS.includes(from))from=TABS[0];HF=from;LS.set('rut.hf',from);HC=Object.assign({},c);tab('hablar');HM=HC.mi==null?null:HC.mi;HC.k=hKey();const o=DRH[HC.k];if(o){$('hT').value=o.t;$('hN').value=o.n;PICS=o.p;estrella(o.s)}else estrella(false);say('');renderHab();thumbs();$('hab').scrollTop=0}
-const tarj=(t,L)=>'<div class="hbt">'+t+'</div>'+L.map(x=>x[2]?`<button class="hbi" data-ha="${x[2]}"><span><b>${x[0]}</b><small>${x[1]}</small></span><span class="hfl"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>`:`<div class="hbi est"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
-async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p=hablar]'),K=HF==='tareas',E=HF==='entreno',N=K&&HC.modo==='n';pn.classList.toggle('tk',K);pn.classList.toggle('dk',HF==='plato');pn.classList.toggle('nt',N||!!HC.arch);
+async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p=hablar]'),K=HF==='tareas',N=K&&HC.modo==='n';pn.classList.toggle('tk',K);pn.classList.toggle('nt',N||!!HC.arch);
  $('hN').hidden=$('hCas').hidden=!N;$('hCam').hidden=$('hGal').hidden=HF!=='plato';$('hMic').hidden=HF!=='plato'||!vozHay();/* v219: fotos, solo en Plato */
  if(K){$('hH').textContent=N?(HC.arch?'Nota en Archivadas':'Apuntar una nota'):HC.arch?'Tarea en Algún día':'Apuntar tareas';
   ph(N?'Escribe aquí la nota':HC.arch?'Algo sin día':HC.dt?'Nueva tarea para el '+HC.dt:'Ej.: «Mañana llamar al banco y comprar pilas»');
   el.innerHTML='';return}
- if(E){$('hH').textContent='Apuntar entreno';ph('Ej.: «Hoy 10 km en 52 minutos»');el.innerHTML=tarj('Puedes poner',[['Una carrera','«Ayer corrí 8 km en 45 min con 80 m de desnivel»']])+tarj('O rellenarlo a mano',[['Caminar','Minutos, kilómetros y chaleco','walk']]);return}
  $('hH').textContent=HC.tit||'Apuntar comida';ph('Ej.: «200 g de arroz y una pechuga» · «Un plátano»');el.innerHTML='';if(HM==null)return;
  try{const w=await waitApp('plato');const mi=HM;if(HF!=='plato'||HM!==mi)return;const L=w.habMeal?w.habMeal(mi,$('hT').value):[];el.innerHTML=L.length?'<div class="hbt">Tus habituales</div>'+L.map((x,i)=>`<button class="hbi" data-hm="${i}">${x.pic?`<img class="hbp" src="${x.pic}" alt="">`:''}<span>${x.star?'<em style="font-style:normal;color:var(--ama)"><svg class="fl lle" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.300L12 17.4 6.4 20.400l1.1-6.300L3 9.700l6.2-.900z"/></svg></em> ':''}${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):''}catch(e){}}
 $('hT').addEventListener('input',()=>{if(HF==='plato'&&HM!=null)renderHab()});
 /* v216: en una nota con casillas, Intro pone la siguiente (como al editar); Intro en una casilla vacía la quita */
 $('hT').addEventListener('input',e=>{if(HF!=='tareas'||HC.modo!=='n'||!(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'||e.inputType==='insertText'&&e.data===null))return;const t=$('hT'),p=t.selectionStart,v=t.value;if(v[p-1]!=='\n')return;const n=v.lastIndexOf('\n',p-2)+1,l=v.slice(n,p-1);if(!/^\s*[•✓](\s|$)/.test(l))return;const vac=!l.replace(/[•✓\s]/g,''),w=vac?v.slice(0,n)+v.slice(p):v.slice(0,p)+'• '+v.slice(p),q=vac?n:p+2;t.value=w;t.setSelectionRange(q,q)});
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-ha]');if(!b)return;tab('entreno');homeOf('entreno');try{const w=await waitApp('entreno');w.caminar&&w.caminar()}catch(x){}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#habL [data-hm]');if(!b)return;const mi=HM,i=+b.dataset.hm;try{const w=await waitApp('plato');tab('plato');w.habMealPick&&w.habMealPick(mi,i)}catch(x){}});
 
 /* ---- Tiempo real: avisa a cada pestaña cuando cambian sus datos en otro dispositivo ---- */
@@ -371,7 +367,7 @@ const tmoV=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r('tarda'),
 $('hMic').onclick=()=>voz($('hT'),$('hMic'),say);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&VZ&&!VZ.vent&&(VZ.listo||VZ.w))vozCorta()});
 /* qué se apunta en cada app: con esto clasifica la IA. Cada página expone window.hablar(text,pics,opt) (lo apunta; puede devolver {answer:'texto'}) y window.ctxQ() (sus datos para contestar) */
-const DESC={entreno:'ejercicio hecho (gimnasio, series, carrera, correr, caminar, estiramientos) o captura de Strava/reloj/app deportiva.',
+const DESC={entreno:'ejercicio hecho (gimnasio, series, carrera, correr, estiramientos) o captura de Strava/reloj/app deportiva.',
  plato:'comida o bebida que ha tomado, foto de un plato, alimento o etiqueta nutricional, código de barras, o su peso corporal («peso 90», «me he pesado»).',
  tareas:'algo que tiene que hacer o recordar (recado, compra, llamada, cita, «recuérdame…», «tengo que…», «apunta…»), una foto de una lista de cosas por hacer, o una orden sobre sus tareas o citas (cambiarlas de día, aplazarlas, marcarlas hechas, borrarlas, ponerles estrella).'};
 const appsH=()=>TABS.filter(t=>t!=='casa');
@@ -398,10 +394,10 @@ async function directo(j,av){try{const w=await waitApp('tareas');if(!w.apuntar)r
 const FECH=/\b(hoy|ma[nñ]ana|pasado|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|finde|semana|mes|a[nñ]o|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|d[ií]a|tarde|noche|nota|recu[eé]rdame|\d{1,2}[\/.:]\d{1,2}|a las? \d)/i;
 const facil=t=>!/[,;\n]/.test(t)&&!/\s[ye]\s/i.test(t)&&!FECH.test(t)&&!ORD.test(t)&&!PREG.test(t);
 async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
- try{const text=j.text;if(!j.pics.length&&!ORD.test(text)&&(PREG2.test(text)||PREG.test(text)&&!/\b(he (comido|cenado|desayunado|bebido|tomado|corrido|entrenado|hecho)|me he pesado)\b/i.test(text))){await responder(j);return}const otra=/\b(he (comido|cenado|desayunado|merendado|bebido|tomado|corrido|entrenado|hecho \d|caminado)|me he pesado|(hoy )?peso \d|calor[ií]as|kcal|strava)\b/i;app='plato';
+ try{const text=j.text;if(!j.pics.length&&!ORD.test(text)&&(PREG2.test(text)||PREG.test(text)&&!/\b(he (comido|cenado|desayunado|bebido|tomado|corrido|entrenado|hecho)|me he pesado)\b/i.test(text))){await responder(j);return}const otra=/\b(he (comido|cenado|desayunado|merendado|bebido|tomado|corrido|entrenado|hecho \d)|me he pesado|(hoy )?peso \d|calor[ií]as|kcal|strava)\b/i;app='plato';
   if(j.from==='tareas'&&!otra.test(text))app='tareas';
   else if(appsH().length===1)app=appsH()[0];
-  else if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|camin|strava|repes|reps)\b/i;
+  else if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|strava|repes|reps)\b/i;
    if(!j.pics.length&&kw.test(text))app='entreno';else{const r=await IA(clsPrompt()+`\n\nLa persona está en la pestaña «${NAME[j.from]||'Plato'}»; tenlo en cuenta si hay duda.`+(text?`\n\nTexto: «${text}»`:''),{images:j.pics,json:true,tier:'lite'});app=r&&r.app||'nada'}}
   if(app==='pregunta'){await responder(j);return}if(!appsH().includes(app))throw{msg:'No sé dónde apuntarlo. Dilo de otra forma.'};
   const w=await waitApp(app),r=await w.hablar(text,j.pics,{pri:j.pri,modo:j.c.modo,dia:j.c.dia,arch:j.c.arch,tit:j.tit})||{};

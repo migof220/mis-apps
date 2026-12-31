@@ -27,7 +27,10 @@ window.DOS=(()=>{
  const falta=d=>{if(!d||d.note||d.done)return d;let cp=0,n=0;const F=[];for(const l of l1(d.exp)){if(l.trim()==='```'){cp=!cp;continue}const m=!cp&&/^\s*(?:([•✓])|-\s\[( |x|X)\])\s+(\S.*)$/.exec(l);if(!m)continue;n++;if(m[1]!=='✓'&&!/x/i.test(m[2]||''))F.push(parte('• '+m[3]).nom)}
   const T=l1(d.txt),q=Q.test(T[0]);if(!F.length||F.length===n||!T[0].trim()||R.test(T[0]))return d;
   const t=(q?quita(T[0]):T[0]).trim(),c=t.search(/:(\s|$)/),t1=c>0?t.slice(0,c).trim():t;T[0]=(q?'¿'+t1+'?':t1)+` (falta ${F.length} de ${n})`;return Object.assign({},d,{txt:T.join('\n'),exp:F.join(' · ')})};
- return{es,ped,espera,pon,quita,parte,tog,orden,lista,falta}})();
+ /* quita todas las marcas (✓ y [x]) sin tocar nada más; en la descripción (f 'exp'), los bloques ``` se dejan. hay: si se puede (ni listas de documentos ni lo de Claude) y hay alguna marcada */
+ const desm=(x,f)=>{let cp=0;return l1(x).map(l=>{if(f==='exp'&&l.trim()==='```'){cp=!cp;return l}return cp?l:l.replace(/^(\s*)✓(?=\s)/,'$1•').replace(/^(\s*-\s\[)[xX](?=\]\s)/,'$1 ')}).join('\n')};
+ const hay=d=>!!d&&d.dos!==1&&!d.cl&&!d.ask&&['txt','exp'].some(f=>d[f]&&desm(d[f],f)!==String(d[f]));
+ return{es,ped,desm,hay,espera,pon,quita,parte,tog,orden,lista,falta}})();
 /* v254: la primera línea que dice algo del detalle de una tarea o cita, sin signos ni enlaces; las de fecha de aviso se saltan, salvo que no haya otra */
 window.DET=x=>{const L=String(x||'').split('\n').map(l=>l.replace(/^\s*(?:#+\s+|[•✓-]\s*(?:\[[ xX]?\]\s*)?)/,'').replace(/\[([^\]]+)\]\(https?:[^)\s]*\)/g,'$1').trim()).filter(l=>l&&!/^[`\-–—=_*•✓]+$/.test(l));
  return L.find(l=>!/^(avisad[oa]|puest[oa] al d[ií]a|actualizad[oa]) el\b/i.test(l))||L[0]||''};
@@ -40,7 +43,7 @@ window.ESPERA=3000;window.MUEVE=async(T,R,f)=>{const no=matchMedia('(prefers-red
  R().forEach(l=>{const y=Y.get(k(l)),r=l.getBoundingClientRect(),d=y==null?0:(y-r.top)*(l.offsetHeight/r.height||1);if(y==null)l.animate([{opacity:0},{opacity:1}],200);else if(Math.abs(d)>1)l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:250,easing:'ease'})})};
 /* v263: citas de varios días: hasta cuándo, siendo z el último día y t hoy */
 window.HASTA=(z,t)=>{const d=new Date(z+'T12:00'),n=Math.round((d-new Date(t+'T12:00'))/864e5);return n===0?'Hasta hoy':'Hasta el '+d.toLocaleDateString('es-ES',n>0&&n<=7?{weekday:'long'}:{day:'numeric',month:'long'})};
-/* v263: rutinas de día entero (id = uid|fecha): de cada una solo queda pendiente la última que ya ha llegado, esté hecha o no; una movida a mano, mientras no llegue otra. L = [{id, od: su día}]; devuelve si una {id, od, f: día en que sale, mv: movida} sigue pendiente */
 /* cita juntada en una tarea: sus marcas llevan ser y done; no se ve en ningún sitio. La de varios días, en la fila del primer día o en la de cada uno */
 window.JUNTA=(...M)=>M.some(m=>m&&m.ser&&m.done);
+/* v263: rutinas de día entero (id = uid|fecha): de cada una solo queda pendiente la última que ya ha llegado, esté hecha o no; una movida a mano, mientras no llegue otra. L = [{id, od: su día}]; devuelve si una {id, od, f: día en que sale, mv: movida} sigue pendiente */
 window.RUTINA=(L,t)=>{const u={},k=id=>{const i=id.indexOf('|');return i>0?id.slice(0,i):''};L.forEach(x=>{const r=k(x.id);if(r&&x.od<=t&&!(u[r]>x.od))u[r]=x.od});return x=>{const q=u[k(x.id)];return!q||x.od===q||!!x.mv&&x.f>=q}};
