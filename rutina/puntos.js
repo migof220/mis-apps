@@ -12,7 +12,6 @@ window.ESTAD=(box,G,opt)=>{
 const LS={get:()=>{try{return JSON.parse(localStorage.getItem('tar.pun')||'null')}catch(e){return null}},set:v=>{try{localStorage.setItem('tar.pun',JSON.stringify(v))}catch(e){}}};
 const nav=box.querySelector('.esn'),gas=box.querySelector('#gas'),pun=box.querySelector('.esp');nav.classList.add('gs');pun.classList.add('gs');
 if(!document.getElementById('punCss')){const s=document.createElement('style');s.id='punCss';s.textContent=`
-.esp .gn button:disabled{opacity:.3;cursor:default}
 .esp .pg{display:flex;align-items:flex-end;gap:4px;list-style:none;margin:0 0 8px;padding:14px 8px 8px;background:var(--gtj,var(--gc));border:1.5px solid var(--raya);border-radius:12px;--ps:color-mix(in srgb,var(--neon) 48%,var(--gi))}
 .esp .pg>li:nth-child(n){flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-height:0}
 .esp .pg b{font-size:var(--t1);line-height:20px;font-weight:800;font-variant-numeric:tabular-nums}

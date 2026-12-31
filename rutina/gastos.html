@@ -17,6 +17,7 @@ body{color:var(--ink);font:var(--t1)/1.4 Inter,system-ui,sans-serif;display:grid
 .esn,.w{width:100%;max-width:900px;margin:0 auto;padding:0 8px}
 main{overflow-y:auto;overscroll-behavior:contain;padding:var(--sep) 0 16px}
 #to{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;padding:10px 14px;width:max-content;max-width:calc(100% - 24px)}
+/* de lado se desliza para cambiar de mes: que el navegador no lo tome por «volver atrás» */html,body,main{touch-action:pan-y pinch-zoom}
 </style>
 <link rel="stylesheet" href="familia.css">
 </head>
