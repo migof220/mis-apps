@@ -60,7 +60,7 @@ html[data-app=plato] .wrap{padding-left:8px;padding-right:8px}
 html[data-app=plato] .wk.mini .wd .wl{color:var(--mut)}
 html[data-app=plato] :is(.card,.mcard){background:var(--tarj);border:1.5px solid var(--raya);border-radius:12px;margin-bottom:6px}
 html[data-app=plato] .card .card{border-color:var(--line)}
-html[data-app=plato] :is(.kl.si,.kl.no) b{color:var(--verde)}html[data-app=plato] .kl.no b{color:var(--rojot)}html[data-app=plato] .kl.me b{color:#7db0ff}html[data-app=plato] .tot{padding:var(--rf) 14px;margin-bottom:var(--sep)}html[data-app=plato] #macros{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}html[data-app=plato] :is(#ayer,#wMes)[hidden]{display:none}html[data-app=plato] #ayer{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px;align-items:center}html[data-app=plato] #ayer .btn{background:var(--neon2);color:#fff}html[data-app=plato] #sum:empty+#macros{border:0;padding:0;margin:0}
+html[data-app=plato] :is(.kl.si,.kl.no) b{color:var(--verde)}html[data-app=plato] .kl.no b{color:var(--rojot)}html[data-app=plato] .kl.me b{color:#7db0ff}html[data-app=plato] .tot{padding:var(--rf) 14px;margin-bottom:var(--sep)}html[data-app=plato] #macros{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}html[data-app=plato] :is(#ayer,#naB,#wMes)[hidden]{display:none}html[data-app=plato] #ayer{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px;align-items:center}html[data-app=plato] .nach .btn{background:var(--neon2);color:#fff}html[data-app=plato] #sum:empty+#macros{border:0;padding:0;margin:0}
 html[data-app=plato] .bar{background:var(--raya)}
 
 /* ---- Tareas ---- */
