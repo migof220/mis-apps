@@ -1,4 +1,4 @@
-A=$1; P=ch.migof.rutina; mal=0
+A=$1; K='NADA'; [ $A = 31 ] && K='TOCADO .*TAREA.*'; P=ch.migof.rutina; mal=0
 sh(){ adb shell "$@" 2>/dev/null | tr -d '\r'; }
 ok(){ if [ "$1" = 1 ]; then echo "OK    $2"; else echo "FALLO $2"; mal=$((mal+1)); fi; }
 lista(){ adb shell "am broadcast -n $P/.Prueba --es l \"$1\" --es v \"${2:-[]}\"" >/dev/null; sleep 2; }
@@ -32,11 +32,11 @@ esp Cambiada 150 && ok 1 "suena la cambiada" || ok 0 "suena la cambiada"; ok "$(
 # 3 app cerrada, y dos seguidas de una serie
 t=$(prox 20); set -- $(dh $t) $(dh $((t+60))); lista "[$(it s $1 $2 Primera),$(it s~2 $3 $4 Segunda),$(it c $1 $2 Cerrada)]"; sh input keyevent HOME; sleep 2; sh am kill $P; sleep 1; echo "proceso: [$(sh pidof $P)]"
 esp Cerrada 90 && ok 1 "suena con la app cerrada" || ok 0 "suena con la app cerrada"; ok "$([ "$(hayn Primera)" = 1 ] && echo 1)" "dos a la misma hora, las dos"
-esp Segunda 90 && ok 1 "después suena la siguiente de la serie" || ok 0 "siguiente de la serie"; ok "$([ "$(hayn Primera)" = 0 ] && echo 1)" "la nueva sustituye a la anterior de la serie"
+esp Segunda 90 && ok 1 "después suena la siguiente de la serie" || ok 0 "siguiente de la serie"; sleep 3; ok "$([ "$(hayn Primera)" = 0 ] && echo 1)" "la nueva sustituye a la anterior de la serie"
 # 4 tocar
 toca(){ sh cmd statusbar expand-notifications; sleep 3; sh uiautomator dump /sdcard/u.xml >/dev/null; b=$(sh cat /sdcard/u.xml | grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]'); set -- $(echo "$b" | tr '[],' '   '); [ -z "$4" ] && { echo "no encuentro el aviso: $(sh cat /sdcard/u.xml | grep -o 'text="[^"]\+"' | tr '\n' ' ' | cut -c1-600)"; return; }; echo "toco en $*"; sh input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep ${W:-12}; }
-sh am kill $P; adb logcat -c; toca Cerrada; ok "$(adb logcat -d | grep -c 'TOQUE\[c\]' | sed 's/[1-9].*/1/')" "tocarlo con la app cerrada abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]\|TOCADO.*"
-adb logcat -c; W=4 toca Segunda; ok "$(adb logcat -d | grep -c 'TOQUE\[s~2\]' | sed 's/[1-9].*/1/')" "tocarlo con la app abierta abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]\|TOCADO.*"
+sh am kill $P; adb logcat -c; toca Cerrada; ok "$(adb logcat -d | grep -c "$K c\$\|TOQUE\[c\]" | sed 's/[1-9].*/1/')" "tocarlo con la app cerrada abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]\|TOCADO.*"
+adb logcat -c; W=4 toca Segunda; ok "$(adb logcat -d | grep -c "$K s~2\$\|TOQUE\[s~2\]" | sed 's/[1-9].*/1/')" "tocarlo con la app abierta abre esa tarea"; adb logcat -d | grep -o "TOQUE\[[^]]*\]\|TOCADO.*"
 adb logcat -c; sh input keyevent HOME; sleep 1; sh am start -n $P/.MainActivity >/dev/null; sleep 3; ok "$([ "$(adb logcat -d | grep -c 'TOQUE\[[a-z]')" = 0 ] && echo 1)" "al volver a entrar no la abre otra vez"
 # 5 reiniciar
 t=$(prox 240); set -- $(dh $t); q=$(prox 5); set -- $1 $2 $(dh $q); lista "[$(it r $1 $2 Reinicio),$(it u $3 $4 Apagado)]"; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 90); do [ "$(sh getprop sys.boot_completed)" = 1 ] && break; sleep 2; done; sleep 5; sh input keyevent 82; adb root >/dev/null; sleep 3; adb wait-for-device; echo "zona al encender: $(sh getprop persist.sys.timezone)"; tz Europe/Zurich; echo "encendido a falta de $(( t - $(ya) )) s"

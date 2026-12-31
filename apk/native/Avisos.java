@@ -114,8 +114,8 @@ public class Avisos extends BroadcastReceiver {
             b = new Notification.Builder(c, CH);
         } else b = new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         Intent oi = new Intent(c, MainActivity.class).setAction(TAREA).putExtra("tarea", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        // un hueco por serie: el aviso nuevo de la misma tarea sustituye al anterior
-        nm.notify(base(id), 1, b.setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle(x).setContentText(h).setCategory(Notification.CATEGORY_REMINDER)
+        // un hueco por serie: el aviso nuevo de la misma tarea sustituye al anterior. Cada una en su grupo: si Android las junta, tocar una no diría cuál es
+        nm.notify(base(id), 1, b.setGroup(base(id)).setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle(x).setContentText(h).setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setShowWhen(true).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, base(id).hashCode(), oi, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         JSONArray v = leer(c, "v"), q = new JSONArray();
