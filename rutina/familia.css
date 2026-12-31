@@ -72,9 +72,7 @@ html[data-app=tareas] .wk.mini i span{background:#fff}html[data-app=tareas] .wk.
 html[data-app=tareas] :is(.sheet,#bT,#cal){background:var(--tarj);border:1.5px solid var(--raya)}
 html[data-app=tareas] .sh h2{color:#fff}
 html[data-app=tareas] .pri{background:var(--neon);color:#111;box-shadow:none}
-html[data-app=tareas] li.lb{background:none;color:var(--ama)}
-html[data-app=tareas] li.lb.s2{color:var(--mut)}
-html[data-app=tareas] #D li{background:#16181b}
+html[data-app=tareas] li.lb{background:none}
 html[data-app=tareas] .dn .ck i,html[data-app=tareas] .sb [aria-checked=true] i{background:var(--ink);border-color:var(--ink);color:#111}
 html[data-app=tareas] .sb button.pd i{background:var(--rojo);border-color:var(--rojo);color:#fff}
 html[data-app=tareas] li.sx::before{background:#2f6fe0}
@@ -294,22 +292,14 @@ html[data-app=index] #hab .row{margin-top:10px}
 /* v211 · dudas: se leen aquí y se contestan en el chat */
 html:is([data-app=tareas],[data-app=tareaspc]) .vch{margin:14px 0 0;padding:10px 12px;border:1.5px solid var(--raya);border-radius:12px;font-weight:700}
 
-/* Tareas: cada tarea es una tarjeta gris.
-   Más clara, con casilla y estrella amarillas = prioritaria; borde y casilla rojos = en proceso o parada; raya azul = la ha puesto Claude (también las dudas) */
-html[data-app=tareas] #L>li[data-k]:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r{border:1px solid var(--raya);background:#22252a;overflow:clip;overflow-clip-margin:0}
-html[data-app=tareas] #L>li[data-k]:is(.sw,.sx,.drag):not(.nt){overflow:visible}
-html[data-app=tareas] #L>li[data-k].py:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.py{background:#33363d;border-color:#33363d;--mut:#d9dce2;--soft:#d9dce2;--line:#4a4f5a}
-html[data-app=tareas] #L>li[data-k].pd:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.pd{background:#22252a;border-color:var(--rojo)}
-html[data-app=tareas] #L>li.cc:not(.pd),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r.cc:not(.pd){box-shadow:inset 6px 0 0 #2f7bff}
-html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r:hover{filter:brightness(1.06)}
-html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r:is(.py,.pd).cu{outline:2px solid #fff;outline-offset:-1px}
-html[data-app=tareas] #L>li.lb{border-radius:8px;margin:6px 5px 2px;border:0}
-html:is([data-app=tareas],[data-app=tareaspc]) li.py :is(.ck i,.sb i){border-color:var(--ama)}
-html:is([data-app=tareas],[data-app=tareaspc]) li.py .sb [aria-checked=true] i{background:var(--ama);border-color:var(--ama);color:#111}
-html:is([data-app=tareas],[data-app=tareaspc]) li.pd>.ck i{background:var(--rojo);border-color:var(--rojo);color:#fff}
-html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.hd,.mv,.st:not([aria-pressed=true]),.pr:not([aria-pressed=true])){color:var(--mut);opacity:1}
-html[data-app=tareas] .st[aria-pressed=true]{color:var(--ama)}html[data-app=tareaspc] li.py .pr[aria-pressed=true]{color:var(--ama)}html[data-app=tareas] .st[aria-pressed=true] path{fill:var(--ama)}
-html:is([data-app=tareas],[data-app=tareaspc]) li:is(.py,.pd) :is(.vt,.tx a){color:var(--ama)}
+/* Tareas: cada tarea es una tarjeta gris. Raya azul = la ha puesto Claude (también las dudas) */
+html[data-app=tareas] :is(#L,#F)>li[data-k]:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r{border:1px solid var(--raya);background:#22252a;overflow:clip;overflow-clip-margin:0}
+html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r.cu{outline:2px solid #fff;outline-offset:-1px}
+html[data-app=tareas] :is(#L,#F)>li[data-k]:is(.sw,.sx,.drag):not(.nt){overflow:visible}
+html[data-app=tareas] :is(#L,#F)>li.cc,html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r.cc{box-shadow:inset 6px 0 0 #2f7bff}
+html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r:hover{filter:brightness(1.06)}
+html[data-app=tareas] :is(#L,#F)>li.lb{border-radius:8px;margin:6px 5px 2px;border:0}
+html[data-app=tareas] .st[aria-pressed=true]{color:var(--ama)}html[data-app=tareas] .st[aria-pressed=true] path{fill:var(--ama)}
 /* Plato: cada cifra de calorías con el fondo de su color */
 html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="2ecc71"]{background:var(--verde)!important;border-color:var(--verde);color:#04240f}
 html[data-app=plato] :is(.mcal .ev,.wk.mini .wd .wp)[style*="ffc800"]{background:#ffc800!important;border-color:#ffc800;color:#1a1500}
@@ -424,7 +414,7 @@ html[data-app=tareas] .gs .ghd{flex-wrap:nowrap}html[data-app=tareas] .gs .ghd>*
 html[data-app=tareas] header .ib,html[data-app=tareas] .mh .ib,html[data-app=tareas] #mes :is(.mh,.ctop) .ib,html[data-app=tareas] #pap #pC{width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
 html[data-app=tareas] .wk.mini{padding-top:6px;padding-bottom:6px;border-radius:var(--r1);border-width:var(--lin);margin-bottom:var(--sep)}
 html[data-app=tareas] .sheet{border-radius:var(--r1);border-width:var(--lin)}
-html[data-app=tareas] :is(#hoy,#arT,#papB,#cnt,#pV){min-height:var(--bot2);border-radius:var(--r2);font-size:var(--t1)}
+html[data-app=tareas] :is(#hoy,#pV){min-height:var(--bot2);border-radius:var(--r2);font-size:var(--t1)}
 html[data-app=tareas] #nn{padding-top:var(--sep);padding-bottom:var(--sep)}html[data-app=tareas] #nn .pri{min-height:var(--alto);border-radius:var(--r1)}
 html[data-app=tareas] #bq input{min-height:var(--campo);border-radius:var(--r2)}html[data-app=tareas] #bq{margin-bottom:var(--sep)}
 html[data-app=tareas] #add #nA{min-height:var(--alto);border-radius:var(--r1)}
@@ -471,7 +461,7 @@ html[data-app=plato] .ley{display:inline-block;width:14px;height:3px;border-radi
 /* --- Ordenador: Tareas --- */
 html[data-app=tareaspc] .sr>svg{top:50%;transform:translateY(-50%)}
 html[data-app=tareaspc] #q{height:var(--campo);border-radius:var(--r2)}
-html[data-app=tareaspc] :is(nav button,.btn,.seg button,#cal>.gcb,#msgb,#pl .btn,.ph1 .btn,.ro .btn){min-height:var(--bot2);border-radius:var(--r2)}
+html[data-app=tareaspc] :is(nav button,.btn,#cal>.gcb,#msgb,#pl .btn,.ph1 .btn,.ro .btn){min-height:var(--bot2);border-radius:var(--r2)}
 html[data-app=tareaspc] :is(#hbtn,#nn,#hf .btn){min-height:var(--alto);border-radius:var(--r1)}
 html[data-app=tareaspc] #M>#vT .ib,html[data-app=tareaspc] :is(.hd,.ch,.ph1)>.ib{width:var(--bot2);height:var(--bot2);border-radius:var(--r2)}
 html[data-app=tareaspc] .chip,html[data-app=tareaspc] .ro input[type=date]{min-height:var(--bot2);height:auto;border-radius:var(--r2)}
@@ -480,30 +470,29 @@ html[data-app=tareaspc] :is(.bd input,.bd textarea,#hf textarea){min-height:var(
 /* lateral y cabecera, sin huecos de más: «Notas a mano» se ve sin bajar */
 html[data-app=tareaspc] #A{gap:var(--sep);padding-top:6px}html[data-app=tareaspc] nav{gap:0}html[data-app=tareaspc] #hbtn{margin:0}
 html[data-app=tareaspc] #cal{padding:var(--rf) 7px 5px}html[data-app=tareaspc] #g1{margin:0;gap:2px}html[data-app=tareaspc] #g1 button{height:30px}html[data-app=tareaspc] #cal>.gcb{margin-top:0}
-html[data-app=tareaspc] #M{padding-top:var(--rf)}html[data-app=tareaspc] #M .hd{margin-bottom:var(--sep)}html[data-app=tareaspc] #M .hd .seg{padding:0}
+html[data-app=tareaspc] #M{padding-top:var(--rf)}html[data-app=tareaspc] #M .hd{margin-bottom:var(--sep)}
 html[data-app=tareaspc] #af{margin-bottom:var(--sep)}html[data-app=tareaspc] .ro{padding:0 4px 4px 7px}
 html[data-app=tareaspc] :is(.h .ib,#re){width:var(--bot2);height:var(--bot2);border-radius:var(--r2)}
 html[data-app=tareaspc] dialog{border-radius:var(--r3);padding:var(--rv)}
 html[data-app=tareaspc] #hab{padding:0}html[data-app=tareaspc] #hab .hd{padding:var(--rv) var(--rv) 0}html[data-app=tareaspc] #hf{padding:10px var(--rv) var(--rv)}
 html[data-app=tareaspc] :is(#M,#S,#cal){border-radius:var(--r1)}
-html[data-app=tareaspc] [role=checkbox][aria-checked=true] i::before,html[data-app=tareaspc] :is(.pd>.ck i,.ck.pd i,.sb button.pd i)::before{content:''!important;width:11px;height:11px;margin:0;background:currentColor;-webkit-mask:var(--ic-ok) center/contain no-repeat;mask:var(--ic-ok) center/contain no-repeat}
+html[data-app=tareaspc] [role=checkbox][aria-checked=true] i::before,html[data-app=tareaspc] .sb button.pd i::before{content:''!important;width:11px;height:11px;margin:0;background:currentColor;-webkit-mask:var(--ic-ok) center/contain no-repeat;mask:var(--ic-ok) center/contain no-repeat}
 html[data-app=tareaspc] .sb button.ck2 i::before{width:14px;height:9px;-webkit-mask:var(--ic-ok) left/9px 9px no-repeat,var(--ic-ok) right/9px 9px no-repeat;mask:var(--ic-ok) left/9px 9px no-repeat,var(--ic-ok) right/9px 9px no-repeat}
 
 /* --- Listas de tareas, en los dos sitios: la tarea entera es la fila (--fila como poco) y «Ver descripción», dentro, es un botón más --- */
-html[data-app=tareas] #L>li[data-k]:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r{border-width:var(--lin);border-radius:var(--r1);margin:0 5px var(--sep);min-height:var(--fila)}
+html[data-app=tareas] :is(#L,#F)>li[data-k]:not(.nt),html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r{border-width:var(--lin);border-radius:var(--r1);margin:0 5px var(--sep);min-height:var(--fila)}
 html[data-app]:is([data-app=tareas],[data-app=tareaspc]) .vt{min-height:var(--bot2)}
-html[data-app=tareas] :is(#L,#D)>li[data-k]:not(.nt) :is(.ck,.st,.hd){padding-top:var(--rf)}
-html[data-app=tareas] :is(#L,#D)>li[data-k]:not(.nt) .tx:first-child{padding:var(--rf) 0 0}
-html[data-app=tareas] :is(#L,#D)>li[data-k]:not(.nt) .tx:first-child:last-child{align-content:center;padding-bottom:var(--rf)}
-html[data-app=tareas] :is(#L,#D)>li[data-k]:not(.nt):has(.bx>.tx:only-child) :is(.ck,.st,.hd){align-items:center;padding-top:0}
+html[data-app=tareas] :is(#L,#F)>li[data-k]:not(.nt) :is(.ck,.st,.hd){padding-top:var(--rf)}
+html[data-app=tareas] :is(#L,#F)>li[data-k]:not(.nt) .tx:first-child{padding:var(--rf) 0 0}
+html[data-app=tareas] :is(#L,#F)>li[data-k]:not(.nt) .tx:first-child:last-child{align-content:center;padding-bottom:var(--rf)}
+html[data-app=tareas] :is(#L,#F)>li[data-k]:not(.nt):has(.bx>.tx:only-child) :is(.ck,.st,.hd){align-items:center;padding-top:0}
 html[data-app=tareaspc] li.r{align-items:stretch}
-html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r :is(.ck,.pr,.mv){height:24px}
-html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq) li.r:has(.bx>.tx:only-child) :is(.ck,.pr,.mv){height:auto;min-height:36px}
+html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r :is(.ck,.pr,.mv){height:24px}
+html[data-app=tareaspc] :is(#lt,#sl,#dl2,#lq,#dcs) li.r:has(.bx>.tx:only-child) :is(.ck,.pr,.mv){height:auto;min-height:36px}
 html[data-app=tareaspc] li.r .bx{display:flex;flex-direction:column;align-items:stretch}
 html[data-app=tareaspc] li.r .tx:first-child{padding-block:2px 0;line-height:19px}
 html[data-app=tareaspc] li.r .tx:first-child:last-child{flex:1;display:grid;align-content:center;padding-block:var(--rf)}
 html[data-app=tareaspc] .vt{font-size:var(--t1);align-self:flex-start}
-html[data-app=tareaspc] li.p{padding:3px 4px 1px}
 
 /* los símbolos sueltos del calendario son marcas, no letra: a 12 no cabrían en su día */
 .sim{font-size:11px}html[data-app=tareas] .wk.mini .sim{font-size:9px}html[data-app=tareaspc] #g1 .sim{font-size:8px}html[data-app=tareas] #mes .mg .sim.sa{font-size:8.5px}
@@ -549,6 +538,6 @@ html[data-app=tareas] .wk.mini>button{padding:4px 0 2px}
 html[data-app=plato] .col b{line-height:15px;margin-bottom:2px}html[data-app=plato] .col b:has(+.today){margin-bottom:6px}html[data-app=plato] .stat{gap:6px 12px}
 @media(max-width:380px){
  html[data-app=tareas] #mes .mg span{padding:0;letter-spacing:-.065em}
- html[data-app=tareas] :is(#hoy,#arT){padding:0 3px}
+ html[data-app=tareas] #hoy{padding:0 3px}
  html[data-app=plato] .mesv .mcal .ev{letter-spacing:-.06em}
 }

@@ -1,36 +1,42 @@
-/* v177: doble check. Primer toque = pedido: el texto queda entre ¿…? y baja al final de su grupo. Segundo toque = recibido, hecha.
-   Vale para las tareas normales y para las listas con data.dos=1 (una casilla por línea de data.exp: «• Cosa · nota», «• ¿Cosa? · nota», «✓ Cosa · nota»).
-   Un solo check: avisos y dudas de Claude (cl, ask), listas de casillas en el texto, y las filas gastos-, extractos-, papeles- y retoideas. Las citas tampoco. */
+/* Una tarea en espera lleva su texto entre ¿…?. Un toque en la casilla = hecha; solo las listas de documentos (data.dos=1) van en dos toques, una casilla por línea de data.exp:
+   «• Cosa · nota», «• ¿Cosa? · nota», «✓ Cosa · nota» */
 window.DOS=(()=>{
  /* v267: un enlace, [texto](dirección) o una dirección suelta: sus «¿», «?» y « · » no son del texto */const EN=/\[[^\]]*\]\(\S*\)|(?:https?:\/\/|www\.)\S+/g;
  /* pedida: ¿…?. Si acaba en una dirección y la pregunta ya se había cerrado antes, el último «?» es de la dirección */const Q={test:t=>{const s=t.replace(EN,'_').trim();return/^\s*¿.*\?\s*$/.test(t)&&(s.endsWith('?')||!s.includes('?'))}},l1=t=>String(t||'').split('\n');
- /* v196: doble check en todo (lo pidió Miguel el 25.12.2026), menos dudas y notas */const es=(id,d)=>!!d&&!d.ask&&!d.note;
+ /* puede estar en espera: todo menos dudas y notas */const es=(id,d)=>!!d&&!d.ask&&!d.note;
+ /* lista de documentos: se ve en Notas y sus casillas van en dos toques */const doble=d=>!!d&&d.dos===1;
  const ped=(id,d)=>es(id,d)&&Q.test(l1(d.txt)[0]);
- /* v264: en espera y recogida en la fila «En espera» de hoy: no con estrella, ni las listas de documentos (dos = 1), ni si data.insiste (AAAA-MM-DD, la pone la tarea «Tareas») ya ha llegado */const espera=(id,d,t)=>ped(id,d)&&!d.pri&&!d.done&&!d.arch&&d.dos!==1&&!(d.insiste&&String(d.insiste).slice(0,10)<=t);
+ /* v264: en espera y recogida en la fila «En espera»: no con estrella, ni las listas de documentos (dos = 1), ni si data.insiste (AAAA-MM-DD, la pone la tarea «Tareas») ya ha llegado */const espera=(id,d,t)=>ped(id,d)&&!d.pri&&!d.done&&!d.arch&&!doble(d)&&!(d.insiste&&String(d.insiste).slice(0,10)<=t);
  const quita=t=>{const L=l1(t);if(Q.test(L[0]))L[0]=L[0].trim().slice(1,-1).trim();return L.join('\n')};
  const pon=t=>{const L=l1(t);L[0]='¿'+L[0].replace(new RegExp(EN.source+'|[¿?]','g'),x=>x.length>1?x:'').trim()+'?';return L.join('\n')};
  const R=/^(\s*)([•✓])\s+(\S.*)$/;
  const parte=l=>{const m=R.exec(l);if(!m)return null;const i=m[3].replace(EN,x=>'_'.repeat(x.length)).indexOf(' · '),nom=i<0?m[3]:m[3].slice(0,i),nota=i<0?'':m[3].slice(i+3);return{s:m[1],nom:nom.trim(),nota,e:m[2]==='✓'?2:Q.test(nom)?1:0}};
  const cuando=()=>{const d=new Date();return'pedido el '+d.getDate()+'/'+(d.getMonth()+1)};
  const sin=n=>n.replace(/(^|, )pedido el \d+\/\d+/i,'').trim();
- const tog=l=>{const p=parte(l);if(!p)return l;const n=quita(p.nom),j=(a,b)=>p.s+a+(b?' · '+b:'');
-  return p.e===0?j('• '+pon(n),[sin(p.nota),cuando()].filter(Boolean).join(', ')):p.e===1?j('✓ '+n,p.nota):j('• '+n,sin(p.nota))};
+ /* uno = de un solo toque: también la que estaba entre ¿…? pasa a hecha */const tog=(l,uno)=>{const p=parte(l);if(!p)return l;const n=quita(p.nom),j=(a,b)=>p.s+a+(b?' · '+b:'');
+  return p.e===0&&!uno?j('• '+pon(n),[sin(p.nota),cuando()].filter(Boolean).join(', ')):p.e<2?j('✓ '+n,p.nota):j('• '+n,sin(p.nota))};
  /* orden en pantalla (el texto guardado no se mueve): dentro de cada grupo «## », lo que falta por pedir, lo pedido y lo recibido; y arriba los grupos con algo por pedir.
     v268: lo escrito detrás de una casilla es suyo y va con ella (un bloque ``` va entero); lo de antes de la primera, arriba. Las «- [ ]» no se ordenan por hechas. F = los números de línea en el orden en que se quedan mientras se tocan casillas */
  const orden=(x,F)=>{const T=String(x).split('\n');if(F)return F.map(n=>[n,T[n]]);const G=[{h:[],c:[]}];let cp=0;T.forEach((l,n)=>{const z=l.trim()==='```';if(!cp&&l.startsWith('## '))G.push({h:[],c:[]});const g=G[G.length-1],m=!cp&&!z&&/^\s*(?:[•✓]|(-)\s\[[ xX]\])\s+\S/.exec(l);
    if(m)g.c.push({L:[[n,l]],e:m[1]?0:parte(l).e,b:m[1]});else if(cp||l.trim())(g.c.length?g.c[g.c.length-1].L:g.h).push([n,l]);if(z)cp=!cp});
   const f=g=>Math.min(3,...g.c.filter(c=>!c.b).map(c=>c.e));
   return[G[0],...G.slice(1).map((g,i)=>[g,i]).sort((a,b)=>f(a[0])-f(b[0])||a[1]-b[1]).map(a=>a[0])].flatMap(g=>[...g.h,...g.c.map((c,i)=>[c,i]).sort((a,b)=>a[0].e-b[0].e||a[1]-b[1]).flatMap(a=>a[0].L)])};
- /* v194: doble check en todas las listas de la descripción, menos las de Claude (cl, ask), gastos-, extractos-, papeles- y retoideas; data.dos=0 lo quita, 1 lo fuerza */
- const lista=(id,d)=>!!d&&d.dos!==0;
+ /* ¿se ordenan sus casillas? data.dos=0 lo quita */
+ const lista=d=>!!d&&d.dos!==0;
  /* con alguna casilla de la descripción hecha y alguna sin hacer, en la lista se ve solo lo que falta: devuelve cómo se enseña {txt, exp}; lo guardado no cambia. Pedida (¿…?) cuenta como que falta */
  const falta=d=>{if(!d||d.note||d.done)return d;let cp=0,n=0;const F=[];for(const l of l1(d.exp)){if(l.trim()==='```'){cp=!cp;continue}const m=!cp&&/^\s*(?:([•✓])|-\s\[( |x|X)\])\s+(\S.*)$/.exec(l);if(!m)continue;n++;if(m[1]!=='✓'&&!/x/i.test(m[2]||''))F.push(parte('• '+m[3]).nom)}
   const T=l1(d.txt),q=Q.test(T[0]);if(!F.length||F.length===n||!T[0].trim()||R.test(T[0]))return d;
   const t=(q?quita(T[0]):T[0]).trim(),c=t.search(/:(\s|$)/),t1=c>0?t.slice(0,c).trim():t;T[0]=(q?'¿'+t1+'?':t1)+` (falta ${F.length} de ${n})`;return Object.assign({},d,{txt:T.join('\n'),exp:F.join(' · ')})};
  /* quita todas las marcas (✓ y [x]) sin tocar nada más; en la descripción (f 'exp'), los bloques ``` se dejan. hay: si se puede (ni listas de documentos ni lo de Claude) y hay alguna marcada */
  const desm=(x,f)=>{let cp=0;return l1(x).map(l=>{if(f==='exp'&&l.trim()==='```'){cp=!cp;return l}return cp?l:l.replace(/^(\s*)✓(?=\s)/,'$1•').replace(/^(\s*-\s\[)[xX](?=\]\s)/,'$1 ')}).join('\n')};
- const hay=d=>!!d&&d.dos!==1&&!d.cl&&!d.ask&&['txt','exp'].some(f=>d[f]&&desm(d[f],f)!==String(d[f]));
- return{es,ped,desm,hay,espera,pon,quita,parte,tog,orden,lista,falta}})();
+ const hay=d=>!!d&&!doble(d)&&!d.cl&&!d.ask&&['txt','exp'].some(f=>d[f]&&desm(d[f],f)!==String(d[f]));
+ /* lo que va debajo del título en las filas que se abren. m = 'a', más adelante: su día y el detalle; 'e', en espera: data.falta o, si no hay, el detalle, y desde cuándo (data.desde, AAAA-MM-DD) */
+ const dia=s=>{const x=new Date(s+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric'}).replace(',','');return x[0].toUpperCase()+x.slice(1)},okd=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+ const bajo=(d,m)=>{const x=DET(d.exp);if(m==='a')return[!d.arch&&okd(d.date)?dia(d.date):'',x].filter(Boolean).join(' · ');if(m!=='e')return x;
+  const f=l1(d.falta).find(l=>l.trim())||x,z=okd(d.desde)?'desde el '+ +d.desde.slice(8)+'/'+ +d.desde.slice(5,7):'';return[f.trim(),z].filter(Boolean).join(' · ').replace(/^desde/,'Desde')};
+ /* el título de cada mes en «Más adelante»; sin día, «Sin fecha» */const mes=(d,t)=>{if(d.arch||!okd(d.date))return'Sin fecha';const x=new Date(d.date+'T12:00').toLocaleDateString('es-ES',{month:'long'});return x[0].toUpperCase()+x.slice(1)+(d.date.slice(0,4)===t.slice(0,4)?'':' '+d.date.slice(0,4))};
+ /* lo que se le quita al decir «Ya no espera», además de los ¿…? */const LIBRE=['pd','insiste','falta','desde','arch'];
+ return{doble,bajo,mes,LIBRE,es,ped,desm,hay,espera,pon,quita,parte,tog,orden,lista,falta}})();
 /* v254: la primera línea que dice algo del detalle de una tarea o cita, sin signos ni enlaces; las de fecha de aviso se saltan, salvo que no haya otra */
 window.DET=x=>{const L=String(x||'').split('\n').map(l=>l.replace(/^\s*(?:#+\s+|[•✓-]\s*(?:\[[ xX]?\]\s*)?)/,'').replace(/\[([^\]]+)\]\(https?:[^)\s]*\)/g,'$1').trim()).filter(l=>l&&!/^[`\-–—=_*•✓]+$/.test(l));
  return L.find(l=>!/^(avisad[oa]|puest[oa] al d[ií]a|actualizad[oa]) el\b/i.test(l))||L[0]||''};

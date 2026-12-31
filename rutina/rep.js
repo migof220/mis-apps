@@ -53,7 +53,7 @@ window.REP=(()=>{'use strict';
   s=s.replace(/\s+/g,' ').replace(/\s+([,.;:!])/g,'$1').replace(/([,;:])[,;:]+/g,'$1').replace(/^[\s,;:.\-–]+|[\s,;\-–]+$/g,'');if(!/[\p{L}\d]/u.test(s))return{txt:String(t||'')};
   if(ini&&/^\p{Ll}/u.test(s))s=s[0].toUpperCase()+s.slice(1);
   L[0]=q?DOS.pon(s):s;const o={txt:L.join('\n')};if(h)o.hora=h;if(r)o.rep=r;return o}
- /* ¿se le leen la hora y la repetición? No a las notas, a «Algún día» ni a lo que deja Claude */
+ /* ¿se le leen la hora y la repetición? No a las notas, a las que no tienen fecha ni a lo que deja Claude */
  const lee=d=>!!d&&!d.note&&!d.arch&&!d.cl&&!d.ask;
  const repDe=d=>{let r=d.rep;if(typeof r==='string'){r=leer('x '+r).rep;r=r&&comp(r,okd(d.rd)?d.rd:d.date)}return vale(r)?r:null};
  /* lo que se ve al editar: el título con su repetición y su hora detrás */

@@ -103,7 +103,7 @@ nav button{min-height:48px;font-size:var(--t2);gap:2px}nav button svg{width:20px
         <button class="ib vzb" id="hMic" aria-label="Dictar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="ib" id="hCam" aria-label="Hacer foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button class="ib" id="hGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></button>
-        <button class="ib" id="hStar" aria-label="Prioritaria" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></button>
+        <button class="ib" id="hStar" aria-label="Con estrella" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></button>
         <button class="ib" id="hCas" aria-label="Poner casillas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 13l1.5 1.5L7 12M11 6h10M11 13h10M11 19h10"/></svg></button>
         <button class="go" id="hGo" aria-label="Listo, apúntalo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
       </div>
@@ -173,7 +173,7 @@ window.IA=async(prompt,opt)=>{opt=opt||{};if(navigator.onLine===false){const e=n
  (v||window).addEventListener('resize',fit);if(v)v.addEventListener('scroll',fit);fit()}
 /* ---- pestañas ---- */
 const ICON={entreno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',plato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',tareas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>',hablar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>'};
-const APPV=273;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
+const APPV=274;const NAME={entreno:'Entreno',plato:'Plato',tareas:'Tareas',hablar:'Hablar',casa:'Casa'};let TABS=[],cur=null;const frames={};
 /* v92: en pantallas anchas (ordenador), Tareas se abre con su diseño de escritorio */
 const PCW=()=>innerWidth>=1000&&matchMedia('(pointer:fine)').matches,src=t=>t==='tareas'&&PCW()?'tareas-pc.html':t+'.html';
 addEventListener('resize',()=>{clearTimeout(PCW.h);PCW.h=setTimeout(()=>{const f=frames.tareas;if(f&&!f.src.endsWith('/'+src('tareas')))f.src=src('tareas')},400)});
@@ -215,15 +215,15 @@ async function showBal(){const el=$('bal');if(!el)return;const u=sbUser&&sbUser(
   const v=Math.max(0,+j.left);const low=v<0.5;window.__low=low;const av=document.querySelector('#nav .av');if(av)av.classList.toggle('low',low);el.classList.toggle('low',low);el.innerHTML=`${v<0.5?'⚠ Queda poco saldo · ':''}Saldo de la IA: <b>≈ ${v.toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})} $</b> de ${(+j.start).toLocaleString('es-ES')} $ · ${j.calls} usos <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">Ver el real</a>`;el.hidden=false}catch(e){el.hidden=true}}
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 var HF=LS.get('rut.hf','plato');
-/* v210: la pantalla de apuntar ya no es una pestaña: sale al añadir algo en cada app, con su color. HC = desde dónde: modo t (tarea), n (nota); dia; arch; tit */
-var HC={},DRH={};const hKey=()=>HF+'|'+(HC.modo||'')+(HC.arch?'a':'');
+/* v210: la pantalla de apuntar ya no es una pestaña: sale al añadir algo en cada app, con su color. HC = desde dónde: modo t (tarea), n (nota); dia; tit */
+var HC={},DRH={};const hKey=()=>HF+'|'+(HC.modo||'');
 /* lo que se deja a medias se guarda por sitio, para que no se cuele en otra app */
 function borr(){vozCorta();if(!HC.k)return;const o={t:$('hT').value,n:$('hN').value,p:PICS.slice(),s:$('hStar').getAttribute('aria-pressed')==='true'};if(o.t.trim()||o.n.trim()||o.p.length)DRH[HC.k]=o;else delete DRH[HC.k];HC.k=null;$('hT').value='';$('hN').value='';PICS=[];thumbs();estrella(false);say('')}
 function abreHab(from,c){if(cur==='hablar')borr();if(!TABS.includes(from))from=TABS[0];HF=from;LS.set('rut.hf',from);HC=Object.assign({},c);tab('hablar');HM=HC.mi==null?null:HC.mi;HC.k=hKey();const o=DRH[HC.k];if(o){$('hT').value=o.t;$('hN').value=o.n;PICS=o.p;estrella(o.s)}else estrella(false);say('');renderHab();thumbs();$('hab').scrollTop=0}
-async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p=hablar]'),K=HF==='tareas',N=K&&HC.modo==='n';pn.classList.toggle('tk',K);pn.classList.toggle('nt',N||!!HC.arch);
+async function renderHab(){const el=$('habL'),pn=document.querySelector('[data-p=hablar]'),K=HF==='tareas',N=K&&HC.modo==='n';pn.classList.toggle('tk',K);pn.classList.toggle('nt',N);
  $('hN').hidden=$('hCas').hidden=!N;$('hCam').hidden=$('hGal').hidden=HF!=='plato';$('hMic').hidden=HF!=='plato'||!vozHay();/* v219: fotos, solo en Plato */
- if(K){$('hH').textContent=N?(HC.arch?'Nota en Archivadas':'Apuntar una nota'):HC.arch?'Tarea en Algún día':'Apuntar tareas';
-  ph(N?'Escribe aquí la nota':HC.arch?'Algo sin día':HC.dt?'Nueva tarea para el '+HC.dt:'Ej.: «Mañana llamar al banco y comprar pilas»');
+ if(K){$('hH').textContent=N?'Apuntar una nota':'Apuntar tareas';
+  ph(N?'Escribe aquí la nota':HC.dt?'Nueva tarea para el '+HC.dt:'Ej.: «Mañana llamar al banco y comprar pilas»');
   el.innerHTML='';return}
  $('hH').textContent=HC.tit||'Apuntar comida';ph('Ej.: «200 g de arroz y una pechuga» · «Un plátano»');el.innerHTML='';if(HM==null)return;
  try{const w=await waitApp('plato');const mi=HM;if(HF!=='plato'||HM!==mi)return;const L=w.habMeal?w.habMeal(mi,$('hT').value):[];el.innerHTML=L.length?'<div class="hbt">Tus habituales</div>'+L.map((x,i)=>`<button class="hbi" data-hm="${i}">${x.pic?`<img class="hbp" src="${x.pic}" alt="">`:''}<span>${x.star?'<em style="font-style:normal;color:var(--ama)"><svg class="fl lle" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.300L12 17.4 6.4 20.400l1.1-6.300L3 9.700l6.2-.900z"/></svg></em> ':''}${esc(x.n)}<small>${esc(x.q)}</small></span><b>${x.k} kcal</b></button>`).join(''):''}catch(e){}}
@@ -389,8 +389,8 @@ async function responder(j){const A=appsH(),from=A.includes(j.from)?j.from:A[0],
  const t=(r&&r.text||'').trim();if(!t)throw{msg:'No he sabido contestar. Prueba a preguntarlo de otra forma.'};pilOff();ansShow(j,t)}
 function ansShow(j,t){let d=$('ansV');if(d)d.remove();d=document.createElement('div');d.id='ansV';d.className='xq';d.innerHTML='<div class="xqb ansb" role="dialog" aria-modal="true" aria-label="Respuesta"><p class="ansq"></p><div class="ansa"></div>'+(j.from==='tareas'?'<button class="xq1" data-a="apunta">Apuntarlo como tarea</button>':'')+'<button class="xq1" data-a="otra">Preguntar otra cosa</button><button class="xq3" data-a="">Cerrar</button></div>';
  d.querySelector('.ansq').textContent=j.text;d.querySelector('.ansa').textContent=t;d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.a==='apunta')directo(j);if(b&&b.dataset.a==='otra'){abreHab(j.from,Object.assign({},j.c,{k:null}));setTimeout(()=>$('hT').focus(),50)}});$('app').appendChild(d)}
-/* v210: guardar tal cual, sin IA: notas, archivadas, frases sencillas, sin internet o si la IA falla */
-async function directo(j,av){try{const w=await waitApp('tareas');if(!w.apuntar)return false;w.apuntar(j.text,{tit:j.tit,pri:j.pri,modo:j.c.modo,dia:j.c.dia,arch:j.c.arch});if(av)pil(av,{ms:5000});return true}catch(e){return false}}
+/* v210: guardar tal cual, sin IA: notas, frases sencillas, sin internet o si la IA falla */
+async function directo(j,av){try{const w=await waitApp('tareas');if(!w.apuntar)return false;w.apuntar(j.text,{tit:j.tit,pri:j.pri,modo:j.c.modo,dia:j.c.dia});if(av)pil(av,{ms:5000});return true}catch(e){return false}}
 const FECH=/\b(hoy|ma[nñ]ana|pasado|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|finde|semana|mes|a[nñ]o|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|d[ií]a|tarde|noche|nota|recu[eé]rdame|\d{1,2}[\/.:]\d{1,2}|a las? \d)/i;
 const facil=t=>!/[,;\n]/.test(t)&&!/\s[ye]\s/i.test(t)&&!FECH.test(t)&&!ORD.test(t)&&!PREG.test(t);
 async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
@@ -400,7 +400,7 @@ async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
   else if(TABS.includes('entreno')){const kw=/\b(km|kil[oó]metros?|corr|carrera|series|gym|gimnasio|press|remo|jal[oó]n|fondos|prensa|sentadilla|estir|strava|repes|reps)\b/i;
    if(!j.pics.length&&kw.test(text))app='entreno';else{const r=await IA(clsPrompt()+`\n\nLa persona está en la pestaña «${NAME[j.from]||'Plato'}»; tenlo en cuenta si hay duda.`+(text?`\n\nTexto: «${text}»`:''),{images:j.pics,json:true,tier:'lite'});app=r&&r.app||'nada'}}
   if(app==='pregunta'){await responder(j);return}if(!appsH().includes(app))throw{msg:'No sé dónde apuntarlo. Dilo de otra forma.'};
-  const w=await waitApp(app),r=await w.hablar(text,j.pics,{pri:j.pri,modo:j.c.modo,dia:j.c.dia,arch:j.c.arch,tit:j.tit})||{};
+  const w=await waitApp(app),r=await w.hablar(text,j.pics,{pri:j.pri,modo:j.c.modo,dia:j.c.dia,tit:j.tit})||{};
   if(r.ok===false&&r.ia&&app==='tareas'&&!j.pics.length&&!ORD.test(text)&&await directo(j,'Apuntado tal cual: la IA no ha contestado'))return;
   if(r.ok===false)throw{msg:r.msg};
   if(r.answer){pilOff();ansShow(j,String(r.answer));return}
@@ -410,8 +410,8 @@ async function enviar(j){BGN++;pil('Pensando…',{spin:1});let app=null;
  finally{BGN--}}
 const estrella=on=>$('hStar').setAttribute('aria-pressed',!!on);$('hStar').onclick=()=>estrella($('hStar').getAttribute('aria-pressed')!=='true');
 $('hGo').onclick=async()=>{vozCorta();const text=$('hT').value.trim(),K=HF==='tareas',tit=K&&HC.modo==='n'?$('hN').value.trim():'';if(!text&&!tit&&!PICS.length){say(K&&HC.modo==='n'?'Escribe la nota.':HF==='plato'?'Escribe algo o añade una foto.':'Escribe algo.',true);return}
- const j={text,tit,pics:PICS.slice(),from:HF,c:Object.assign({},HC),pri:K&&!HC.arch&&HC.modo!=='n'&&$('hStar').getAttribute('aria-pressed')==='true'},off=navigator.onLine===false;
- const ya=K&&!j.pics.length&&(HC.modo==='n'||HC.arch||facil(text)||off&&!ORD.test(text));
+ const j={text,tit,pics:PICS.slice(),from:HF,c:Object.assign({},HC),pri:K&&HC.modo!=='n'&&$('hStar').getAttribute('aria-pressed')==='true'},off=navigator.onLine===false;
+ const ya=K&&!j.pics.length&&(HC.modo==='n'||facil(text)||off&&!ORD.test(text));
  if(off&&!ya){say('Sin conexión: esto necesita internet. Se queda aquí escrito.',true);return}
  $('hT').value='';$('hN').value='';$('hT').blur();PICS=[];thumbs();say('');estrella(false);const from=HF;tab(from);if(ya){if(await directo(j))return;if(off){rehacer(j);say('No se ha podido guardar. Prueba otra vez.',true);return}}else homeOf(from);enviar(j)};
 /* ---- actualizaciones ---- */
