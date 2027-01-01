@@ -15,7 +15,7 @@ import java.util.Date;
 
 /**
  * Un marco de fotos con reloj. Encima de la foto, la hora con «rec» debajo, donde menos tape, y abajo, a todo el ancho, el tiempo del día.
- * «rec» se ve siempre que el micrófono está abierto, y nada lo tapa. Sin vincular, solo el reloj y el código.
+ * «rec» se ve siempre que el micrófono está abierto, y nada lo tapa. Sin vincular, solo el reloj y el código. Zuzú se abre encima de todo, con su propio «rec».
  */
 public class MainActivity extends Activity {
     private static final int AVISO = 0xFF8A8A8A, ERROR = 0xFF9A9A9A;      // en la pantalla del código
@@ -25,10 +25,12 @@ public class MainActivity extends Activity {
     private Engine en;
     private Clima clima;
     private Fotos fotos;
+    private FrameLayout raiz;
     private Pantalla todo;
+    private Zuzu zuzu;                      // abierta, o null
     private LinearLayout vincular, hora, caja, lista;      // el reloj con el código; el bloque de la hora; la información; los sitios
     private Hora clock, grande;      // el de la foto y el de vincular
-    private TextView fecha, line, line1, info, upd, credito;
+    private TextView fecha, line, line1, info, juego, upd, credito;
     private Fondo fondo;
     private Cielo cielo;
     private View velo;                      // lo que oscurece la foto de noche mientras graba
@@ -56,7 +58,7 @@ public class MainActivity extends Activity {
         hora = new LinearLayout(this); hora.setOrientation(LinearLayout.VERTICAL);
         fecha = tv(1, Color.WHITE, "sans-serif"); fecha.setSingleLine(); fecha.setIncludeFontPadding(false);
         clock = new Hora(this, "sans-serif-light");
-        line = tv(30, Color.WHITE, "sans-serif"); line.setLetterSpacing(0.06f); line.setIncludeFontPadding(false); line.setSingleLine();
+        line = rec();
         for (TextView t : new TextView[]{fecha, line}) t.setShadowLayer(5, 0, 1, 0xB0000000);
         hora.addView(fecha, new LinearLayout.LayoutParams(-2, -2)); hora.addView(clock, new LinearLayout.LayoutParams(-2, -2)); hora.addView(line, new LinearLayout.LayoutParams(-2, -2));
         todo.addView(cielo = new Cielo(this));
@@ -64,16 +66,18 @@ public class MainActivity extends Activity {
         todo.addView(credito);
         caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setBackground(fondo(0xE0000000)); caja.setVisibility(View.GONE);
         info = tv(14, 0xFFC8C8C8, "sans-serif");
+        juego = tv(16, 0xFFD0D0D0, "sans-serif"); juego.setText("Zuzú");
         upd = tv(16, 0xFFD0D0D0, "sans-serif");
-        upd.setPadding(48, 28, 48, 28);
-        toques.put(upd, this::update);
-        caja.addView(info, new LinearLayout.LayoutParams(-1, -2)); caja.addView(upd, new LinearLayout.LayoutParams(-1, -2));
+        for (TextView t : new TextView[]{juego, upd}) t.setPadding(48, 28, 48, 28);
+        toques.put(juego, this::zuzu); toques.put(upd, this::update);
+        for (View v : new View[]{info, juego, upd}) caja.addView(v, new LinearLayout.LayoutParams(-1, -2));
         todo.addView(caja);
         lista = new LinearLayout(this); lista.setOrientation(LinearLayout.VERTICAL); lista.setBackground(fondo(0xF2101216)); lista.setVisibility(View.GONE);
         todo.addView(lista);
         todo.addView(hora);      // la última: nada la tapa
         vincular();
-        setContentView(todo);
+        raiz = new FrameLayout(this); raiz.addView(todo, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(raiz);
         gestos = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
             @Override public boolean onDoubleTap(MotionEvent e) { if (en.recording()) askStop(); else en.toggle(); return true; }
@@ -331,6 +335,7 @@ public class MainActivity extends Activity {
         t.setTextSize(sp); t.setTextColor(color); t.setGravity(Gravity.CENTER); t.setTypeface(Typeface.create(font, Typeface.NORMAL));
         return t;
     }
+    private TextView rec() { TextView t = tv(30, Color.WHITE, "sans-serif"); t.setLetterSpacing(0.06f); t.setIncludeFontPadding(false); t.setSingleLine(); return t; }
     private void pair() {
         code.setEnabled(false);
         line1.setText("…");
@@ -352,6 +357,7 @@ public class MainActivity extends Activity {
         // lo primero, que el micrófono está abierto: eso se ve siempre
         String err = en.micOn || !paired ? "" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : "";
         String s = en.micOn ? "rec" : !err.isEmpty() ? err : en.resumeAt() > 0 ? "Paused until " + DateFormat.format("H:mm", new Date(en.resumeAt())) : "";
+        if (zuzu != null) zuzu.rec(s);
         if (paired) put(line, s.isEmpty() ? " " : s);
         else if (!s.isEmpty() || puesto.contentEquals(line1.getText())) {      // sin vincular y sin nada que decir, se deja lo del código
             line1.setTextColor(err.isEmpty() ? AVISO : ERROR);
@@ -359,13 +365,14 @@ public class MainActivity extends Activity {
             put(line1, puesto);
         }
         if (paired) try { resto(t, a); } catch (RuntimeException e) { android.util.Log.i("grab", "pantalla: " + e); ve(cielo, false); }      // el tiempo y la foto nunca pueden estropear el reloj ni la grabación
+        if (zuzu != null && zuzu.sola()) reloj();
         sombra.run();
     }
     /** lo oscuro de la noche. «rec» y los errores del micrófono no se tocan nunca: con ellos a la vista el brillo es el de día */
     private final Runnable sombra = () -> {
         long a = SystemClock.elapsedRealtime();
         boolean rec = Net.token(this) != null && (en.recording() || en.micOn || en.micErr || !en.mic());
-        noche.pon(a, Noche.cuanto(System.currentTimeMillis(), java.time.ZoneId.systemDefault()), rec, a - tocado < VUELVE || lista.getVisibility() == View.VISIBLE || caja.getVisibility() == View.VISIBLE);
+        noche.pon(a, Noche.cuanto(System.currentTimeMillis(), java.time.ZoneId.systemDefault()), rec, zuzu != null || a - tocado < VUELVE || lista.getVisibility() == View.VISIBLE || caja.getVisibility() == View.VISIBLE);
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float b = Math.round(noche.brillo() * 250) / 250f, v = noche.velo();
         if (p.screenBrightness != b) { p.screenBrightness = b; getWindow().setAttributes(p); }
@@ -432,6 +439,22 @@ public class MainActivity extends Activity {
         show(10000);
         en.flush();
     }
+    // ---- Zuzú: la grabación no se entera; con ella abierta, los toques son del juego y ni paran ni empiezan nada ----
+    private void zuzu() {
+        if (zuzu != null) return;
+        hide.run();
+        zuzu = new Zuzu(this, todo.getWidth(), rec(), tv(1, Color.WHITE, "sans-serif"), this::reloj);
+        raiz.addView(zuzu, new FrameLayout.LayoutParams(-1, -1));
+        paint();
+    }
+    private void reloj() {
+        if (zuzu == null) return;
+        Zuzu z = zuzu; zuzu = null;
+        raiz.removeView(z); z.fin();
+        if (!fondo.hay()) pedidaEn = 0;      // se soltó la foto para dejarle memoria: se pide otra ya
+        hideBars();
+        paint();
+    }
     private final Runnable hide = () -> { caja.setVisibility(View.GONE); paint(); };
     private void show(long ms) { caja.setVisibility(View.VISIBLE); upd.setVisibility(en.recording() ? View.GONE : View.VISIBLE); paint(); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
     private void update() {
@@ -445,10 +468,11 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
-    @Override public void onBackPressed() { }
-    @Override protected void onStart() { super.onStart(); en.onChange = this::paint; en.visible(true); desde = SystemClock.elapsedRealtime(); sombra.run(); ui.post(tick); clima.empieza();
+    @Override public void onBackPressed() { reloj(); }
+    @Override protected void onDestroy() { if (zuzu != null) { zuzu.fin(); zuzu = null; } super.onDestroy(); }
+    @Override protected void onStart() { super.onStart(); en.onChange = this::paint; en.visible(true); desde = SystemClock.elapsedRealtime(); if (zuzu != null) zuzu.pausa(false); sombra.run(); ui.post(tick); clima.empieza();
         todo.post(() -> { if (todo.getWidth() > 0) fotos.empieza(todo.getWidth(), todo.getHeight()); });
     }
-    @Override protected void onStop() { super.onStop(); ui.removeCallbacks(tick); ui.removeCallbacks(sombra); noche.olvida(); clima.para(); fotos.para(); en.onChange = () -> { }; en.visible(false); }
+    @Override protected void onStop() { super.onStop(); if (zuzu != null) zuzu.pausa(true); ui.removeCallbacks(tick); ui.removeCallbacks(sombra); noche.olvida(); clima.para(); fotos.para(); en.onChange = () -> { }; en.visible(false); }
     @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { paint(); hideBars(); }
 }

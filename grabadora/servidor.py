@@ -1,6 +1,6 @@
 # Solo para la prueba: hace de Open-Meteo, del buscador de sitios, de MeteoAlarm, de la función de las fotos y de Wikimedia, con datos y fotos inventados.
 # En «modo.txt», qué tiempo contesta; en «fmodo.txt», qué hacen las fotos; en «hora.txt», la hora del emulador
-import hashlib, http.server, io, json, math, random, socketserver, threading, time
+import hashlib, http.server, io, json, math, random, re, socketserver, threading, time
 from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
@@ -13,6 +13,7 @@ iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()
 def entrada(color, tipo, pol, t, a, b, estado='Actual', clase='Alert', enviado=-3):
     return f'<entry><title>{color} {tipo} Warning issued for Switzerland - Zona</title><cap:areaDesc>Zona</cap:areaDesc><cap:event>{tipo}</cap:event><cap:sent>{iso(t+enviado*3600)}</cap:sent><cap:expires>{iso(t+b*3600)}</cap:expires><cap:onset>{iso(t+a*3600)}</cap:onset><cap:status>{estado}</cap:status><cap:message_type>{clase}</cap:message_type><cap:polygon>{pol}</cap:polygon></entry>'
 SITIOS = [('Valencia', 39.47, -0.37, 'ES', 'España', 'Comunidad Valenciana', 'Europe/Madrid'), ('Valencia', 10.16, -68.0, 'VE', 'Venezuela', 'Carabobo', 'America/Caracas'), ('Lima', -12.04, -77.03, 'PE', 'Perú', 'Lima', 'America/Lima')]
+JUEGO = re.search(r"id:'([^']+)'", open('../profe/juegos.js').read()).group(1) if __import__('os').path.exists('../profe/juegos.js') else ''
 CACHE = {}; CERROJO = threading.Lock()
 def imagen(clave, clase, w, h):
     """luces desenfocadas a un lado, sobre un cielo del color de la hora; o una toda blanca, una playa…"""
@@ -37,8 +38,24 @@ class H(http.server.BaseHTTPRequestHandler):
         s.send_response(r); s.send_header('Content-Type', tipo); s.send_header('Content-Length', str(len(b))); s.send_header('ETag', '"%d"' % (hash(b) % 10**9)); s.end_headers()
         if corta: b = b[:len(b) // 2]
         for i in range(0, len(b), 65536): s.wfile.write(b[i:i + 65536]); time.sleep(lento)
+    # Zuzú: la página de verdad (../profe) con una base de datos de mentira. En «zmodo.txt»: normal, error, sinjs, lenta o fuera
+    def zuzu(s, u):
+        z = lee('zmodo.txt', 'normal'); f = u.path.split('/')[-1]; s.apunta('ZUZU ' + u.path)
+        if z == 'lenta': time.sleep(40)
+        if z == 'error': return s.manda(b'mal', 'text/html', r=500)
+        if z == 'sinjs' and f.endswith('.js'): return s.manda(b'', 'text/javascript', r=404)
+        try: b = open('../profe/' + f, 'rb').read()
+        except OSError: return s.manda(b'', 'text/plain', r=404)
+        if f == 'tablet.js': b = b.replace(b'https://yfunwszqwtrdozrvobut.supabase.co', b'') + (b';setTimeout(()=>{location="/mis-apps/otra.html"},1500);setTimeout(()=>{window.open("https://example.com/")},2500)' if z == 'fuera' else b'')
+        s.manda(b, {'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png'}[f.split('.')[-1]])
     def do_POST(s):
-        o = json.loads(s.rfile.read(int(s.headers['Content-Length']))); f = lee('fmodo.txt', 'normal'); s.apunta('FOTOS ' + f + ' ' + json.dumps(o))
+        o = json.loads(s.rfile.read(int(s.headers['Content-Length'])))
+        if '/rpc/' in s.path:
+            s.apunta('ZUZU ' + s.path + ' ' + json.dumps(o.get('m')))
+            if s.path.endswith('tablet_entrar'): return s.manda(json.dumps(dict(ok=o['c'] == 'ABCDEFGH')).encode(), 'application/json')
+            if o.get('m'): open('zuzu.txt', 'w').write(o['m']['r'] or '')
+            return s.manda(json.dumps(dict(dia=datetime.fromtimestamp(int(lee('hora.txt', '0')), ZoneInfo('Europe/Zurich')).strftime('%Y-%m-%d'), juego=JUEGO, r=lee('zuzu.txt', ''))).encode(), 'application/json')
+        f = lee('fmodo.txt', 'normal'); s.apunta('FOTOS ' + f + ' ' + json.dumps(o))
         if 'aviso' in o: return s.manda(b'{}', 'application/json')
         if f == 'clave': return s.manda(b'{"error":"clave"}', 'application/json', r=503)
         if f == 'limite': return s.manda(b'{"error":"limite"}', 'application/json', r=429)
@@ -50,6 +67,7 @@ class H(http.server.BaseHTTPRequestHandler):
         s.manda(json.dumps(dict(fotos=L)).encode(), 'application/json')
     def do_GET(s):
         m = lee('modo.txt', 'normal'); t = int(lee('hora.txt', '0') or 0) or int(time.time()); u = urlparse(s.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if u.path.startswith('/mis-apps/'): return s.zuzu(u)
         if u.path.startswith('/raw/'):
             s.apunta('IMAGEN ' + s.path); w = int(q['w']); return s.manda(imagen(u.path.split('/')[2], u.path.split('/')[3], w, round(w / 1.6)), 'image/jpeg')
         if '/thumb/' in u.path:

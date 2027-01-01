@@ -160,15 +160,19 @@ adb install -r -g prueba1.apk; enciende
 # reinicio de verdad
 adb shell cmd package set-home-activity $P/.MainActivity; rec || dt; sleep 5; echo "antes de reiniciar: $(txt) $(size)"; ok "antes de reiniciar graba" graba
 N=$(adb shell run-as $P ls files/rec | wc -l); adb reboot; sleep 20; adb wait-for-device || { "$ADB" kill-server; adb wait-for-device; }; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 25
-echo "tras reiniciar: $(adb shell date) $(wake) $(txt)"; ok "reinicio de Android grabando: sigue sola" graba
-ok "en una grabación nueva" '[ "$(adb shell run-as $P ls files/rec | wc -l)" -gt "$N" ]'
+echo "tras reiniciar: $(adb shell date) $(wake) $(txt)"; H=$(adb shell date +%H | tr -d '\r'); sigue_(){ if [ $((10#$H)) -lt 8 ]; then txt | grep -q "Paused until 8:00"; else graba; fi; }      # el reinicio pone la hora de verdad: de 0:00 a 8:00 espera
+ok "reinicio de Android grabando: sigue sola, o espera a las 8:00" sigue_
+[ $((10#$H)) -lt 8 ] || ok "en una grabación nueva" '[ "$(adb shell run-as $P ls files/rec | wc -l)" -gt "$N" ]'
 # lo último, porque negar el permiso deja el micrófono del emulador sin funcionar hasta reiniciar. Sin permiso y sin vincular: lo que dice se lee, sin rec
 para; apaga; adb shell pm revoke $P android.permission.RECORD_AUDIO; enciende; read a b c d < <(sitio DENY); adb shell input tap $(((a+c)/2)) $(((b+d)/2)); sleep 3; foto permiso; echo "sin permiso: $(txt)"
-M=$(sitio 'Falta el permiso del micr[^"]*'); hora 012012002027.00; sleep 4; foto sin_dia; hora 012021002027.00; sleep 34; foto sin_noche; B=$(adb shell dumpsys window windows | grep -c "sbrt=0.3"); python3 - $M <<'P' && [ "$B" -gt 0 ] && RB=1 || RB=
+adb root; sleep 4; adb wait-for-device      # el reinicio lo quita, y sin él no se puede cambiar la hora
+M='Falta el permiso del micr[^"]*'; hora 012012002027.00; sleep 6; foto sin_dia; M1=$(sitio "$M"); hora 012021002027.00; sleep 34; foto sin_noche; M2=$(sitio "$M"); adb shell date; B=$(adb shell dumpsys window windows | grep -c "sbrt=0.3"); python3 - $M1 $M2 <<'P' && [ "$B" -gt 0 ] && RB=1 || RB=
 import sys
 from PIL import Image
-n = [sum(p == (255, 255, 255) for p in Image.open(f'foto_sin_{f}.png').convert('RGB').crop(tuple(map(int, sys.argv[1:5]))).getdata()) for f in ('dia', 'noche')]
-print('error, a las 12:00 y a las 21:00:', n); sys.exit(0 if n[0] == n[1] > 40 else 1)
+# el palo de la F: en las demás letras el borde cambia de un píxel a otro si la frase pasa al otro lado
+def palo(i): c = [sum(i.getpixel((x, y)) == (255, 255, 255) for y in range(i.height)) for x in range(i.width)]; k = next(x for x in range(len(c)) if c[x] >= 15); return sum(c[k:k + 3])
+v = list(map(int, sys.argv[1:9])); n = [palo(Image.open(f'foto_sin_{f}.png').convert('RGB').crop(tuple(q))) for f, q in (('dia', v[:4]), ('noche', v[4:]))]
+print('error, a las 12:00 y a las 21:00:', n); sys.exit(0 if min(n) > 40 and abs(n[0] - n[1]) <= .01 * n[0] else 1)
 P
 ok "N10. de noche, el error del micrófono se lee igual" '[ -n "$RB" ]'
 ok "sin permiso del micrófono: lo dice, sin rec" 'txt | grep -q "Falta el permiso del micrófono" && ! rec'
