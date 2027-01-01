@@ -335,17 +335,17 @@ html[data-app=tareaspc] #cal>.gcb:hover{filter:brightness(1.12)}
 html[data-app=tareaspc] #vC .ch h2{line-height:28px}
 @media(max-width:1200px){html[data-app=tareaspc] #vC .ch h2{font-size:var(--t1);white-space:nowrap}html[data-app=tareaspc] #vC .ch .btn{font-size:var(--t2);padding:0 8px}}
 
-/* Gastos: verde lo que entra (.gin), rojo lo que sale (.gou). .gcab: cabecera de su recuadro; .ggf: su fila en Año. .gen, .gsa: «Queda», cero o más y negativo, y en el tique de Casa lo que entra y lo que sale */
-html:is([data-app=tareas],[data-app=gastos]) .gs .gen b{color:var(--verde)}html:is([data-app=tareas],[data-app=gastos]) .gs :is(.gsa b,.gsu .v){color:var(--rojot)}html:is([data-app=tareas],[data-app=gastos]) .gs :is(.gqu~.gsal,.gva) :is(span,b){color:var(--mut);font-weight:500}
-html:is([data-app=tareas],[data-app=gastos]) .gs .gin :is(.gtt .v,.gcab>:last-child),html:is([data-app=tareas],[data-app=gastos]) .gs tr.gin>*{color:var(--verde)}
-html:is([data-app=tareas],[data-app=gastos]) .gs tr.gou.to>*{color:var(--rojot)}
+/* Gastos: en el resumen de Mes (.gti) y de Año, verde el total que entra (.gen, tr.gin) y rojo el de gastos y un «Queda» negativo (.gsa, tr.gou); lo demás del resumen, en gris (.gtl, tr.ggr). .gcab: cabecera de su recuadro; .ggf: su fila en Año */
+html:is([data-app=tareas],[data-app=gastos]) .gs .gen b{color:var(--verde)}html:is([data-app=tareas],[data-app=gastos]) .gs :is(.gsa b,td.gsa){color:var(--rojot)}
+html:is([data-app=tareas],[data-app=gastos]) .gs tr.gin>*{color:var(--verde)}
+html:is([data-app=tareas],[data-app=gastos]) .gs tr.gou>*{color:var(--rojot)}html:is([data-app=tareas],[data-app=gastos]) .gs tr.ggr>*{color:var(--mut)}
 html:is([data-app=tareas],[data-app=gastos]) .gs .gou .gw.gcab small{color:var(--mut)}
 html:is([data-app=tareas],[data-app=gastos]) .gs tr:not(.to)>th:is(.gin>*,.gou>*){background:var(--gc)}
 html:is([data-app=tareas],[data-app=gastos]) .gs tr.ggf>*{background:var(--gf)!important}
 
 html:is([data-app=tareas],[data-app=gastos]) .gs .gbk{background:var(--tarj);border-radius:12px;padding:0 16px 0 12px;margin-bottom:8px;color:#fff}
 /* v243 · Gastos > Mes: títulos de los recuadros en amarillo y, con un gasto abierto, solo su pantalla */
-html:is([data-app=tareas],[data-app=gastos]) .gs .gs1:not(.gou,.gin)>.gtt :is(h3,.n){color:var(--neon)}
+html:is([data-app=tareas],[data-app=gastos]) .gs .gs1:not(.gou)>.gtt :is(h3,.n){color:var(--neon)}
 html[data-app=tareas] body:has(main>#gas.det)>main>h1{display:none}
 
 /* ==== v244 · la misma letra y las mismas medidas en toda la app ====
@@ -417,7 +417,7 @@ html[data-app=tareas] header .seg button{flex:1 1 auto;min-height:var(--bot2);bo
 /* Personal y Casa: texto con una raya debajo de la elegida */
 html[data-app=gastos] .esn{padding-bottom:var(--sep)}html[data-app=gastos] .esn .gse{display:flex;background:none;border-radius:0;gap:0;padding:0}html[data-app=gastos] .esn .gse button{flex:1 1 0;border-radius:0;min-height:42px}
 html[data-app=gastos] .esn .gse button:not([aria-pressed=true]){color:#0b3a20;box-shadow:inset 0 -1px 0 #1f9f55}html[data-app=gastos] .esn .gse [aria-pressed=true]{background:none;color:#111;box-shadow:inset 0 -3px 0 #111}
-/* aquí el verde es lo que entra: los demás títulos, en blanco */html[data-app=gastos] .gs .gs1:not(.gou,.gin)>.gtt :is(h3,.n){color:#fff}
+/* aquí el verde es lo que entra: los demás títulos, en blanco */html[data-app=gastos] .gs .gs1:not(.gou)>.gtt :is(h3,.n){color:#fff}
 /* el mes y Mes | Año, en la misma línea, 60 y 40 */
 html:is([data-app=tareas],[data-app=gastos]) .gs .ghd{flex-wrap:nowrap}html:is([data-app=tareas],[data-app=gastos]) .gs .ghd>*{flex:1 1 0;min-width:0}html:is([data-app=tareas],[data-app=gastos]) .gs .ghd>.gn{flex-grow:1.45}html:is([data-app=tareas],[data-app=gastos]) .gs .ghd .gse button{flex:1 1 0;padding:0}
 html[data-app=tareas] header .ib,html[data-app=tareas] .mh .ib,html[data-app=tareas] #mes :is(.mh,.ctop) .ib,html[data-app=tareas] #pap #pC{width:var(--bot2)!important;height:var(--bot2)!important;border-radius:var(--r2)!important}
