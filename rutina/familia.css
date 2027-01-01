@@ -550,3 +550,19 @@ html[data-app=plato] .col b{line-height:15px;margin-bottom:2px}html[data-app=pla
  html[data-app=plato] .mesv .mcal .ev{letter-spacing:-.06em}
  html[data-app=index] #nav button{padding:0 2px}
 }
+
+/* ---- Recetas (recetas.js): la fila en Notas y la ventana con la receta abierta, igual en Notas y en la Casa de Katty ---- */
+html[data-app] .rcf{display:flex;flex:1;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:var(--fila);padding:var(--rf) 12px;text-align:left;color:inherit;font-size:var(--t1)}
+html[data-app] .rcf span{min-width:0;overflow-wrap:anywhere}html[data-app] .rcf small,html[data-app] #rec .gw:not(.gcab) .v{flex:none;font-size:var(--t2);font-weight:400;color:var(--mut);white-space:nowrap}
+html[data-app] .rcd{width:min(calc(100% - 12px),640px);max-height:calc(100% - 12px);padding:0;background:var(--tarj);color:var(--ink);border:var(--lin) solid var(--raya);border-radius:var(--r3);font-size:var(--t1);line-height:22px;overflow:hidden}html[data-app] .rcd[open]{display:flex;flex-direction:column}html[data-app] .rcd::backdrop{background:rgba(0,0,0,.65)}
+/* deslizar de lado no es «volver atrás» */.rcd,.rcd *{touch-action:pan-y pinch-zoom}
+.rcd :is(h3,h4,p,ul,ol){margin:0;padding:0;list-style:none;font-size:var(--t1)}.rcd :is(h3,h4){font-weight:800}.rcd :is(h3,p,span){min-width:0;overflow-wrap:anywhere;white-space:pre-line}.rcd button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.rch{display:flex;align-items:flex-start;gap:10px;padding:var(--rv) var(--rv) 6px}.rch h3{flex:1;padding-top:7px}.rcd :is(.rch,.rcr) button{flex:none;display:grid;place-items:center;width:var(--bot2);height:var(--bot2);background:var(--gris);border-radius:var(--r2)}
+.rcb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--rv) var(--rv);outline:0;-webkit-user-select:text;user-select:text}.rcb>h4{margin:16px 0 var(--sep)}
+.rcr{display:flex;align-items:center;gap:var(--sep)}.rcr h4{flex:1}.rcr b{min-width:34px;text-align:center}.rcr button:disabled{opacity:.35;cursor:default}
+.rcd .rcg{color:var(--mut);margin-top:6px}.rcd ol+.rcg{margin-top:16px}
+.rcp{margin-top:12px;padding:10px 14px;border-radius:var(--r1);background:var(--neon);color:#111}
+.rci{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr);column-gap:10px;border:var(--lin) solid var(--raya);border-radius:var(--r1);overflow:hidden}.rci :is(li,button){display:grid;grid-column:1/-1;grid-template-columns:subgrid}.rci li+li{border-top:1px solid var(--raya)}.rci button{min-height:var(--fila);padding:var(--rf) 12px;align-items:center;text-align:left}.rci b{text-align:right}.rci [aria-checked=true]{color:#9aa0aa;text-decoration:line-through}
+.rco li{display:flex;gap:10px;padding:5px 0}.rco i{flex:none;width:24px;height:24px;margin-top:-1px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:#111;font-style:normal;font-weight:800}
+.rcd .rcl{display:flex;align-items:center;justify-content:center;min-height:var(--bot2);margin-top:14px;border-radius:var(--r2);background:var(--gris);color:var(--ink);font-weight:700;text-decoration:none}
+.rcd :focus-visible{outline:2px solid #fff;outline-offset:-2px}.rcd .rcb:focus-visible{outline:0}

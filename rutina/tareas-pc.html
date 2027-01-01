@@ -150,7 +150,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <div id="hlog" aria-live="polite"><p class="hint">Pregúntale lo que quieras sobre tus tareas o dale órdenes: «pasa lo del jueves a mañana», «marca hecha la de los papeles», «apunta llamar al banco el lunes», «ponle estrella a Pilas», «¿qué tengo esta semana?».</p></div>
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe…" aria-label="Mensaje para Claude"></textarea><button class="btn" id="hgo">Enviar</button></form></dialog>
 <div id="undo" role="status" hidden><span id="undot"></span><button class="btn alt" id="undox" hidden></button><button class="btn" id="undob">Deshacer</button></div>
-<script src="audios.js"></script><script src="puntos.js"></script>
+<script src="audios.js"></script><script src="puntos.js"></script><script src="recetas.js"></script>
 <script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script>
 <script>
 {
@@ -336,14 +336,16 @@ function tareas(){
     const L=g.get(k)||[],E=[...evs(k,3),...evs(k,0)],F=evs(k,1);out.push(h,...E,...L.map(x=>item(x)),...F);if(!L.length&&!E.length&&!F.length)out.push(el('li','hint','Nada por ahora.'))}
   const h=el('div','hd');h.append(el('h2','','Próximos días'));$('sl').replaceChildren(h,uld(out));
 }
+/* el libro de recetas, en Notas (recetas.js) */
+const REC=window.RECETAS({cambia:()=>{if(view==='n'||Q())draw()}}),recetas=q=>REC.lista(q).map(c=>{const l=el('li','r'),b=bt('rcf',null,()=>REC.abre(c.id));b.append(el('span','',c.tit),el('small','',c.rac));l.append(b);return l});
 function notas(){
-  /* las listas de documentos se ven aquí; en los datos siguen siendo tareas */const N=items.filter(x=>x.d.note).sort(by),P=vivasH().filter(x=>DOS.doble(x.d)).sort((a,b)=>(+a.d.pos||0)-(+b.d.pos||0)),d=el('ul');d.id='dcs';d.append(lab('h','Documentos'),...P.map(x=>item(x,'','d')),lab('h','Notas'));
-  $('ln').replaceChildren(...(P.length?[d]:[]),N.length?uld(N.map(x=>item(x))):el('p','no','No tienes notas.'));
+  /* las listas de documentos se ven aquí; en los datos siguen siendo tareas */const N=items.filter(x=>x.d.note).sort(by),P=vivasH().filter(x=>DOS.doble(x.d)).sort((a,b)=>(+a.d.pos||0)-(+b.d.pos||0)),C=recetas(),d=el('ul');d.id='dcs';d.append(...(P.length?[lab('h','Documentos'),...P.map(x=>item(x,'','d'))]:[]),...(C.length?[lab('h','Recetas'),...C]:[]),lab('h','Notas'));
+  $('ln').replaceChildren(...(P.length||C.length?[d]:[]),N.length?uld(N.map(x=>item(x))):el('p','no','No tienes notas.'));
   $('sl').replaceChildren(el('p','va','Elige una nota para leerla aquí.'));
 }
 function busca(q){
-  const hit=x=>flat(nom(x)+'\n'+(x.d.exp||'')).includes(q),T=vivasH().filter(hit).sort(by),N=items.filter(x=>x.d.note&&hit(x)).sort(by);
-  $('lq').replaceChildren(uld([lab('h','Tareas'),...(T.length?T.map(x=>item(x,DOS.doble(x.d)?'Documentos':x.d.arch?'Sin fecha':okD(x.d.date)?day(kd(x)):'')):[el('li','hint','Ninguna tarea coincide.')]),lab('h','Notas'),...(N.length?N.map(x=>item(x,'')):[el('li','hint','Ninguna nota coincide.')])]));
+  const hit=x=>flat(nom(x)+'\n'+(x.d.exp||'')).includes(q),T=vivasH().filter(hit).sort(by),N=items.filter(x=>x.d.note&&hit(x)).sort(by),C=recetas(q);
+  $('lq').replaceChildren(uld([lab('h','Tareas'),...(T.length?T.map(x=>item(x,DOS.doble(x.d)?'Documentos':x.d.arch?'Sin fecha':okD(x.d.date)?day(kd(x)):'')):[el('li','hint','Ninguna tarea coincide.')]),...(C.length?[lab('h','Recetas'),...C]:[]),lab('h','Notas'),...(N.length?N.map(x=>item(x,'')):[el('li','hint','Ninguna nota coincide.')])]));
   $('sl').replaceChildren(el('p','va','Pulsa un resultado para abrirlo aquí.'));
 }
 let D0=today();
@@ -352,6 +354,7 @@ function draw(){
   const mismo=ABK===view+sel;if(!mismo){ABK=view+sel;AB.clear()}$('vT').style.minHeight='';
   const q=Q(),v=q?'q':view;$('app').dataset.v=q?'t':view;$('vT').hidden=v!=='t';$('vN').hidden=v!=='n';$('vC').hidden=v!=='c';$('vP').hidden=v!=='p';$('vA').hidden=v!=='a';if(AU&&v!=='a')AU.hide();$('vQ').hidden=v!=='q';
   $$('nav button').forEach(b=>b.dataset.go===(v==='p'?'t':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  /* sin las tareas cargadas, las recetas guardadas se ven igual */if(!loaded&&v==='n'&&REC.lista().length){const d=el('ul');d.id='dcs';d.append(lab('h','Recetas'),...recetas());$('ln').replaceChildren(d)}
   if(loaded){
     if(v!=='c'&&$('af').parentNode!==$('mf'))$('mf').append($('af'));if(v!=='t')$('af').hidden=false;
     if(v==='t')tareas();else if(v==='n')notas();else if(v==='q')busca(q);else if(v==='c')dia();else if(v==='a')AU&&AU.show();
@@ -595,7 +598,7 @@ $('nn').onclick=()=>abrir(null);$('q').oninput=draw;$('qx').onclick=()=>{$('q').
 $('q').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('q').value='';$('q').blur();draw()}else if(e.key==='ArrowDown'||e.key==='Enter'){const g=document.querySelector('#lq .go');if(g&&Q()){e.preventDefault();e.stopPropagation();g.focus();if(e.key==='Enter')abrir(g.closest('li').dataset.id)}}};
 $('hp').onclick=()=>$('hd').showModal();$('hc').onclick=()=>$('hd').close();$('hd').onclick=e=>{if(e.target===$('hd'))$('hd').close()};
 document.addEventListener('keydown',e=>{
-  if($('hd').open||$('hab').open||$('evd').open||drag||e.isComposing)return;const esc=e.target.closest('input,textarea'),k=e.key.length===1?e.key.toLowerCase():e.key,cm=e.ctrlKey||e.metaKey;
+  if(document.querySelector('dialog[open]')||drag||e.isComposing)return;const esc=e.target.closest('input,textarea'),k=e.key.length===1?e.key.toLowerCase():e.key,cm=e.ctrlKey||e.metaKey;
   if(k==='Enter'&&cm&&open&&open.ed){e.preventDefault();guardar();return}
   if(k==='Enter'&&esc&&esc.tagName==='INPUT'&&open&&open.ed&&esc.closest('.bd')){e.preventDefault();$('edv').focus();return}
   if(k==='Escape'&&open){e.preventDefault();if(open.sig){open.sig=null;$('pn').children[3].dataset.m='';pie();$('edv').focus()}else if(open.ed&&!sucio())cancelar();else cerrar();return}
@@ -675,7 +678,7 @@ async function hEnviar(){const v=$('hti').value.trim();if(!v||hBusy)return;
   hBusy=false;$('hgo').disabled=false;$('hti').focus()}
 $('hf').onsubmit=e=>{e.preventDefault();hEnviar()};$('hti').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();hEnviar()}};
 /* lo que usa la barra de abajo de Mi rutina (pestaña Hablar) */
-window.pullNow=()=>{load(true);calendar()};
+window.pullNow=()=>{load(true);calendar();REC.pull()};
 window.ctxQ=()=>{try{return JSON.stringify({app:'Tareas',hoy:today(),gastos:PW.gastosQ&&PW.gastosQ()||undefined,pendiente:hlista().slice(0,200).map(x=>({dia:x.dia,tipo:x.tipo,txt:x.txt,era_del:x.era_del,estrella:x.estrella})),notas:items.filter(x=>x.d.note).slice(0,40).map(x=>l1(x.d.tit||txt(x)))})}catch(e){return''}};
 window.hablar=async(text,pics,opt)=>{if(!loaded){await load(true);if(!loaded)return{ok:false,msg:'No se han podido cargar tus tareas.'}}
   try{const{tx,res}=await hRun(String(text||''),opt&&opt.pri,pics);if(!res.n)return{ok:false,msg:tx};if(res.undo)toast(tx.slice(0,120),()=>res.undo().then(draw));return{ok:true,msg:tx.slice(0,160)}}
