@@ -11,6 +11,7 @@ size(){ adb shell run-as $P sh -c "'cat files/rec/*/*.part files/rec/*/*.aac 2>/
 wake(){ adb shell dumpsys power | grep -m1 mWakefulness= | tr -d '\r '; }
 dt(){ adb shell "input tap 300 300 & sleep 0.12; input tap 300 300"; }
 micr(){ adb shell dumpsys audio | grep -A12 -i "RecordActivityMonitor" | grep -c "$P\|src:VOICE" ; }
+panel(){ adb shell input swipe 300 300 300 300 1200; sleep 1.5; foto $1; read i j k m < <(sitio "Buscar actualización"); echo "botón: $i $j $k $m"; [ -n "$m" ] && [ "$((m-j))" -ge 70 ] && [ "$m" -le "$2" ]; }
 adb install -r -g prueba1.apk
 adb shell run-as $P mkdir -p shared_prefs
 echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="token">prueba</string></map>' | adb shell run-as $P sh -c "'cat > shared_prefs/grab.xml'"
@@ -26,7 +27,7 @@ ok "doble toque: pone rec" 'rec'
 A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"
 ok "graba" '[ "$B" -gt "$A" ]'
 RELOJ='[0-9]{1,2}:[0-9]{2}'; read a b c d < <(sitio "$RELOJ"); read e f g h < <(sitio rec); echo "sitio: pantalla $(adb shell wm size | tr -d '\r'), reloj $a $b $c $d, rec $e $f $g $h, parada $PARADA"; foto grabando
-ok "rec debajo de la hora, cerca y centrado" '[ "$f" -ge "$((d-4))" ] && [ "$((f-d))" -lt "$((d-b))" ] && [ "$((e+g-a-c))" -le 6 ] && [ "$((e+g-a-c))" -ge -6 ]'
+ok "rec debajo de la hora, cerca y a su lado" '[ "$f" -ge "$((d-4))" ] && [ "$((f-d))" -lt "$((d-b))" ] && [ "$((e-a))" -le 6 ] && [ "$((a-e))" -le 6 ]'
 ok "el reloj no se mueve al empezar" '[ "$b $d" = "$PARADA" ]'
 T0=$(date +%s)
 echo "sensor: $(adb emu sensor get acceleration | head -1)"
@@ -93,17 +94,16 @@ adb shell am force-stop com.android.packageinstaller; adb shell am force-stop co
 adb root; sleep 4; adb wait-for-device; adb shell settings put global auto_time 0;
 hora(){ adb shell "date $1 >/dev/null; am broadcast -a android.intent.action.TIME_SET >/dev/null"; }
 para(){ for i in 1 2 3; do dt; sleep 3; rec || break; done; }
-# como la tablet de verdad, 1280 × 800 dp (0,8 píxeles por dp; el emulador no deja más píxeles): la hora a todo el ancho y siempre del mismo tamaño
+# como la tablet de verdad, 1280 × 800 dp (0,8 píxeles por dp; el emulador no deja más píxeles): la hora entera y siempre del mismo tamaño
 adb shell wm size 640x1024; adb shell wm density 128; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; AL=; AN=; NO=
-cabe(){ foto $2; read l t r b w h2 < <(python3 tinta.py foto_$2.png); read i j k m < <(sitio "$1"); AL="$AL $((m-j))"; AN="$AN $((r-l))"; echo "$1: blanco $l $t $r $b en $w x $h2, sitio $i $j $k $m"; [ "$l" -ge 24 ] && [ "$r" -le "$((w-24))" ] && [ "$t" -ge "$((j-12))" ] && [ "$b" -le "$((m+12))" ] && [ "$t" -gt 8 ] && [ "$b" -lt "$((h2-8))" ] || NO=1; }
+cabe(){ foto $2; read i j k m < <(sitio "$1"); read l t r b w h2 < <(python3 tinta.py foto_$2.png $i $j $k $m); AL="$AL $((m-j))"; AN="$AN $((r-l))"; echo "$1: blanco $l $t $r $b en $w x $h2, sitio $i $j $k $m"; [ "$l" -ge "$((i-1))" ] && [ "$r" -le "$((k+1))" ] && [ "$t" -ge "$((j-2))" ] && [ "$b" -le "$((m+2))" ] && [ "$i" -ge 15 ] && [ "$k" -le "$((w-15))" ] && [ "$j" -gt 8 ] && [ "$m" -lt "$((h2-8))" ] || NO=1; }
 for x in 0805 1111 2008; do hora 0110${x}2027.00; sleep 3; cabe "$(echo $x | sed -E 's/^0?([0-9]+)([0-9]{2})$/\1:\2/')" $x; done
 ok "20:08, 8:05 y 11:11 caben enteras" '[ -z "$NO" ]'; echo "altos:$AL"
 ok "y con el mismo tamaño de letra" '[ "$(echo $AL | tr " " "\n" | sort -u | wc -l)" = 1 ]'
 echo "anchos:$AN"; ok "y cada hora pinta la suya" '[ "$(echo $AN | tr " " "\n" | sort -u | wc -l)" = 3 ]'
-ok "la hora ocupa el ancho" '[ "$l" -le 52 ] && [ "$r" -ge "$((w-52))" ]'
-panel(){ adb shell input swipe 300 300 300 300 1200; sleep 1.5; foto $1; read i j k m < <(sitio "Buscar actualización"); echo "botón: $i $j $k $m"; [ -n "$m" ] && [ "$((m-j))" -ge 70 ] && [ "$m" -le "$2" ]; }
+ok "la hora, a 146 sobre 600" '[ "$((m-j))" -ge 104 ] && [ "$((m-j))" -le 122 ]'
 ok "mantener pulsado sobre los números: el botón entero" 'panel actualizar 640'
-sleep 10; dt; sleep 4; foto tablet_grabando; read i j k m < <(sitio rec); read l t r b w h2 < <(python3 tinta.py foto_tablet_grabando.png); echo "rec: $i $j $k $m"
+sleep 10; dt; sleep 4; foto tablet_grabando; read l t r b < <(sitio "$RELOJ"); read i j k m < <(sitio rec); echo "rec: $i $j $k $m"
 ok "rec entero y sin pisar la hora" '[ "$((m-j))" -ge 28 ] && [ "$m" -le 640 ] && [ "$j" -ge "$b" ] && [ "$((j-b))" -le 30 ]'
 para; adb install -r -g prueba3.apk >/dev/null
 for i in 1 2 3; do sleep 3; adb shell am start -W -n $P/.MainActivity; sleep 4; [ -n "$(sitio '20:0[0-9]')" ] && break; echo "no está en pantalla: $(adb shell dumpsys activity activities | grep -m1 mResumedActivity)"; done      # recién instalada, a veces no llega a abrirse
@@ -156,6 +156,7 @@ apaga; hora 010110002020.00; enciende; hora 011615302027.00; sleep 20; echo "en 
 para; apaga; adb install -r -g prueba2.apk; adb shell run-as $P sh -c "'rm -rf files/rec'"; enciende; dt; sleep 135; para
 adb shell run-as $P sh -c "'cd files && tar cf - rec'" > /dev/null; adb exec-out run-as $P tar cf - -C files rec > rec.tar; ok "partes seguidas, sin huecos" 'python3 partes.py rec.tar'
 adb install -r -g prueba1.apk; enciende
+. ./prueba_marco.sh
 # reinicio de verdad
 adb shell cmd package set-home-activity $P/.MainActivity; rec || dt; sleep 5; echo "antes de reiniciar: $(txt) $(size)"; ok "antes de reiniciar graba" graba
 N=$(adb shell run-as $P ls files/rec | wc -l); adb reboot; sleep 20; adb wait-for-device || { "$ADB" kill-server; adb wait-for-device; }; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 25

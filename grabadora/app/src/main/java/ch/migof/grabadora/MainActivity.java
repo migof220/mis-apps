@@ -10,73 +10,316 @@ import android.text.format.DateFormat;
 import android.view.*;
 import android.view.inputmethod.*;
 import android.widget.*;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
-/** Un reloj. Justo debajo pone «rec» siempre que el micrófono está abierto. */
+/**
+ * Un marco de fotos con reloj. Encima de la foto, dos bloques donde menos tapan: la hora con «rec» debajo, y el tiempo del día.
+ * «rec» se ve siempre que el micrófono está abierto, y nada lo tapa. Sin vincular, solo el reloj y el código.
+ */
 public class MainActivity extends Activity {
-    private static final int AVISO = 0xFF8A8A8A, ERROR = 0xFF9A9A9A;
-    private String puesto = "";      // lo que se ha escrito aquí debajo del reloj que no es del código de vincular
+    private static final int AVISO = 0xFF8A8A8A, ERROR = 0xFF9A9A9A;      // en la pantalla del código
+    private static final long VUELVE = 30_000;      // sin tocar: del día que se mira a hoy, y se cierra la lista de sitios
+    private String puesto = "";      // lo que se ha escrito debajo del reloj que no es del código de vincular
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Engine en;
-    private Hora clock;
-    private TextView line, info, upd;
-    private EditText code;
+    private Clima clima;
+    private Fotos fotos;
+    private Pantalla todo;
+    private LinearLayout vincular, hora, caja, lista;      // el reloj con el código; el bloque de la hora; la información; los sitios
+    private Hora clock, grande;      // el de la foto y el de vincular
+    private TextView fecha, line, line1, info, upd, credito;
+    private Fondo fondo;
+    private Cielo cielo;
+    private EditText code, busca;
+    private GestureDetector gestos;
+    private Colocar sitio = new Colocar();
+    private Fotos.Foto puesta, espera;      // espera: ha llegado con la lista abierta
+    private int dia;                        // el que se mira: 0, hoy
+    private long tocado, desde, pedidaEn;
+    private String pedida = "";
+    private final java.util.Map<View, Runnable> toques = new java.util.LinkedHashMap<>(), largos = new java.util.LinkedHashMap<>();      // qué hace cada cosa al tocarla y al mantenerla pulsada
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setShowWhenLocked(true);
-        // la hora, lo más grande que quepa con todo lo demás entero: si falta sitio, encoge ella
-        LinearLayout v = new LinearLayout(this) {
+        en = Engine.get(this);
+        sitio.hora = 2; sitio.dia = 1; sitio.oscHora = sitio.oscDia = 0;
+        todo = new Pantalla();
+        todo.addView(fondo = new Fondo(this));
+        // la hora, con la fecha encima y «rec» debajo, siempre juntos. Aquí salen también la pausa y los errores del micrófono.
+        // «rec»: blanco, 30 sp y letra normal es lo mínimo para leerlo de lejos sobre cualquier foto: ni más pequeño, ni más fino, ni más apagado
+        hora = new LinearLayout(this); hora.setOrientation(LinearLayout.VERTICAL);
+        fecha = tv(1, Color.WHITE, "sans-serif"); fecha.setSingleLine(); fecha.setIncludeFontPadding(false);
+        clock = new Hora(this, "sans-serif-light");
+        line = tv(30, Color.WHITE, "sans-serif"); line.setLetterSpacing(0.06f); line.setIncludeFontPadding(false); line.setSingleLine();
+        for (TextView t : new TextView[]{fecha, line}) t.setShadowLayer(5, 0, 1, 0xB0000000);
+        hora.addView(fecha, new LinearLayout.LayoutParams(-2, -2)); hora.addView(clock, new LinearLayout.LayoutParams(-2, -2)); hora.addView(line, new LinearLayout.LayoutParams(-2, -2));
+        todo.addView(cielo = new Cielo(this));
+        credito = tv(1, Color.WHITE, "sans-serif"); credito.setSingleLine(); credito.setPadding(6, 0, 6, 0); credito.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        todo.addView(credito);
+        caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setBackground(fondo(0xE0000000)); caja.setVisibility(View.GONE);
+        info = tv(14, 0xFFC8C8C8, "sans-serif");
+        upd = tv(16, 0xFFD0D0D0, "sans-serif");
+        upd.setPadding(48, 28, 48, 28);
+        toques.put(upd, this::update);
+        caja.addView(info, new LinearLayout.LayoutParams(-1, -2)); caja.addView(upd, new LinearLayout.LayoutParams(-1, -2));
+        todo.addView(caja);
+        lista = new LinearLayout(this); lista.setOrientation(LinearLayout.VERTICAL); lista.setBackground(fondo(0xF2101216)); lista.setVisibility(View.GONE);
+        todo.addView(lista);
+        todo.addView(hora);      // la última: nada la tapa
+        vincular();
+        setContentView(todo);
+        gestos = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onDown(MotionEvent e) { return true; }
+            @Override public boolean onDoubleTap(MotionEvent e) { if (en.recording()) askStop(); else en.toggle(); return true; }
+            @Override public void onLongPress(MotionEvent e) { Runnable r = de(largos, e); if (r != null) r.run(); else if (lista.getVisibility() == View.GONE) info(); }
+            @Override public boolean onSingleTapConfirmed(MotionEvent e) { toca(e); return true; }      // solo cuando ya se sabe que no es doble
+        });
+        clima = new Clima(getApplicationContext(), () -> ui.post(this::paint));
+        fotos = new Fotos(getApplicationContext(), f -> ui.post(() -> llega(f)));
+        if (!en.mic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
+        paint();
+    }
+    /** la pantalla de la tablet sin vincular: la hora lo más grande que quepa, y debajo el código */
+    private void vincular() {
+        vincular = new LinearLayout(this) {
             @Override protected void onMeasure(int w, int h) {
                 int an = MeasureSpec.getSize(w), al = MeasureSpec.getSize(h), otros = dp(32);
                 for (int i = 1; i < getChildCount(); i++) {
                     View c = getChildAt(i);
-                    if (c.getVisibility() == GONE) continue;
-                    measureChildWithMargins(c, w, 0, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), 0);
-                    LayoutParams p = (LayoutParams) c.getLayoutParams();
+                    LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) c.getLayoutParams();
+                    c.measure(getChildMeasureSpec(w, p.leftMargin + p.rightMargin, p.width), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
                     otros += c.getMeasuredHeight() + p.topMargin + p.bottomMargin;
                 }
-                // con el código a la vista, pequeña: el teclado se come media pantalla
-                clock.cabe(an - dp(80), Math.min(al - otros, code.getVisibility() == GONE ? al : dp(100)));
+                grande.cabe(an - dp(80), Math.min(al - otros, dp(100)));      // pequeña: el teclado se come media pantalla
                 super.onMeasure(w, h);
             }
         };
-        v.setOrientation(LinearLayout.VERTICAL);
-        v.setGravity(Gravity.CENTER);
-        v.setBackgroundColor(Color.BLACK);
-        clock = new Hora(this);
-        // aquí salen «rec», la pausa, los errores y el código, de uno en uno: no se pisan y el reloj no se mueve.
-        // 30 sp y este gris son lo mínimo para leer «rec» junto a una hora tan grande: ni más pequeño, ni más oscuro, ni más fino
-        line = tv(30, AVISO, "sans-serif-light");
-        line.setLetterSpacing(0.12f);
-        info = tv(14, 0xFF8A8A8A, "sans-serif");
-        info.setVisibility(View.GONE);
-        upd = tv(16, 0xFFD0D0D0, "sans-serif");
-        upd.setPadding(48, 28, 48, 28);
-        upd.setVisibility(View.GONE);
-        upd.setOnClickListener(x -> update());
+        vincular.setOrientation(LinearLayout.VERTICAL);
+        vincular.setGravity(Gravity.CENTER);
+        vincular.setBackgroundColor(Color.BLACK);
+        grande = new Hora(this, "sans-serif-medium");
+        line1 = tv(30, AVISO, "sans-serif-light");
+        line1.setLetterSpacing(0.12f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = dp(12);
-        v.addView(clock, new LinearLayout.LayoutParams(-2, -2)); v.addView(line, lp); v.addView(info); v.addView(upd);
+        vincular.addView(grande, new LinearLayout.LayoutParams(-2, -2)); vincular.addView(line1, lp);
         code = new EditText(this);
         code.setHint("Código");
         code.setTextSize(24); code.setGravity(Gravity.CENTER); code.setEms(9); code.setSingleLine();
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         code.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         code.setOnEditorActionListener((t, a, e) -> { pair(); return true; });
-        v.addView(code, new LinearLayout.LayoutParams(-2, -2));
-        en = Engine.get(this);
-        GestureDetector g = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
-            @Override public boolean onDown(MotionEvent e) { return true; }
-            @Override public boolean onDoubleTap(MotionEvent e) { if (en.recording()) askStop(); else en.toggle(); return true; }
-            @Override public void onLongPress(MotionEvent e) { info(); }
-        });
-        v.setOnTouchListener((x, e) -> g.onTouchEvent(e));
-        setContentView(v);
-        if (!en.mic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
+        vincular.addView(code, new LinearLayout.LayoutParams(-2, -2));
+        todo.addView(vincular, 1);
+    }
+    private android.graphics.drawable.Drawable fondo(int color) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(14)); return g; }
+
+    /** coloca cada cosa en su esquina. Las medidas son las de una pantalla de 960 × 600 */
+    private class Pantalla extends ViewGroup {
+        private float ux, uy, u;
+        Pantalla() { super(MainActivity.this); setBackgroundColor(Color.BLACK); }
+        private int ex(int n) { return MeasureSpec.makeMeasureSpec(n, MeasureSpec.EXACTLY); }
+        private int mx(int n) { return MeasureSpec.makeMeasureSpec(n, MeasureSpec.AT_MOST); }
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs);
+            setMeasuredDimension(w, h);
+            ux = w / Colocar.W; uy = h / Colocar.H; u = Math.min(ux, uy);
+            fondo.measure(ex(w), ex(h));
+            if (vincular.getVisibility() != GONE) vincular.measure(ex(w), ex(h));
+            int an = Math.round(Colocar.HORA_W * u);
+            float s = 25 * u;
+            fecha.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, s);
+            float m = fecha.getPaint().measureText(fecha.getText().toString()) + 2;
+            if (m > an) fecha.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, s * an / m);      // «miércoles, 30 de septiembre» no cabe a su tamaño
+            clock.talla(146 * u);
+            hora.setGravity(sitio.hora % 2 == 0 ? Gravity.START : Gravity.END);
+            ((LinearLayout.LayoutParams) clock.getLayoutParams()).setMargins(0, Math.round(13 * u), 0, Math.round(12 * u));
+            hora.measure(mx(w / 2), mx(h));
+            cielo.measure(ex(Math.round(Colocar.DIA_W * u)), ex(Math.round(Colocar.DIA_H * u)));
+            credito.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 12 * u);
+            credito.measure(mx(Math.round(400 * u)), mx(h));
+            caja.measure(ex(Math.round(Colocar.DIA_W * u)), mx(h - Math.round(40 * u)));
+            lista.measure(ex(Math.round(Colocar.DIA_W * u)), mx(Math.round((busca == null ? 560 : 330) * u)));
+        }
+        private void en(View v, int esquina, float margen) {
+            int w = v.getMeasuredWidth(), h = v.getMeasuredHeight(), mx = Math.round(margen * ux), my = Math.round(margen * uy);
+            int x = esquina % 2 == 0 ? mx : getWidth() - mx - w, y = esquina < 2 ? my : getHeight() - my - h;
+            v.layout(x, y, x + w, y + h);
+        }
+        @Override protected void onLayout(boolean c, int l, int t, int r, int b) {
+            fondo.layout(0, 0, r - l, b - t);
+            if (vincular.getVisibility() != GONE) vincular.layout(0, 0, r - l, b - t);
+            en(hora, esquina(), Colocar.MARGEN);
+            en(cielo, sitio.dia, Colocar.MARGEN);
+            en(credito, libre(), 12);
+            en(caja, sitio.dia, 20);
+            en(lista, 1 - sitio.hora % 2, 20);      // siempre al otro lado de la hora: «rec» no se tapa
+        }
+        @Override public boolean shouldDelayChildPressedState() { return false; }
+        private float x0, y0;
+        /** los gestos valen en toda la pantalla. Deslizar solo cambia de día: no puede parar ni empezar nada */
+        @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            gestos.onTouchEvent(e);
+            tocado = SystemClock.elapsedRealtime();
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0 = e.getX(); y0 = e.getY(); }
+            if (e.getActionMasked() == MotionEvent.ACTION_UP && e.getEventTime() - e.getDownTime() < 1500) {
+                float dx = e.getX() - x0, dy = e.getY() - y0;
+                if (Math.abs(dx) > 40 * u && Math.abs(dx) > 1.5 * Math.abs(dy)) desliza(dx < 0 ? 1 : -1);
+            }
+            super.dispatchTouchEvent(e);
+            return true;
+        }
+    }
+    /** mientras se escribe, la hora sube: abajo está el teclado */
+    private int esquina() { return busca == null ? sitio.hora : sitio.hora % 2; }
+
+    // ---- tocar ----
+    private static Runnable de(java.util.Map<View, Runnable> L, MotionEvent e) {
+        for (java.util.Map.Entry<View, Runnable> v : L.entrySet()) { Rect r = new Rect(); if (v.getKey().isShown() && v.getKey().getGlobalVisibleRect(r) && r.contains((int) e.getRawX(), (int) e.getRawY())) return v.getValue(); }
+        return null;
+    }
+    private void toca(MotionEvent e) {
+        Runnable r = de(toques, e);
+        if (r != null) { r.run(); return; }
+        if (lista.getVisibility() == View.VISIBLE) { if (!dentro(lista, e, 0)) cierra(); return; }
+        if (cielo.getVisibility() == View.VISIBLE && dentro(cielo, e, Math.round(cielo.getHeight() * (1 - (Cielo.LINEA + 14) / Cielo.ALTO)))) abre();
+    }
+    /** quita: cuánto no cuenta por abajo */
+    private static boolean dentro(View v, MotionEvent e, int quita) {
+        int a = quita > 0 ? v.getTop() : 0;      // arriba, hasta el borde de la pantalla: el nombre se toca mejor
+        return e.getX() >= v.getLeft() && e.getX() < v.getRight() && e.getY() >= v.getTop() - (quita > 0 ? Math.min(a, v.getHeight() / 10) : 0) && e.getY() < v.getBottom() - quita;
+    }
+    private void desliza(int d) {
+        if (cielo.getVisibility() != View.VISIBLE || lista.getVisibility() == View.VISIBLE) return;
+        int n = Math.max(0, Math.min(Tiempo.DIAS - 1, dia + d));
+        if (n != dia) { dia = n; paint(); }
+    }
+
+    // ---- los sitios ----
+    private TextView fila(String s, int color, int alto, Runnable toque, Runnable largo) {
+        TextView t = tv(1, color, "sans-serif");
+        t.setText(s); t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 22 * todo.u);
+        int m = Math.round(20 * todo.u);
+        t.setPadding(m, 0, m, 0);
+        if (toque != null) toques.put(t, toque);
+        if (largo != null) largos.put(t, largo);
+        lista.addView(t, new LinearLayout.LayoutParams(-1, Math.round(alto * todo.u)));
+        return t;
+    }
+    /** el nombre y, más apagado, de dónde es */
+    private static CharSequence nombre(Tiempo.Sitio s) {
+        if (s.donde.isEmpty()) return s.nombre;
+        android.text.SpannableString t = new android.text.SpannableString(s.nombre + "   " + s.donde);
+        t.setSpan(new android.text.style.ForegroundColorSpan(0xFF9AA0A8), s.nombre.length(), t.length(), 0);
+        t.setSpan(new android.text.style.RelativeSizeSpan(.75f), s.nombre.length(), t.length(), 0);
+        return t;
+    }
+    private void vacia() { for (int i = 0; i < lista.getChildCount(); i++) { toques.remove(lista.getChildAt(i)); largos.remove(lista.getChildAt(i)); } lista.removeAllViews(); }
+    private void abre() {
+        hide.run();
+        vacia();
+        for (Tiempo.Sitio s : clima.sitios) fila("", s == clima.sitio ? 0xFFFFD02B : Color.WHITE, 54, () -> { clima.elige(s); dia = 0; cierra(); }, () -> { if (s != clima.sitio) { clima.quita(s); abre(); } }).setText(nombre(s));
+        if (!clima.llena()) fila("+  Añadir otro", 0xFF9CC8FF, 54, this::buscar, null);
+        fila("Mantén pulsado uno para quitarlo", 0xFF9AA0A8, 34, null, null).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 14 * todo.u);
+        lista.setVisibility(View.VISIBLE);
         paint();
     }
+    private void buscar() {
+        vacia();
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        busca = new EditText(this);
+        busca.setHint("Busca un sitio"); busca.setSingleLine(); busca.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 24 * todo.u);
+        busca.setTextColor(Color.WHITE); busca.setHintTextColor(0xFF9AA0A8);
+        busca.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        busca.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
+        busca.setOnEditorActionListener((t, a, e) -> true);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, Math.round(60 * todo.u));
+        p.leftMargin = p.rightMargin = Math.round(14 * todo.u);
+        lista.addView(busca, p);
+        busca.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { tocado = SystemClock.elapsedRealtime(); ui.removeCallbacks(pregunta); ui.postDelayed(pregunta, 400); }
+            @Override public void afterTextChanged(android.text.Editable e) { }
+        });
+        busca.requestFocus();
+        ui.postDelayed(() -> { if (busca != null) getSystemService(InputMethodManager.class).showSoftInput(busca, 0); }, 150);
+        paint();
+    }
+    private final Runnable pregunta = () -> {
+        EditText b = busca;
+        if (b == null) return;
+        String q = b.getText().toString().trim();
+        if (q.length() < 2) { resultados(java.util.Collections.emptyList(), ""); return; }
+        Clima.busca(q, L -> ui.post(() -> { if (busca == b && q.equals(b.getText().toString().trim())) resultados(L, L == null ? "Sin wifi no puedo buscar" : "No lo encuentro"); }));
+    };
+    private void resultados(java.util.List<Tiempo.Sitio> L, String nada) {
+        while (lista.getChildCount() > 1) { toques.remove(lista.getChildAt(1)); lista.removeViewAt(1); }
+        if (L == null || L.isEmpty()) { fila(nada, 0xFFC8C8C8, 44, null, null); return; }
+        for (Tiempo.Sitio s : L) fila("", Color.WHITE, 44, () -> { clima.elige(s); dia = 0; cierra(); }, null).setText(nombre(s));
+    }
+    private void cierra() {
+        if (lista.getVisibility() == View.GONE) return;
+        ui.removeCallbacks(pregunta);
+        if (busca != null) {
+            getSystemService(InputMethodManager.class).hideSoftInputFromWindow(busca.getWindowToken(), 0);
+            getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_UNSPECIFIED);
+            busca = null;
+        }
+        vacia();
+        lista.setVisibility(View.GONE);
+        hideBars();
+        paint();
+        Fotos.Foto f = espera; espera = null;
+        if (f != null) llega(f);
+    }
+
+    // ---- la foto ----
+    private void llega(Fotos.Foto f) {
+        if (isDestroyed() || Net.token(this) == null) { f.bm.recycle(); return; }
+        if (lista.getVisibility() == View.VISIBLE) { if (espera != null) espera.bm.recycle(); espera = f; return; }      // con la lista abierta no se mueve nada
+        fondo.pon(f, () -> { puesta = f; sitio = f.sitio; credito.setText(f.credito); firma(f.bm); todo.requestLayout(); });
+    }
+    /** la esquina del crédito: la que no usan los dos bloques, y mejor abajo */
+    private int libre() { int e = 3; while (e == sitio.hora || e == sitio.dia) e--; return e; }
+    /** el crédito, en blanco o en negro según lo clara que sea esa esquina */
+    private void firma(Bitmap b) {
+        int e = libre(), w = b.getWidth() / 4, h = b.getHeight() / 24;
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, e % 2 == 0 ? 0 : b.getWidth() - w, e < 2 ? 0 : b.getHeight() - h, w, h);
+        double l = 0;
+        for (int p : px) l += Colocar.luz(p);
+        boolean clara = l / px.length > .25;
+        credito.setTextColor(clara ? 0xE6000000 : 0xE6FFFFFF);
+        credito.setShadowLayer(4, 0, 0, clara ? 0xA0FFFFFF : Color.BLACK);
+    }
+    /** una cada hora, y al cambiar el tiempo o el momento del día */
+    private void foto(long t) {
+        long a = SystemClock.elapsedRealtime();
+        Tiempo.Sitio s = clima.sitio;
+        Tiempo.Prevision v = clima.prev;
+        Tiempo.Icono i = v != null && v.sirve(t) ? v.tramo(0, t).icono(0) : null;
+        boolean pronto = i == null && a - desde < 15_000;      // recién abierta: mientras se sabe qué tiempo hace, una de la reserva
+        if (pronto && (fondo.hay() || pedidaEn > 0 && a - pedidaEn < 3_000)) return;
+        Sol.Momento m = Sol.momento(t, s.lat, s.lon);
+        boolean luna = Sol.llena(t) && m == Sol.Momento.NOCHE && (i == Tiempo.Icono.LUNA || i == null);
+        String k = t / Tiempo.HORA + Fotos.tiempo(i) + m + luna;
+        if (k.equals(pedida) && (fondo.hay() || a - pedidaEn < 15_000)) return;
+        pedida = pronto ? "" : k; pedidaEn = a;
+        fotos.pide(i, m, luna, !fondo.hay(), pronto);
+    }
+    /** si falta memoria, lo primero que se suelta es la foto; se vuelve a pedir pasado un rato */
+    @Override public void onTrimMemory(int n) {
+        super.onTrimMemory(n);
+        if (n < TRIM_MEMORY_RUNNING_LOW || n == TRIM_MEMORY_UI_HIDDEN || !fondo.hay()) return;
+        if (espera != null) { espera.bm.recycle(); espera = null; }
+        fondo.suelta(); puesta = null; credito.setText("");
+        pedidaEn = SystemClock.elapsedRealtime() + 9 * 60_000;
+    }
+
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private TextView tv(int sp, int color, String font) {
         TextView t = new TextView(this);
@@ -85,31 +328,48 @@ public class MainActivity extends Activity {
     }
     private void pair() {
         code.setEnabled(false);
-        line.setText("…");
+        line1.setText("…");
         en.pair(code.getText().toString(), r -> {
             code.setEnabled(true);
             if (r.isEmpty()) { getSystemService(InputMethodManager.class).hideSoftInputFromWindow(code.getWindowToken(), 0); hideBars(); paint(); }
-            else line.setText(r);
+            else line1.setText(r);
         });
     }
     private static void put(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }   // solo repinta si cambia
+    private static void ve(View v, boolean si) { int x = si ? View.VISIBLE : View.GONE; if (v.getVisibility() != x) v.setVisibility(x); }
     private void paint() {
-        put(clock, DateFormat.format("H:mm", new Date()).toString());
+        long t = System.currentTimeMillis(), a = SystemClock.elapsedRealtime();
+        String h = DateFormat.format("H:mm", new Date(t)).toString();
         boolean paired = Net.token(this) != null;
-        int cv = paired ? View.GONE : View.VISIBLE;
-        if (code.getVisibility() != cv) code.setVisibility(cv);
+        ve(vincular, !paired); ve(hora, paired); ve(credito, paired && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE && fondo.hay());
+        put(paired ? clock : grande, h);
         en.due();
         // lo primero, que el micrófono está abierto: eso se ve siempre
         String err = en.micOn || !paired ? "" : !en.mic() ? "Falta el permiso del micrófono" : en.micErr ? "Micrófono no disponible" : "";
         String s = en.micOn ? "rec" : !err.isEmpty() ? err : en.resumeAt() > 0 ? "Paused until " + DateFormat.format("H:mm", new Date(en.resumeAt())) : "";
-        if (!s.isEmpty() || paired || puesto.contentEquals(line.getText())) {      // sin vincular y sin nada que decir, se deja lo del código
-            line.setTextColor(err.isEmpty() ? AVISO : ERROR);
+        if (paired) put(line, s.isEmpty() ? " " : s);
+        else if (!s.isEmpty() || puesto.contentEquals(line1.getText())) {      // sin vincular y sin nada que decir, se deja lo del código
+            line1.setTextColor(err.isEmpty() ? AVISO : ERROR);
             puesto = s.isEmpty() ? " " : s;
-            put(line, puesto);
+            put(line1, puesto);
         }
+        if (paired) try { resto(t, a); } catch (RuntimeException e) { android.util.Log.i("grab", "pantalla: " + e); ve(cielo, false); }      // el tiempo y la foto nunca pueden estropear el reloj ni la grabación
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float br = 0.3f;
         if (p.screenBrightness != br) { p.screenBrightness = br; getWindow().setAttributes(p); }
+    }
+    private final SimpleDateFormat largo = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new java.util.Locale("es", "ES"));
+    private void resto(long t, long a) {
+        String f = largo.format(new Date(t));
+        put(fecha, Character.toUpperCase(f.charAt(0)) + f.substring(1));
+        if (a - tocado > VUELVE) { dia = 0; cierra(); }
+        boolean v = cielo.pon(clima, dia, t);
+        if (!v && dia != 0) { dia = 0; v = cielo.pon(clima, 0, t); }
+        ve(cielo, v && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE);
+        boolean con = cielo.getVisibility() == View.VISIBLE;
+        int e = esquina() == sitio.hora ? -1 : esquina();
+        if (fondo.conDia != con || fondo.sube != e) { fondo.conDia = con; fondo.sube = e; fondo.invalidate(); todo.requestLayout(); }
+        foto(t);
     }
     private final Runnable tick = new Runnable() { @Override public void run() { paint(); ui.postDelayed(this, 1000); } };
     // ---- parar pide el PIN de la tablet: lo comprueba Android, la app no lo ve. Mientras tanto sigue grabando ----
@@ -147,14 +407,18 @@ public class MainActivity extends Activity {
     }
     private void info() {
         BatteryManager bm = getSystemService(BatteryManager.class);
-        info.setText("\nPor subir: " + Store.pending(this) + "  ·  Subida: " + (Net.last.isEmpty() ? "—" : Net.last)
-                + "\nBatería: " + bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + " %  ·  Versión " + BuildConfig.VERSION_NAME);
+        int q = Math.round(18 * todo.u);
+        caja.setPadding(q, q, q, q / 2);
+        info.setText("Por subir: " + Store.pending(this) + "  ·  Subida: " + (Net.last.isEmpty() ? "—" : Net.last)
+                + "\nBatería: " + bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + " %  ·  Versión " + BuildConfig.VERSION_NAME + "  ·  Reserva: " + fotos.guardadas() + " fotos"
+                + "\n\nTiempo: Open-Meteo, CC BY 4.0" + (clima.prev == null ? "" : " · " + DateFormat.format("H:mm", new Date(clima.prev.bajada))) + "\nAvisos: MeteoAlarm, MeteoSwiss"
+                + (puesta == null ? "" : "\n\n" + puesta.credito + (puesta.aviso == null ? " (recortada)" : "") + "\n" + puesta.enlace.replace("https://", "").split("\\?")[0]));
         upd.setText("Buscar actualización");
         show(10000);
         en.flush();
     }
-    private final Runnable hide = () -> { info.setVisibility(View.GONE); upd.setVisibility(View.GONE); };
-    private void show(long ms) { info.setVisibility(View.VISIBLE); upd.setVisibility(en.recording() ? View.GONE : View.VISIBLE); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
+    private final Runnable hide = () -> { caja.setVisibility(View.GONE); paint(); };
+    private void show(long ms) { caja.setVisibility(View.VISIBLE); upd.setVisibility(en.recording() ? View.GONE : View.VISIBLE); paint(); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
     private void update() {
         if (en.recording()) { hide.run(); return; }      // grabando no se actualiza
         show(60000);
@@ -167,7 +431,9 @@ public class MainActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
     @Override public void onBackPressed() { }
-    @Override protected void onStart() { super.onStart(); en.onChange = this::paint; en.visible(true); ui.post(tick); }
-    @Override protected void onStop() { super.onStop(); ui.removeCallbacks(tick); en.onChange = () -> { }; en.visible(false); }
+    @Override protected void onStart() { super.onStart(); en.onChange = this::paint; en.visible(true); desde = SystemClock.elapsedRealtime(); ui.post(tick); clima.empieza();
+        todo.post(() -> { if (todo.getWidth() > 0) fotos.empieza(todo.getWidth(), todo.getHeight()); });
+    }
+    @Override protected void onStop() { super.onStop(); ui.removeCallbacks(tick); clima.para(); fotos.para(); en.onChange = () -> { }; en.visible(false); }
     @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { paint(); hideBars(); }
 }

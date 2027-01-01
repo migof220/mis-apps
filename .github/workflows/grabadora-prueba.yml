@@ -7,7 +7,7 @@ permissions:
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: grabadora
@@ -19,23 +19,32 @@ jobs:
         with: { gradle-version: '8.9' }
       # copias solo para probar: el emulador no tiene micrófono (ruido simulado) la tercera va en vertical y la segunda corta las partes cada 30 s
       - run: |
-          R=app/src/main/java/ch/migof/grabadora/Recorder.java
+          R=app/src/main/java/ch/migof/grabadora/Recorder.java; C=app/src/main/java/ch/migof/grabadora/Clima.java
+          arma(){ gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk $1; }
+          # tal cual, con las direcciones de verdad
+          arma prueba4.apk
+          # las demás, con el servidor de mentira de servidor.py y más deprisa
+          D=app/src/main/java/ch/migof/grabadora/Fotos.java; N=10.0.2.2:8099
+          sed -i "s#https://api.open-meteo.com#http://$N#; s#https://geocoding-api.open-meteo.com#http://$N#; s#https://feeds.meteoalarm.org#http://$N#; s/CADA = 30 \* 60_000, OTRA = 5 \* 60_000/CADA = 20_000, OTRA = 8_000/; s/postDelayed(this, 60_000)/postDelayed(this, 4_000)/" $C; [ $(grep -c $N $C) = 3 ]; grep -q 'CADA = 20_000' $C; grep -q 'this, 4_000' $C
+          sed -i "s#https://ywrysnfdytaavzflxjxj.supabase.co/functions/v1/fotos#http://$N/fotos#; s#https://thumb.wikimedia.org#http://$N#; s/ENTRE = 6_000/ENTRE = 150/; s/espera = 60_000/espera = 4_000/g" $D; [ $(grep -c "$N.*$N" $D) = 1 ]; grep -q 'ENTRE = 150' $D; [ $(grep -c 'espera = 4_000' $D) = 2 ]
+          sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' app/src/main/AndroidManifest.xml
           sed -i 's/boolean v = vad.feed(f);/boolean v = vad.feed(f) | (SystemClock.elapsedRealtime() \/ 4000 % 3 != 0);/' $R; grep -q '4000 % 3' $R
-          gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba1.apk
+          arma prueba1.apk
           sed -i 's/sensorLandscape/portrait/' app/src/main/AndroidManifest.xml; grep -q '"portrait"' app/src/main/AndroidManifest.xml
-          gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba3.apk
+          arma prueba3.apk
           sed -i 's/"portrait"/"sensorLandscape"/' app/src/main/AndroidManifest.xml
           sed -i 's/PART_MS = 2 \* 3600_000L/PART_MS = 30_000L/; s/v ? PART_MS + 60_000 : PART_MS/PART_MS/; s/ | (SystemClock.*!= 0);/ | true;/' $R; grep -q 'PART_MS = 30_000L' $R; grep -q '| true;' $R; ! grep -q '60_000 : PART' $R
-          gradle --no-daemon assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk prueba2.apk
-      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          arma prueba2.apk
+      - run: (command -v ffmpeg && python3 -c "import PIL") || (sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil)
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
           arch: x86_64
+          disk-size: 7000M
           working-directory: grabadora
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: ./ci.sh
       # las pantallas, para mirarlas: en el propio registro
       - if: always()
-        run: for f in foto_*.png; do echo "FOTO $f $(base64 -w0 $f)"; done
+        run: for f in foto_*.png; do base64 -w 60000 $f | sed "s/^/FOTO $f /"; done
