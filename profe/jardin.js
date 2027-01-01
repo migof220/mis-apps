@@ -1,5 +1,6 @@
 /* El jardín de Zuzú: dibujo propio, todo en SVG. Sirve para la pantalla de cada día y, a pantalla completa, para el videojuego.
    new Jardin(caja, {fecha:'AAAA-MM-DD', tipo:'sol'|'nubes'|'lluvia'|'nieve'|'noche', amigo:true})
+   calma:true lo deja casi quieto (solo parpadea)
    .fiesta() celebra · .mira(true|false) se mueve o se para · .quita() lo desmonta
    Cada pieza que se mueve es una capa suelta: el móvil solo la desliza, no la vuelve a pintar. */
 (function(){
@@ -50,7 +51,7 @@ const LUNA=`<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50
 const ARCO=`<svg viewBox="0 0 200 105" width="100%" height="100%" fill="none" stroke-width="9">${['#ff5d5d','#ffa53a','#ffe03a','#58d36b','#4aa8ff','#9a6bff'].map((c,i)=>`<path d="M${8+i*9} 105A${92-i*9} ${92-i*9} 0 0 1 ${192-i*9} 105" stroke="${c}"/>`).join('')}</svg>`;
 
 const CSS=`.jz{position:relative;overflow:hidden;contain:strict;width:100%;height:100%}.jz>*{position:absolute}.jz svg{display:block;overflow:visible}
-.jz .fondo{inset:0}.jz .fl{transform-origin:50% 100%}.jz .vai{width:100%;height:100%;transform-origin:50% 100%;animation:jvai 4s ease-in-out infinite alternate}
+.jz .fondo{left:0;top:0;right:0;bottom:0}.jz .fl{transform-origin:50% 100%}.jz .vai{width:100%;height:100%;transform-origin:50% 100%;animation:jvai 4s ease-in-out infinite alternate}
 @keyframes jvai{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .jz .nb{animation:jnb 26s ease-in-out infinite alternate}@keyframes jnb{to{transform:translateX(46px)}}
 .jz .gira{animation:jgi 60s linear infinite}@keyframes jgi{to{transform:rotate(360deg)}}
@@ -60,8 +61,8 @@ const CSS=`.jz{position:relative;overflow:hidden;contain:strict;width:100%;heigh
 .jz .zz{left:0;top:0;will-change:transform;z-index:3}.jz .zz>div{width:100%;height:100%}
 .jz .ala{animation:jal .13s linear infinite alternate}.jz .ai{transform-origin:62px 90px}.jz .ad{transform-origin:138px 90px}@keyframes jal{from{transform:scaleY(1)}to{transform:scaleY(.62)}}
 .jz .ojos{transform-origin:100px 88px;animation:jpa 4.6s linear infinite}@keyframes jpa{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
-.jz .risa,.jz .bocaza{display:none}.jz .feliz :is(.risa,.bocaza){display:inline}.jz .feliz :is(.ojos,.boca){display:none}
-.jz .conf{z-index:4;width:14px;height:14px}.jz.quieto *{animation-play-state:paused!important}
+.jz .risa,.jz .bocaza{display:none}.jz .feliz .risa,.jz .feliz .bocaza{display:inline}.jz .feliz .ojos,.jz .feliz .boca{display:none}
+.jz .conf{z-index:4;width:14px;height:14px}.jz.quieto *{animation-play-state:paused!important}.jz.quieto.calma .ojos{animation-play-state:running!important}
 @media(prefers-reduced-motion:reduce){.jz *{animation:none!important}}`;
 
 const COL=[['#ff5d8f','#ffd02b'],['#ff8a2b','#ffe36b'],['#a35bff','#ffc2f0'],['#ff4b4b','#ffb3a7'],['#ffffff','#ffc21a'],['#2f8bff','#bfe3ff'],['#ff6fd0','#fff08a']];
@@ -92,8 +93,8 @@ class Jardin{
   if(!k)for(let i=0;i<(t==='sol'?2:3);i++){const w=(64+r()*40)*u;h+=q((t==='sol'?W*(izq?.5:.03)+i*W*.26:W*(.02+i*.36))+r()*20,H*(.03+r()*.16),w,w/2,nube(t==='lluvia'?'#e6f0fa':'#fff',1),'nb',`animation-delay:-${r()*26}s`)}
   /* flores: muy grandes, cada día otras */
   const fw=112*u,fh=fw*1.9,N=Math.max(3,Math.min(9,Math.round(W/(fw*.9)))),ks=Object.keys(FLOR).map(x=>[r(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),cs=COL.map(x=>[r(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-  this.f=[];
-  for(let i=0;i<N;i++){const x=W*(i+.5)/N+(r()-.5)*10,y=H*(i%2?.44:.3)+r()*H*.07;this.f.push([x,y+fw*.46]);const[c1,c2]=cs[i%cs.length];
+  this.f=[];this.an=[];
+  for(let i=0;i<N;i++){const x=W*(i+.5)/N+(r()-.5)*10,y0=H*(i%2?.44:.3)+r()*H*.07,y=y0+fh<H-8?H-fh*(i%2?.8:.97):y0;this.f.push([x,y+fw*.46]);const[c1,c2]=cs[i%cs.length];
    h+=q(x-fw/2,y,fw,fh,`<div class="vai" style="animation-delay:-${r()*8}s">${flor(ks[i%ks.length],c1,c2,r()<.5,n)}</div>`,'fl',k?'filter:brightness(.82)':'')}
   if(k)for(let i=0;i<7;i++)h+=q(r()*W,H*(.45+r()*.45),7*u,7*u,'<svg viewBox="0 0 10 10" width="100%" height="100%"><circle cx="5" cy="5" r="5" fill="#fff27a"/></svg>','luz',`z-index:2;animation-delay:-${r()*9}s`);
   if(t==='lluvia'||n){const capa=(m,s,z,d)=>{let g='';for(let i=0;i<m;i++){const x=r()*W*1.2,y=r()*H;for(const e of[0,H])g+=n?`<circle cx="${x}" cy="${y+e}" r="${s}" fill="#fff"/>`:`<path d="M${x} ${y+e}v${s*4}" stroke="#eaf6ff" stroke-width="${s}" stroke-linecap="round" opacity=".85"/>`}
@@ -110,20 +111,20 @@ class Jardin{
   o.forEach((i,c)=>{const[x,y]=P[i],[x2,y2]=P[o[(c+1)%n]],b=c/n,g=x2>x?13:-13,s=(k,f)=>K.push({...k,offset:b+f/n,easing:'ease-in-out'});
    s(T(x,y),0);s(T(x,y-5,-3),.16);s(T(x,y+1,3),.32);s(T(x,y-5),.48);s(T(x,y),.6);s(T((x+x2)/2,Math.max(0,Math.min(y,y2)-16),g),.8);
    const e=f=>Math.min(1,b+f/n),nada={transform:'none'};
-   fl[i].animate([{...nada,offset:0},...(b?[{...nada,offset:b}]:[]),{transform:'scale(1.07,.93)',offset:e(.05)},{transform:'scale(.97,1.04)',offset:e(.12)},{...nada,offset:e(.2)},{...nada,offset:1}],{duration:dur,iterations:Infinity})});
-  K.push({...T(...P[o[0]]),offset:1});this.zz.animate(K,{duration:dur,iterations:Infinity})}
+   this.an.push(fl[i].animate([{...nada,offset:0},...(b?[{...nada,offset:b}]:[]),{transform:'scale(1.07,.93)',offset:e(.05)},{transform:'scale(.97,1.04)',offset:e(.12)},{...nada,offset:e(.2)},{...nada,offset:1}],{duration:dur,iterations:Infinity}))});
+  K.push({...T(...P[o[0]]),offset:1});this.an.push(this.zz.animate(K,{duration:dur,iterations:Infinity}));this.estado()}
  estado(){const on=!document.hidden&&!this.off&&!this.dorm;if(!this.j)return;
-  this.j.classList.toggle('quieto',!on);this.j.getAnimations({subtree:true}).forEach(a=>{if(!(a instanceof CSSAnimation))on?a.play():a.pause()})}
+  const c=!!this.o.calma;this.j.classList.toggle('quieto',!on||c);this.j.classList.toggle('calma',on&&c);this.an=this.an.filter(a=>a.playState!=='finished');this.an.forEach(a=>on&&!c?a.play():a.pause())}
  mira(si){this.off=!si;this.estado()}
- fiesta(){const d=this.zz.firstChild,j=this.j;clearTimeout(this.ft);d.classList.add('feliz');this.ft=setTimeout(()=>d.classList.remove('feliz'),2600);if(this.quieto)return;
-  const u=this.z/86;
-  d.animate([{transform:'none'},{transform:`translateY(${-6*u}px) scale(1.18,.9)`,offset:.08},{transform:`translateY(${-20*u}px) scale(1.25) rotate(180deg)`,offset:.28},{transform:'scale(1.3) rotate(360deg)',offset:.46},{transform:`translateY(${-12*u}px) scale(1.25) rotate(350deg)`,offset:.6},{transform:'scale(1.25) rotate(370deg)',offset:.74},{transform:`translateY(${-10*u}px) scale(1.2) rotate(355deg)`,offset:.86},{transform:'rotate(360deg)'}],{duration:2600,easing:'ease-in-out'});
-  j.querySelectorAll('.fl .vai').forEach((e,i)=>e.animate([{transform:'scale(1)'},{transform:'scale(1.1,.86)'},{transform:'scale(.94,1.08)'},{transform:'scale(1.05,.95)'},{transform:'scale(1)'}],{duration:700,delay:i*110,iterations:2}));
+ fiesta(){const d=this.zz.firstChild,j=this.j;clearTimeout(this.ft);d.classList.add('feliz');this.ft=setTimeout(()=>d.classList.remove('feliz'),2600);if(this.quieto||this.o.calma)return;
+  const u=this.z/86,an=(e,k,o)=>{const a=e.animate(k,o);this.an.push(a);return a};
+  an(d,[{transform:'none'},{transform:`translateY(${-6*u}px) scale(1.18,.9)`,offset:.08},{transform:`translateY(${-20*u}px) scale(1.25) rotate(180deg)`,offset:.28},{transform:'scale(1.3) rotate(360deg)',offset:.46},{transform:`translateY(${-12*u}px) scale(1.25) rotate(350deg)`,offset:.6},{transform:'scale(1.25) rotate(370deg)',offset:.74},{transform:`translateY(${-10*u}px) scale(1.2) rotate(355deg)`,offset:.86},{transform:'rotate(360deg)'}],{duration:2600,easing:'ease-in-out'});
+  j.querySelectorAll('.fl .vai').forEach((e,i)=>an(e,[{transform:'scale(1)'},{transform:'scale(1.1,.86)'},{transform:'scale(.94,1.08)'},{transform:'scale(1.05,.95)'},{transform:'scale(1)'}],{duration:700,delay:i*110,iterations:2}));
   const a=this.zz.getBoundingClientRect(),b=j.getBoundingClientRect(),x=a.left-b.left+a.width/2,y=a.top-b.top+a.height/2;
   for(let i=0;i<20;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${x}px;top:${y}px`;
    c.innerHTML=`<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="${i%3?'M10 0L19 5V15L10 20L1 15V5Z':'M10 18C-4 8 3 -1 10 5C17 -1 24 8 10 18Z'}" fill="${['#ff5d8f','#ffd02b','#6b3fd4','#58d36b','#ff8a2b','#4aa8ff'][i%6]}" stroke="#fff" stroke-width="1.500"/></svg>`;
    const g=i/20*6.283,d2=(60+Math.random()*80)*u;j.append(c);
-   c.animate([{transform:'translate(-50%,-50%) scale(.2)'},{transform:`translate(${Math.cos(g)*d2}px,${Math.sin(g)*d2*.7-20}px) scale(1.2) rotate(140deg)`,offset:.5,easing:'ease-in'},{transform:`translate(${Math.cos(g)*d2*1.2}px,${Math.sin(g)*d2*.7+90}px) scale(.8) rotate(320deg)`,opacity:0}],{duration:1500+Math.random()*700,easing:'ease-out'}).onfinish=()=>c.remove()}}
+   an(c,[{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:`translate(${Math.cos(g)*d2}px,${Math.sin(g)*d2*.7-20}px) scale(1.2) rotate(140deg)`,opacity:.5,offset:.5,easing:'ease-in'},{transform:`translate(${Math.cos(g)*d2*1.2}px,${Math.sin(g)*d2*.7+90}px) scale(.8) rotate(320deg)`,opacity:0}],{duration:1500+Math.random()*700,easing:'ease-out'}).onfinish=()=>c.remove()}}
  quita(){this.ro.disconnect();document.removeEventListener('visibilitychange',this.vis);removeEventListener('pointerdown',this.toca);clearTimeout(this.tt);this.el.innerHTML=''}
 }
 Jardin.cielo=t=>PAL[t].c;Jardin.ZUZU=ZUZU;window.Jardin=Jardin;

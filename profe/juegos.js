@@ -59,6 +59,9 @@ function delDia(d,hoy,jug,datos){const y=jug.find(x=>x.dia===d);if(y&&por(y.jueg
  const ant=jug.filter(x=>x.dia<d).sort((a,b)=>a.dia<b.dia?-1:1);
  if(d>hoy)for(let k=hoy;k<d;k=mas(k,1))if(!ant.some(x=>x.dia===k)){ant.push({dia:k,juego:toca(k,ant.filter(x=>x.dia<k),datos).id,r:'ok'});ant.sort((a,b)=>a.dia<b.dia?-1:1)}
  return toca(d,ant,datos)}
-const api={G,por,delDia,mas,sem,meses,dias};
+/* para la tablet, que no sabe quién la usa: sin «mamá» ni «papá» */
+const NEU=[['{yo} ahora vuelve','ahora vuelvo'],['aquí está {yo}','aquí estoy'],['ven con {yo}','ven conmigo'],['para {yo}','para mí'],['¿diga? ¿{yo}?','¿diga? ¿quién es?'],['Encuentra a {yo}','Encuéntrame'],['¿dónde está {yo}?','¿dónde estoy?']];
+const neutro=t=>NEU.reduce((a,[x,y])=>a.split(x).join(y),t);
+const api={neutro,G,por,delDia,mas,sem,meses,dias};
 if(typeof module!=='undefined')module.exports=api;else window.Juegos=api;
 })();

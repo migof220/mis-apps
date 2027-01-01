@@ -1,0 +1,13 @@
+/* Tablet apaisada, 960 x 600, leída desde el suelo. Vale en un WebView antiguo: nada de gap en flex, :is(), inset ni min() */
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0f1012;overflow:hidden}
+body,button{font-family:Inter,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{border:0;padding:0;font-weight:700;touch-action:manipulation}button:active{transform:scale(.95);filter:brightness(.88)}[hidden]{display:none!important}
+#app{position:fixed;left:0;top:0;right:0;bottom:0}
+/* la franja de «rec»: 340 x 60, arriba a la izquierda. Aquí no va nada, nunca */
+#rec{position:absolute;left:0;top:0;width:340px;height:60px;background:#0f1012;z-index:9;pointer-events:none}
+#jar{position:absolute;left:0;top:60px;width:340px;bottom:0;overflow:hidden}
+#jue{position:absolute;left:340px;top:0;right:0;bottom:92px;padding:12px 18px 8px;overflow:hidden;color:#e3e6eb;line-height:1.28}
+#jue h1{margin:0;font-size:1.35em;line-height:1.2;color:#ffd02b}#jue b{color:#fff}#jue .r{color:#ff7d82}#jue div{margin-top:.4em}#jue .p{position:relative;padding-left:1.15em;margin-top:.22em}#jue .p b{position:absolute;left:0}
+#bot{position:absolute;left:350px;right:10px;bottom:10px;height:76px;display:flex}#bot button{flex:1;margin:0 4px;border-radius:14px;background:#6b3fd4;font-size:24px}#bot.x button{background:#2a2d33}#bot.x button[aria-pressed=true]{background:#6b3fd4}
+/* poner el código: letras propias, así no sale el teclado de Android */
+#cod{position:absolute;left:350px;top:0;right:10px;bottom:0;padding-top:16px;text-align:center;font-size:24px}#cod .l{height:64px;font-size:44px;line-height:64px;letter-spacing:10px;font-weight:700;padding-left:10px}#cod .t{display:flex;flex-wrap:wrap}#cod .t button{width:16.66%;height:78px;border:4px solid #0f1012;border-radius:16px;background:#2a2d33;font-size:30px}#cod .t .b{width:100%;height:64px;font-size:24px}#cod p{margin:0;min-height:62px;line-height:31px}
