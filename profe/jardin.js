@@ -127,5 +127,5 @@ class Jardin{
    an(c,[{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:`translate(${Math.cos(g)*d2}px,${Math.sin(g)*d2*.7-20}px) scale(1.2) rotate(140deg)`,opacity:.5,offset:.5,easing:'ease-in'},{transform:`translate(${Math.cos(g)*d2*1.2}px,${Math.sin(g)*d2*.7+90}px) scale(.8) rotate(320deg)`,opacity:0}],{duration:1500+Math.random()*700,easing:'ease-out'}).onfinish=()=>c.remove()}}
  quita(){this.ro.disconnect();document.removeEventListener('visibilitychange',this.vis);removeEventListener('pointerdown',this.toca);clearTimeout(this.tt);this.el.innerHTML=''}
 }
-Jardin.cielo=t=>PAL[t].c;Jardin.ZUZU=ZUZU;window.Jardin=Jardin;
+Jardin.cielo=t=>PAL[t].c;Jardin.ZUZU=ZUZU;Jardin.FLOR=FLOR;Jardin.COL=COL;window.Jardin=Jardin;
 })();

@@ -28,7 +28,7 @@ async function entra(i){let k=LS.g('kn');if(!k){k=btoa(String.fromCharCode(...cr
  LS.x('kn');LS.x('i');pega('Este enlace ya se ha usado o ha caducado')}
 
 /* ---- datos: lo del servidor más lo que espera en la cola. Lo apuntado se guarda primero aquí ---- */
-let S,Q,sel,pes='j',mes=null,jar,ed=null,suena=false,otra=false,sinRed=false;
+let S,Q,sel,pes='j',mes=null,zj=null,jar,ed=null,suena=false,otra=false,sinRed=false;
 function ver(){const j=new Map(S.jugados.map(x=>[x.dia,x])),d=new Map(S.diario.map(x=>[x.id,x]));
  for(const o of Q){if(o.t==='j'){o.r?j.set(o.dia,o):j.delete(o.dia)}else o.borrado?d.delete(o.id):d.set(o.id,o)}
  return{datos:S.datos,jug:[...j.values()],dia:[...d.values()].sort((a,b)=>a.dia<b.dia?1:a.dia>b.dia?-1:0)}}
@@ -48,9 +48,10 @@ const svg=d=>'<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="'+
  ID='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM9 3v18M12.500 8h3M12.500 12h3"/></svg>';
 const nombre=d=>{const h=hoy(),l=DIA[J.sem(d)].toLowerCase()+' '+ +d.slice(8);return d===h?'Hoy, '+l:d===J.mas(h,1)?'Mañana, '+l:DIA[J.sem(d)]+', '+ +d.slice(8)+' de '+MES[d.slice(5,7)-1]};
 const ini=()=>S.datos.inicio||hoy(),tipo=d=>window.Jardin.tipo(d,d===hoy()?new Date().getHours():12);
-function monta(){app.innerHTML=`<section class="pan" id="pj"><div id="cielo"><div id="jar"></div></div><div class="w"><div class="wk mini" id="wk" role="group" aria-label="Semana · toca el fondo para abrir el mes"></div></div><div class="w"><section class="sheet"><div class="sh"><h2 id="dt"></h2><span id="nota"></span><button id="hoy" hidden>Hoy</button></div><div id="jue"></div></section></div><div class="w" id="bot"><button class="pri" data-r="si">Le encantó</button><button class="pri" data-r="ok">Pasó</button><button class="pri" data-r="no">Aún no</button></div></section>
+function monta(){app.innerHTML=`<section class="pan" id="pj"><div id="cielo"><div id="jar"></div><button id="jz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500Z" fill="currentColor"/></svg>Jugar con Zuzú</button></div><div class="w"><div class="wk mini" id="wk" role="group" aria-label="Semana · toca el fondo para abrir el mes"></div></div><div class="w"><section class="sheet"><div class="sh"><h2 id="dt"></h2><span id="nota"></span><button id="hoy" hidden>Hoy</button></div><div id="jue"></div></section></div><div class="w" id="bot"><button class="pri" data-r="si">Le encantó</button><button class="pri" data-r="ok">Pasó</button><button class="pri" data-r="no">Aún no</button></div></section>
 <section class="pan" id="pd" hidden><header class="w"><h1>Diario</h1></header><main><div class="w"><section class="sheet"><div class="sh"><h2><label for="tx" id="lb"></label></h2></div><form id="fo" autocomplete="off"><input id="tx" type="text" maxlength="500" enterkeyhint="done"><input id="fe" type="date" aria-label="Fecha"><div class="r"><button type="button" class="sec" id="bo">Borrar</button><button class="pri" id="gu">Guardar</button></div></form></section><section class="sheet"><div class="sh"><h2>Primeras veces</h2></div><ul id="F"></ul></section><section class="sheet" id="le"><div class="sh"><h2>Le encanta</h2></div><p class="txt" id="gs"></p></section><section class="sheet" id="lc"><div class="sh"><h2>Apuntado</h2></div><ul id="L"></ul></section><p class="txt">Si algo os preocupa, al pediatra.</p></div></main></section>
 <section id="mes" hidden aria-label="Calendario"><div class="ctop"><h2>Calendario</h2><button class="ib" id="mC" aria-label="Cerrar calendario">${svg('M6 6l12 12M18 6L6 18')}</button></div><div class="mh"><button class="ib" id="mP" aria-label="Mes anterior">${svg('M15 5l-7 7 7 7')}</button><h2 id="mT"></h2><button class="ib" id="mN" aria-label="Mes siguiente">${svg('M9 5l7 7-7 7')}</button></div><div class="mg" id="mG"></div></section>
+<section id="zj" hidden aria-label="Jugar con Zuzú"><div class="ctop"><h2>Jugar con Zuzú</h2><button class="ib" id="zC" aria-label="Cerrar">${svg('M6 6l12 12M18 6L6 18')}</button></div><button class="tj" data-z="esconde"><b>Zuzú se esconde</b><span>Tapa el móvil y que la busque por el sonido.</span></button><button class="tj" data-z="dice"><b>Zuzú dice</b><span>Un sonido o una palabra, para imitarla.</span></button><button class="tj" data-z="toca"><b>Toca a Zuzú</b><span>Zuzú vuela hasta su dedo.</span></button><p>Para salir de un juego, deja pulsada la ✕ dos segundos.</p>${IOS?'<p>Si no se oye, sube el volumen y quita el silencio.</p>':''}</section>
 <div id="to" role="status" hidden><span></span><button>Deshacer</button></div>`;
  const n=document.createElement('nav');n.id='nav';n.innerHTML=`<button data-p="j">${IJ}<span>Juego</span></button><button data-p="d">${ID}<span>Diario</span></button>`;const v=$('nav');v?v.replaceWith(n):$('app').append(n);
  n.onclick=e=>{const b=e.target.closest('button');if(b)va(b.dataset.p)};
@@ -60,7 +61,8 @@ function monta(){app.innerHTML=`<section class="pan" id="pj"><div id="cielo"><di
  wk.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b){abreMes();return}if(b.disabled)return;if(b.dataset.d===sel){b.classList.add('prs');setTimeout(()=>b.classList.remove('prs'),150);abreMes()}else{sel=b.dataset.d;pinta()}});
  const otro=x=>{const[y,m]=mes.split('-').map(Number),d=new Date(Date.UTC(y,m-1+x,1)).toISOString().slice(0,7);if(d<ini().slice(0,7))return;mes=d;pMes();anim($('mG'),x)};
  $('mP').onclick=()=>otro(-1);$('mN').onclick=()=>otro(1);$('mC').onclick=()=>{mes=null;pinta()};desliza($('mes'),otro);$('mG').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.disabled)return;sel=b.dataset.g;mes=null;pinta()};
- addEventListener('keydown',e=>{if(e.key==='Escape'&&mes){mes=null;pinta()}});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&(mes||zj)){paso();pinta()}});
+ $('jz').onclick=()=>{zj='m';window.Sonido.prepara();pinta()};$('zC').onclick=()=>{zj=null;pinta()};$('zj').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){zj=b.dataset.z;pinta()}});
  $('hoy').onclick=()=>{sel=hoy();pinta()};
  $('bot').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=ver(),h=hoy();if(sel>h)return;const a=v.jug.find(x=>x.dia===sel),r=a&&a.r===b.dataset.r?'':b.dataset.r,g=J.delDia(sel,h,v.jug,v.datos);apunta({t:'j',dia:sel,juego:g.id,r});if(r==='si')jar.fiesta()};
  $('fo').onsubmit=e=>{e.preventDefault();guarda()};$('bo').onclick=()=>{const o=ed;edita();if(o)borra(o)};
@@ -86,12 +88,12 @@ function borra(o){const c={t:'d',id:o.id,dia:o.dia,tipo:o.tipo,txt:o.txt};apunta
 
 /* ---- atrás: un paso cada vez. Cada cosa que se abre deja una entrada en el historial, y nunca más de las que hay abiertas ---- */
 let his=history.state&&history.state.z||0,ign=0;
-const hondo=()=>(mes?1:0)+(sel!==hoy()?1:0)+(pes==='d'?1+(ed?1:0):0);
-function paso(){if(mes)mes=null;else if(pes==='d'){if(ed)edita();else pes='j'}else sel=hoy()}
+const hondo=()=>(zj?zj==='m'?1:2:0)+(mes?1:0)+(sel!==hoy()?1:0)+(pes==='d'?1+(ed?1:0):0);
+function paso(){if(zj)zj=zj==='m'?null:'m';else if(mes)mes=null;else if(pes==='d'){if(ed)edita();else pes='j'}else sel=hoy()}
 function cuadra(){if(ign)return;const n=hondo();if(n>his)while(his<n)history.pushState({z:++his},'');else if(n<his){const x=his-n;his=n;ign=1;history.go(-x)}}
 addEventListener('popstate',()=>{if(!S||!$('pj'))return;if(ign){ign=0;cuadra();return}if(his>0){his--;paso();pinta()}});
 function abreMes(){mes=sel.slice(0,7);pinta()}
-function va(p){if(p===pes){if(p==='j')sel=hoy();else edita()}pes=p;mes=null;LS.s('tab',p);pinta()}
+function va(p){if(p===pes){if(p==='j')sel=hoy();else edita()}pes=p;mes=zj=null;LS.s('tab',p);pinta()}
 function edita(o){ed=o||null;if(!$('fo'))return;const t=o?o.tipo:'otro';$('lb').textContent=t==='palabra'?'Su primera palabra':t==='pasos'?'Sus primeros pasos':o?'Cambiar lo apuntado':'¿Qué ha hecho?';$('tx').placeholder=t==='palabra'?'¿Qué dijo?':t==='pasos'?'¿Dónde fue? (si quieres)':'Por ejemplo: ha señalado la luz';$('tx').value=o&&o.txt||'';$('fe').value=o&&o.dia||hoy();$('fe').max=hoy();$('bo').hidden=!(o&&o.id)}
 function guarda(){const t=ed?ed.tipo:'otro',txt=$('tx').value.trim(),dia=$('fe').value;if(!txt&&t!=='pasos')return $('tx').focus();if(!dia||dia>hoy())return $('fe').focus();
  const id=ed&&ed.id||crypto.randomUUID();document.activeElement&&document.activeElement.blur();edita();apunta({t:'d',id,dia,tipo:t,txt});aviso('Apuntado: '+nombre(dia).toLowerCase())}
@@ -99,7 +101,8 @@ function pMes(){$('mes').hidden=!mes;if(!mes)return;const[y,m]=mes.split('-').ma
  const G=$('mG');G.style.gridTemplateRows='auto repeat('+(off+nd+cola)/7+',minmax(0,1fr))';
  G.innerHTML=[...'LMXJVSD'].map(x=>`<div class="dh">${x}</div>`).join('')+'<div class="o"></div>'.repeat(off)+Array.from({length:nd},(_,i)=>{const d=p+String(i+1).padStart(2,'0');return`<button data-g="${d}" class="${d===h?'t ':''}${d===sel?'sel':''}"${d<ini()?' disabled':''} aria-label="${nombre(d)}${he.has(d)?', hecho':''}"><b>${i+1}</b>${he.has(d)?`<span class="p v">${OK}</span>`:''}</button>`}).join('')+'<div class="o"></div>'.repeat(cola)}
 function pinta(){if(!$('pj')||arr)return;const v=ver(),h=hoy(),T=i=>$(i);cuadra();
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===pes));T('pj').hidden=pes!=='j';T('pd').hidden=pes!=='d';jar.mira(pes==='j'&&!mes);pMes();
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===pes));T('pj').hidden=pes!=='j';T('pd').hidden=pes!=='d';jar.mira(pes==='j'&&!mes&&!zj);pMes();$('zj').hidden=!zj;
+ window.Jugar.pon(zj==='m'?null:zj,{fecha:h,tipo:tipo(h),nombre:typeof S.datos.nombre==='string'?S.datos.nombre:'',visto:!!LS.g('jugar'),alVer:()=>LS.s('jugar',1),sale:()=>{zj='m';pinta()}});
  if(pes==='j'){const l=J.mas(sel,-J.sem(sel)),he=new Set(v.jug.map(x=>x.dia)),c=d=>+d.slice(8)+' '+MES[d.slice(5,7)-1].slice(0,3);
   T('wk').innerHTML=(h<l||h>J.mas(l,6)?`<div class="wkl">${c(l)} – ${c(J.mas(l,6))}</div>`:'')+Array.from({length:7},(_,i)=>{const d=J.mas(l,i);return`<button data-d="${d}" class="${d===h?'t':''}" aria-pressed="${d===sel}"${d<ini()?' disabled':''} aria-label="${nombre(d)}${he.has(d)?', hecho':''}"><small>${'LMXJVSD'[i]}</small><b>${+d.slice(8)}</b><i>${he.has(d)?OK:'–'}</i></button>`}).join('');
   const g=J.delDia(sel,h,v.jug,v.datos),y=s=>esc(s).replace(/\{yo\}/g,S.yo),a=v.jug.find(x=>x.dia===sel);
@@ -136,7 +139,7 @@ function arranca(){S=LS.g('s')||{datos:{},jugados:[],diario:[]};Q=LS.g('cola',[]
 /* en Mi rutina, familia.css se mide dentro de una ventana a 1/0,9 del ancho del móvil; aquí no hay ventana: se ajustan los cortes de pantalla estrecha */
 if(innerWidth<=700)for(const h of document.styleSheets)try{if(/familia\.css/.test(h.href||''))for(const r of h.cssRules)if(r.media)r.media.mediaText=r.media.mediaText.replace(/(m(?:ax|in)-width:\s*)([\d.]+)px/g,(m,t,n)=>t+n*.9+'px')}catch(e){}
 /* ---- versiones nuevas (rutina/index.html) ---- */
-if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const safeNow=()=>!(escribe()||arr||ed||$('tx')&&$('tx').value.trim()||$('pg')||$('to')&&!$('to').hidden||Q&&Q.length&&(navigator.onLine===false||suena));
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const safeNow=()=>!(window.Jugar.abierto()||escribe()||arr||ed||$('tx')&&$('tx').value.trim()||$('pg')||$('to')&&!$('to').hidden||Q&&Q.length&&(navigator.onLine===false||suena));
  let W=null;const autoUp=()=>{if(W&&safeNow()){const w=W;W=null;w.postMessage('skip')}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoUp,300)});setInterval(autoUp,20000);
  const ask=w=>{if(!w)return;W=w;if(safeNow()){autoUp();return}if($('updB'))return;const b=document.createElement('div');b.id='updB';b.innerHTML='<span>Nueva versión disponible</span><button>Actualizar</button>';b.querySelector('button').onclick=e=>{const t=e.currentTarget;t.disabled=true;t.textContent='Actualizando…';b.querySelector('span').textContent='Cargando la nueva versión';LS.s('medio',$('tx')&&$('tx').value.trim()?{txt:$('tx').value,dia:$('fe').value,ed}:null);w.postMessage('skip');setTimeout(()=>location.reload(),4000)};document.body.appendChild(b)};
  if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});setInterval(()=>reg.update().catch(()=>{}),300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});addEventListener('online',()=>reg.update().catch(()=>{}))}).catch(()=>{});
