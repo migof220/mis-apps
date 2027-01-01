@@ -9,9 +9,9 @@ html[data-app=gastos]{--cab:var(--verde);--neon:var(--verde);--neon2:var(--verde
 html[data-app=tareas],html[data-app=tareaspc]{--cab:var(--ama);--neon:var(--ama);--neon2:var(--ama);--sobre:#111;--alto-t:92px}
 html[data-app]:root{color-scheme:dark;--rojo:#e02b33;--rojot:#ff7d82;--verde:#2ecc71;--ama:#ffd02b;--tema:#0f1012;--bg:var(--tema);--card:#1b1d21;--tarj:#1b1d21;--gris:#2a2d33;--soft:var(--gris);--line:#363a42;--raya:#363a42;--ink:#fff;--mut:#cfd3da;--mute:#cfd3da}
 /* v243 · LETRA Y MEDIDAS de toda la app (Miguel, 28/12/2026). Se cambian solo aquí. Inter, cifras del mismo ancho y un solo tamaño, 15 (v256):
-   --t1: títulos, importes, nombres, botones y donde se escribe · --t2: fechas, notas, detalles y letras de los días. Los dos valen lo mismo: lo importante se distingue por la negrita y el color
+   --t1: títulos, importes, nombres, botones y donde se escribe · --t2: fechas, notas, detalles y letras de los días. Los dos valen lo mismo: lo importante se distingue por la negrita y el color · --tg: una talla más, solo para «En la cuenta» del tique de Casa
    --r1: esquina de recuadros y del botón principal · --r2: de los demás botones y de donde se escribe · --sep: entre un recuadro y otro */
-html[data-app]:root{--t1:15px;--t2:15px;--r1:12px;--r2:10px;--sep:5px}
+html[data-app]:root{--t1:15px;--t2:15px;--tg:19px;--r1:12px;--r2:10px;--sep:5px}
 html[data-app]:is([data-app=entreno],[data-app=plato],[data-app=tareas],[data-app=gastos]){background:var(--tema)}
 /* el bloque de color, en cada pantalla entera */
 html:is([data-app=entreno],[data-app=plato],[data-app=tareas],[data-app=tareaspc],[data-app=gastos]) body,html[data-app=plato] :is(.mesv,.ov .obox),html[data-app=tareas] :is(#mes,#pap),html[data-app=index] :is([data-p=hablar],#lgn){background:linear-gradient(var(--cab),var(--cab)) 0 0/100% var(--alto-t) no-repeat,var(--tema)}
@@ -329,10 +329,10 @@ html[data-app=tareaspc] #cal>.gcb:hover{filter:brightness(1.12)}
 html[data-app=tareaspc] #vC .ch h2{line-height:28px}
 @media(max-width:1200px){html[data-app=tareaspc] #vC .ch h2{font-size:var(--t1);white-space:nowrap}html[data-app=tareaspc] #vC .ch .btn{font-size:var(--t2);padding:0 8px}}
 
-/* Gastos: verde lo que entra (.gin), rojo lo que sale (.gou). .gcab: cabecera de su recuadro; .ggf: su fila en Año. .gen, .gsa: «Queda», cero o más y negativo */
-html:is([data-app=tareas],[data-app=gastos]) .gs .gen b{color:var(--verde)}html:is([data-app=tareas],[data-app=gastos]) .gs :is(.gsa b,.gsu .v){color:var(--rojot)}html:is([data-app=tareas],[data-app=gastos]) .gs .gqu~.gsal :is(span,b){color:var(--mut);font-weight:500}
+/* Gastos: verde lo que entra (.gin), rojo lo que sale (.gou). .gcab: cabecera de su recuadro; .ggf: su fila en Año. .gen, .gsa: «Queda», cero o más y negativo, y en el tique de Casa lo que entra y lo que sale */
+html:is([data-app=tareas],[data-app=gastos]) .gs .gen b{color:var(--verde)}html:is([data-app=tareas],[data-app=gastos]) .gs :is(.gsa b,.gsu .v){color:var(--rojot)}html:is([data-app=tareas],[data-app=gastos]) .gs :is(.gqu~.gsal,.gva) :is(span,b){color:var(--mut);font-weight:500}
 html:is([data-app=tareas],[data-app=gastos]) .gs .gin :is(.gtt .v,.gcab>:last-child),html:is([data-app=tareas],[data-app=gastos]) .gs tr.gin>*{color:var(--verde)}
-html:is([data-app=tareas],[data-app=gastos]) .gs .gou .gcab .v,html:is([data-app=tareas],[data-app=gastos]) .gs tr.gou.to>*{color:var(--rojot)}
+html:is([data-app=tareas],[data-app=gastos]) .gs tr.gou.to>*{color:var(--rojot)}
 html:is([data-app=tareas],[data-app=gastos]) .gs .gou .gw.gcab small{color:var(--mut)}
 html:is([data-app=tareas],[data-app=gastos]) .gs tr:not(.to)>th:is(.gin>*,.gou>*){background:var(--gc)}
 html:is([data-app=tareas],[data-app=gastos]) .gs tr.ggf>*{background:var(--gf)!important}
