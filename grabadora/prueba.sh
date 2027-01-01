@@ -96,7 +96,7 @@ hora(){ adb shell "date $1 >/dev/null; am broadcast -a android.intent.action.TIM
 para(){ for i in 1 2 3; do dt; sleep 3; rec || break; done; }
 # como la tablet de verdad, 1280 × 800 dp (0,8 píxeles por dp; el emulador no deja más píxeles): la hora entera y siempre del mismo tamaño
 adb shell wm size 640x1024; adb shell wm density 128; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 4; AL=; AN=; NO=
-cabe(){ foto $2; read i j k m < <(sitio "$1"); read l t r b w h2 < <(python3 tinta.py foto_$2.png $i $j $k $m); AL="$AL $((m-j))"; AN="$AN $((r-l))"; echo "$1: blanco $l $t $r $b en $w x $h2, sitio $i $j $k $m"; [ "$l" -ge "$((i-1))" ] && [ "$r" -le "$((k+1))" ] && [ "$t" -ge "$((j-2))" ] && [ "$b" -le "$((m+2))" ] && [ "$i" -ge 15 ] && [ "$k" -le "$((w-15))" ] && [ "$j" -gt 8 ] && [ "$m" -lt "$((h2-8))" ] || NO=1; }
+cabe(){ adb shell input tap 512 90; sleep 1.5; foto $2; read i j k m < <(sitio "$1"); read l t r b w h2 < <(python3 tinta.py foto_$2.png $i $j $k $m); AL="$AL $((m-j))"; AN="$AN $((r-l))"; echo "$1: blanco $l $t $r $b en $w x $h2, sitio $i $j $k $m"; [ "$l" -ge "$((i-1))" ] && [ "$r" -le "$((k+1))" ] && [ "$t" -ge "$((j-2))" ] && [ "$b" -le "$((m+2))" ] && [ "$i" -ge 15 ] && [ "$k" -le "$((w-15))" ] && [ "$j" -gt 8 ] && [ "$m" -lt "$((h2-8))" ] || NO=1; }
 for x in 0805 1111 2008; do hora 0110${x}2027.00; sleep 3; cabe "$(echo $x | sed -E 's/^0?([0-9]+)([0-9]{2})$/\1:\2/')" $x; done
 ok "20:08, 8:05 y 11:11 caben enteras" '[ -z "$NO" ]'; echo "altos:$AL"
 ok "y con el mismo tamaño de letra" '[ "$(echo $AL | tr " " "\n" | sort -u | wc -l)" = 1 ]'
@@ -164,6 +164,13 @@ echo "tras reiniciar: $(adb shell date) $(wake) $(txt)"; ok "reinicio de Android
 ok "en una grabación nueva" '[ "$(adb shell run-as $P ls files/rec | wc -l)" -gt "$N" ]'
 # lo último, porque negar el permiso deja el micrófono del emulador sin funcionar hasta reiniciar. Sin permiso y sin vincular: lo que dice se lee, sin rec
 para; apaga; adb shell pm revoke $P android.permission.RECORD_AUDIO; enciende; read a b c d < <(sitio DENY); adb shell input tap $(((a+c)/2)) $(((b+d)/2)); sleep 3; foto permiso; echo "sin permiso: $(txt)"
+M=$(sitio 'Falta el permiso del micr[^"]*'); hora 012012002027.00; sleep 4; foto sin_dia; hora 012021002027.00; sleep 34; foto sin_noche; B=$(adb shell dumpsys window windows | grep -c "sbrt=0.3"); python3 - $M <<'P' && [ "$B" -gt 0 ] && RB=1 || RB=
+import sys
+from PIL import Image
+n = [sum(p == (255, 255, 255) for p in Image.open(f'foto_sin_{f}.png').convert('RGB').crop(tuple(map(int, sys.argv[1:5]))).getdata()) for f in ('dia', 'noche')]
+print('error, a las 12:00 y a las 21:00:', n); sys.exit(0 if n[0] == n[1] > 40 else 1)
+P
+ok "N10. de noche, el error del micrófono se lee igual" '[ -n "$RB" ]'
 ok "sin permiso del micrófono: lo dice, sin rec" 'txt | grep -q "Falta el permiso del micrófono" && ! rec'
 adb shell pm grant $P android.permission.RECORD_AUDIO; adb shell run-as $P mv shared_prefs/grab.xml shared_prefs/grab.bak; apaga; enciende;      # antes de apagar: como es la pantalla de inicio, Android la vuelve a abrir enseguida
  sleep 2; foto codigo; echo "sin vincular: $(txt)"
