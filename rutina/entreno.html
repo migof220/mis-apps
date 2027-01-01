@@ -843,7 +843,7 @@ function planUntil(fin){const out={};if(!PLAN||!PLAN.start)return out;const mx=(
  let hechos=new Set();R.filter(s=>GN[stepOf(s)]).forEach(s=>{hechos.add(stepOf(s));if(hechos.size===3)hechos=new Set()});
  let uG=T.filter(s=>GN[stepOf(s)]).map(s=>s.date).pop()||'',uR=(R.filter(esR).pop()||null);uR=uR&&stepOf(uR);
  const pone=(q,k)=>{used.add(q);if(q<=fin)out[q]=k},gym=q=>{const k=['d1','d2','d3'].find(k=>!hechos.has(k));hechos.add(k);if(hechos.size===3)hechos=new Set();uG=q;pone(q,k)},
-  corre=q=>{uR=uR==='cmax'?'c':'cmax';pone(q,uR)};
+  corre=q=>{/* se alternan; la primera del plan, la de fondo */uR=uR==='c'?'cmax':'c';pone(q,uR)};
  let pr=false,gp=3,w=lun(PLAN.start);
  for(;w<=fin;w=addD(w,7)){const D=addD(w,6),rs=en(w,esR),nG=en(w,s=>!!GN[stepOf(s)]).length;let prD='';if(pr&&rs[0]&&rs[0]<=addD(w,2)){prD=rs.shift();pr=false}
   let own=rs.length>0,k=nG;
