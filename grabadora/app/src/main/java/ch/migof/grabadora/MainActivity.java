@@ -14,7 +14,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * Un marco de fotos con reloj. Encima de la foto, dos bloques donde menos tapan: la hora con «rec» debajo, y el tiempo del día.
+ * Un marco de fotos con reloj. Encima de la foto, la hora con «rec» debajo, donde menos tape, y abajo, a todo el ancho, el tiempo del día.
  * «rec» se ve siempre que el micrófono está abierto, y nada lo tapa. Sin vincular, solo el reloj y el código.
  */
 public class MainActivity extends Activity {
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setShowWhenLocked(true);
         en = Engine.get(this);
-        sitio.hora = 2; sitio.dia = 1; sitio.oscHora = sitio.oscDia = 0;
+        sitio.hora = 2;
         todo = new Pantalla();
         todo.addView(fondo = new Fondo(this));
         // la hora, con la fecha encima y «rec» debajo, siempre juntos. Aquí salen también la pausa y los errores del micrófono.
@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
     }
     private android.graphics.drawable.Drawable fondo(int color) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(14)); return g; }
 
-    /** coloca cada cosa en su esquina. Las medidas son las de una pantalla de 960 × 600 */
+    /** coloca cada cosa en su sitio. Las medidas son las de una pantalla de 960 × 600 */
     private class Pantalla extends ViewGroup {
         private float ux, uy, u;
         Pantalla() { super(MainActivity.this); setBackgroundColor(Color.BLACK); }
@@ -138,11 +138,11 @@ public class MainActivity extends Activity {
             hora.setGravity(sitio.hora % 2 == 0 ? Gravity.START : Gravity.END);
             ((LinearLayout.LayoutParams) clock.getLayoutParams()).setMargins(0, Math.round(13 * u), 0, Math.round(12 * u));
             hora.measure(mx(w / 2), mx(h));
-            cielo.measure(ex(Math.round(Colocar.DIA_W * u)), ex(Math.round(Colocar.DIA_H * u)));
+            cielo.measure(ex(w), ex(Math.round(Cielo.ALTO * u)));
             credito.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 12 * u);
             credito.measure(mx(Math.round(400 * u)), mx(h));
-            caja.measure(ex(Math.round(Colocar.DIA_W * u)), mx(h - Math.round(40 * u)));
-            lista.measure(ex(Math.round(Colocar.DIA_W * u)), mx(Math.round((busca == null ? 560 : 330) * u)));
+            caja.measure(ex(Math.round(520 * u)), mx(h - Math.round(40 * u)));
+            lista.measure(ex(Math.round(520 * u)), mx(Math.round((busca == null ? 560 : 330) * u)));
         }
         private void en(View v, int esquina, float margen) {
             int w = v.getMeasuredWidth(), h = v.getMeasuredHeight(), mx = Math.round(margen * ux), my = Math.round(margen * uy);
@@ -152,11 +152,12 @@ public class MainActivity extends Activity {
         @Override protected void onLayout(boolean c, int l, int t, int r, int b) {
             fondo.layout(0, 0, r - l, b - t);
             if (vincular.getVisibility() != GONE) vincular.layout(0, 0, r - l, b - t);
-            en(hora, esquina(), Colocar.MARGEN);
-            en(cielo, sitio.dia, Colocar.MARGEN);
-            en(credito, libre(), 12);
-            en(caja, sitio.dia, 20);
-            en(lista, 1 - sitio.hora % 2, 20);      // siempre al otro lado de la hora: «rec» no se tapa
+            int suelo = b - t - Math.round(Colocar.ABAJO * uy);
+            cielo.layout(0, suelo - cielo.getMeasuredHeight(), r - l, suelo);
+            en(hora, esquina() % 2, Colocar.MARGEN);
+            if (esquina() > 1) hora.offsetTopAndBottom(cielo.getTop() - Math.round(Colocar.HUECO * u) - hora.getBottom());
+            // siempre al otro lado de la hora: «rec» no se tapa
+            en(credito, otro(), 12); en(caja, otro(), 20); en(lista, otro(), 20);
         }
         @Override public boolean shouldDelayChildPressedState() { return false; }
         private float x0, y0;
@@ -173,6 +174,8 @@ public class MainActivity extends Activity {
             return true;
         }
     }
+    /** arriba, al otro lado de la hora */
+    private int otro() { return 1 - sitio.hora % 2; }
     /** mientras se escribe, la hora sube: abajo está el teclado */
     private int esquina() { return busca == null ? sitio.hora : sitio.hora % 2; }
 
@@ -184,14 +187,10 @@ public class MainActivity extends Activity {
     private void toca(MotionEvent e) {
         Runnable r = de(toques, e);
         if (r != null) { r.run(); return; }
-        if (lista.getVisibility() == View.VISIBLE) { if (!dentro(lista, e, 0)) cierra(); return; }
-        if (cielo.getVisibility() == View.VISIBLE && dentro(cielo, e, Math.round(cielo.getHeight() * (1 - (Cielo.LINEA + 14) / Cielo.ALTO)))) abre();
+        if (lista.getVisibility() == View.VISIBLE) { if (!dentro(lista, e)) cierra(); return; }
+        if (cielo.getVisibility() == View.VISIBLE && cielo.esNombre(e.getX(), e.getY() - cielo.getTop())) abre();
     }
-    /** quita: cuánto no cuenta por abajo */
-    private static boolean dentro(View v, MotionEvent e, int quita) {
-        int a = quita > 0 ? v.getTop() : 0;      // arriba, hasta el borde de la pantalla: el nombre se toca mejor
-        return e.getX() >= v.getLeft() && e.getX() < v.getRight() && e.getY() >= v.getTop() - (quita > 0 ? Math.min(a, v.getHeight() / 10) : 0) && e.getY() < v.getBottom() - quita;
-    }
+    private static boolean dentro(View v, MotionEvent e) { return e.getX() >= v.getLeft() && e.getX() < v.getRight() && e.getY() >= v.getTop() && e.getY() < v.getBottom(); }
     private void desliza(int d) {
         if (cielo.getVisibility() != View.VISIBLE || lista.getVisibility() == View.VISIBLE) return;
         int n = Math.max(0, Math.min(Tiempo.DIAS - 1, dia + d));
@@ -283,13 +282,11 @@ public class MainActivity extends Activity {
         if (lista.getVisibility() == View.VISIBLE) { if (espera != null) espera.bm.recycle(); espera = f; return; }      // con la lista abierta no se mueve nada
         fondo.pon(f, () -> { puesta = f; sitio = f.sitio; credito.setText(f.credito); firma(f.bm); todo.requestLayout(); });
     }
-    /** la esquina del crédito: la que no usan los dos bloques, y mejor abajo */
-    private int libre() { int e = 3; while (e == sitio.hora || e == sitio.dia) e--; return e; }
     /** el crédito, en blanco o en negro según lo clara que sea esa esquina */
     private void firma(Bitmap b) {
-        int e = libre(), w = b.getWidth() / 4, h = b.getHeight() / 24;
+        int w = b.getWidth() / 4, h = b.getHeight() / 24;
         int[] px = new int[w * h];
-        b.getPixels(px, 0, w, e % 2 == 0 ? 0 : b.getWidth() - w, e < 2 ? 0 : b.getHeight() - h, w, h);
+        b.getPixels(px, 0, w, otro() == 0 ? 0 : b.getWidth() - w, 0, w, h);
         double l = 0;
         for (int p : px) l += Colocar.luz(p);
         boolean clara = l / px.length > .25;
@@ -365,10 +362,10 @@ public class MainActivity extends Activity {
         if (a - tocado > VUELVE) { dia = 0; cierra(); }
         boolean v = cielo.pon(clima, dia, t);
         if (!v && dia != 0) { dia = 0; v = cielo.pon(clima, 0, t); }
-        ve(cielo, v && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE);
-        boolean con = cielo.getVisibility() == View.VISIBLE;
+        ve(cielo, v && lista.getVisibility() == View.GONE);
+        fondo.franja(cielo.getVisibility() == View.VISIBLE ? cielo.tope() : 0);
         int e = esquina() == sitio.hora ? -1 : esquina();
-        if (fondo.conDia != con || fondo.sube != e) { fondo.conDia = con; fondo.sube = e; fondo.invalidate(); todo.requestLayout(); }
+        if (fondo.sube != e) { fondo.sube = e; fondo.invalidate(); todo.requestLayout(); }
         foto(t);
     }
     private final Runnable tick = new Runnable() { @Override public void run() { paint(); ui.postDelayed(this, 1000); } };

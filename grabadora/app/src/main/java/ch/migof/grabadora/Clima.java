@@ -11,7 +11,7 @@ import org.json.*;
 
 /** Los sitios guardados y su tiempo. Baja la previsión y los avisos cada 30 minutos, en su propio hilo y con menos prioridad que nada: si falla, se queda lo último bueno y no se entera nadie. */
 final class Clima {
-    private static final String PREVISION = "https://api.open-meteo.com/v1/forecast?hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=8&timeformat=unixtime&timezone=auto";
+    private static final String PREVISION = "https://api.open-meteo.com/v1/forecast?hourly=temperature_2m,precipitation_probability,weather_code,is_day&forecast_days=8&timeformat=unixtime&timezone=auto";
     private static final String AVISOS = "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-switzerland";
     private static final String BUSCA = "https://geocoding-api.open-meteo.com/v1/search?count=6&language=es&format=json&name=";
     private static final long CADA = 30 * 60_000, OTRA = 5 * 60_000;      // si no ha podido, lo intenta antes

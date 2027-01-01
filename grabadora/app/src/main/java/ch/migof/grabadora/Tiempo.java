@@ -38,7 +38,6 @@ final class Tiempo {
     static final class Prevision {
         final long bajada, desde; final ZoneId zona;
         final double[] temp; final int[] lluvia, codigo; final boolean[] dia;
-        private final Map<LocalDate, double[]> dias = new HashMap<>();      // máxima y mínima
         Prevision(long b, long d, int n, ZoneId z) { bajada = b; desde = d; zona = z; temp = new double[n]; lluvia = new int[n]; codigo = new int[n]; dia = new boolean[n]; }
         boolean sirve(long t) { long e = t - bajada; return e >= -5 * 60_000 && e <= VALE && ahora(t) >= 0 && ahora(t) + HORAS < temp.length; }
         int ahora(long t) { return (int) (Math.floorDiv(t, HORA) - Math.floorDiv(desde, HORA)); }
@@ -51,7 +50,6 @@ final class Tiempo {
             int i = (int) ((a - desde) / HORA), n = (int) ((b - a) / HORA);
             return i < 0 || i + n >= temp.length ? null : new Tramo(this, i, n, false);
         }
-        double[] maxmin(LocalDate f) { return dias.get(f); }
     }
     /** un trozo de la previsión: n horas desde la posición i (con la del final, n + 1 puntos) */
     static final class Tramo {
@@ -62,29 +60,60 @@ final class Tiempo {
         /** la probabilidad que da Open-Meteo es la de la hora que acaba: la de las 15:00 a las 16:00 viene con las 16:00 */
         int lluvia(int k) { return p.lluvia[i + k + 1]; }
         Icono icono(int k) { return Tiempo.icono(p.codigo[i + k], p.dia[i + k]); }
-        /** las columnas con icono, grados y hora: cada 4 horas y la del final */
-        int[] columnas() { List<Integer> L = new ArrayList<>(); for (int k = 0; k <= n - 3; k += 4) L.add(k); L.add(n); return L.stream().mapToInt(x -> x).toArray(); }
-        /** «Lluvia de 19:00 a 23:00»: el primer rato de 30 % o más que llegue en algún momento al 50 %. Vacía si no lo hay */
+        /** qué hace en la hora k. Lo que cae se lee junto a su probabilidad, en la misma fila; el cielo, el de cuando empieza la hora */
+        Que que(int k) {
+            int c = p.codigo[i + k + 1], q = lluvia(k);
+            if (q >= CAE || c >= 95 && q >= CAE_TORMENTA) return cae(c);
+            return cielo(p.codigo[i + k], p.dia[i + k]);
+        }
+        /** de qué hora a qué hora va lo de la frase: el primer rato de lo más grave que caiga. null = nada */
+        int[] rato() {
+            int m = 0;
+            for (int k = 0; k < n; k++) m = Math.max(m, que(k).palabra);
+            if (m == 0) return null;
+            int a = 0;
+            while (que(a).palabra != m) a++;
+            int b = a;
+            while (b < n && que(b).palabra == m) b++;
+            return new int[]{a, b, m};
+        }
+        /** «Nieve de 2:00 a 8:00», «Llueve hasta las 22:00». Vacía si no cae nada */
         String frase() {
-            for (int a = 0; a < n; a++) {
-                if (lluvia(a) < 30) continue;
-                int b = a, mx = 0, nieve = 0;
-                for (; b < n && lluvia(b) >= 30; b++) { mx = Math.max(mx, lluvia(b)); if (icono(b) == Icono.NIEVE || icono(b + 1) == Icono.NIEVE) nieve++; }
-                if (mx >= 50) {
-                    boolean nv = nieve * 2 > b - a;
-                    if (a == 0 && b == n) return nv ? "Nieva todo el día" : "Llueve todo el día";
-                    if (a == 0 && hoy) return (nv ? "Nieva" : "Llueve") + " hasta " + las(hora(b));
-                    return (nv ? "Nieve" : "Lluvia") + (b == n ? " desde " + las(hora(a)) : " de " + hm(hora(a), p.zona) + " a " + hm(hora(b), p.zona));
-                }
-                a = b;
-            }
-            return "";
+            int[] r = rato();
+            if (r == null) return "";
+            int a = r[0], b = r[1];
+            String s = PALABRAS[r[2]], v = s.equals("Lluvia") ? "Llueve" : s.equals("Nieve") ? "Nieva" : s;
+            if (a == 0 && b == n) return v + " todo el día";
+            if (a == 0 && hoy) return v + " hasta " + las(hora(b));
+            return s + (b == n ? " desde " + las(hora(a)) : " de " + hm(hora(a), p.zona) + " a " + hm(hora(b), p.zona));
         }
         private String las(long x) { String h = hm(x, p.zona); return (h.startsWith("1:") ? "la " : "las ") + h; }
     }
+    static final int CAE = 30, CAE_TORMENTA = 20;              // desde qué probabilidad se cuenta con que caiga
+    private static final String[] PALABRAS = {"", "Lluvia", "Nieve", "Lluvia helada", "Lluvia fuerte", "Tormenta"};
+    /** lo que puede hacer en una hora y el color de la línea. Lo que cae, de menos a más grave. palabra: cómo lo dice la frase; 0 = no cae nada */
+    enum Que {
+        SOL(0xFFFFD98A, 0), SOL_NUBES(0xFFFFE2A0, 0), NUBLADO(0xFFDFE6F2, 0), NIEBLA(0xFFCFD6E2, 0), NOCHE(0xFFAAB6DD, 0), NOCHE_NUBES(0xFFAAB6DD, 0),
+        LEVE(0xFF8FD0FF, 1), LLUVIA(0xFF4AA8FF, 1), NIEVE(0xFFFFFFFF, 2), HELADA(0xFF6FE3E6, 3), FUERTE(0xFF2F7BFF, 4), TORMENTA(0xFFB98CFF, 5);
+        final int color, palabra;
+        Que(int c, int p) { color = c; palabra = p; }
+        boolean cae() { return palabra > 0; }
+    }
+    private static Que cae(int c) {
+        if (c >= 95) return Que.TORMENTA;
+        if (c >= 71 && c <= 77 || c == 85 || c == 86) return Que.NIEVE;
+        if (c == 56 || c == 57 || c == 66 || c == 67) return Que.HELADA;
+        if (c == 65 || c == 82) return Que.FUERTE;
+        return c == 63 || c == 81 ? Que.LLUVIA : Que.LEVE;      // también si el código no es de lluvia
+    }
+    private static Que cielo(int c, boolean dia) {
+        if (c == 45 || c == 48) return Que.NIEBLA;
+        if (c <= 1) return dia ? Que.SOL : Que.NOCHE;
+        return !dia ? Que.NOCHE_NUBES : c == 2 ? Que.SOL_NUBES : Que.NUBLADO;      // código de lluvia sin que se espere: nublado
+    }
     /** si falta algo o no cuadra, falla: se queda lo último bueno */
     static Prevision prevision(String json, long t) throws JSONException {
-        JSONObject o = new JSONObject(json), h = o.getJSONObject("hourly"), d = o.getJSONObject("daily");
+        JSONObject o = new JSONObject(json), h = o.getJSONObject("hourly");
         ZoneId z;
         try { z = ZoneId.of(o.optString("timezone")); } catch (DateTimeException e) { z = ZoneOffset.ofTotalSeconds(o.optInt("utc_offset_seconds")); }
         JSONArray a = h.getJSONArray("time"), te = h.getJSONArray("temperature_2m"), ll = h.getJSONArray("precipitation_probability"), co = h.getJSONArray("weather_code"), di = h.getJSONArray("is_day");
@@ -99,12 +128,11 @@ final class Tiempo {
             p.codigo[i] = co.getInt(i);
             p.dia[i] = di.getInt(i) == 1;
         }
-        JSONArray dt = d.getJSONArray("time"), mx = d.getJSONArray("temperature_2m_max"), mn = d.getJSONArray("temperature_2m_min");
-        for (int i = 0; i < dt.length(); i++) p.dias.put(p.hoy(dt.getLong(i) * 1000 + 12 * HORA), new double[]{mx.getDouble(i), mn.getDouble(i)});
         if (!p.sirve(t)) throw new JSONException("no es de ahora");
         return p;
     }
 
+    /** el tiempo para elegir la foto */
     enum Icono { SOL, LUNA, NUBE, NUBE_SOL, NIEBLA, LLUVIA, NIEVE, TORMENTA }
     static Icono icono(int c, boolean dia) {
         if (c <= 1) return dia ? Icono.SOL : Icono.LUNA;

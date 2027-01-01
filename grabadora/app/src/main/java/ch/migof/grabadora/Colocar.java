@@ -1,21 +1,24 @@
 package ch.migof.grabadora;
 
-/** Dónde van la hora y el tiempo en cada foto: donde menos tapen. Mira una miniatura de la foto; lo importante es lo que tiene más detalle, luz o color. */
+/** Dónde va la hora en cada foto: donde menos tape, por encima de la franja del tiempo, que va siempre abajo y cuenta como tapada. Mira una miniatura de la foto; lo importante es lo que tiene más detalle, luz o color. */
 final class Colocar {
-    static final float W = 960, H = 600, MARGEN = 28, HORA_W = 364, HORA_H = 196, DIA_W = Cielo.ANCHO, DIA_H = Cielo.ALTO;      // medidas de la pantalla de 960 × 600
-    private static final double TOPE = .88;                 // si aun en el mejor sitio se tapa casi lo mismo que poniéndolos al azar, la foto no sirve
-    private static final double CLARO_HORA = .15, CLARO_REC = .165, CLARO_DIA = .09;      // lo más claro que puede quedar el fondo detrás de cada bloque: con esto el blanco pasa de 4,5 a 1
+    static final float W = 960, H = 600, MARGEN = 28, HORA_W = 364, HORA_H = 196;      // medidas de la pantalla de 960 × 600
+    static final float ABAJO = 12, SUELO = H - ABAJO - Cielo.ALTO, HUECO = 14;      // la franja del tiempo va de SUELO hasta ABAJO del borde, y la hora acaba al menos HUECO antes
+    private static final double TOPE = 1.3;                 // por encima, casi todo lo importante queda debajo de la franja o de la hora: la foto no sirve
+    private static final double CLARO_HORA = .15, CLARO_REC = .165;      // lo más claro que puede quedar el fondo detrás de la hora y de «rec»: con esto el blanco pasa de 4,5 a 1
 
-    /** esquinas: 0 arriba izquierda, 1 arriba derecha, 2 abajo izquierda, 3 abajo derecha */
-    int hora, dia;
+    /** 0 arriba izquierda, 1 arriba derecha, 2 abajo izquierda, 3 abajo derecha; abajo es justo encima de la franja */
+    int hora;
     float x, y, w, h;                                       // el trozo de la foto que se enseña, de 0 a 1
-    float oscHora, oscDia;                                  // cuánto hay que oscurecer detrás de cada bloque, de 0 a 1
+    float oscHora;                                          // cuánto hay que oscurecer detrás de la hora, de 0 a 1
+    double claro;                                           // lo más claro que hay debajo de la franja
     double tapa;                                            // 1 = como al azar
 
-    static float izq(int e, float ancho) { return e % 2 == 0 ? MARGEN : W - MARGEN - ancho; }
-    static float alto(int e, float alto) { return e < 2 ? MARGEN : H - MARGEN - alto; }
+    static float izq(int e) { return e % 2 == 0 ? MARGEN : W - MARGEN - HORA_W; }
+    static float alto(int e) { return e < 2 ? MARGEN : SUELO - HUECO - HORA_H; }
+    boolean sirve() { return tapa <= TOPE; }
 
-    /** mini: una miniatura de la foto entera. amplia: cuánto se puede ampliar sin perder nitidez. null = no hay donde ponerlos sin tapar lo principal */
+    /** mini: una miniatura de la foto entera. amplia: cuánto se puede ampliar sin perder nitidez. Si ni así se ve lo principal, no sirve() */
     static Colocar elige(int[] mini, int mw, int mh, float amplia) {
         double[] L = new double[mw * mh], S = new double[mw * mh];
         for (int i = 0; i < L.length; i++) {
@@ -44,7 +47,7 @@ final class Colocar {
         double[] A = acumula(I, mw, mh);
         double todo = suma(A, mw, 0, 0, mw, mh);
         if (todo <= 0) { I[0] = 1; A = acumula(I, mw, mh); todo = 1; }
-        final double parte = (HORA_W * HORA_H + DIA_W * DIA_H) / (W * H);
+        final double parte = (HORA_W * HORA_H + W * (H - SUELO)) / (W * H);
         float r = W / H, mr = mw / (float) mh, bw = mr > r ? mh * r : mw, bh = mr > r ? mh : mw / r;      // el trozo más grande que cabe
         Colocar m = null; double mejor = 9;
         for (float z : new float[]{1, 1.12f, 1.25f}) {
@@ -55,23 +58,20 @@ final class Colocar {
                 float cx = (mw - cw) * a / 6, cy = (mh - ch) * b / 6;
                 double dentro = suma(A, mw, cx, cy, cx + cw, cy + ch), fuera = (todo - dentro) / todo;
                 if (dentro <= 0) continue;
-                for (int e = 0; e < 4; e++) for (int f = 0; f < 4; f++) {
-                    if (e == f) continue;
-                    double t = (bloque(A, mw, cx, cy, cw, e, HORA_W, HORA_H) + bloque(A, mw, cx, cy, cw, f, DIA_W, DIA_H)) / dentro / parte;
+                double franja = suma(A, mw, cx, cy + SUELO * cw / W, cx + cw, cy + ch);
+                for (int e = 0; e < 4; e++) {
+                    float k = cw / W;
+                    double t = (suma(A, mw, cx + izq(e) * k, cy + alto(e) * k, cx + (izq(e) + HORA_W) * k, cy + (alto(e) + HORA_H) * k) + franja) / dentro / parte;
                     // recortar lo principal también es perderlo; y a igualdad, mejor sin ampliar y centrada
                     double q = t + .9 * fuera + .12 * (z - 1) + .01 * (Math.abs(a - 3) + Math.abs(b - 3));
                     if (q >= mejor) continue;
                     mejor = q;
                     if (m == null) m = new Colocar();
-                    m.hora = e; m.dia = f; m.x = cx / mw; m.y = cy / mh; m.w = cw / mw; m.h = ch / mh; m.tapa = t;
+                    m.hora = e; m.x = cx / mw; m.y = cy / mh; m.w = cw / mw; m.h = ch / mh; m.tapa = t;
                 }
             }
         }
-        return m == null || m.tapa > TOPE ? null : m;
-    }
-    private static double bloque(double[] A, int mw, float cx, float cy, float cw, int e, float an, float al) {
-        float k = cw / W;
-        return suma(A, mw, cx + izq(e, an) * k, cy + alto(e, al) * k, cx + (izq(e, an) + an) * k, cy + (alto(e, al) + al) * k);
+        return m;
     }
     private static void norma(double[] V) { double s = 0; for (double v : V) s += v; if (s > 0) for (int i = 0; i < V.length; i++) V[i] /= s / V.length; }
     private static void suaviza(double[] V, int w, int h, int r) {
@@ -93,20 +93,22 @@ final class Colocar {
 
     /** mide la foto ya recortada y apunta cuánto hay que oscurecer para que se lea */
     void oscurece(int[] px, int w, int h) {
-        oscHora = falta(px, w, h, izq(hora, HORA_W), alto(hora, HORA_H), HORA_W, HORA_H, CLARO_HORA, .985);      // casi lo más claro: un punto suelto no cuenta
-        oscHora = Math.max(oscHora, falta(px, w, h, izq(hora, HORA_W), alto(hora, HORA_H) + HORA_H - 46, HORA_W, 46, CLARO_REC, 1));      // detrás de «rec» cuentan todos: se lee siempre
-        oscDia = falta(px, w, h, izq(dia, DIA_W), alto(dia, DIA_H), DIA_W, DIA_H, CLARO_DIA, .985);
+        oscHora = falta(claro(px, w, h, izq(hora), alto(hora), HORA_W, HORA_H, .985), CLARO_HORA);      // casi lo más claro: un punto suelto no cuenta
+        oscHora = Math.max(oscHora, falta(claro(px, w, h, izq(hora), alto(hora) + HORA_H - 46, HORA_W, 46, 1), CLARO_REC));      // detrás de «rec» cuentan todos: se lee siempre
+        claro = claro(px, w, h, 0, SUELO, W, H - SUELO, .985);
     }
-    static final float MAX_HORA = falta(1, CLARO_HORA), MAX_DIA = falta(1, CLARO_DIA);      // lo que haría falta sobre blanco
-    private static float falta(double luz, double tope) { return luz <= tope ? .12f : (float) Math.max(.12, 1 - gris(tope) / gris(luz)); }
+    static final float MAX_HORA = falta(1, CLARO_HORA);      // lo que haría falta sobre blanco
+    /** cuánto hay que oscurecer algo con esa luz para que no pase del tope */
+    static float falta(double luz, double tope) { return luz <= tope ? .12f : (float) Math.max(.12, 1 - gris(tope) / gris(luz)); }
     private static double gris(double luz) { return 1.055 * Math.pow(luz, 1 / 2.4) - .055; }      // el gris que da esa luz
-    private static float falta(int[] px, int w, int h, float x, float y, float an, float al, double tope, double parte) {
+    /** lo más claro de un trozo; parte: sin contar los puntos sueltos, 1 = todos */
+    private static double claro(int[] px, int w, int h, float x, float y, float an, float al, double parte) {
         int a = (int) (x * w / W), b = (int) (y * h / H), c = Math.min(w, (int) ((x + an) * w / W) + 1), d = Math.min(h, (int) ((y + al) * h / H) + 1);
         double[] v = new double[(c - a) * (d - b)];
         int n = 0;
         for (int j = b; j < d; j++) for (int i = a; i < c; i++) v[n++] = luz(px[j * w + i]);
         java.util.Arrays.sort(v);
-        return falta(v[Math.min(n - 1, (int) (n * parte))], tope);
+        return v[Math.min(n - 1, (int) (n * parte))];
     }
     /** luminancia, como la cuentan las normas de contraste */
     static double luz(int p) { return .2126 * lin(p >> 16 & 255) + .7152 * lin(p >> 8 & 255) + .0722 * lin(p & 255); }

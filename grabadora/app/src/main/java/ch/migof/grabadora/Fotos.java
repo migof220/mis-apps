@@ -21,7 +21,7 @@ final class Fotos {
     private static final long LIBRE = 1_500_000_000L, POCO = 700_000_000L;      // las grabaciones van primero: con menos de LIBRE no se baja más, y con menos de POCO se borran fotos
     private static final int REPETIR = 60, TOPE = 25_000_000;      // días sin repetir, y lo más que puede pesar una
 
-    /** una foto lista para poner: del tamaño de la pantalla y con el sitio de cada bloque */
+    /** una foto lista para poner: del tamaño de la pantalla y con el sitio de la hora */
     static final class Foto { Bitmap bm; Colocar sitio; String id, tipo, credito, enlace, aviso; }
     private static final class Ficha { String id, ruta, autor, licencia, tiempos, momentos, tipo; boolean luna, mala; int ancho; File f; }
 
@@ -68,7 +68,7 @@ final class Fotos {
         vistas.put(f.id, hoy);
         Net.prefs(c).edit().putString("vistas", vistas.toString()).apply();
         ultimo = f.tipo;
-        android.util.Log.i("grab", "foto: " + f.id + " " + f.tipo + " " + f.credito + " hora " + f.sitio.hora + " tiempo " + f.sitio.dia);
+        android.util.Log.i("grab", "foto: " + f.id + " " + f.tipo + " " + f.credito + " hora " + f.sitio.hora);
         lista.accept(f);
         if (f.aviso != null) seguro(() -> pregunta(new JSONObject().put("aviso", f.aviso)));      // lo piden las normas de Unsplash al usar una foto
     }
@@ -149,11 +149,10 @@ final class Fotos {
         }
         L.sort((a, b) -> Double.compare(nota.get(b), nota.get(a)));
         for (Ficha x : L.subList(0, Math.min(5, L.size()))) try {
-            String[] p = x.f.getName().split("[_.]");      // id_esquinas_oscHora_oscDia.jpg
             Foto f = new Foto();
             f.bm = BitmapFactory.decodeFile(x.f.getPath());
             if (f.bm == null) { x.f.delete(); x.f = null; continue; }
-            f.sitio = new Colocar(); f.sitio.hora = p[1].charAt(0) - '0'; f.sitio.dia = p[1].charAt(1) - '0'; f.sitio.oscHora = Integer.parseInt(p[2]) / 100f; f.sitio.oscDia = Integer.parseInt(p[3]) / 100f;
+            f.sitio = coloca(f.bm);
             f.id = x.id; f.tipo = x.tipo; f.credito = "Foto: " + x.autor + " / " + x.licencia; f.enlace = URLDecoder.decode(PAGINA + x.ruta.substring(5), "UTF-8");
             return f;
         } catch (OutOfMemoryError | Exception e) { android.util.Log.i("grab", "fotos: " + e); }
@@ -186,7 +185,7 @@ final class Fotos {
         catch (FileNotFoundException e) { x.mala = true; return; }      // la han quitado: esta vez se salta
         Foto f = prepara(b, false);
         if (f == null) { x.mala = true; Store.write(new File(dir, x.id + ".no"), new byte[0]); return; }
-        File d = new File(dir, x.id + "_" + f.sitio.hora + f.sitio.dia + "_" + Math.round(f.sitio.oscHora * 100) + "_" + Math.round(f.sitio.oscDia * 100) + ".jpg"), t = new File(d.getPath() + ".tmp");
+        File d = new File(dir, x.id + ".jpg"), t = new File(d.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(t)) { if (!f.bm.compress(Bitmap.CompressFormat.JPEG, 90, o)) throw new IOException("no se guarda"); o.getFD().sync(); }
         catch (IOException e) { t.delete(); throw e; }
         finally { f.bm.recycle(); }
@@ -225,7 +224,7 @@ final class Fotos {
         BitmapFactory.decodeByteArray(b, 0, b.length, o);
         int sw = o.outWidth, sh = o.outHeight;
         if (sw <= 0 || sh <= 0) throw new IOException("no es una imagen");
-        Bitmap g = null, m = null, s = null;
+        Bitmap g = null, m = null;
         try {
             o = new BitmapFactory.Options();
             g = BitmapFactory.decodeByteArray(b, 0, b.length, o);
@@ -236,18 +235,24 @@ final class Fotos {
             m.getPixels(px, 0, mw, 0, 0, mw, mh);
             if (nueva && Colocar.color(px) < .035) return null;
             Colocar q = Colocar.elige(px, mw, mh, Math.max(1, Math.min(sw, sh * w / (float) al) / w * 1.02f));
-            if (q == null) return null;
+            if (q == null || !q.sirve()) return null;
             Foto f = new Foto();
-            f.sitio = q;
             f.bm = Bitmap.createBitmap(w, al, Bitmap.Config.ARGB_8888);
             Rect de = new Rect(Math.round(q.x * sw), Math.round(q.y * sh), Math.round((q.x + q.w) * sw), Math.round((q.y + q.h) * sh));
             new Canvas(f.bm).drawBitmap(g, de, new Rect(0, 0, w, al), new Paint(Paint.FILTER_BITMAP_FLAG));
-            s = reduce(f.bm, 320, 200);
-            px = new int[320 * 200];
-            s.getPixels(px, 0, 320, 0, 0, 320, 200);
-            q.oscurece(px, 320, 200);
+            f.sitio = coloca(f.bm);
             return f;
-        } finally { for (Bitmap x : new Bitmap[]{g, m, s}) if (x != null) x.recycle(); }
+        } finally { for (Bitmap x : new Bitmap[]{g, m}) if (x != null) x.recycle(); }
+    }
+    /** dónde va la hora en una foto ya recortada, y cuánto hay que oscurecerla */
+    private static Colocar coloca(Bitmap b) {
+        Bitmap s = reduce(b, 320, 200);
+        int[] px = new int[320 * 200];
+        s.getPixels(px, 0, 320, 0, 0, 320, 200);
+        s.recycle();
+        Colocar q = Colocar.elige(px, 320, 200, 1);
+        q.oscurece(px, 320, 200);
+        return q;
     }
     /** a la mitad cada vez: cada punto sale de todos los que cubre, no de unos pocos */
     private static Bitmap reduce(Bitmap g, int w, int h) {

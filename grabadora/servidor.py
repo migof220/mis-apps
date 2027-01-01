@@ -1,7 +1,7 @@
 # Solo para la prueba: hace de Open-Meteo, del buscador de sitios, de MeteoAlarm, de la función de las fotos y de Wikimedia, con datos y fotos inventados.
 # En «modo.txt», qué tiempo contesta; en «fmodo.txt», qué hacen las fotos; en «hora.txt», la hora del emulador
 import hashlib, http.server, io, json, math, random, socketserver, threading, time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 from PIL import Image, ImageDraw, ImageFilter
@@ -66,8 +66,12 @@ class H(http.server.BaseHTTPRequestHandler):
             te = [-9.6 - 5 * math.sin(i / 4) if m in ('frio', 'nieve') else 6.2 + 5 * math.sin(i / 4) for i in r]
             ll = [100 if m == 'lluvia' else 0 if m == 'sol' else max(0, round(70 * math.sin(i / 3.2))) for i in r]
             co = [dict(lluvia=65, sol=0, nieve=75).get(m, [0, 2, 3, 45, 61, 71, 95, 1, 80][i // 3 % 9]) for i in r]
-            D = [int((a + timedelta(days=i)).timestamp()) for i in range(8)]
-            return s.manda(json.dumps(dict(timezone=z, utc_offset_seconds=0, hourly=dict(time=[h + i * 3600 for i in r], temperature_2m=[round(x, 1) for x in te], precipitation_probability=ll, weather_code=co, is_day=[int(8 <= i % 24 < 17) for i in r]), daily=dict(time=D, temperature_2m_max=[max(te[i * 24:i * 24 + 24]) for i in range(8)], temperature_2m_min=[min(te[i * 24:i * 24 + 24]) for i in range(8)]))).encode(), 'application/json')
+            # una sola hora de tormenta, dentro de 4; lluvia que entra y sale cada hora; la misma temperatura siempre
+            k = int((t - h) // 3600)
+            if m == 'tormenta': ll = [80 if i == k + 5 else 0 for i in r]; co = [95 if i == k + 5 else 0 for i in r]
+            if m == 'alterna': ll = [60 * (i % 2) for i in r]; co = [[61, 65, 95, 71, 66][i // 2 % 5] for i in r]
+            if m == 'igual': te = [-12] * 192; ll = [75] * 192; co = [73] * 192
+            return s.manda(json.dumps(dict(timezone=z, utc_offset_seconds=0, hourly=dict(time=[h + i * 3600 for i in r], temperature_2m=[round(x, 1) for x in te], precipitation_probability=ll, weather_code=co, is_day=[int(8 <= i % 24 < 17) for i in r]))).encode(), 'application/json')
         E = [entrada('Red', 'Wind', LEJOS, t, -1, 9), entrada('Red', 'Wind', CERCA, t, -1, 9, 'Test'), entrada('Red', 'Wind', CERCA, t, 90, 99)]
         if m == 'frio': E += [entrada('Yellow', 'Rain', CERCA, t, -1, 9), entrada('Orange', 'Danger of road icing', CERCA, t, -1, 3), entrada('Orange', 'Snow', CERCA, t, 2, 20)]
         if m in ('lento', 'cortado'): E = [entrada('Yellow', 'Wind', ' '.join(f'46.{i:04d},7.1234' for i in range(1000)) + ' 46.0,7.1', t, -1, 9) for _ in range(150)] + E
