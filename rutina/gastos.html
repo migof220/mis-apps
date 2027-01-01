@@ -6,7 +6,7 @@
 <title>Gastos</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Gastos: Personal, Casa y Puntos (gastos.js y puntos.js). Solo para mirar, igual en móvil y ordenador */
+/* Gastos: Personal y Casa (gastos.js). Solo para mirar, igual en móvil y ordenador */
 :root{--ink:#111827;--mut:#6b7280;--line:#e6e8ec;--card:#fff;--soft:#f3f4f6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -21,22 +21,24 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:var(--sep) 0 16px}
 </style>
 <link rel="stylesheet" href="familia.css">
 </head>
-<body><div id="est"><div class="esn"></div><main><div class="w"><div id="gas"></div><div class="esp" hidden></div></div></main></div>
+<body><div id="est"><div class="esn gs"></div><main><div class="w"><div id="gas"></div></div></main></div>
 <div id="to" role="status" hidden></div>
-<script src="gastos.js"></script><script src="puntos.js"></script>
+<script src="gastos.js"></script>
 <script>
-const $=id=>document.getElementById(id),P=window.parent,mn=document.querySelector('main'),top0=()=>mn.scrollTop=0;
+const $=id=>document.getElementById(id),mn=document.querySelector('main'),top0=()=>mn.scrollTop=0;
 const toast=m=>{$('to').textContent=m;$('to').hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>$('to').hidden=true,5000)};
-async function req(path,body){const t=await P.sbTok(),r=await fetch('https://ywrysnfdytaavzflxjxj.supabase.co'+path,{method:'POST',headers:{apikey:'sb_publishable_797lmPOIEOpyI-hY2V8GRw_xRFlbqGE',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
-const G=window.GASTOS($('gas'),{toast,top:top0}),ES=window.ESTAD($('est'),G,{req,top:top0});
+const G=window.GASTOS($('gas'),{toast,top:top0}),nav=document.querySelector('.esn');
+/* qué cuenta se ve: Personal o Casa */
+const pinta=()=>nav.innerHTML=`<div class="gse" role="group" aria-label="Qué se ve">${[['P','Personal'],['C','Casa']].map(([k,n])=>`<button type="button" data-es="${k}" aria-pressed="${k===G.cuenta()}">${n}</button>`).join('')}</div>`;
+nav.onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-pressed')==='true')return;G.cuenta(b.dataset.es);pinta();nav.querySelector(`[data-es="${b.dataset.es}"]`).focus({preventScroll:true});G.show();top0()};
 mn.addEventListener('scroll',()=>document.body.classList.toggle('sc',mn.scrollTop>2),{passive:true});
-window.pullNow=()=>{G.pull();ES.pull()};
-window.rutBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}return ES.back()};
+window.pullNow=()=>G.pull();
+window.rutBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}return G.back()};
 /* al tocar la pestaña estando en ella: su pantalla principal */
 window.inicio=()=>{while(window.rutBack());top0()};
 /* los datos con los que contesta la IA (los pide Tareas) */window.resumen=()=>G.resumen();
-ES.show();G.pull();
+pinta();G.show();G.pull();
 addEventListener('online',window.pullNow);document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.pullNow()});setInterval(()=>{if(!document.hidden)G.pull()},60000);
 /* la pestaña puede cargarse escondida: al verse, se pinta */
-new IntersectionObserver(L=>{if(L.some(x=>x.isIntersecting)){ES.show();G.pull()}}).observe(mn);
+new IntersectionObserver(L=>{if(L.some(x=>x.isIntersecting)){G.show();G.pull()}}).observe(mn);
 </script></body></html>

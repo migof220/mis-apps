@@ -135,7 +135,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
   <form id="af"><textarea id="addt" rows="1" placeholder="Nueva tarea" aria-label="Nueva tarea"></textarea><div class="ro"><button type="button" class="chip dy" data-n="0">Hoy</button><input type="date" id="addd" aria-label="Otro día"><button type="button" class="chip sr2" id="adds" aria-pressed="false" title="Con estrella"><svg viewBox="0 0 24 24"><path class="es" d="m12 3 2.8 5.8 6.2.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"/></svg>Con estrella</button><button class="btn">Añadir</button></div></form></div>
   <div id="lt"><p class="no">Cargando tus tareas…</p></div></div>
  <div id="vN" hidden><div class="hd"><h2>Notas</h2></div><button class="btn" id="nn" style="margin-bottom:8px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Nueva nota</span></button><div id="ln"></div></div>
- <div id="vC" hidden style="height:100%"><div class="ch"><h2 class="mt"></h2><button class="btn alt gcb" type="button">Google Calendar</button><button class="btn alt m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g2"></div></div>
+ <div id="vC" hidden style="height:100%"><div class="ch"><h2 class="mt"></h2><button class="btn alt gcb" type="button">Google Calendar</button><button class="btn alt m0">Hoy</button><button class="ib mp" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="ib mn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="g2"></div><div class="pnt" id="pU" hidden></div></div>
  <div id="vP" hidden><div class="hd"><h2>Papelera</h2><button id="pv" class="btn alt red" hidden></button></div><p class="no" id="pe" role="status"></p><ul id="pl"></ul></div>
  <div id="vA" hidden><div id="aud"></div></div>
  <div id="vQ" hidden><div class="hd"><h2>Resultados</h2><button class="btn alt" id="qx">Quitar búsqueda</button></div><div id="lq"></div></div>
@@ -150,7 +150,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <div id="hlog" aria-live="polite"><p class="hint">Pregúntale lo que quieras sobre tus tareas o dale órdenes: «pasa lo del jueves a mañana», «marca hecha la de los papeles», «apunta llamar al banco el lunes», «ponle estrella a Pilas», «¿qué tengo esta semana?».</p></div>
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe…" aria-label="Mensaje para Claude"></textarea><button class="btn" id="hgo">Enviar</button></form></dialog>
 <div id="undo" role="status" hidden><span id="undot"></span><button class="btn alt" id="undox" hidden></button><button class="btn" id="undob">Deshacer</button></div>
-<script src="audios.js"></script>
+<script src="audios.js"></script><script src="puntos.js"></script>
 <script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script>
 <script>
 {
@@ -552,10 +552,12 @@ function evDiv(a,e){const w=el('div','ev'+(e.eventType==='BIRTHDAY'?' cu2':'')+(
 const evRow=(a,e)=>{const l=el('li');l.append(evDiv(a,e));return l};
 const elige=d=>{const o=sel;sel=d;if(d>=today())setAdd(d);if(view==='t'&&!Q()){if(d!==o&&open&&!sucio()&&wide())open=null;if(d!==o)$('M').scrollTop=0}draw()};$('thoy').onclick=()=>{mon=new Date(new Date().getFullYear(),new Date().getMonth(),1);elige(today());calendar()};
 function huecos(f){const y=mon.getFullYear(),m=mon.getMonth(),off=(mon.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),out=[...'LMXJVSD'].map(x=>el('div','dh',x));for(let i=0;i<off;i++)out.push(el('div'));for(let i=1;i<=n;i++)out.push(f(iso(new Date(y,m,i)),i));for(let i=(off+n)%7;i&&i<7;i++)out.push(el('div'));return out}
+const PU=window.PUNTOS($('pU'),req);
 function meses(){
   const t=today(),V=vivasH().filter(enDia),ta=d=>d<t?[]:V.filter(x=>kd(x)===d&&!esp(x)).sort(by);$$('.mt').forEach(e=>e.textContent=mon.toLocaleDateString('es-ES',{month:'long'})+' '+mon.getFullYear());
   const fd=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#g1,#g2')&&[document.activeElement.closest('#g1')?'g1':'g2',document.activeElement.dataset.day||document.activeElement.parentNode.dataset.day];
   $('g1').replaceChildren(...huecos((d,i)=>{const b=bt((d===t?'t':'')+(d<t?' pa':''),null,()=>elige(d)),E=evV(d),p=el('i');b.dataset.day=d;b.setAttribute('aria-pressed',d===sel);const T=ta(d).length,c=E.some(e=>e.eventType==='BIRTHDAY'),L=E.map(e=>({c:ci(e),done:ONE(e)&&!!evM(ekey(e)).done})),v=REGLAS.punto(0,L);if(REGLAS.punto(T,L))p.append(el('u'));if(SMD[d])p.append(el('em','sim',SMD[d]));b.append(el('b','',i),p);b.setAttribute('aria-label',nomDia(d)+(T?', tareas':'')+(v?', citas':'')+(c?', cumpleaños':''));b.title=E.map(e=>hh(e)+' · '+(e.summary||'')).join('\n');return b}));
+  /* antes que el mes: de su alto depende cuánto cabe en cada día */PU.ver(view==='c'&&!Q()?iso(mon).slice(0,7):null);
   if(view==='c'&&!Q())$('g2').replaceChildren(...huecos((d,i)=>{const c=el('div','d2'+(d===t?' t':'')+(d<t?' pa':'')+(d===sel?' on':'')),b=bt('',i,e=>{e.stopPropagation();elige(d)});c.dataset.day=d;b.setAttribute('aria-label',nomDia(d));c.append(b);if(SMD[d])c.append(el('em','sim',SMD[d]));
     for(const e of evV(d)){const s=el('span',e.eventType==='BIRTHDAY'?'bi':'',(e.start.dateTime?hor(new Date(e.start.dateTime))+' ':'')+(e.summary||'Sin título'));s.title=hh(e)+' · '+(e.summary||'');c.append(s)}
     for(const x of ta(d)){const s=el('span','tk',REP.ver(x.d).txt.split('\n')[0]);s.dataset.id=x.id;s.title=txt(x);s.onclick=e=>{e.stopPropagation();sel=d;abrir(x.id)};c.append(s)}

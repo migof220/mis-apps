@@ -289,7 +289,7 @@ document.addEventListener('touchstart',e=>{const t=e.touches[0],g=tb();x=e.touch
 document.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y,n=dx<0?1:-1;x=null;if(Math.abs(dx)<=70||Math.abs(dx)<=Math.abs(dy)*2)return;
  if(vista==='m')ir(n);else if(n>0?de:iz){if(!ir(n))return;const g=tb();if(!g)return;const h=g.querySelectorAll('thead th');g.scrollLeft=n>0?0:h[12].offsetLeft-h[0].offsetWidth}else if(!en){const g=tb();g.scrollBy({left:n*(g.clientWidth-g.querySelector('th').offsetWidth),behavior:'smooth'})}},{passive:true})}
 return{show(){if(ab===':fp'){ab=null;pend=true}if(!root.firstChild||pend)paint(1);if(!okd)pull()},pull:sync,back(){if(vista!=='m'){vista='m';paint(1);return true}if(ag){ag=null;paint(1);return true}if(det()){salgo();return true}if(ab){ab=null;paint(1);return true}return false},
- /* v243: Personal y Casa se eligen en la línea de arriba (puntos.js), con Puntos */
+ /* v243: Personal y Casa se eligen en la línea de arriba (gastos.html) */
  cuenta(q){if(q&&q!==c&&!CASA){c=q;LS.set('gas.c',c);ab=ag=ori=null;if(ym&&okd)ym=tope(ym);paint(1)}return c},
  /* resumen corto para Hablar */
  resumen(){try{if(!okd)return null;const O={},U=elige();[U,mv(U,-1)].forEach(y=>['P','C'].forEach(k=>{const R=mes(k,y),o={};if(!R.L.length&&!(k==='P'&&R.en))return;R.T.forEach(t=>{const v=R.val(t);if(v)o[t.n]=v});O[y+(k==='P'?' personal':' casa')]={entra:R.en,gastos:R.solo?undefined:R.g,ahorro:R.ah||undefined,inversion:R.iv||undefined,por_tipo:o,movimientos:R.L.length}}));return{moneda:'CHF',meses:O}}catch(e){return null}}}};

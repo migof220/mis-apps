@@ -158,7 +158,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
   <section id="aud" hidden aria-label="Audios"></section>
 </div></main>
 <section id="pap" hidden aria-label="Papelera"><div class="mh"><h2>Papelera</h2><button id="pV" hidden></button><button class="ib" id="pC" aria-label="Cerrar papelera" style="font-size:var(--t1)"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pl"><ul id="pL"></ul><p class="emp" id="pE" role="status"></p></div></section>
-<section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" id="mN" aria-label="Mes siguiente"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:var(--t1)"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="mg" id="mG"></div><button id="gB">Google Calendar</button></section>
+<section id="mes" hidden aria-label="Calendario"><div class="mh"><h2 id="mT"></h2><button class="ib" id="mP" aria-label="Mes anterior"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" id="mN" aria-label="Mes siguiente"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ib" id="mC" aria-label="Cerrar calendario" style="font-size:var(--t1)"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="mg" id="mG"></div><div class="pnt" id="pU" hidden></div><button id="gB">Google Calendar</button></section>
 <div id="add" class="w"><button class="pri" id="nA">Nueva tarea</button></div>
 
 <div id="nn" class="w" hidden><button class="pri" id="nB">Nueva nota</button></div>
@@ -173,7 +173,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
 <input type="password" id="cU" aria-label="Dirección secreta en formato iCal" placeholder="https://calendar.google.com/…" autocomplete="off" required><p class="er" id="cE" role="alert"></p><p class="no">Solo sirve para leer. Queda guardada en tu base de datos, dentro de tu cuenta. No la compartas: quien la tenga puede ver tu calendario.</p>
 <div class="r"><button type="button" class="sec" data-x>Cancelar</button><button class="pri" id="cS">Conectar</button></div></form></dialog>
 <div id="to" role="status" hidden><span></span><button id="toX" hidden></button><button>Deshacer</button></div>
-<script src="audios.js"></script>
+<script src="audios.js"></script><script src="puntos.js"></script>
 <script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script>
 <script>
 'use strict';{
@@ -510,18 +510,20 @@ $('L').addEventListener('keydown',e=>{const h=e.target.closest('.hd');if(!h||!/^
 function calDlg(){$('cE').textContent='';$('cU').value='';$('cd').showModal()}
 /* v254: abre Google directamente; sin conectar o con la dirección caducada, la pantalla para conectarlo */
 $('gB').onclick=()=>{if(calSt==='no'||calSt==='bad'){calDlg();return}const a=document.createElement('a');a.href='https://calendar.google.com/calendar/r';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
+const PU=window.PUNTOS($('pU'),req);
 /* mes: igual que en Entreno y Plato */
 function rMes(){if(!mes)return;const y=mes.getFullYear(),m=mes.getMonth(),T=today(),off=(mes.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),tail=(7-(off+nd)%7)%7,R=(off+nd+tail)/7;$('mT').textContent=mes.toLocaleDateString('es-ES',{month:'long'})+' '+y;
  const G=$('mG');G.style.gridTemplateRows='auto repeat('+R+',minmax(0,1fr))';const mx=G.clientHeight/R>105?3:G.clientHeight/R>84?2:1;
  G.innerHTML=[...'LMXJVSD'].map(x=>`<div class="dh">${x}</div>`).join('')+'<div class="o"></div>'.repeat(off)+[...Array(nd)].map((_,i)=>{const d=ymd(new Date(y,m,i+1)),I=items(d),E=I.filter(x=>x.ev&&!(x.vd&&x.done)),t=I.filter(x=>x.t),o=t.filter(x=>!x.done&&!x.esp).length;
   return `<button data-g="${d}" class="${d===T?'t ':''}${d===day?'sel':''}" aria-label="${esc(name(d))}: ${E.length} citas, ${o} tareas pendientes"><b>${i+1}</b>${marc(d)?`<em class="sim${mx<3?' sa':''}">${esc(marc(d))}</em>`:''}${E.slice(0,mx).map(x=>`<span${x.done?' class="v"':''}>${esc(x.txt)}</span>`).join('')}${E.length>mx?'<span>…</span>':''}${o?`<span class="p">Tareas</span>`:t.length?'<span class="p v"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':''}</button>`}).join('')+'<div class="o"></div>'.repeat(tail);
- $('gB').textContent=calSt==='ok'?calErr?'Google Calendar: no se pudo actualizar':'Google Calendar':calSt==='?'?'Google Calendar':'Conectar Google Calendar'}
+ $('gB').textContent=calSt==='ok'?calErr?'Google Calendar: no se pudo actualizar':'Google Calendar':calSt==='?'?'Google Calendar':'Conectar Google Calendar';
+ PU.ver(ymd(mes).slice(0,7))}
 function anim(el,n){el.classList.remove('sl','sr');void el.offsetWidth;el.classList.add(n>0?'sl':'sr')}
 function swipe(el,fn){let x=null,y,at=0;el.addEventListener('touchstart',e=>{x=e.touches.length>1?null:e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
  el.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;x=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){at=Date.now();fn(dx<0?1:-1)}},{passive:true});
  el.addEventListener('click',e=>{if(Date.now()-at<350){e.stopPropagation();e.preventDefault()}},true)}
 const goMes=n=>{mes=new Date(mes.getFullYear(),mes.getMonth()+n,1);rMes();anim($('mG'),n);loadCal()};
-const shut=()=>{mes=null;$('mes').hidden=true};
+const shut=()=>{mes=null;$('mes').hidden=true;PU.ver(null)};
 const abreMes=()=>{const d=dt(day);mes=new Date(d.getFullYear(),d.getMonth(),1);$('mes').hidden=false;rMes();loadCal(true)};
 /* v81: tocar el día ya elegido abre el calendario */(()=>{const el=$('wk');if(!el)return;el.addEventListener('click',e=>{const b=e.target.closest('[data-d][aria-pressed="true"]');if(b&&el.contains(b)){e.stopPropagation();e.preventDefault();b.classList.add('prs');setTimeout(()=>b.classList.remove('prs'),150);abreMes()}},true)})();
 /* v78: semana como la de Entreno; tocar el fondo abre el calendario; deslizar cambia de semana */(()=>{const el=$('wk');if(!el)return;const isBg=t=>!t.closest('[data-d],[data-w]');el.addEventListener('pointerdown',e=>{if(isBg(e.target))el.classList.add('pr')});['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>el.classList.remove('pr')));el.addEventListener('click',e=>{if(isBg(e.target)){e.stopPropagation();abreMes()}},true)})();
