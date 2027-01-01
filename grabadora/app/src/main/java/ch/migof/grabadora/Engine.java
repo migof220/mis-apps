@@ -7,7 +7,7 @@ import android.net.*;
 import android.os.*;
 import java.time.*;
 
-/** Graba con el doble toque: uno empieza y otro para. De 0:00 a 8:00 se pausa sola y a las 8:00 sigue. Si se apaga grabando o en pausa, al encenderla sigue sola; si la paró él, no. Vive fuera de la pantalla: una grabación en marcha no se corta porque se bloquee la tablet. */
+/** Graba con cuatro toques seguidos: empiezan y, otra vez, paran. De 0:00 a 8:00 se pausa sola y a las 8:00 sigue. Si se apaga grabando o en pausa, al encenderla sigue sola; si la paró él, no. Vive fuera de la pantalla: una grabación en marcha no se corta porque se bloquee la tablet. */
 final class Engine implements Recorder.Listener {
     private static Engine me;
     static synchronized Engine get(Context c) { if (me == null) me = new Engine(c.getApplicationContext()); return me; }

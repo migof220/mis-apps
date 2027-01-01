@@ -9,7 +9,10 @@ foto(){ adb exec-out screencap -p > foto_$1.png; }
 sitio(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE "text=\"$1\"[^>]*" | grep -o 'bounds=.*' | grep -oE '[0-9]+' | paste -sd' '; }      # izquierda arriba derecha abajo
 size(){ adb shell run-as $P sh -c "'cat files/rec/*/*.part files/rec/*/*.aac 2>/dev/null | wc -c'" | tr -d '\r '; }
 wake(){ adb shell dumpsys power | grep -m1 mWakefulness= | tr -d '\r '; }
-dt(){ adb shell "input tap 300 300 & sleep 0.12; input tap 300 300"; }
+# una tanda de toques con sus tiempos exactos: tanda "Tap(300,300,40)" 120 …
+tanda(){ { echo "start data >>"; for a in "$@"; do case $a in [0-9]*) echo "UserWait($a)";; *) echo "$a";; esac; done; } > tanda.txt; adb push tanda.txt /data/local/tmp/tanda >/dev/null 2>&1; adb shell monkey -f /data/local/tmp/tanda 1 >tanda.log 2>&1 || cat tanda.log; }
+t_(){ local L=() i; for ((i=0;i<$1;i++)); do L+=("Tap(${3:-300},${4:-300},40)" ${2:-120}); done; tanda "${L[@]}"; }      # cuántos, cada cuánto, dónde
+dt(){ t_ 4; }
 micr(){ adb shell dumpsys audio | grep -A12 -i "RecordActivityMonitor" | grep -c "$P\|src:VOICE" ; }
 panel(){ adb shell input swipe 300 300 300 300 1200; sleep 1.5; foto $1; read i j k m < <(sitio "Buscar actualización"); echo "botón: $i $j $k $m"; [ -n "$m" ] && [ "$((m-j))" -ge 70 ] && [ "$m" -le "$2" ]; }
 adb install -r -g prueba1.apk
@@ -23,7 +26,7 @@ mov 3:6:7; sleep 2; mov 0:0:9.8; sleep 9
 ok "posada boca arriba no empieza sola" '! rec'
 PARADA=$(sitio '[0-9]{1,2}:[0-9]{2}' | cut -d' ' -f2,4); foto parada
 for i in 1 2 3; do dt; sleep 3; rec && break; done
-ok "doble toque: pone rec" 'rec'
+ok "cuatro toques: pone rec" 'rec'
 A=$(size); sleep 10; B=$(size); echo "bytes $A -> $B"
 ok "graba" '[ "$B" -gt "$A" ]'
 RELOJ='[0-9]{1,2}:[0-9]{2}'; read a b c d < <(sitio "$RELOJ"); read e f g h < <(sitio rec); echo "sitio: pantalla $(adb shell wm size | tr -d '\r'), reloj $a $b $c $d, rec $e $f $g $h, parada $PARADA"; foto grabando
@@ -53,14 +56,14 @@ D=$(adb shell run-as $P ls files/rec | tr -d '\r' | head -1)
 # con PIN en la tablet, parar lo pide
 crece(){ local a=$(size); sleep 6; [ "$(size)" -gt "$a" ]; }
 adb shell locksettings set-pin 4826
-dt; sleep 3; echo "pide: $(txt)"; ok "PIN: el doble toque lo pide" 'txt | grep -q "text=.PIN."'
+dt; sleep 3; echo "pide: $(txt)"; ok "PIN: los cuatro toques lo piden" 'txt | grep -q "text=.PIN."'
 ok "PIN: mientras lo pide sigue grabando" crece
 adb shell input text 1111; adb shell input keyevent 66; sleep 2; ok "PIN malo: sigue grabando" crece
 sleep 10; ok "PIN: si nadie lo pone vuelve el reloj solo" 'rec'
 for k in 1 2 3 4 5 6; do dt; sleep 1; adb shell input tap 500 500; adb shell input tap 700 600; done; ok "toques de niño: sigue grabando" crece
 sleep 18; adb shell input keyevent KEYCODE_POWER; sleep 7
 ok "bloqueada con PIN: reloj y rec" 'wake | grep -q Awake && rec'
-dt; sleep 3; echo "bloqueada pide: $(txt)"; ok "bloqueada: el doble toque pide el PIN" 'txt | grep -q PQRS'
+dt; sleep 3; echo "bloqueada pide: $(txt)"; ok "bloqueada: los cuatro toques piden el PIN" 'txt | grep -q PQRS'
 ok "bloqueada: sigue grabando" crece
 sleep 16; echo "a los 25 s: $(wake) $(txt)"; ok "bloqueada: si nadie lo pone vuelve el reloj" 'rec'
 dt; sleep 3; adb shell input text 4826; adb shell input keyevent 66; sleep 4
@@ -72,7 +75,7 @@ ok "desbloqueada: con el PIN bueno para" '! adb shell dumpsys activity services 
 adb shell locksettings clear --old 4826
 dt; sleep 3; ok "sin PIN en la tablet: enciende" 'rec'
 for i in 1 2 3; do dt; sleep 3; rec || break; done
-ok "doble toque: para" '! rec'
+ok "cuatro toques: para" '! rec'
 mov 3:6:7; sleep 6; mov 0:0:9.8; sleep 8
 ok "posada en otra mesa sigue parada" '! rec'
 T1=$(date +%s)

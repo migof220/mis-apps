@@ -6,10 +6,10 @@ permissions:
   contents: read
 jobs:
   prueba:
-    # dos a la vez: lo de siempre y Zuzú
+    # tres a la vez: lo de siempre, Zuzú y los cuatro toques
     strategy:
       fail-fast: false
-      matrix: { parte: [prueba.sh, prueba_zuzu.sh] }
+      matrix: { parte: [prueba.sh, prueba_zuzu.sh, prueba_toques.sh] }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     defaults:

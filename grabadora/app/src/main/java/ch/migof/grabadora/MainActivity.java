@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private final Noche noche = new Noche();
     private EditText code, busca;
     private GestureDetector gestos;
+    private Toques cuatro;
     private Colocar sitio = new Colocar();
     private Fotos.Foto puesta, espera;      // espera: ha llegado con la lista abierta
     private int dia;                        // el que se mira: 0, hoy
@@ -80,10 +81,10 @@ public class MainActivity extends Activity {
         setContentView(raiz);
         gestos = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
-            @Override public boolean onDoubleTap(MotionEvent e) { if (en.recording()) askStop(); else en.toggle(); return true; }
             @Override public void onLongPress(MotionEvent e) { Runnable r = de(largos, e); if (r != null) r.run(); else if (lista.getVisibility() == View.GONE) info(); }
-            @Override public boolean onSingleTapConfirmed(MotionEvent e) { toca(e); return true; }      // solo cuando ya se sabe que no es doble
+            @Override public boolean onSingleTapConfirmed(MotionEvent e) { if (cuatro.suelto()) toca(e); return true; }      // solo cuando ya se sabe que no viene otro detrás
         });
+        cuatro = new Toques(dp(24));
         clima = new Clima(getApplicationContext(), () -> ui.post(this::paint));
         fotos = new Fotos(getApplicationContext(), f -> ui.post(() -> llega(f)));
         if (!en.mic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
@@ -176,6 +177,7 @@ public class MainActivity extends Activity {
         /** los gestos valen en toda la pantalla. Deslizar solo cambia de día: no puede parar ni empezar nada */
         @Override public boolean dispatchTouchEvent(MotionEvent e) {
             gestos.onTouchEvent(e);
+            if (cuatro.pasa(e.getActionMasked(), e.getX(), e.getY(), e.getEventTime())) { if (en.recording()) askStop(); else en.toggle(); }
             tocado = SystemClock.elapsedRealtime();
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0 = e.getX(); y0 = e.getY(); sombra.run(); }
             if (e.getActionMasked() == MotionEvent.ACTION_UP && e.getEventTime() - e.getDownTime() < 1500) {

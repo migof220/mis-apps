@@ -68,8 +68,8 @@ echo "== Z6"; boton 'Le encantó'; sleep 1; mismo z_fiesta || NO3=1; sleep 5; fo
 E0=$(pet tablet_entrar); zuzu; ok "Z5. la segunda vez no pide el código" 've "Le encantó"'; atras; ok "Z6. con Atrás, el reloj" '! abierta && rec'
 ok "Z3. todo esto, en la misma grabación y sin parar" igual_
 adb shell am force-stop $P; inicia 5; zuzu; for i in 1 2 3 4; do ve "Le encantó" && break; sleep 2; done; ok "Z5. cerrada la app del todo, tampoco lo pide" 've "Le encantó" && [ "$(pet tablet_entrar)" = "$E0" ]'
-quieta; for i in 1 2 3; do adb shell "input tap 200 400 & sleep 0.12; input tap 200 400"; sleep 2; done; adb shell input swipe 200 400 200 400 1500; sleep 1; ok "Z3. dobles toques y dedo pulsado jugando: sigue abierta y graba lo mismo" 'abierta && igual_'; atras; quita; sleep 2
-quieta; zuzu; for i in 1 2 3; do adb shell "input tap 200 400 & sleep 0.12; input tap 200 400"; sleep 2; done; foto z_parada; ok "Z3. y parada, no empieza a grabar" '! rec && [ "$(adb shell run-as $P ls files/rec | wc -l)" = "$N0" ]'; atras; pon
+quieta; for i in 1 2 3; do t_ 7 120 200 400; sleep 2; done; adb shell input swipe 200 400 200 400 1500; sleep 1; ok "Z3. toques seguidos y dedo pulsado jugando: sigue abierta y graba lo mismo" 'abierta && igual_'; atras; quita; sleep 2
+quieta; zuzu; for i in 1 2 3; do t_ 7 120 200 400; sleep 2; done; foto z_parada; ok "Z3. y parada, no empieza a grabar" '! rec && [ "$(adb shell run-as $P ls files/rec | wc -l)" = "$N0" ]'; atras; pon
 echo "== Z4"; quieta; adb shell svc wifi disable; sleep 5; zuzu 1; mismo z_sinwifi; A=$?; echo "$(txt)"; ok "Z4. sin wifi: lo dice, con rec" '[ $A = 0 ] && ve "Sin wifi no se puede abrir"'; sleep 4; ok "Z4. y vuelve el reloj" '! ve "Sin wifi no se" && ve "[0-9]:[0-9][0-9]\"" && rec'
 adb shell svc wifi enable; sleep 12
 for x in error:3 sinjs:20 lenta:20; do zm ${x%%:*}; zuzu ${x##*:}; for i in 1 2 3 4 5; do ve "no se puede abrir ahora" && break; sleep 1; done; cp $T t4; mismo z_${x%%:*}; A=$?; ok "Z4. ${x%%:*}: lo dice, con rec" '[ $A = 0 ] && grep -q "no se puede abrir ahora" t4'; sleep 5; ok "Z4. ${x%%:*}: y el reloj" '! ve "no se puede abrir" && rec'; done; zm normal; sleep 20
@@ -83,7 +83,7 @@ echo "== Z8"; pone 012022002027.00; sleep 33; A=$(brillo); zuzu; B=$(brillo); sl
 pone 012212002027.00; sleep 3; pon
 echo "== Z7"; quieta; zuzu; sleep 290; adb shell input tap 200 400; t0=$(date +%s); while [ $(($(date +%s)-t0)) -lt 560 ]; do sleep 5; done; ok "Z7. un toque a los 5 minutos y 9 más sin tocar: sigue abierta" 'abierta && ve "Le encantó"'; while [ $(($(date +%s)-t0)) -lt 608 ]; do sleep 2; done; foto z_diez; ok "Z7. a los 10, el reloj" '! abierta && rec'; ok "Z7. y la grabación, la misma" igual_; quita
 echo "== Z2"; adb shell am force-stop $P; adb install -r -g prueba2.apk; adb shell run-as $P sh -c "'rm -rf files/rec'"; inicia 5; rec || dt; sleep 4; t0=$(date +%s); n=0
-while [ $(($(date +%s)-t0)) -lt 900 ]; do n=$((n+1)); zuzu 6; adb shell "input tap 200 400 & sleep 0.1; input tap 200 400"; case $((n%4)) in 0) : > zuzu.txt; sleep 3; boton 'Pasó'; sleep 6;; 3) zm error; atras; zuzu 7; zm normal;; *) atras;; esac; abierta && atras; rec || NO2=1; done
+while [ $(($(date +%s)-t0)) -lt 900 ]; do n=$((n+1)); zuzu 6; t_ 4 120 200 400; case $((n%4)) in 0) : > zuzu.txt; sleep 3; boton 'Pasó'; sleep 6;; 3) zm error; atras; zuzu 7; zm normal;; *) atras;; esac; abierta && atras; rec || NO2=1; done
 echo "abierta $n veces en $(($(date +%s)-t0)) s"; ok "Z2. rec en todas las vueltas" '[ -z "$NO2" ] && [ $n -ge 12 ]'; quita; sleep 3
 adb exec-out run-as $P tar cf - -C files rec > rec.tar; python3 partes.py rec.tar > z2.txt; A=$?; cat z2.txt; ok "Z2. 15 minutos abriendo y cerrando, sin cortes ni huecos" '[ $A = 0 ] && python3 -c "
 import ast; L = ast.literal_eval(open(\"z2.txt\").readline()); s = sum(x[0] for x in L); print(round(s), \"s grabados en\", len(L), \"partes\"); raise SystemExit(not s > 900)"'
