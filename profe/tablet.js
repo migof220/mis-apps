@@ -48,6 +48,6 @@ async function sube(){if(ocupado)return;ocupado=true;const m=pend;
 function mide(){if(calma())return;setTimeout(()=>{if(document.hidden)return setTimeout(mide,5000);let n=0,t0=performance.now();const f=t=>{n++;if(t-t0<3000)return requestAnimationFrame(f);if(document.hidden)return;if(n/(t-t0)*1000<24){LS.s('calma',1);jar.o.calma=true;jar.estado()}};requestAnimationFrame(f)},2500)}
 function vuelve(){if(document.hidden||!LS.g('k')||!$('jue'))return;pinta();sube()}
 function arranca(){S=LS.g('s');pend=LS.g('pend');monta();sube();if(!arranca.ya){arranca.ya=1;document.addEventListener('visibilitychange',vuelve);addEventListener('online',vuelve);setInterval(vuelve,60000)}}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const ya=()=>r.waiting&&r.waiting.postMessage('skip');ya();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',ya)})}).catch(()=>{});/* la versión nueva entra la próxima vez que se abra */
 LS.g('k')?arranca():codigo();
 })();

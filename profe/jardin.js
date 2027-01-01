@@ -120,7 +120,7 @@ class Jardin{
   const u=this.z/86,an=(e,k,o)=>{const a=e.animate(k,o);this.an.push(a);return a};
   an(d,[{transform:'none'},{transform:`translateY(${-6*u}px) scale(1.18,.9)`,offset:.08},{transform:`translateY(${-20*u}px) scale(1.25) rotate(180deg)`,offset:.28},{transform:'scale(1.3) rotate(360deg)',offset:.46},{transform:`translateY(${-12*u}px) scale(1.25) rotate(350deg)`,offset:.6},{transform:'scale(1.25) rotate(370deg)',offset:.74},{transform:`translateY(${-10*u}px) scale(1.2) rotate(355deg)`,offset:.86},{transform:'rotate(360deg)'}],{duration:2600,easing:'ease-in-out'});
   j.querySelectorAll('.fl .vai').forEach((e,i)=>an(e,[{transform:'scale(1)'},{transform:'scale(1.1,.86)'},{transform:'scale(.94,1.08)'},{transform:'scale(1.05,.95)'},{transform:'scale(1)'}],{duration:700,delay:i*110,iterations:2}));
-  const a=this.zz.getBoundingClientRect(),b=j.getBoundingClientRect(),x=a.left-b.left+a.width/2,y=a.top-b.top+a.height/2;
+  const a=this.zz.getBoundingClientRect(),b=j.getBoundingClientRect(),e=b.width/this.W||1,x=(a.left-b.left+a.width/2)/e,y=(a.top-b.top+a.height/2)/e;
   for(let i=0;i<20;i++){const c=document.createElement('div');c.className='conf';c.style.cssText=`left:${x}px;top:${y}px`;
    c.innerHTML=`<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="${i%3?'M10 0L19 5V15L10 20L1 15V5Z':'M10 18C-4 8 3 -1 10 5C17 -1 24 8 10 18Z'}" fill="${['#ff5d8f','#ffd02b','#6b3fd4','#58d36b','#ff8a2b','#4aa8ff'][i%6]}" stroke="#fff" stroke-width="1.500"/></svg>`;
    const g=i/20*6.283,d2=(60+Math.random()*80)*u;j.append(c);

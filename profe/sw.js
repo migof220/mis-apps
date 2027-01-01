@@ -1,8 +1,11 @@
-/* Con internet, siempre lo último; sin internet (o si tarda), la copia. Los datos no pasan por aquí. */
-const V='profe-2',CORE=['./','./app.css','./jardin.js','./juegos.js','./app.js','./tablet.html','./tablet.css','./tablet.js','./icon-192.png','./icon-180.png'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x.startsWith('profe-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;const f=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(u.origin!==location.origin&&!f)return;
- e.respondWith((async()=>{const c=await caches.open(V),ya=await c.match(e.request,{ignoreSearch:true});if(f&&ya)return ya;
-  const red=fetch(e.request).then(r=>{if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r});if(!ya)return red;
-  return Promise.race([red.then(r=>r.ok?r:ya).catch(()=>ya),new Promise(r=>setTimeout(()=>r(ya),3000))])})())});
+/* Como el de Mi rutina: la copia primero, y cada versión nueva (V) se instala aparte y espera a que la app la deja entrar. Los datos no pasan por aquí.
+   familia.css es de Mi rutina: se sirve la copia y se mira si hay otra para la próxima vez. */
+const V='profe-3',FAM='../rutina/familia.css',CORE=['./','./app.css','./jardin.js','./juegos.js','./app.js','./tablet.html','./tablet.css','./tablet.js','./icon-192.png','./icon-180.png',FAM];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='profe-fonts'&&k.startsWith('profe-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
+ if(u.origin===location.origin){const q=caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true}));
+  if(u.pathname.endsWith('/rutina/familia.css'))e.waitUntil(fetch(new Request(FAM,{cache:'no-cache'})).then(async r=>{if(r.ok)await(await caches.open(V)).put(FAM,r)}).catch(()=>{}));
+  e.respondWith(q.then(r=>r||fetch(e.request)));return}
+ if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.open('profe-fonts').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{c.put(e.request,n.clone());return n}))))}});
