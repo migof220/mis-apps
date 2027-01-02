@@ -151,7 +151,7 @@ dialog{border:0;border-radius:12px;padding:16px 18px;width:min(520px,calc(100vw 
 <form id="hf"><textarea id="hti" rows="1" placeholder="Escribe…" aria-label="Mensaje para Claude"></textarea><button class="btn" id="hgo">Enviar</button></form></dialog>
 <div id="undo" role="status" hidden><span id="undot"></span><button class="btn alt" id="undox" hidden></button><button class="btn" id="undob">Deshacer</button></div>
 <script src="audios.js"></script><script src="puntos.js"></script><script src="recetas.js"></script>
-<script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script>
+<script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script><script src="casa.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -319,21 +319,24 @@ const evUndo=(k,old)=>()=>{const now=EVD[k]||{},s={},r=[];for(const x of new Set
 function evHecha(e){const k=ekey(e),dn=!!evM(k).done;toca('ev/'+k,dn?'n':'h',async()=>{const old=Object.assign({},EVD[k]||{}),{s,r}=REGLAS.dif(old,REGLAS.marca(old,ci(e),today(),!dn));return await evSet(k,s,r)?evUndo(k,old):null},e.summary)}
 /* v169: la columna grande enseña el día elegido en el calendario (sel), no solo hoy */
 /* AB = las filas abiertas: m más adelante, e en espera, h hechas. Se cierran al entrar y al cambiar de día o de apartado (ABK) */
+/* lo de casa, compartido: no sale suelto, sino en una fila que abre su ventana (casa.js). Lo hecho, en Hechas, como todo */
+const CAS=window.CASA({docs:()=>Object.fromEntries(items.map(x=>[x.id,x.d])),llega:R=>{for(const r of R){const x=cur(r.id);if(r.deleted)items=items.filter(z=>z!==x);else if(x)x.d=r.data;else items.push({id:r.id,d:r.data})}seq++;serie()},cambia:()=>draw(),pull:()=>load(),abre:id=>{CAS.cierra();if(cur(id))abrir(id)}}),
+ suya=x=>!x.d.done&&CAS.es(x.id,x.d),filaC=(r,x)=>{const l=el('li','r cas1'),b=bt('rcf',null,()=>CAS.ver());b.append(el('span','','Casa'),el('small','',x||CAS.dice(r)));l.append(b);return l};
 const AB=new Set();let ABK='';const esp=x=>REGLAS.espera(x.id,kt(x),today());{let t0=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)t0=Date.now();else if(t0&&Date.now()-t0>=9e5&&AB.size){AB.clear();draw()}})}
 function fila(c,t,n,f){const l=el('li','es'),b=bt('',null,()=>{AB.has(c)?AB.delete(c):AB.add(c);draw();$('ab'+c).focus({preventScroll:true})});b.id='ab'+c;l.dataset.k='f'+c;b.setAttribute('aria-expanded',AB.has(c));b.append(el('span','',t+(n?' · '+n:'')));b.insertAdjacentHTML('beforeend','<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');l.append(b);return[l,...(AB.has(c)?f():[])]}
 function tareas(){
-  const t=today(),D=sel,hoy=D===t,pas=D<t,V=vivasH(),T=V.filter(enDia).sort(by),g=new Map();for(const x of T){const k=kd(x);g.has(k)||g.set(k,[]);g.get(k).push(x)}
+  const t=today(),D=sel,hoy=D===t,pas=D<t,V=vivasH().filter(x=>!suya(x)),T=V.filter(enDia).sort(by),g=new Map();for(const x of T){const k=kd(x);g.has(k)||g.set(k,[]);g.get(k).push(x)}
   $('th').replaceChildren(day(D)+(SMD[D]?' '+SMD[D]:''),...(!hoy&&D!==add(t,1)?[]:[el('small','',nomDia(D))]));$('thoy').hidden=hoy;$('af').hidden=pas;
   /* hoy: lo de varios días, las citas, las tareas (con estrella, arriba) y las citas de días pasados sin marcar */
-  const E=[...evs(D,2),...evs(D,0)],P=hoy?evs(D,1):[],ab=l=>!l.z,X=HOLD?HOLD.I:items,en=f=>X.filter(x=>REGLAS.fila(x.id,kt(x),D,t)===f).sort(by),L=pas?T.filter(x=>x.d.date===D):en('t'),W=en('e'),A=en('m').sort((a,b)=>REGLAS.ordenMas(kt(a),kt(b),sit(a),sit(b))),H=en('h'),
-    C=[...E,...P].filter(l=>l.z),u=uld([...E.filter(ab),...(pas&&L.length?[el('li','hint','Se quedaron sin hacer: también salen en Hoy.')]:[]),...L.map(x=>item(x)),...P.filter(ab)]);
-  if(pas)u.classList.remove('dl');else u.dataset.d=D;if(!u.children.length)u.append(el('li','hint',H.length||C.length?'Todo hecho.':pas?'No quedó nada apuntado este día.':'Nada para este día.'));
+  const E=[...evs(D,2),...evs(D,0)],P=hoy?evs(D,1):[],ab=l=>!l.z,X=(HOLD?HOLD.I:items).filter(x=>x.id!=='t-casa'&&!suya(x)),PC=CAS.pend(D),HC=hoy&&!PC&&CAS.hoyHecha(),en=f=>X.filter(x=>REGLAS.fila(x.id,kt(x),D,t)===f).sort(by),L=pas?T.filter(x=>x.d.date===D):en('t'),W=en('e'),A=en('m').sort((a,b)=>REGLAS.ordenMas(kt(a),kt(b),sit(a),sit(b))),H=en('h'),
+    C=[...E,...P].filter(l=>l.z),u=uld([...(PC?[filaC(PC)]:[]),...E.filter(ab),...(pas&&L.length?[el('li','hint','Se quedaron sin hacer: también salen en Hoy.')]:[]),...L.map(x=>item(x)),...P.filter(ab)]);
+  if(pas)u.classList.remove('dl');else u.dataset.d=D;if(!u.children.length)u.append(el('li','hint',H.length||C.length||HC?'Todo hecho.':pas?'No quedó nada apuntado este día.':'Nada para este día.'));
   const f=el('ul'),pp=()=>{const l=el('li','es'),b=bt('',null,()=>ir('p'));b.id='papB';b.append(el('span','','Papelera'),ic('pa'));l.append(b);return l};
-  f.append(...(hoy?fila('m','Más adelante',A.length,()=>[...A.flatMap((x,i)=>{const m=DOS.mes(x.d,t);return[...(i&&m===DOS.mes(A[i-1].d,t)?[]:[lab('h',m)]),item(x,'','a')]}),pp()]):[]),...(W.length?fila('e','En espera',W.length,()=>W.map(x=>item(x,'','e'))):[]),...(H.length+C.length?fila('h','Hechas',H.length+C.length,()=>[...C,...H.map(x=>item(x,'','h'))]):[]));
+  f.append(...(hoy?fila('m','Más adelante',A.length,()=>[...(PC||HC?[]:[filaC(0,'Nada para hoy')]),...A.flatMap((x,i)=>{const m=DOS.mes(x.d,t);return[...(i&&m===DOS.mes(A[i-1].d,t)?[]:[lab('h',m)]),item(x,'','a')]}),pp()]):[]),...(W.length?fila('e','En espera',W.length,()=>W.map(x=>item(x,'','e'))):[]),...(H.length+C.length||HC?fila('h','Hechas',H.length+C.length+(HC?1:0),()=>[...(HC?[filaC(0,'Todo hecho')]:[]),...C,...H.map(x=>item(x,'','h'))]):[]));
   $('lt').replaceChildren(u,f);
   const K=new Set([...g.keys()].filter(k=>k>t));for(let i=1;i<=14;i++){const d=add(t,i);if(evOn(d).some(e=>ONE(e)&&!evM(ekey(e)).done))K.add(d)}K.add(add(t,1));K.delete(D);
   const out=[];for(const k of [...K].sort()){const h=lab('h',day(k),k);h.append(ib('ib','ma','Añadir tarea: '+day(k),()=>{setAdd(k);$('addt').focus()}));
-    const L=g.get(k)||[],E=[...evs(k,3),...evs(k,0)],F=evs(k,1);out.push(h,...E,...L.map(x=>item(x)),...F);if(!L.length&&!E.length&&!F.length)out.push(el('li','hint','Nada por ahora.'))}
+    const L=g.get(k)||[],pc=CAS.pend(k),E=[...(pc?[filaC(pc)]:[]),...evs(k,3),...evs(k,0)],F=evs(k,1);out.push(h,...E,...L.map(x=>item(x)),...F);if(!L.length&&!E.length&&!F.length)out.push(el('li','hint','Nada por ahora.'))}
   const h=el('div','hd');h.append(el('h2','','Próximos días'));$('sl').replaceChildren(h,uld(out));
 }
 /* el libro de recetas, en Notas (recetas.js) */

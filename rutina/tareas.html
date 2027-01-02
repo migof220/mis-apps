@@ -174,7 +174,7 @@ dialog ol,.no,.er{font-size:var(--t1)}
 <div class="r"><button type="button" class="sec" data-x>Cancelar</button><button class="pri" id="cS">Conectar</button></div></form></dialog>
 <div id="to" role="status" hidden><span></span><button id="toX" hidden></button><button>Deshacer</button></div>
 <script src="audios.js"></script><script src="puntos.js"></script><script src="recetas.js"></script>
-<script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script>
+<script src="dos.js"></script><script src="reglas.js"></script><script src="rep.js"></script><script src="casa.js"></script>
 <script>
 'use strict';{
 const $=id=>document.getElementById(id),P=window.parent;
@@ -198,6 +198,9 @@ let docs=LS.get('tar.docs',{}),dirty=LS.get('tar.dirty',{}),last=LS.get('tar.las
 let EV=LS.get('tar.ev',null),calSt=EV?'ok':'?',calErr=false;
 /* AB = las filas abiertas: m más adelante, e en espera, h hechas. Se cierran al entrar y al cambiar de día o de apartado (ABK) */
 const REC=window.RECETAS({cambia:()=>{if(view==='n')render()}});/* el libro de recetas, en Notas (recetas.js) */
+/* lo de casa, compartido: no sale suelto, sino en una fila que abre su ventana (casa.js). Lo hecho, en Hechas, como todo */const CAS=window.CASA({docs:()=>{const D={};for(const k in docs)if(k.startsWith('t/'))D[k.slice(2)]=docs[k];return D},
+ llega:R=>{let ch=false;for(const r of R){const k='t/'+r.id;if(dirty[k])continue;FN[k]=++n;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true}if(ch){LS.set('tar.docs',docs);serie()}},cambia:()=>{if(view==='t')render()},pull:()=>{flush();pull()},abre:id=>{if(docs['t/'+id])ver('t/'+id)}}),
+ suya=(k,f)=>f!=='h'&&CAS.es(k.slice(2),docs[k]),filaC=(r,x)=>`<li data-k="casa" class="cas1"><button class="rcf" data-cas><span>Casa</span><small>${esc(x||CAS.dice(r))}</small></button></li>`;
 const AB=new Set();let ABK='',day=today(),seen=day,view=['n','a'].includes(LS.get('tar.view'))?LS.get('tar.view'):'t',dragging=false,n=0;
 /* v262: BS[k] = de lo que está sin subir: b, cómo estaba antes de tocarlo aquí (null = no existía); t, desde cuándo espera; e, lo que se mandó al crearla; w y q, el último texto mandado y con qué cambio; a, cómo la creó la app al repetirse. v = pendiente de una versión anterior, que no guardaba b (l = hasta dónde se había leído).
    BOR = lo borrado con la app abierta, para poder recuperarlo */
@@ -233,7 +236,7 @@ async function sube(k,x,m,L){const id=k.slice(k.indexOf('/')+1),B=BS[k],s=x?x.da
  if(B.a&&x&&x.deleted&&!s.sus&&!m.del)return null;
  if(m.sus&&s&&s.done&&!x.deleted)return s;
  const borra=async()=>{await rpc('borrar',{id,add:m.sus?{del:1,sus:1}:{del:1}});return null},copia=()=>{if(b&&!escrito(b,m))return null;const v=Object.assign({},m);delete v.del;put(nid(),v);return null};
- if(!x){const v=Object.assign({},m);delete v.del;delete v.sus;B.e=v;keep();try{await rpc('nueva',{id,data:v})}catch(e){if(e.code==='23505')return copia();throw e}return m.del?borra():v}
+ if(!x){const v=Object.assign({},m);delete v.del;delete v.sus;B.e=v;keep();try{await rpc('nueva',{id,data:v})}catch(e){if(e.code==='23505')return B.a?undefined:copia();/* la siguiente de una serie ya la ha puesto otro: se vuelve a mirar */throw e}return m.del?borra():v}
  let a=s;
  if(x.deleted){if(m.del)return null;if(b&&!b.del&&!escrito(b,m))return null;if(s.gone)return copia();if(B.a)w=m;await rpc('recuperar',{id});a=Object.assign({},s);delete a.del;delete a.done;w=Object.assign({},w);delete w.del;delete w.sus;if(!m.done)delete w.done}
  const v=Object.assign({},w);delete v.del;delete v.sus;const d=dif(a,v);
@@ -250,13 +253,13 @@ let PL=false;const FN={};
 async function pull(){if(PL||navigator.onLine===false)return;PL=true;const n0=n;
  try{const rows=await req('/rest/v1/docs?app=eq.tareas&col=in.(t,ev,cum)&updated_at=gte.'+encodeURIComponent(last)+'&select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=1000');
   let ch=false;(rows||[]).forEach(r=>{const k=r.col+'/'+r.id;if(r.updated_at>last)last=r.updated_at;if(dirty[k]||FN[k]>n0)return;if(r.deleted)delete docs[k];else docs[k]=r.data;ch=true});
-  if(ch){keep();LS.set('tar.last',last);/* v197: las hechas ya no se mandan solas a la papelera */render()}if(rows){if(serie())render();avisa()}}catch(e){}finally{PL=false}}
+  if(ch){CAS.pinta();keep();LS.set('tar.last',last);/* v197: las hechas ya no se mandan solas a la papelera */render()}if(rows){if(serie())render();avisa()}}catch(e){}finally{PL=false}}
 
 /* v265: los avisos con hora los pone la app de Android; se le manda la lista entera cada vez que cambia algo. Una app sin esa función, o la web, no hacen nada */
 let AVU='';
 function avisa(){if(!P.avisosNat||P===window)return;clearTimeout(avisa.h);avisa.h=setTimeout(async()=>{const h=new Date(),a=REP.avisos(Object.keys(docs).filter(k=>k.startsWith('t/')).map(k=>({id:k.slice(2),d:docs[k]})),today(),hm(h)),s=JSON.stringify([a.l.map(x=>[x.id,x.d,x.h,x.x]),a.viv]);if(s===AVU)return;
  try{const r=await P.avisosNat(a);AVU=s;if(r&&r.perm===false&&a.l.length&&!LS.get('tar.avp',0)){LS.set('tar.avp',1);toast('Guardada, pero no sonará: Mi rutina no tiene permiso para poner notificaciones')}}catch(e){}},300)}
-window.tarOpen=async id=>{const b=REP.base(id),q=()=>docs['t/'+id]&&!docs['t/'+id].del?'t/'+id:Object.keys(docs).find(k=>k.startsWith('t/')&&REP.base(k.slice(2))===b&&!docs[k].del&&!docs[k].done);for(let i=0;i<40&&!q()&&navigator.onLine!==false;i++){await flush();await pull();if(!q())await new Promise(z=>setTimeout(z,250))}const k=q();document.querySelectorAll('dialog[open]').forEach(d=>d.close());view='t';day=today();LS.set('tar.view',view);render();if(k)ver(k);else toast('Esa tarea ya no está')};
+window.tarOpen=async id=>{const b=REP.base(id),q=()=>docs['t/'+id]&&!docs['t/'+id].del?'t/'+id:Object.keys(docs).find(k=>k.startsWith('t/')&&REP.base(k.slice(2))===b&&!docs[k].del&&!docs[k].done);for(let i=0;i<40&&!q()&&navigator.onLine!==false;i++){await flush();await pull();if(!q())await new Promise(z=>setTimeout(z,250))}const k=q();document.querySelectorAll('dialog[open]').forEach(d=>d.close());view='t';day=today();LS.set('tar.view',view);render();if(id==='t-casa')CAS.ver();else if(k)ver(k);else toast('Esa tarea ya no está')};
 
 /* ---- calendario ---- */
 const range=()=>{if(mes)return[plus(ymd(mes),-7),plus(ymd(mes),40)];const a=[plus(today(),-31),plus(day,-7)].sort()[0],b=[plus(today(),45),plus(day,14)].sort()[1];
@@ -296,13 +299,13 @@ function items(d){const T=today(),r=[];
  const pe=(k,e,d0,cv)=>{const m=docs[k]||{},s=new Date(e.start);r.push({k,ev:e,txt:e.title,done:!!m.done,pri:cv?m.pri===1&&m.pv===1:m.pri!==0,cv,pos:m.pos!=null?m.pos:(e.allDay||ymd(s)<d0?0:s.getHours()*60+s.getMinutes()+1)})};
  evs(d).forEach(e=>{const c=ci(e),k='ev/'+e.id+'@'+d;if(c.vd)r.push({k,ev:e,txt:e.title,vd:1,done:!!(docs[k]||{}).done,pri:false,pos:0});else if(!c.uno)pe(k,e,d,0)});
  REGLAS.citas(sueltas(),k=>docs[k]||{},d,T).forEach(x=>pe(x.k,x.c.e,d,x.cv||0));
- for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||sigH(k,t))continue;const f=REGLAS.fila(k.slice(2),t,d,T),e=f==='e';if(f==='t'||f==='h'||e&&REGLAS.dia(t,T)===d)r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,esp:e,pos:t.pos})}
+ for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||sigH(k,t))continue;const f=REGLAS.fila(k.slice(2),t,d,T),e=f==='e';if(k==='t/t-casa'||suya(k,f))continue;if(f==='t'||f==='h'||e&&REGLAS.dia(t,T)===d)r.push({k,t,txt:t.txt,done:!!t.done,pri:!!t.pri,esp:e,pos:t.pos})}
  return r.filter(i=>!i.ev||!REGLAS.junta(docs[i.k],docs['ev/'+i.ev.id+'@'+ci(i.ev).od])).sort((a,b)=>REGLAS.ordenDia(a,b)||(a.k<b.k?-1:1))}
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const nom=o=>[o.tit,o.txt].filter(Boolean).join('\n');
 function notas(){const q=fold($('bT').value.trim());return Object.keys(docs).filter(k=>k.startsWith('t/')&&docs[k].note&&!docs[k].del&&(!q||fold(nom(docs[k])).includes(q))/* v213: ya no hay notas archivadas */).map(k=>({k,t:docs[k],txt:docs[k].txt,tit:docs[k].tit,pos:docs[k].pos})).sort((a,b)=>a.pos-b.pos||(a.k<b.k?-1:1))}
 /* lo que no es de hoy: con día posterior y, al final, sin fecha (ad) */
-function adel(){const T=today(),r=[];for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||sigH(k,t))continue;const f=REGLAS.fila(k.slice(2),t,T,T),e=f==='e';if(f==='m'||e&&REGLAS.dia(t,T)!==T)r.push({k,t,txt:t.txt,done:false,pri:!!t.pri&&!t.arch,ad:1,esp:e,pos:t.pos})}
+function adel(){const T=today(),r=[];for(const k in docs){if(!k.startsWith('t/'))continue;const t=docs[k];if(t.del||sigH(k,t))continue;const f=REGLAS.fila(k.slice(2),t,T,T),e=f==='e';if(suya(k,f))continue;if(f==='m'||e&&REGLAS.dia(t,T)!==T)r.push({k,t,txt:t.txt,done:false,pri:!!t.pri&&!t.arch,ad:1,esp:e,pos:t.pos})}
  return r.sort((a,b)=>REGLAS.ordenMas(a.t,b.t,a,b)||(a.k<b.k?-1:1))}
 /* todo lo que se enseña en el día que se mira */const todo=()=>day===today()?[...items(day),...adel()]:items(day);
 /* las listas de documentos se ven en Notas. En los datos siguen siendo tareas */
@@ -349,10 +352,10 @@ function pinta(){{const sg=view;if(TV0&&TV0!==sg&&!TBK)TVS.push(TV0);TBK=false;T
  const I=conH(todo()),v=i=>!hechaZ(i),O=I.filter(i=>v(i)&&!i.ad&&!i.esp),A=I.filter(i=>v(i)&&i.ad&&!i.esp),W=I.filter(i=>v(i)&&i.esp),D=I.filter(i=>!v(i)&&!i.vd);
  const mon=plus(day,-((dt(day).getDay()+6)%7));
  const sm=d=>dt(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
- $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),J=items(d),o=J.filter(i=>!i.done&&!i.vd&&!i.esp),p=REGLAS.punto(o.filter(i=>i.t).length,J.filter(i=>i.ev).map(i=>({c:ci(i.ev),done:i.done})),1);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${p?'<span></span>':marc(d)?'':'–'}${marc(d)?`<em class="sim">${esc(marc(d))}</em>`:''}</i></button>`}).join('');
- $('hoy').hidden=day===T;$('dia').textContent=name(day)+(marc(day)?' '+marc(day):'');$('L').innerHTML=O.map(i=>li(i,1)).join('');
- $('F').innerHTML=(day===T?fila('m','Más adelante',A.length,()=>A.map((i,n)=>{const m=DOS.mes(i.t,T);return(n&&m===DOS.mes(A[n-1].t,T)?'':`<li class="lb">${m}</li>`)+li(i,1)}).join('')+`<li class="es"><button id="papB">Papelera${PA}</button></li>`)+(W.length?fila('e','En espera',W.length,()=>W.map(i=>li(i,1)).join('')):''):'')+(D.length?fila('h','Hechas',D.length,()=>D.map(i=>li(i,0)).join('')):'');
- $('emp').hidden=!!O.length;$('emp').textContent=D.length?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';
+ $('wk').innerHTML=(T<mon||T>plus(mon,6)?`<div class="wkl">${sm(mon)} – ${sm(plus(mon,6))}</div>`:'')+[0,1,2,3,4,5,6].map(x=>{const d=plus(mon,x),J=items(d),o=J.filter(i=>!i.done&&!i.vd&&!i.esp),p=REGLAS.punto(o.filter(i=>i.t).length+(CAS.pend(d)?1:0),J.filter(i=>i.ev).map(i=>({c:ci(i.ev),done:i.done})),1);return `<button data-d="${d}" class="${d===T?'t':''}" aria-pressed="${d===day}" aria-label="${esc(name(d))}, ${o.length} pendientes"><small>${'LMXJVSD'[x]}</small><b>${dt(d).getDate()}</b><i>${p?'<span></span>':marc(d)?'':'–'}${marc(d)?`<em class="sim">${esc(marc(d))}</em>`:''}</i></button>`}).join('');
+ $('hoy').hidden=day===T;$('dia').textContent=name(day)+(marc(day)?' '+marc(day):'');const PC=CAS.pend(day),HC=day===T&&!PC&&CAS.hoyHecha();$('L').innerHTML=(PC?filaC(PC):'')+O.map(i=>li(i,1)).join('');
+ $('F').innerHTML=(day===T?fila('m','Más adelante',A.length,()=>(PC||HC?'':filaC(0,'Nada para hoy'))+A.map((i,n)=>{const m=DOS.mes(i.t,T);return(n&&m===DOS.mes(A[n-1].t,T)?'':`<li class="lb">${m}</li>`)+li(i,1)}).join('')+`<li class="es"><button id="papB">Papelera${PA}</button></li>`)+(W.length?fila('e','En espera',W.length,()=>W.map(i=>li(i,1)).join('')):''):'')+(D.length||HC?fila('h','Hechas',D.length+(HC?1:0),()=>(HC?filaC(0,'Todo hecho'):'')+D.map(i=>li(i,0)).join('')):'');
+ $('emp').hidden=!!(O.length||PC);$('emp').textContent=D.length||HC?'Todo hecho.':day<T?'No quedó nada apuntado este día.':'Nada para este día. Escribe abajo tu primera tarea.';
  $('nA').textContent=day===T?'Nueva tarea para hoy':'Nueva tarea para el '+dt(day).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});
  $('add').hidden=day<T;
  const c=calSt==='no'?['Conecta tu Google Calendar para ver aquí tus citas.','Conectar']:calSt==='bad'?['La dirección de tu Google Calendar ya no funciona.','Cambiar']:calErr?[EV?'No se pudo actualizar el calendario. Ves la última copia.':'No se pudo leer tu calendario.','Reintentar']:null;
@@ -385,7 +388,7 @@ function tick(k,q){let H=holdV();if(!H){suelta();H={day,I:view==='t'?todo():[],M
 /* «Ya no espera»: fuera los ¿…? y lo que decía qué falta, y queda en hoy */
 function yaNo(k){const o=docs[k];if(!o)return;put(k,REGLAS.libra(o,today(),endPos()));render();toast('Ya no espera',des(k,o),null,o.txt)}
 const espBt=(b,k,t)=>{const e=!!t&&DOS.ped(k.slice(2),t)&&!t.done;b.hidden=!e&&!puedeE(k,t);b.textContent=e?'Ya no espera':'En espera'},espGo=k=>docs[k]&&(DOS.ped(k.slice(2),docs[k])?yaNo(k):tick(k,'p'));
-document.querySelector('main').onclick=e=>{const ab=e.target.closest('[data-ab]');if(ab){const c=ab.dataset.ab;AB.has(c)?AB.delete(c):AB.add(c);render();$('F').querySelector(`[data-ab=${c}]`).focus({preventScroll:true});return}if(e.target.closest('#papB')){papelera();return}const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-rc]')){REC.abre(l.dataset.k.slice(2));return}if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,o=docs[k];ponQ(k,Object.assign({},o,{txt:marca(o.txt,+sb.dataset.s,DOS.doble(o))}));render()}else if(e.target.closest('[data-evd]'))verEv(l.dataset.k);else if(e.target.closest('[data-ar]'))aHoy(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('button.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx')){const k=l.dataset.k;docs[k]&&(docs[k].cl||conCas(docs[k].txt)||casX(docs[k].exp))?ver(k):edit(k)}};
+document.querySelector('main').onclick=e=>{const ab=e.target.closest('[data-ab]');if(ab){const c=ab.dataset.ab;AB.has(c)?AB.delete(c):AB.add(c);render();$('F').querySelector(`[data-ab=${c}]`).focus({preventScroll:true});return}if(e.target.closest('#papB')){papelera();return}const l=e.target.closest('li[data-k]');if(!l)return;if(e.target.closest('[data-rc]')){REC.abre(l.dataset.k.slice(2));return}if(e.target.closest('[data-cas]')){CAS.ver();return}if(e.target.closest('[data-vt]')){const k=l.dataset.k;ABR.has(k)?ABR.delete(k):ABR.add(k);render();if(!ABR.has(k)){const n=[...document.querySelectorAll('#L li')].find(x=>x.dataset.k===k);n&&n.scrollIntoView({block:'nearest'})}return}const sb=e.target.closest('[data-s]');if(sb){const k=l.dataset.k,o=docs[k];ponQ(k,Object.assign({},o,{txt:marca(o.txt,+sb.dataset.s,DOS.doble(o))}));render()}else if(e.target.closest('[data-evd]'))verEv(l.dataset.k);else if(e.target.closest('[data-ar]'))aHoy(l.dataset.k);else if(e.target.closest('.st'))star(l.dataset.k);else if(e.target.closest('button.ck'))tick(l.dataset.k);else if(e.target.closest('button.tx')){const k=l.dataset.k;docs[k]&&(docs[k].cl||conCas(docs[k].txt)||casX(docs[k].exp))?ver(k):edit(k)}};
 $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d||plus(day,+b.dataset.w);render();loadCal()};
 $('hoy').onclick=()=>{day=today();render();loadCal()};
 

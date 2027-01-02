@@ -6,24 +6,25 @@
 <title>Casa</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* v212 · Casa: los gastos de la casa y el libro de recetas (recetas.js) para Katty, solo para leer. Usa gastos.js con casa:1; lo que puede ver lo limita la base de datos */
+/* v212 · Casa: arriba, lo de casa que se lleva entre los dos (casa.js); debajo, los gastos de la casa y el libro de recetas (recetas.js), solo para leer. Usa gastos.js con casa:1; lo que puede ver lo limita la base de datos */
 :root{--ink:#111827;--mut:#6b7280;--line:#e6e8ec;--card:#fff;--soft:#f3f4f6}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}body{margin:0;min-height:100%;color:var(--ink);font:var(--t1)/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:640px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 8px 16px}
 h1{margin:0 6px 10px;font-size:var(--t1);line-height:28px;font-weight:800;color:var(--sobre)}
 /* de lado se desliza para cambiar de mes: que el navegador no lo tome por «volver atrás» */html,body,main{touch-action:pan-y pinch-zoom}
-/* las recetas, debajo; con un gasto abierto en su pantalla, no */.gdt0 #rec{display:none}
+/* las recetas, debajo; lo compartido, arriba; con un gasto abierto en su pantalla, no */.gdt0 :is(#rec,#cas){display:none}
 </style>
 <link rel="stylesheet" href="familia.css">
 </head>
-<body><main><h1>Gastos de la casa</h1><div id="gas"></div><div id="rec" class="gs"></div></main>
-<script src="gastos.js"></script><script src="recetas.js"></script>
+<body><main><div id="cas"><h1>Casa</h1></div><h1>Gastos de la casa</h1><div id="gas"></div><div id="rec" class="gs"></div></main>
+<script src="dos.js"></script><script src="reglas.js"></script><script src="gastos.js"></script><script src="recetas.js"></script><script src="casa.js"></script>
 <script>
 const G=window.GASTOS(document.getElementById('gas'),{casa:1,top:()=>scrollTo(0,0)});
 /* las recetas, con el mismo recuadro que los gastos */const rec=document.getElementById('rec'),el=(t,c,...x)=>{const e=document.createElement(t);e.className=c;e.append(...x);return e},fila=(t,c,n,v)=>el(t,'gw '+c,el('span','ro',el('span','n',n),el('span','v',v||'')));
 const pinta=()=>{const L=REC.lista();rec.replaceChildren(...(L.length?[el('div','gs1 gou',fila('div','gcab','Recetas'),...L.map(c=>{const b=fila('button','',c.tit,c.rac);b.onclick=()=>REC.abre(c.id);return b}))]:[]))},REC=window.RECETAS({cambia:()=>pinta()});pinta();
-window.pullNow=()=>{G.pull();REC.pull()};window.rutBack=()=>{const d=document.querySelector('dialog.rcd[open]');if(d){d.close();return true}return G.back()};
+/* lo compartido: no se desliza para cambiar de mes desde aquí */const cas=document.getElementById('cas'),CAS=window.CASA({en:cas});for(const t of['touchstart','pointerdown'])cas.addEventListener(t,e=>e.stopPropagation(),{passive:true});
+window.pullNow=()=>{G.pull();REC.pull();CAS.pull()};window.rutBack=()=>{const d=[...document.querySelectorAll('dialog.rcd[open]')].pop();if(d){d.close();return true}return G.back()};
 G.show();G.pull();
 addEventListener('online',()=>G.pull());document.addEventListener('visibilitychange',()=>{if(!document.hidden)G.pull()});
 /* la pestaña puede cargarse escondida: al verse, se pinta */
