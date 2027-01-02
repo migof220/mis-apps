@@ -53,4 +53,4 @@ class Toca{
   this.en(15500,()=>{this.jar.mira(false);window.Sonido.cierra();window.Sonido.vela(false)})}
  quita(){if(this.fuera)return;this.fuera=true;this.T.forEach(clearTimeout);this.sx();clearTimeout(this.tf);clearTimeout(this.tg);this.fl.forEach(f=>clearTimeout(f.t));document.removeEventListener('visibilitychange',this.vis);removeEventListener('pagehide',this.pag);this.jar.quita();this.r.remove();window.Sonido.cierra();window.Sonido.vela(false)}
 }
-Toca.esquina=esquina;Toca.quieta=quieta;Toca.css=css;Toca.zuzu=zuzu;window.Toca=Toca})();
+Toca.esquina=esquina;Toca.quieta=quieta;Toca.css=css;Toca.zuzu=zuzu;Toca.Campo=Campo;window.Toca=Toca})();

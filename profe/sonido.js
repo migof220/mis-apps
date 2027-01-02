@@ -1,30 +1,40 @@
 /* Los sonidos de Zuzú, hechos en el momento con Web Audio: aquí no hay ninguna grabación ni nada copiado.
-   Todo pasa por el mismo camino: grupo -> tope (limitador) -> sin agudos -> volumen máximo. Cada sonido entra y sale suave.
+   Todo pasa por el mismo camino: grupo -> sin agudos -> tope (limitador) -> volumen máximo. Cada sonido entra y sale suave.
    .abre() va SIEMPRE dentro de un toque del adulto · .calla() corta lo que suena · .cierra() lo apaga todo.
    .voz(texto,v,{si,no}) usa la voz en español del móvil; si no hay o no arranca, llama a no().
    .vela(true|false) evita que se apague la pantalla. Vale también para el motor de la tablet (Chromium 76). */
 (function(){'use strict';
 const MAX=.42,A=window.AudioContext||window.webkitAudioContext,H=window.speechSynthesis,ua=navigator.userAgent,
  IOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let c=null,sal=null,bus=null,n=0,ult=0,mala=0,tk=0,us=null;
+let c=null,sal=null,bus=null,n=0,ult=0,mala=0,tk=0,us=null,t0=0,cl=null;
+/* sin un toque, el motor no deja sonar: lo de ese rato se tira, para que no salga todo de golpe después */
+const mudo=()=>!!c&&c.state!=='running'&&performance.now()-t0>800;
 function abre(){cierra();
  /* en el iPhone, sonido de «reproducción»: así suena aunque esté en silencio (iOS 16.4 o más) */
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  if(A)try{c=new A();const p=c.resume&&c.resume();if(p&&p.catch)p.catch(()=>{});
   const t=c.createDynamicsCompressor();t.threshold.value=-10;t.knee.value=8;t.ratio.value=16;t.attack.value=.004;t.release.value=.2;
-  const g=c.createBiquadFilter();g.type='lowpass';g.frequency.value=3200;g.Q.value=.3;sal=c.createGain();sal.gain.value=MAX;t.connect(g);g.connect(sal);sal.connect(c.destination);abre.t=t;grupo()}catch(e){c=null}
+  const g=c.createBiquadFilter();g.type='lowpass';g.frequency.value=3200;g.Q.value=.3;sal=c.createGain();sal.gain.value=MAX;g.connect(t);t.connect(sal);sal.connect(c.destination);abre.g=g;abre.t=t;t0=performance.now();grupo()}catch(e){c=null}
  mala=0;/* el iPhone solo deja hablar si la primera vez es dentro de un toque */
  if(H&&window.SpeechSynthesisUtterance)try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;H.speak(u)}catch(e){}}
-function grupo(){bus=c.createGain();bus.gain.value=1;bus.connect(abre.t);n=0}
-function calla(){tk++;us=null;if(H)try{if(H.speaking||H.pending)H.cancel()}catch(e){}
+function grupo(){bus=c.createGain();bus.gain.value=1;bus.connect(abre.g);n=0}
+function calla(){tk++;us=null;corta();if(H)try{if(H.speaking||H.pending)H.cancel()}catch(e){}
  if(c&&bus){const b=bus,t=c.currentTime;b.gain.setValueAtTime(1,t);b.gain.linearRampToValueAtTime(0,t+.05);setTimeout(()=>b.disconnect(),120);grupo()}}
-function cierra(){tk++;us=null;if(H)try{H.cancel()}catch(e){}
+function cierra(){tk++;us=cl=null;if(H)try{H.cancel()}catch(e){}
  if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}
  if(c){try{sal.disconnect();const p=c.close();if(p&&p.catch)p.catch(()=>{})}catch(e){}c=sal=bus=null}
  try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
 
+/* la voz propia (voz.js), para donde no se puede hablar. Solo una frase a la vez */
+const hechas={};
+function corta(){if(cl&&c){const x=cl,t=c.currentTime;cl=null;try{x.g.gain.setValueAtTime(x.v,t);x.g.gain.linearRampToValueAtTime(0,t+.05);x.l.forEach(s=>s.stop(t+.06))}catch(e){}}}
+/* pre: el nombre dicho por Zuzú, en mp3; llega de la base de datos y solo está en memoria */
+const abrelo=(b,f)=>{if(hechas[b])return f(hechas[b]);try{const a=atob(b),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);const p=c.decodeAudioData(u.buffer,x=>{hechas[b]=x;f(x)},()=>f(null));if(p&&p.catch)p.catch(()=>{})}catch(e){f(null)}};
+function clip(k,v,pre){const b=window.VOZ&&window.VOZ[k];if(!c||!b||mudo())return false;const yo=++tk,q=c;corta();v=v||.8;
+ const ya=(x,y)=>{if(!x||yo!==tk||q!==c||mudo())return;const g=c.createGain(),l=[],t=c.currentTime+.01;g.gain.value=v;g.connect(abre.t);let en=t;for(const z of[y,x])if(z){const s=c.createBufferSource();s.buffer=z;s.connect(g);s.start(en);en+=z.duration+.06;l.push(s)}cl={l,g,v,fin:en}};
+ abrelo(b,x=>pre?abrelo(pre,y=>ya(x,y)):ya(x));return true}
 /* una voz: onda, recorrido de tono [[seg,hz]...], volumen, duración, ataque, caída y filtros */
-function son(o){if(!c||n>=8)return;const t=c.currentTime+(o.en||0)+.01,g=c.createGain(),x=c.createOscillator(),d=o.d,a=Math.max(.015,o.a||.03),s=Math.max(.06,o.s||.15);
+function son(o){if(!c||n>=8||mudo())return;const t=c.currentTime+(o.en||0)+.01,g=c.createGain(),x=c.createOscillator(),d=o.d,a=Math.max(.015,o.a||.03),s=Math.max(.06,o.s||.15);
  x.type=o.w||'sine';o.f.forEach((p,i)=>i?x.frequency.linearRampToValueAtTime(p[1],t+p[0]):x.frequency.setValueAtTime(p[1],t));
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v,t+a);if(o.cae)g.gain.linearRampToValueAtTime(.0001,t+d);else{g.gain.setValueAtTime(o.v,t+Math.max(a,d-s));g.gain.linearRampToValueAtTime(0,t+d)}
  let y=x;if(o.lp){const q=c.createBiquadFilter();q.type='lowpass';q.Q.value=o.q||1;o.lp.forEach((p,i)=>i?q.frequency.linearRampToValueAtTime(p[1],t+p[0]):q.frequency.setValueAtTime(p[1],t));y.connect(q);y=q}
@@ -61,5 +71,5 @@ function prepara(){if(viejo&&!bl){bl='-';fetch('despierta.mp4').then(r=>r.blob()
 function vela(si){quiere=si;if(!si){if(wl)wl.release().catch(()=>{});wl=null;if(vi){vi.pause();vi.remove();vi=null}return}
  if(viejo){if(bl&&bl!=='-'&&!vi){vi=document.createElement('video');vi.setAttribute('playsinline','');vi.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';vi.src=bl;document.body.append(vi);const p=vi.play();if(p&&p.catch)p.catch(()=>{})}return}
  if(navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(w=>{if(!quiere||wl)w.release().catch(()=>{});else wl=w}).catch(()=>{})}
-S.abre=abre;S.calla=calla;S.cierra=cierra;S.voz=voz;S.hayVoz=()=>!!voces()&&mala<2;S.vela=vela;S.prepara=prepara;S.ios=IOS;S.vivo=()=>!!c;
+S.son=son;S.hablando=()=>!!cl&&!!c&&c.currentTime<cl.fin;S.clip=clip;S.mudo=mudo;S.parado=()=>!!c&&c.state!=='running';S.despierta=()=>{if(c&&c.state!=='running'&&c.resume){const p=c.resume();if(p&&p.catch)p.catch(()=>{})}};S.abre=abre;S.calla=calla;S.cierra=cierra;S.voz=voz;S.hayVoz=()=>!!voces()&&mala<2;S.vela=vela;S.prepara=prepara;S.ios=IOS;S.vivo=()=>!!c;
 window.Sonido=S})();

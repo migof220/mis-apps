@@ -1,5 +1,5 @@
-/* Jugar con Zuzú: el aviso de la primera vez y los dos juegos de oír. «Toca a Zuzú» está en toca.js.
-   Jugar.pon(cual,{fecha,tipo,nombre,visto,alVer,sale}) abre 'esconde', 'dice' o 'toca' a pantalla completa; Jugar.pon(null) lo quita. Solo hay uno a la vez.
+/* Jugar con Zuzú: el aviso de la primera vez y los dos juegos de oír. «Toca a Zuzú» está en toca.js; «Zuzú enseña» y «Pilla a Zuzú», en ensena.js.
+   Jugar.pon(cual,{fecha,tipo,nombre,visto,alVer,sale}) abre 'ensena', 'pilla', 'esconde', 'dice' o 'toca' a pantalla completa; Jugar.pon(null) lo quita. Solo hay uno a la vez.
    No guarda ni envía nada. El nombre del niño no está aquí: llega de la base de datos, si está. */
 (function(){'use strict';
 const S=window.Sonido;let ya=null,cual=null;
@@ -19,7 +19,7 @@ function pon(c,o){if(c===cual)return;if(ya){const y=ya;ya=null;cual=null;y.quita
  const k={r,o,en(ms,f){const t=setTimeout(()=>{T.delete(t);f()},ms);T.add(t);return t},para(){T.forEach(clearTimeout);T.clear()},sale(){if(!fuera)o.sale()}};
  const vis=()=>{if(document.hidden)k.sale()},pag=()=>k.sale();document.addEventListener('visibilitychange',vis);addEventListener('pagehide',pag);
  ya={quita(){fuera=true;k.para();document.removeEventListener('visibilitychange',vis);removeEventListener('pagehide',pag);if(j&&j.quita)j.quita();S.cierra();S.vela(false);r.remove()}};
- const va=()=>{r.innerHTML='';if(c==='toca'){S.abre();j=new window.Toca(r,{fecha:o.fecha,tipo:o.tipo,nombre:o.nombre,sale:k.sale})}else(c==='esconde'?esconde:dice)(k)};
+ const va=()=>{r.innerHTML='';if(c==='toca'){S.abre();j=new window.Toca(r,{fecha:o.fecha,tipo:o.tipo,nombre:o.nombre,sale:k.sale})}else if(c==='ensena'||c==='pilla'){S.abre();j=new window.Ensena(r,{fecha:o.fecha,tipo:o.tipo,nombre:o.nombre,voz:o.voz,solo:c==='pilla'?c:'',sale:k.sale})}else(c==='esconde'?esconde:dice)(k)};
  if(o.visto)va();else{r.innerHTML=`<div class="todo"><div class="car"><h2>Antes de jugar</h2><p>Contigo siempre al lado.</p><p>El móvil, con funda y sin dejárselo para morder.</p><p>${S.ios?'Para que no se salga de la app: «Acceso guiado» (Ajustes, Accesibilidad).':'Para que no se salga de la app: «Fijar aplicación» (Ajustes, Seguridad).'}</p><button>Entendido</button></div></div>`;r.querySelector('button').onclick=()=>{o.alVer();va()}}}
 
 const fin=(k,t,otra)=>{const d=document.createElement('div');d.className='bt ent';d.innerHTML=`<button class="s">Salir</button><button>${t}</button>`;d.firstChild.onclick=k.sale;d.lastChild.onclick=otra;return d};
