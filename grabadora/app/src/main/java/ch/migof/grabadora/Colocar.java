@@ -10,17 +10,45 @@ final class Colocar {
     /** 0 arriba izquierda, 1 arriba derecha, 2 abajo izquierda, 3 abajo derecha; abajo es justo encima de la franja */
     int hora;
     float x, y, w, h;                                       // el trozo de la foto que se enseña, de 0 a 1
-    float ancho = HORA_W;                                   // lo que ocupa de ancho el bloque de la hora, con los grados al lado; nunca menos de HORA_W
+    // ---- los grados de ahora, lo más grandes que deje la foto. Se mide con lo más ancho que puede salir («20:00» y «−10°»): mientras dura la foto no cambian de sitio ni de tamaño ----
+    static final int LADO = 1, DEBAJO = 2, LADO_MENOR = 3, FRANJA = 4;      // en este orden, la primera que sirva. FRANJA: la hora sola, y los grados en la cabecera del tiempo
+    static final float CIFRAS = 146, MENOS = 40, ENTRE = 12;                // el tamaño de la hora, el menor de los grados y lo que los separa de la hora si van debajo
+    static volatile float cero = .562f, grad = 2, alza = .755f;             // lo que miden un «0» y «−10°» de ancho, y un número de alto, en veces su tamaño. Lo pone la pantalla, con su letra
+    int forma = LADO;
+    float talla = CIFRAS, ancho = HORA_W + CIFRAS * (cero + grad), alto = HORA_H;      // el tamaño de los grados, y lo que ocupa el bloque entero
+    private Colocar() { }
+    private Colocar(int forma, float talla) {
+        this.forma = forma; this.talla = talla;
+        ancho = forma == LADO || forma == LADO_MENOR ? HORA_W + talla * (cero + grad) : Math.max(HORA_W, forma == DEBAJO ? talla * grad : 0);
+        alto = HORA_H + (forma == DEBAJO ? ENTRE + talla * alza : 0);
+    }
+    /** antes de la primera foto */
+    static Colocar nada() { Colocar q = new Colocar(); q.hora = 2; return q; }
+    private static java.util.List<Colocar> formas() {
+        java.util.List<Colocar> L = new java.util.ArrayList<>();
+        L.add(new Colocar(LADO, CIFRAS));
+        for (float t = (float) Math.floor((SUELO - HUECO - MARGEN - HORA_H - ENTRE) / alza); ; t = Math.max(MENOS, t - 12)) { L.add(new Colocar(DEBAJO, t)); if (t <= MENOS) break; }
+        for (float t = CIFRAS - 16; ; t = Math.max(MENOS, t - 15)) { L.add(new Colocar(LADO_MENOR, t)); if (t <= MENOS) break; }
+        L.add(new Colocar(FRANJA, MENOS));
+        return L;
+    }
+    /** la primera que sirve en esta foto, recortándola si se puede ampliar; o la última, sirva o no */
+    static Colocar forma(int[] mini, int mw, int mh, float amplia) {
+        double[] A = mapa(mini, mw, mh);
+        Colocar q = null;
+        for (Colocar f : formas()) if ((q = elige(A, mw, mh, amplia, f)).sirve()) break;
+        return q;
+    }
+    /** con la hora sola, para guardarla: los grados se colocan al ponerla */
+    static Colocar sola(int[] mini, int mw, int mh, float amplia) { return elige(mapa(mini, mw, mh), mw, mh, amplia, new Colocar(FRANJA, MENOS)); }
     float oscHora;                                          // cuánto hay que oscurecer detrás de la hora, de 0 a 1
     double claro;                                           // lo más claro que hay debajo de la franja
     double tapa;                                            // 1 = como al azar
 
     static float izq(int e, float ancho) { return e % 2 == 0 ? MARGEN : W - MARGEN - ancho; }
-    static float alto(int e) { return e < 2 ? MARGEN : SUELO - HUECO - HORA_H; }
+    static float cima(int e, float alto) { return e < 2 ? MARGEN : SUELO - HUECO - alto; }
     boolean sirve() { return tapa <= TOPE; }
 
-    /** mini: una miniatura de la foto entera. amplia: cuánto se puede ampliar sin perder nitidez. ancho: el del bloque de la hora. fija: solo esa esquina, o -1. Si ni así se ve lo principal, no sirve() */
-    static Colocar elige(int[] mini, int mw, int mh, float amplia, float ancho, int fija) { return elige(mapa(mini, mw, mh), mw, mh, amplia, ancho, fija); }
     /** cuánto hay de importante en cada punto, sumado para poder mirar cualquier trozo de una vez */
     private static double[] mapa(int[] mini, int mw, int mh) {
         double[] L = new double[mw * mh], S = new double[mw * mh];
@@ -51,7 +79,9 @@ final class Colocar {
         if (suma(A, mw, 0, 0, mw, mh) <= 0) { I[0] = 1; A = acumula(I, mw, mh); }
         return A;
     }
-    private static Colocar elige(double[] A, int mw, int mh, float amplia, float ancho, int fija) {
+    /** A: el mapa de la foto entera. amplia: cuánto se puede ampliar sin perder nitidez. b: el bloque de la hora. Si ni así se ve lo principal, no sirve() */
+    private static Colocar elige(double[] A, int mw, int mh, float amplia, Colocar b0) {
+        final float ancho = b0.ancho, alto = b0.alto;
         double todo = suma(A, mw, 0, 0, mw, mh);
         // el mismo tope para todos los anchos: cuanto más ocupa la hora, menos fotos valen
         final double parte = (HORA_W * HORA_H + W * (H - SUELO)) / (W * H);
@@ -66,15 +96,15 @@ final class Colocar {
                 double dentro = suma(A, mw, cx, cy, cx + cw, cy + ch), fuera = (todo - dentro) / todo;
                 if (dentro <= 0) continue;
                 double franja = suma(A, mw, cx, cy + SUELO * cw / W, cx + cw, cy + ch);
-                for (int e = 0; e < 4; e++) if (fija < 0 || e == fija) {
+                for (int e = 0; e < 4; e++) {
                     float k = cw / W;
-                    double t = (suma(A, mw, cx + izq(e, ancho) * k, cy + alto(e) * k, cx + (izq(e, ancho) + ancho) * k, cy + (alto(e) + HORA_H) * k) + franja) / dentro / parte;
+                    double t = (suma(A, mw, cx + izq(e, ancho) * k, cy + cima(e, alto) * k, cx + (izq(e, ancho) + ancho) * k, cy + (cima(e, alto) + alto) * k) + franja) / dentro / parte;
                     // recortar lo principal también es perderlo; y a igualdad, mejor sin ampliar y centrada
                     double q = t + .9 * fuera + .12 * (z - 1) + .01 * (Math.abs(a - 3) + Math.abs(b - 3));
                     if (q >= mejor) continue;
                     mejor = q;
-                    if (m == null) m = new Colocar();
-                    m.hora = e; m.ancho = ancho; m.x = cx / mw; m.y = cy / mh; m.w = cw / mw; m.h = ch / mh; m.tapa = t;
+                    if (m == null) m = new Colocar(b0.forma, b0.talla);
+                    m.hora = e; m.x = cx / mw; m.y = cy / mh; m.w = cw / mw; m.h = ch / mh; m.tapa = t;
                 }
             }
         }
@@ -101,17 +131,17 @@ final class Colocar {
     // ---- Zuzú, la abejita: arriba, al otro lado de la hora. Entera y en la esquina si puede; si ahí taparía una cara o lo principal, lo que menos la mueva o la encoja ----
     static final float ABEJA = 176, ABEJA_ALTO = .9f;        // de ancho, y cuánto mide de alto por cada punto de ancho
     private static final double TAPA = 2.5;                  // tantas veces más de lo que le tocaría por su tamaño: debajo está lo principal
-    float ax = W - MARGEN - ABEJA, ay = MARGEN, aw = ABEJA;                                // sobre 960 × 600
+    float aw = ABEJA * .85f, ax = W - MARGEN - aw, ay = MARGEN;                                // sobre 960 × 600
     double at;                                               // lo que tapa, 1 = como al azar
     boolean molesta;                                         // no hay manera: tapa una cara o lo principal
-    private float[] caras = {};                              // izquierda, arriba, derecha y abajo de cada una, sobre 960 × 600
-    String zuzu() { return " abejita " + Math.round(ax) + "," + Math.round(ay) + "," + Math.round(aw) + (molesta ? " molesta" : "") + " caras " + caras.length / 4; }
-    private void abeja(double[] A) {
+    float[] caras = {};                              // izquierda, arriba, derecha y abajo de cada una, sobre 960 × 600
+    String zuzu() { return " forma " + forma + " " + Math.round(talla) + " abejita " + Math.round(ax) + "," + Math.round(ay) + "," + Math.round(aw) + (molesta ? " molesta" : "") + " caras " + caras.length / 4; }
+    private void abeja(double[] A, int mw, int mh) {
         double mejor = 1e9, todo = suma(A, mw, 0, 0, mw, mh);
-        float hx = izq(hora, ancho), hy = alto(hora);
+        float hx = izq(hora, ancho), hy = cima(hora, alto);
         for (float z : new float[]{1, .85f, .7f, .55f}) for (int i = 0; i <= 6; i++) for (int j = 0; j <= 5; j++) {
             float w = ABEJA * z, h = w * ABEJA_ALTO, y = MARGEN + 20 * j, x = hora % 2 == 0 ? W - MARGEN - w - 30 * i : MARGEN + 30 * i;
-            if (x < hx + ancho + HUECO && x + w > hx - HUECO && y < hy + HORA_H + HUECO && y + h > hy - HUECO) continue;
+            if (x < hx + ancho + HUECO && x + w > hx - HUECO && y < hy + alto + HUECO && y + h > hy - HUECO) continue;
             double cara = 0;
             for (int k = 0; k < caras.length; k += 4) cara += Math.max(0, Math.min(x + w, caras[k + 2]) - Math.max(x, caras[k])) * Math.max(0, Math.min(y + h, caras[k + 3]) - Math.max(y, caras[k + 1]));
             double t = suma(A, mw, x * mw / W, y * mh / H, (x + w) * mw / W, (y + h) * mh / H) / todo / (w * h / (W * H));
@@ -121,28 +151,18 @@ final class Colocar {
         }
     }
 
-    private int[] px; private int mw, mh;                    // la miniatura de la foto ya recortada, por si cambia el ancho con ella puesta
-    /** dónde va la hora en una foto ya recortada, y cuánto hay que oscurecerla */
-    static Colocar en(int[] px, int w, int h, float ancho, float[] caras) { return en(px, w, h, ancho, caras, -1); }
-    private static Colocar en(int[] px, int w, int h, float ancho, float[] caras, int fija) {
-        double[] A = mapa(px, w, h);
-        Colocar q = elige(A, w, h, 1, ancho, fija);
-        q.px = px; q.mw = w; q.mh = h; q.caras = caras;
-        q.abeja(A);
+    /** una foto ya recortada: la primera forma que no tape lo principal, dónde va la hora, cuánto hay que oscurecerla y dónde va la abejita. Si ni la última sirve, se queda con esa */
+    static Colocar en(int[] px, int w, int h, float[] caras) {
+        Colocar q = forma(px, w, h, 1);
+        q.caras = caras;
+        q.abeja(mapa(px, w, h), w, h);
         q.oscurece(px, w, h);
         return q;
     }
-    /** la misma foto con otro ancho (cambian los grados): la hora no se mueve, si en su esquina sigue sin tapar lo principal */
-    Colocar con(float ancho) {
-        if (px == null) return this;
-        Colocar q = en(px, mw, mh, ancho, caras, hora);
-        return q.sirve() ? q : en(px, mw, mh, ancho, caras, -1);
-    }
-
     /** mide la foto ya recortada y apunta cuánto hay que oscurecer para que se lea */
     void oscurece(int[] px, int w, int h) {
-        oscHora = falta(claro(px, w, h, izq(hora, ancho), alto(hora), ancho, HORA_H, .985), CLARO_HORA);      // casi lo más claro: un punto suelto no cuenta
-        oscHora = Math.max(oscHora, falta(claro(px, w, h, izq(hora, ancho), alto(hora) + HORA_H - 46, ancho, 46, 1), CLARO_REC));      // detrás de «rec» cuentan todos: se lee siempre
+        oscHora = falta(claro(px, w, h, izq(hora, ancho), cima(hora, alto), ancho, alto, .985), CLARO_HORA);      // casi lo más claro: un punto suelto no cuenta
+        oscHora = Math.max(oscHora, falta(claro(px, w, h, izq(hora, ancho), cima(hora, alto) + alto - 46, ancho, 46, 1), CLARO_REC));      // detrás de «rec» cuentan todos: se lee siempre
         claro = claro(px, w, h, 0, SUELO, W, H - SUELO, .985);
     }
     static final float MAX_HORA = falta(1, CLARO_HORA);      // lo que haría falta sobre blanco

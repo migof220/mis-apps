@@ -29,6 +29,8 @@ class Hora extends TextView {
     }
     /** lo que ocupa un texto con esta letra, en veces su tamaño */
     float mide(CharSequence s) { return pt.measureText(s.toString()) / pt.getTextSize(); }
+    /** lo que mide de alto un número */
+    float alza() { return alto.height() / REF; }
     private float k() { return pt.getTextSize() / REF; }
     @Override protected void onMeasure(int w, int h) { setMeasuredDimension((int) Math.ceil(pt.measureText(getText().toString())), (int) Math.ceil(alto.height() * k())); }
     @Override protected void onDraw(Canvas c) { c.drawText(getText().toString(), 0, -alto.top * k(), pt); }

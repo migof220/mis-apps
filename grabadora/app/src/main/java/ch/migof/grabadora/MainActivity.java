@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private Pantalla todo;
     private Zuzu zuzu;                      // abierta, o null
     private LinearLayout vincular, hora, caja, lista;      // el reloj con el código; el bloque de la hora; la información; los sitios
-    private Hora clock, grados, grande;      // el de la foto, los grados de ahora a su lado, y el de vincular
+    private Hora clock, grados, debajo, grande;      // el de la foto, los grados de ahora a su lado o debajo, y el de vincular
     private TextView fecha, line, line1, info, upd, credito;
     private Fondo fondo;
     private Cielo cielo;
@@ -39,9 +39,8 @@ public class MainActivity extends Activity {
     private EditText code, busca;
     private GestureDetector gestos;
     private Toques cuatro;
-    private Colocar sitio = new Colocar();
+    private Colocar sitio = Colocar.nada();
     private Fotos.Foto puesta, espera;      // espera: ha llegado con la lista abierta
-    private float ancho = Colocar.HORA_W;   // lo que ocupa ahora la hora con los grados, sobre 960
     private int dia;                        // el que se mira: 0, hoy
     private long tocado = -VUELVE, desde, pedidaEn;      // tocado: nunca, aunque la tablet se acabe de encender
     private String pedida = "";
@@ -52,7 +51,6 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setShowWhenLocked(true);
         en = Engine.get(this);
-        sitio.hora = 2;
         todo = new Pantalla();
         todo.addView(fondo = new Fondo(this));
         todo.addView(velo = new View(this)); velo.setBackgroundColor(Color.BLACK); velo.setAlpha(0);
@@ -62,11 +60,13 @@ public class MainActivity extends Activity {
         fecha = tv(1, Color.WHITE, "sans-serif"); fecha.setSingleLine(); fecha.setIncludeFontPadding(false);
         clock = new Hora(this, "sans-serif-light");
         grados = new Hora(this, "sans-serif-light"); grados.setVisibility(View.GONE);
-        LinearLayout fila = new LinearLayout(this); fila.setBaselineAligned(false);
+        debajo = new Hora(this, "sans-serif-light"); debajo.setVisibility(View.GONE);
+        Colocar.cero = clock.mide("0"); Colocar.grad = clock.mide("\u221210°"); Colocar.alza = clock.alza();
+        LinearLayout fila = new LinearLayout(this); fila.setBaselineAligned(false); fila.setGravity(Gravity.BOTTOM);
         fila.addView(clock, new LinearLayout.LayoutParams(-2, -2)); fila.addView(grados, new LinearLayout.LayoutParams(-2, -2));
         line = rec();
         for (TextView t : new TextView[]{fecha, line}) t.setShadowLayer(5, 0, 1, 0xB0000000);
-        hora.addView(fecha, new LinearLayout.LayoutParams(-2, -2)); hora.addView(fila, new LinearLayout.LayoutParams(-2, -2)); hora.addView(line, new LinearLayout.LayoutParams(-2, -2));
+        hora.addView(fecha, new LinearLayout.LayoutParams(-2, -2)); hora.addView(fila, new LinearLayout.LayoutParams(-2, -2)); hora.addView(debajo, new LinearLayout.LayoutParams(-2, -2)); hora.addView(line, new LinearLayout.LayoutParams(-2, -2));
         todo.addView(cielo = new Cielo(this));
         credito = tv(1, Color.WHITE, "sans-serif"); credito.setSingleLine(); credito.setPadding(6, 0, 6, 0); credito.setEllipsize(android.text.TextUtils.TruncateAt.END);
         todo.addView(credito);
@@ -152,10 +152,10 @@ public class MainActivity extends Activity {
             fecha.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, s);
             float m = fecha.getPaint().measureText(fecha.getText().toString()) + 2;
             if (m > an) fecha.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, s * an / m);      // «miércoles, 30 de septiembre» no cabe a su tamaño
-            clock.talla(146 * u); grados.talla(146 * u);
-            ((LinearLayout.LayoutParams) grados.getLayoutParams()).leftMargin = Math.round(146 * u * grados.mide("0"));      // el hueco entre los dos, un número
+            clock.talla(Colocar.CIFRAS * u); grados.talla(sitio.talla * u); debajo.talla(sitio.talla * u);
+            ((LinearLayout.LayoutParams) grados.getLayoutParams()).leftMargin = Math.round(sitio.talla * u * Colocar.cero);      // el hueco entre los dos, un número
             hora.setGravity(sitio.hora % 2 == 0 ? Gravity.START : Gravity.END);
-            ((LinearLayout.LayoutParams) hora.getChildAt(1).getLayoutParams()).setMargins(0, Math.round(13 * u), 0, Math.round(12 * u));
+            ((LinearLayout.LayoutParams) hora.getChildAt(1).getLayoutParams()).setMargins(0, Math.round(13 * u), 0, Math.round(Colocar.ENTRE * u)); ((LinearLayout.LayoutParams) debajo.getLayoutParams()).bottomMargin = Math.round(Colocar.ENTRE * u);
             hora.measure(mx(w - 2 * Math.round(Colocar.MARGEN * ux)), mx(h));
             cielo.measure(ex(w), ex(Math.round(Cielo.ALTO * u)));
             credito.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 12 * u);
@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
     private void llega(Fotos.Foto f) {
         if (isDestroyed() || Net.token(this) == null) { f.bm.recycle(); return; }
         if (lista.getVisibility() == View.VISIBLE) { if (espera != null) espera.bm.recycle(); espera = f; return; }      // con la lista abierta no se mueve nada
-        fondo.pon(f, () -> { puesta = f; sitio = f.sitio; credito.setText(f.credito); firma(f.bm); todo.requestLayout(); });
+        fondo.pon(f, () -> { puesta = f; sitio = f.sitio; credito.setText(f.credito); firma(f.bm); todo.requestLayout(); paint(); });
     }
     /** el crédito, en blanco o en negro según lo clara que sea esa esquina */
     private void firma(Bitmap b) {
@@ -340,7 +340,7 @@ public class MainActivity extends Activity {
         String k = t / Tiempo.HORA + Fotos.tiempo(i) + m + luna;
         if (k.equals(pedida) && (fondo.hay() || a - pedidaEn < 15_000)) return;
         pedida = pronto ? "" : k; pedidaEn = a;
-        fotos.pide(i, m, luna, !fondo.hay(), pronto, ancho);
+        fotos.pide(i, m, luna, !fondo.hay(), pronto);
     }
     /** si falta memoria, lo primero que se suelta es la foto; se vuelve a pedir pasado un rato */
     @Override public void onTrimMemory(int n) {
@@ -399,7 +399,7 @@ public class MainActivity extends Activity {
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float b = Math.round(noche.brillo() * 250) / 250f, v = noche.velo();
         if (p.screenBrightness != b) { p.screenBrightness = b; getWindow().setAttributes(p); }
-        if (velo.getAlpha() != .75f * v) { velo.setAlpha(.75f * v); for (View x : new View[]{fecha, clock, grados, credito, cielo, abeja}) x.setAlpha(1 - .45f * v); }
+        if (velo.getAlpha() != .75f * v) { velo.setAlpha(.75f * v); for (View x : new View[]{fecha, clock, grados, debajo, credito, cielo, abeja}) x.setAlpha(1 - .45f * v); }
         ui.removeCallbacks(this.sombra);
         if (noche.otra() > 0) ui.postDelayed(this.sombra, noche.otra());
     };
@@ -408,14 +408,15 @@ public class MainActivity extends Activity {
         String f = largo.format(new Date(t));
         put(fecha, Character.toUpperCase(f.charAt(0)) + f.substring(1));
         if (a - tocado > VUELVE) { dia = 0; cierra(); }
-        boolean v = cielo.pon(clima, dia, t);
-        if (!v && dia != 0) { dia = 0; v = cielo.pon(clima, 0, t); }
+        boolean v = cielo.pon(clima, dia, t, sitio.forma == Colocar.FRANJA);
+        if (!v && dia != 0) { dia = 0; v = cielo.pon(clima, 0, t, sitio.forma == Colocar.FRANJA); }
         ve(cielo, v && lista.getVisibility() == View.GONE);
-        // los de ahora, mire el día que mire. Con la lista o la información abiertas se quitan: no caben al lado
-        if (v) put(grados, Tiempo.grados(clima.prev.tramo(0, t).temp(0)).replace('-', '\u2212'));
-        ve(grados, v && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE);
-        ancho = !v ? Colocar.HORA_W : Math.max(Colocar.HORA_W, 146 * (clock.mide(clock.getText()) + clock.mide("0") + clock.mide(grados.getText())) + 2);
-        if (Math.abs(sitio.ancho - ancho) > 1 && puesta != null && puesta.sitio == sitio) { puesta.sitio = sitio = sitio.con(ancho); firma(puesta.bm); fondo.invalidate(); todo.requestLayout(); }
+        // los de ahora, mire el día que mire, donde diga la foto. Con la lista o la información abiertas se quitan: no caben al lado
+        boolean g = v && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE;
+        for (Hora x : new Hora[]{grados, debajo}) {
+            if (v) put(x, Tiempo.grados(clima.prev.tramo(0, t).temp(0)).replace('-', '\u2212'));
+            ve(x, g && (x == debajo ? sitio.forma == Colocar.DEBAJO : sitio.forma == Colocar.LADO || sitio.forma == Colocar.LADO_MENOR));
+        }
         fondo.franja(cielo.getVisibility() == View.VISIBLE ? cielo.tope() : 0);
         int e = esquina() == sitio.hora ? -1 : esquina();
         if (fondo.sube != e) { fondo.sube = e; fondo.invalidate(); todo.requestLayout(); }

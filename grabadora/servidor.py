@@ -36,6 +36,11 @@ def imagen(clave, clase, w, h):
                 x = r.uniform(0, 240); y = r.uniform(0, 150)
                 if y > 88 or (x < 192 if e % 2 == 0 else x > 48) and (y < 60 if e < 2 else 28 < y): continue
                 d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=r.choice([(255, 230, 120), (20, 200, 255), (255, 80, 120)]))
+        elif clase.startswith('forma'):      # lisa, con lo principal donde estorba a todas las formas de poner los grados menos a la que se dice (1 a 4); la mitad de las veces, del revés
+            d.rectangle((0, 0, 240, 150), fill=(60, 80, 110)); bajo = [(40, 100, 200, 130)]; baja = [(12, 59, 92, 66), (148, 59, 228, 66)]
+            for a, b, c, e in {'1': [(204, 18, 230, 46)], '2': [(106, 30, 134, 58)], '3': bajo + baja + [(140, 14, 172, 40)], '4': [(34, 100, 206, 132)] + baja + [(102, 16, 138, 44)]}[clase[5]]:
+                for _ in range((c - a) * (e - b) // 3): x = r.uniform(a, c); y = r.uniform(b, e); d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=r.choice([(255, 230, 120), (20, 200, 255), (255, 80, 120)]))
+            if n[0] % 2: i = i.transpose(Image.FLIP_LEFT_RIGHT)
         elif clase.startswith('cara'):      # una cara de verdad (la foto libre de scikit-image) donde iría la abejita, o por todas partes
             i = caras(clase)
         elif clase == 'playa':
@@ -81,7 +86,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if f == 'rota': return s.manda(b'{"fotos":[{"id":"x","url":"ht', 'application/json')
         if f == 'lenta': time.sleep(40)
         L = [dict(id=hashlib.md5(f'{time.time()} {i}'.encode()).hexdigest()[:11], ancho=6000, alto=3750, autor=lee('autor.txt', '') or f'{o["tiempo"]} {o["momento"]}', perfil='x', pagina='https://unsplash.com/photos/prueba?utm_source=grabadora', aviso='https://api.unsplash.com/photos/x/download?ixid=1', tipo=f'tipo{i % 5}') for i in range(20)]
-        for x in L: x['url'] = f'http://10.0.2.2:8099/raw/{x["id"]}/{f if f in ("nieve", "playa") or f.startswith(("esq", "cara")) else o["momento"]}?ixid=1'
+        for x in L: x['url'] = f'http://10.0.2.2:8099/raw/{x["id"]}/{f if f in ("nieve", "playa") or f.startswith(("esq", "cara", "forma")) else o["momento"]}?ixid=1'
         s.manda(json.dumps(dict(fotos=L)).encode(), 'application/json')
     def do_GET(s):
         m = lee('modo.txt', 'normal'); t = int(lee('hora.txt', '0') or 0) or int(time.time()); u = urlparse(s.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}

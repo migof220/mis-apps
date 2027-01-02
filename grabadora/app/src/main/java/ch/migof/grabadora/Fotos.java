@@ -33,7 +33,6 @@ final class Fotos {
     private final JSONObject vistas;                       // foto → día en que salió
     private final Random azar = new Random();
     private int w, al;
-    private float hora = Colocar.HORA_W;                   // lo que ocupa ahora el bloque de la hora
     private String ultimo = "", pedida = "";
     private volatile boolean activa;
     private boolean leida;
@@ -51,9 +50,8 @@ final class Fotos {
     void empieza(int w, int al) { activa = true; h.post(() -> { this.w = w; this.al = al; }); h.removeCallbacks(baja); h.postDelayed(baja, 3000); }
     void para() { activa = false; h.removeCallbacks(baja); }
     /** hace falta una foto para este tiempo y este momento. vacia: no hay ninguna puesta. pronto: solo de las guardadas, sin esperar */
-    void pide(Tiempo.Icono i, Sol.Momento m, boolean luna, boolean vacia, boolean pronto, float ancho) {
+    void pide(Tiempo.Icono i, Sol.Momento m, boolean luna, boolean vacia, boolean pronto) {
         h.postAtFrontOfQueue(() -> seguro(() -> {
-            hora = ancho;
             lee();
             if (vacia) pon(deReserva(i, m, luna));         // primero lo que hay en la tablet: que no espere en negro
             if (pronto) return;
@@ -101,7 +99,7 @@ final class Fotos {
                 van++;
                 float r = o.getInt("ancho") / (float) o.getInt("alto");
                 int an = Math.round(Math.max(w, al * r) * 1.25f);      // con esto se puede ampliar sin perder nitidez
-                Foto f = prepara(baja(o.getString("url") + "&w=" + an + "&q=82&fm=jpg", 12_000), true, hora);
+                Foto f = prepara(baja(o.getString("url") + "&w=" + an + "&q=82&fm=jpg", 12_000), true);
                 if (f == null) continue;
                 f.id = id; f.tipo = o.optString("tipo"); f.credito = "Foto: " + o.getString("autor") + " / Unsplash"; f.enlace = o.optString("pagina"); f.aviso = o.getString("aviso");
                 return f;
@@ -150,12 +148,12 @@ final class Fotos {
             L.add(x);
         }
         L.sort((a, b) -> Double.compare(nota.get(b), nota.get(a)));
-        Foto peor = null;                                  // con la hora más ancha alguna tapa lo principal: solo si no hay otra
+        Foto peor = null;                                  // alguna tapa lo principal: solo si no hay otra
         for (Ficha x : L.subList(0, Math.min(5, L.size()))) try {
             Foto f = new Foto();
             f.bm = BitmapFactory.decodeFile(x.f.getPath());
             if (f.bm == null) { x.f.delete(); x.f = null; continue; }
-            f.sitio = coloca(f.bm, hora);
+            f.sitio = coloca(f.bm);
             f.id = x.id; f.tipo = x.tipo; f.credito = "Foto: " + x.autor + " / " + x.licencia; f.enlace = URLDecoder.decode(PAGINA + x.ruta.substring(5), "UTF-8");
             if (f.sitio.sirve()) { if (peor != null) peor.bm.recycle(); return f; }
             if (peor == null) peor = f; else f.bm.recycle();
@@ -187,7 +185,7 @@ final class Fotos {
         byte[] b;
         try { b = baja(COMMONS + x.ruta + "/" + x.ancho + "px-" + x.ruta.substring(5), 20_000); }
         catch (FileNotFoundException e) { x.mala = true; return; }      // la han quitado: esta vez se salta
-        Foto f = prepara(b, false, Colocar.HORA_W);      // vale para cualquier día: se recorta con lo mínimo, y la hora se coloca al ponerla
+        Foto f = prepara(b, false);      // vale para cualquier día: se recorta con la hora sola, y los grados se colocan al ponerla
         if (f == null) { x.mala = true; Store.write(new File(dir, x.id + ".no"), new byte[0]); return; }
         File d = new File(dir, x.id + ".jpg"), t = new File(d.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(t)) { if (!f.bm.compress(Bitmap.CompressFormat.JPEG, 90, o)) throw new IOException("no se guarda"); o.getFD().sync(); }
@@ -222,7 +220,7 @@ final class Fotos {
         } finally { k.disconnect(); }
     }
     /** recorta la foto al tamaño de la pantalla donde mejor queden los bloques. null = no sirve. nueva: se comprueba que no sea en blanco y negro */
-    private Foto prepara(byte[] b, boolean nueva, float ancho) throws IOException {
+    private Foto prepara(byte[] b, boolean nueva) throws IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(b, 0, b.length, o);
@@ -238,22 +236,23 @@ final class Fotos {
             int[] px = new int[mw * mh];
             m.getPixels(px, 0, mw, 0, 0, mw, mh);
             if (nueva && Colocar.color(px) < .035) return null;
-            Colocar q = Colocar.elige(px, mw, mh, Math.max(1, Math.min(sw, sh * w / (float) al) / w * 1.02f), ancho, -1);
+            float amplia = Math.max(1, Math.min(sw, sh * w / (float) al) / w * 1.02f);
+            Colocar q = nueva ? Colocar.forma(px, mw, mh, amplia) : Colocar.sola(px, mw, mh, amplia);
             if (q == null || !q.sirve()) return null;
             Foto f = new Foto();
             f.bm = Bitmap.createBitmap(w, al, Bitmap.Config.ARGB_8888);
             Rect de = new Rect(Math.round(q.x * sw), Math.round(q.y * sh), Math.round((q.x + q.w) * sw), Math.round((q.y + q.h) * sh));
             new Canvas(f.bm).drawBitmap(g, de, new Rect(0, 0, w, al), new Paint(Paint.FILTER_BITMAP_FLAG));
-            f.sitio = coloca(f.bm, ancho);
+            f.sitio = coloca(f.bm);
             return f;
         } finally { for (Bitmap x : new Bitmap[]{g, m}) if (x != null) x.recycle(); }
     }
-    private static Colocar coloca(Bitmap b, float ancho) {
+    private static Colocar coloca(Bitmap b) {
         Bitmap s = reduce(b, 320, 200);
         int[] px = new int[320 * 200];
         s.getPixels(px, 0, 320, 0, 0, 320, 200);
         s.recycle();
-        return Colocar.en(px, 320, 200, ancho, caras(b));
+        return Colocar.en(px, 320, 200, caras(b));
     }
     /** las caras de personas que encuentra Android en la foto ya recortada, sobre 960 × 600 */
     private static float[] caras(Bitmap b) {

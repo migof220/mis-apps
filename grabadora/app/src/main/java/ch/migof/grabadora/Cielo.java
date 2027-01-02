@@ -26,13 +26,13 @@ class Cielo extends View {
     private boolean vale;                              // la imagen es la de ahora
 
     Cielo(Context c) { super(c); }
-    /** se llama cada segundo: solo se vuelve a pintar si cambia lo que se ve. false = no hay nada que enseñar */
-    boolean pon(Clima k, int d, long t) {
+    /** ahora: los grados de ahora van aquí, y no con la hora. Se llama cada segundo: solo se vuelve a pintar si cambia lo que se ve. false = no hay nada que enseñar */
+    boolean pon(Clima k, int d, long t, boolean ahora) {
         Tiempo.Prevision v = k.prev;
         Tiempo.Tramo r = v == null || !v.sirve(t) ? null : v.tramo(d, t);
         if (r == null) { tramo = null; visto = ""; return false; }
         Tiempo.Aviso a = Tiempo.elige(k.avisos, d == 0 ? t : r.hora(0), r.hora(r.n), t);
-        String clave = v.bajada + "/" + r.i + "/" + d + "/" + k.sitio.nombre + (a == null ? "" : a.nivel + a.texto(Math.max(t, r.hora(0)), v.zona));
+        String clave = v.bajada + "/" + r.i + "/" + d + "/" + ahora + "/" + k.sitio.nombre + (a == null ? "" : a.nivel + a.texto(Math.max(t, r.hora(0)), v.zona));
         if (clave.equals(visto)) return true;
         visto = clave; tramo = r; dia = d;
         LocalDate f = v.hoy(t).plusDays(d);
@@ -41,13 +41,13 @@ class Cielo extends View {
         cual = " · " + (d == 0 ? "Hoy" : d == 1 ? "Mañana, " + s : Character.toUpperCase(s.charAt(0)) + s.substring(1));
         double mx = r.temp(0), mn = mx;
         for (int i = 1; i <= r.n; i++) { mx = Math.max(mx, r.temp(i)); mn = Math.min(mn, r.temp(i)); }
-        grados = d == 0 ? "" : Tiempo.grados(mx) + " / " + Tiempo.grados(mn);
+        grados = d == 0 ? ahora ? Tiempo.grados(r.temp(0)) : "" : Tiempo.grados(mx) + " / " + Tiempo.grados(mn);
         frase = r.frase().isEmpty() ? "Sin lluvia" : r.frase();
         nivel = a == null ? 0 : a.nivel;
         fuerte = false;
         for (int i = 0; i < r.n; i++) fuerte |= r.que(i) == Tiempo.Que.FUERTE;
         aviso = a == null ? "" : a.texto(d == 0 ? t : r.hora(0), v.zona);
-        setContentDescription(nombre + cual + (d == 0 ? "" : " " + grados) + ". " + frase + ". " + aviso);
+        setContentDescription(nombre + cual + (grados.isEmpty() ? "" : " " + grados) + ". " + frase + ". " + aviso);
         vale = false;
         invalidate();
         return true;
@@ -98,7 +98,7 @@ class Cielo extends View {
         c.drawText(x, a, b, p);
     }
 
-    /** el sitio y la frase a la izquierda, los demás días con su máxima y su mínima delante; el aviso, a la derecha. Los grados de ahora van al lado de la hora */
+    /** el sitio y la frase a la izquierda, los demás días con su máxima y su mínima delante; el aviso, a la derecha. Los grados de ahora van con la hora; aquí, solo si la foto no deja sitio */
     private void cabecera(Canvas c, float w) {
         final float base = 30, g = grados.isEmpty() ? 0 : mide(40, fina, grados) + 14, libre = w - 2 * LADO - g - 18 - (aviso.isEmpty() ? 0 : 24);
         String n = nombre;

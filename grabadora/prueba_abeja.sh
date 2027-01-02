@@ -58,4 +58,37 @@ P
 }
 pone 012410002027.00; sirve fijo5 16 normal; foto a_dia; X=$(brilla a_dia); pone 012421002027.00; sirve fijo5 34 normal; rec || pon; sleep 33; foto a_noche; Y=$(brilla a_noche); read a b c d < <(sitio "$RELOJ" | cut -d' ' -f1-4); H=$(python3 -c "from PIL import Image; print(max(min(p) for p in Image.open('foto_a_noche.png').convert('RGB').crop(($a,$b,$c,$d)).getdata()))"); echo "blanco de día $X, de noche $Y; la hora $H"; ok "A8. de noche se apaga como la hora" '[ "$X" -ge 250 ] && [ $((Y-H)) -le 12 ] && [ $((H-Y)) -le 12 ]'
 quieta; zuzu 6; ok "A8. y el toque la abre" 'abierta && igual_'; atras; ok "A8. y se sale" '! abierta && rec'
+# ---- los grados sin perder fotos: con cada forma, dónde queda cada cosa. $1, la forma; $2, los grados que tienen que salir (o «no») ----
+forma(){ for _ in 1 2 3; do ui_ > u.xml; grep -q Zúrich u.xml && break; sleep 2; done; python3 - "$@" <<'P'
+import re, sys
+n = [(re.search(r'text="([^"]*)"', x)[1], re.search(r'content-desc="([^"]*)"', x)[1], tuple(map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x).groups()))) for x in re.findall(r'<node [^>]*>', open('u.xml').read())]
+f = lambda p, k=0: next((x[2] for x in n if re.fullmatch(p, x[k])), None)
+q, g = int(sys.argv[1]), sys.argv[2]; h, r, fe, fr, G = f(r'\d+:\d\d'), f('rec'), f(r'\w+, \d+ de .*'), f('.* · .*', 1), [x for x in n if re.fullmatch(r'−?\d+°', x[0])]; cab = next((x[1] for x in n if ' · ' in x[1]), ''); mal = []
+def di(c, s):
+    if not c: mal.append(s)
+di(h and r and fe, 'falta algo')
+if g == 'no': di(not G and '°' not in cab, 'hay grados')
+elif q == 4: di(not G, 'también con la hora'); di(' ' + g.replace('−', '-') + '.' in cab, 'no están en la franja ' + cab)
+else:
+    di(len(G) == 1 and G[0][0] == g, f'grados {[x[0] for x in G]}'); di('°' not in cab, 'dos veces ' + cab)
+    if not mal:
+        b = G[0][2]; a = b[3] - b[1]; print('grados', b, 'hora', h, 'rec', r)
+        if q == 2: di(b[1] >= h[3] + 8 and b[3] + 6 <= r[1], 'no van entre la hora y rec'); di(a >= 30, f'pequeños {a}')
+        else: di(b[3] == h[3] and (b[0] >= h[2] + 10 if q != 2 else 1), 'no están en la línea'); di(a == h[3] - h[1] if q == 1 else 30 <= a < h[3] - h[1], f'alto {a}')
+B = [x for x in (h, r, fe) if x] + [x[2] for x in G]
+if h: di(min(x[0] for x in B) >= 29 and max(x[2] for x in B) <= 995 and min(x[1] for x in B) >= 29, 'se sale'); di(not fr or max(x[3] for x in B) <= fr[1], 'pisa la franja')
+if h: open('hora.xy', 'w').write(f"{(h[2] if h[0] > 1024 - h[2] else h[0])} {h[1]}" if q in (2, 4) else f"{'d' if max(x[2] for x in B) > 990 else 'i'} {h[1]}")
+print('; '.join(mal)); raise SystemExit(bool(mal))
+P
+}
+echo "== B1"; : > formas.txt
+for q in 1 2 3 4; do D=$((D+1)); [ $D -gt 28 ] && D=2; pone 02$(printf %02d $D)10002027.00; sirve fijo7 18 forma$q; rec || pon; foto b_forma$q; ult | grep -o "forma.*" | tee -a formas.txt; ult | grep -q "forma $q " || NB1=1; forma $q 7° && lugar || NB1=1; lee_rec b_forma$q || NB1=1; echo
+ pone 02$(printf %02d $D)20002027.00; sirve fijo-12 18 forma$q; rec || pon; foto b_frio$q; ult | grep -q "forma $q " || { echo "salió: $(ult)"; NB2=1; }; forma $q −12° && lugar || NB2=1; done
+ok "B1. las cuatro formas: en su sitio, sin pisar nada, una sola vez y rec con 4,5 o más" '[ -z "$NB1" ]'; ok "B2. y con −12° a las 20:00" '[ -z "$NB2" ]'
+# con la misma foto cambian los grados: se pasa a otro sitio donde también es de día y hace el mismo tiempo
+echo "== B4"; otro_=Lima; nombre; toca "$(sitio "$ANA")"; sleep 2; adb shell input text lima; sleep 3; toca "$(sitio 'Lima.*')"; sleep 8; nombre; toca "$(sitio 'Zúrich.*')"; sleep 8
+for q in 1 2 3 4; do D=$((D+1)); [ $D -gt 28 ] && D=2; d=02$(printf %02d $D); pone ${d}15002027.00; sirve fijo3 20 forma$q; rec || pon; forma $q 3° || NB4=1; cp hora.xy uno.xy; A=$(ult); echo "$A"
+ for m in 1511 1559; do pone $d${m}2027.00; sleep 4; forma $q 3° || NB4=1; cmp hora.xy uno.xy || NB4=1; done; pone ${d}15102027.00; sirve fijo-12 1 forma$q; nombre; toca "$(sitio "$otro_.*")"; sleep 9; foto b_cambia$q; forma $q −12° || NB4=1; cmp hora.xy uno.xy || NB4=1; [ "$(ult)" = "$A" ] || { echo "ha cambiado la foto: $(ult)"; NB4=1; }; [ $otro_ = Lima ] && otro_=Zúrich || otro_=Lima; done
+ok "B4. la misma foto: ni la forma ni la esquina cambian con los minutos ni con los grados" '[ -z "$NB4" ]'
+echo "== B3"; quita; adb shell svc wifi disable; calla; D=$((D+3)); [ $D -gt 28 ] && D=2; pone 03$(printf %02d $D)10002027.00; sleep 25; foto b_sin; ok "B3. sin dato del tiempo: la hora sola" '[ -z "$(bloque)" ] && ! txt | grep -q "°"'; adb shell svc wifi enable; sleep 6; sirve fijo9 25 forma1; foto b_con; ok "B3. y al volver, los grados" 'txt | grep -q "text=\"9°\"" || bloque | grep -q " 9°\."'
 adb logcat -d | grep -E "FATAL|E AndroidRuntime|pantalla: |caras: " | grep -v "	at " | tail -5; calla; exit $F
