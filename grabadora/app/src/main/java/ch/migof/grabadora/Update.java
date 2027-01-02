@@ -42,20 +42,15 @@ public class Update extends BroadcastReceiver {
         if (n == 0 || total >= 0 && n != total) throw new IOException("a medias");
         return f;
     }
-    private static Set<Signature> firmas(PackageInfo p) {
-        SigningInfo s = p == null ? null : p.signingInfo;
-        Signature[] L = s == null ? null : s.hasMultipleSigners() ? s.getApkContentsSigners() : s.getSigningCertificateHistory();
-        return L == null ? Collections.emptySet() : new HashSet<>(Arrays.asList(L));
-    }
-    /** es esta app, más nueva y con la misma firma. Android lo vuelve a comprobar por su cuenta */
+    /** es esta app, más nueva y con la misma firma; si la firma no se deja leer, decide Android, que siempre la comprueba y no instala otra */
+    @SuppressWarnings("deprecation")
     private static String pega(Context c, File f) throws PackageManager.NameNotFoundException {
         PackageManager m = c.getPackageManager();
-        if (Build.VERSION.SDK_INT < 28) return null;
-        PackageInfo p = m.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNING_CERTIFICATES), y = m.getPackageInfo(c.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+        PackageInfo p = m.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES), y = m.getPackageInfo(c.getPackageName(), PackageManager.GET_SIGNATURES);      // en Android 10, de un archivo solo se leen así
         if (p == null) return "está mal";
         if (!c.getPackageName().equals(p.packageName)) return "es otra app";
-        if (p.getLongVersionCode() <= y.getLongVersionCode()) return "no es más nueva";
-        return Collections.disjoint(firmas(p), firmas(y)) ? "lleva otra firma" : null;
+        if (p.versionCode <= y.versionCode) return "no es más nueva";
+        return p.signatures == null || p.signatures.length == 0 || new HashSet<>(Arrays.asList(p.signatures)).equals(new HashSet<>(Arrays.asList(y.signatures))) ? null : "lleva otra firma";
     }
     private static PackageInstaller.Session prepara(Context c, File f) throws IOException {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
