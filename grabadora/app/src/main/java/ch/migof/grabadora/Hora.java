@@ -4,7 +4,7 @@ import android.content.Context;
 import android.graphics.*;
 import android.widget.TextView;
 
-/** La hora: mide justo lo que ocupan los números. El tamaño no depende de la hora que sea, así que no cambia de un minuto a otro. */
+/** La hora, o los grados: mide justo lo que ocupan los números. El tamaño no depende de la hora que sea, así que no cambia de un minuto a otro. */
 class Hora extends TextView {
     private static final float REF = 1000;
     private final Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -27,6 +27,8 @@ class Hora extends TextView {
         pt.setTextSize(s);
         forceLayout();      // si no, Android da por buena la medida de antes y lo de debajo se queda fuera de la pantalla
     }
+    /** lo que ocupa un texto con esta letra, en veces su tamaño */
+    float mide(CharSequence s) { return pt.measureText(s.toString()) / pt.getTextSize(); }
     private float k() { return pt.getTextSize() / REF; }
     @Override protected void onMeasure(int w, int h) { setMeasuredDimension((int) Math.ceil(pt.measureText(getText().toString())), (int) Math.ceil(alto.height() * k())); }
     @Override protected void onDraw(Canvas c) { c.drawText(getText().toString(), 0, -alto.top * k(), pt); }

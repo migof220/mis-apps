@@ -41,13 +41,13 @@ class Cielo extends View {
         cual = " · " + (d == 0 ? "Hoy" : d == 1 ? "Mañana, " + s : Character.toUpperCase(s.charAt(0)) + s.substring(1));
         double mx = r.temp(0), mn = mx;
         for (int i = 1; i <= r.n; i++) { mx = Math.max(mx, r.temp(i)); mn = Math.min(mn, r.temp(i)); }
-        grados = d == 0 ? Tiempo.grados(r.temp(0)) : Tiempo.grados(mx) + " / " + Tiempo.grados(mn);
+        grados = d == 0 ? "" : Tiempo.grados(mx) + " / " + Tiempo.grados(mn);
         frase = r.frase().isEmpty() ? "Sin lluvia" : r.frase();
         nivel = a == null ? 0 : a.nivel;
         fuerte = false;
         for (int i = 0; i < r.n; i++) fuerte |= r.que(i) == Tiempo.Que.FUERTE;
         aviso = a == null ? "" : a.texto(d == 0 ? t : r.hora(0), v.zona);
-        setContentDescription(nombre + cual + " " + grados + ". " + frase + ". " + aviso);
+        setContentDescription(nombre + cual + (d == 0 ? "" : " " + grados) + ". " + frase + ". " + aviso);
         vale = false;
         invalidate();
         return true;
@@ -98,16 +98,16 @@ class Cielo extends View {
         c.drawText(x, a, b, p);
     }
 
-    /** los grados, el sitio y la frase a la izquierda; el aviso, a la derecha */
+    /** el sitio y la frase a la izquierda, los demás días con su máxima y su mínima delante; el aviso, a la derecha. Los grados de ahora van al lado de la hora */
     private void cabecera(Canvas c, float w) {
-        final float base = 30, g = mide(40, fina, grados), libre = w - 2 * LADO - g - 14 - 18 - (aviso.isEmpty() ? 0 : 24);
+        final float base = 30, g = grados.isEmpty() ? 0 : mide(40, fina, grados) + 14, libre = w - 2 * LADO - g - 18 - (aviso.isEmpty() ? 0 : 24);
         String n = nombre;
         float t = 22;
         while (n.length() > 4 && mide(t, normal, n + cual) + mide(t, normal, frase) + mide(t, normal, aviso) > libre) n = n.substring(0, n.length() - 2).trim() + "…";      // se acorta el sitio; lo demás, no
         float todo = mide(t, normal, n + cual) + mide(t, normal, frase) + mide(t, normal, aviso);
         if (todo > libre) t *= libre / todo;
         letra(c, grados, LADO, base, 40, fina, Color.WHITE, Paint.Align.LEFT);
-        float x = LADO + g + 14;
+        float x = LADO + g;
         letra(c, n + cual, x, base, t, normal, dia == 0 ? Color.WHITE : AMARILLO, Paint.Align.LEFT);
         hastaNombre = x + mide(t, normal, n + cual);
         letra(c, frase, hastaNombre + 18, base, t, normal, FRASE, Paint.Align.LEFT);

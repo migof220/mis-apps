@@ -44,7 +44,7 @@ class Fondo extends View {
             if (d < 1) m[j * MW + i] = Math.max(m[j * MW + i], fuerza * (1 - d * d * (3 - 2 * d)));
         }
     }
-    private void hora(int e, float fuerza) { oscuro(Colocar.izq(e), Colocar.alto(e), Colocar.HORA_W, Colocar.HORA_H, fuerza); }
+    private void hora(int e, float ancho, float fuerza) { oscuro(Colocar.izq(e, ancho), Colocar.alto(e), ancho, Colocar.HORA_H, fuerza); }
     /** desde abajo: entero en la franja y cada vez menos hacia arriba, sin borde */
     private void abajo(float fuerza) {
         for (int j = 0; j < MH; j++) {
@@ -65,9 +65,9 @@ class Fondo extends View {
         // mientras se mezclan, detrás de la hora lo más oscuro que haga falta con cualquiera de las dos
         java.util.Arrays.fill(m, 0);
         float mh = Colocar.MAX_HORA;
-        if (f < 1 && antes != null) hora(antes.sitio.hora, f < .5 ? mezcla(antes.sitio.oscHora, mh, f * 4) : mezcla(mh, 0, f * 2 - 1));
-        hora(foto.sitio.hora, f < .5 ? mezcla(0, mh, f * 2.2f) : mezcla(mh, foto.sitio.oscHora, f * 2 - 1));
-        if (sube >= 0) hora(sube, mh);
+        if (f < 1 && antes != null) hora(antes.sitio.hora, antes.sitio.ancho, f < .5 ? mezcla(antes.sitio.oscHora, mh, f * 4) : mezcla(mh, 0, f * 2 - 1));
+        hora(foto.sitio.hora, foto.sitio.ancho, f < .5 ? mezcla(0, mh, f * 2.2f) : mezcla(mh, foto.sitio.oscHora, f * 2 - 1));
+        if (sube >= 0) hora(sube, Colocar.HORA_W, mh);
         if (tope > 0) {
             float ya = Colocar.falta(foto.sitio.claro, tope), era = antes == null ? 0 : Colocar.falta(antes.sitio.claro, tope);
             abajo(f < 1 ? Math.max(mezcla(era, ya, f), Math.min(ya, era + f * 2)) : ya);

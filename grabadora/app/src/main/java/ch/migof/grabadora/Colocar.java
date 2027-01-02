@@ -10,16 +10,17 @@ final class Colocar {
     /** 0 arriba izquierda, 1 arriba derecha, 2 abajo izquierda, 3 abajo derecha; abajo es justo encima de la franja */
     int hora;
     float x, y, w, h;                                       // el trozo de la foto que se enseña, de 0 a 1
+    float ancho = HORA_W;                                   // lo que ocupa de ancho el bloque de la hora, con los grados al lado; nunca menos de HORA_W
     float oscHora;                                          // cuánto hay que oscurecer detrás de la hora, de 0 a 1
     double claro;                                           // lo más claro que hay debajo de la franja
     double tapa;                                            // 1 = como al azar
 
-    static float izq(int e) { return e % 2 == 0 ? MARGEN : W - MARGEN - HORA_W; }
+    static float izq(int e, float ancho) { return e % 2 == 0 ? MARGEN : W - MARGEN - ancho; }
     static float alto(int e) { return e < 2 ? MARGEN : SUELO - HUECO - HORA_H; }
     boolean sirve() { return tapa <= TOPE; }
 
-    /** mini: una miniatura de la foto entera. amplia: cuánto se puede ampliar sin perder nitidez. Si ni así se ve lo principal, no sirve() */
-    static Colocar elige(int[] mini, int mw, int mh, float amplia) {
+    /** mini: una miniatura de la foto entera. amplia: cuánto se puede ampliar sin perder nitidez. ancho: el del bloque de la hora. fija: solo esa esquina, o -1. Si ni así se ve lo principal, no sirve() */
+    static Colocar elige(int[] mini, int mw, int mh, float amplia, float ancho, int fija) {
         double[] L = new double[mw * mh], S = new double[mw * mh];
         for (int i = 0; i < L.length; i++) {
             double r = (mini[i] >> 16 & 255) / 255.0, g = (mini[i] >> 8 & 255) / 255.0, b = (mini[i] & 255) / 255.0;
@@ -47,6 +48,7 @@ final class Colocar {
         double[] A = acumula(I, mw, mh);
         double todo = suma(A, mw, 0, 0, mw, mh);
         if (todo <= 0) { I[0] = 1; A = acumula(I, mw, mh); todo = 1; }
+        // el mismo tope para todos los anchos: cuanto más ocupa la hora, menos fotos valen
         final double parte = (HORA_W * HORA_H + W * (H - SUELO)) / (W * H);
         float r = W / H, mr = mw / (float) mh, bw = mr > r ? mh * r : mw, bh = mr > r ? mh : mw / r;      // el trozo más grande que cabe
         Colocar m = null; double mejor = 9;
@@ -59,15 +61,15 @@ final class Colocar {
                 double dentro = suma(A, mw, cx, cy, cx + cw, cy + ch), fuera = (todo - dentro) / todo;
                 if (dentro <= 0) continue;
                 double franja = suma(A, mw, cx, cy + SUELO * cw / W, cx + cw, cy + ch);
-                for (int e = 0; e < 4; e++) {
+                for (int e = 0; e < 4; e++) if (fija < 0 || e == fija) {
                     float k = cw / W;
-                    double t = (suma(A, mw, cx + izq(e) * k, cy + alto(e) * k, cx + (izq(e) + HORA_W) * k, cy + (alto(e) + HORA_H) * k) + franja) / dentro / parte;
+                    double t = (suma(A, mw, cx + izq(e, ancho) * k, cy + alto(e) * k, cx + (izq(e, ancho) + ancho) * k, cy + (alto(e) + HORA_H) * k) + franja) / dentro / parte;
                     // recortar lo principal también es perderlo; y a igualdad, mejor sin ampliar y centrada
                     double q = t + .9 * fuera + .12 * (z - 1) + .01 * (Math.abs(a - 3) + Math.abs(b - 3));
                     if (q >= mejor) continue;
                     mejor = q;
                     if (m == null) m = new Colocar();
-                    m.hora = e; m.x = cx / mw; m.y = cy / mh; m.w = cw / mw; m.h = ch / mh; m.tapa = t;
+                    m.hora = e; m.ancho = ancho; m.x = cx / mw; m.y = cy / mh; m.w = cw / mw; m.h = ch / mh; m.tapa = t;
                 }
             }
         }
@@ -91,10 +93,26 @@ final class Colocar {
         return A[l * (w + 1) + k] - A[j * (w + 1) + k] - A[l * (w + 1) + i] + A[j * (w + 1) + i];
     }
 
+    private int[] px; private int mw, mh;                    // la miniatura de la foto ya recortada, por si cambia el ancho con ella puesta
+    /** dónde va la hora en una foto ya recortada, y cuánto hay que oscurecerla */
+    static Colocar en(int[] px, int w, int h, float ancho) { return en(px, w, h, ancho, -1); }
+    private static Colocar en(int[] px, int w, int h, float ancho, int fija) {
+        Colocar q = elige(px, w, h, 1, ancho, fija);
+        q.px = px; q.mw = w; q.mh = h;
+        q.oscurece(px, w, h);
+        return q;
+    }
+    /** la misma foto con otro ancho (cambian los grados): la hora no se mueve, si en su esquina sigue sin tapar lo principal */
+    Colocar con(float ancho) {
+        if (px == null) return this;
+        Colocar q = en(px, mw, mh, ancho, hora);
+        return q.sirve() ? q : en(px, mw, mh, ancho, -1);
+    }
+
     /** mide la foto ya recortada y apunta cuánto hay que oscurecer para que se lea */
     void oscurece(int[] px, int w, int h) {
-        oscHora = falta(claro(px, w, h, izq(hora), alto(hora), HORA_W, HORA_H, .985), CLARO_HORA);      // casi lo más claro: un punto suelto no cuenta
-        oscHora = Math.max(oscHora, falta(claro(px, w, h, izq(hora), alto(hora) + HORA_H - 46, HORA_W, 46, 1), CLARO_REC));      // detrás de «rec» cuentan todos: se lee siempre
+        oscHora = falta(claro(px, w, h, izq(hora, ancho), alto(hora), ancho, HORA_H, .985), CLARO_HORA);      // casi lo más claro: un punto suelto no cuenta
+        oscHora = Math.max(oscHora, falta(claro(px, w, h, izq(hora, ancho), alto(hora) + HORA_H - 46, ancho, 46, 1), CLARO_REC));      // detrás de «rec» cuentan todos: se lee siempre
         claro = claro(px, w, h, 0, SUELO, W, H - SUELO, .985);
     }
     static final float MAX_HORA = falta(1, CLARO_HORA);      // lo que haría falta sobre blanco

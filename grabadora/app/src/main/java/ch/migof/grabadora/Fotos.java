@@ -33,6 +33,7 @@ final class Fotos {
     private final JSONObject vistas;                       // foto → día en que salió
     private final Random azar = new Random();
     private int w, al;
+    private float hora = Colocar.HORA_W;                   // lo que ocupa ahora el bloque de la hora
     private String ultimo = "", pedida = "";
     private volatile boolean activa;
     private boolean leida;
@@ -50,8 +51,9 @@ final class Fotos {
     void empieza(int w, int al) { activa = true; h.post(() -> { this.w = w; this.al = al; }); h.removeCallbacks(baja); h.postDelayed(baja, 3000); }
     void para() { activa = false; h.removeCallbacks(baja); }
     /** hace falta una foto para este tiempo y este momento. vacia: no hay ninguna puesta. pronto: solo de las guardadas, sin esperar */
-    void pide(Tiempo.Icono i, Sol.Momento m, boolean luna, boolean vacia, boolean pronto) {
+    void pide(Tiempo.Icono i, Sol.Momento m, boolean luna, boolean vacia, boolean pronto, float ancho) {
         h.postAtFrontOfQueue(() -> seguro(() -> {
+            hora = ancho;
             lee();
             if (vacia) pon(deReserva(i, m, luna));         // primero lo que hay en la tablet: que no espere en negro
             if (pronto) return;
@@ -99,7 +101,7 @@ final class Fotos {
                 van++;
                 float r = o.getInt("ancho") / (float) o.getInt("alto");
                 int an = Math.round(Math.max(w, al * r) * 1.25f);      // con esto se puede ampliar sin perder nitidez
-                Foto f = prepara(baja(o.getString("url") + "&w=" + an + "&q=82&fm=jpg", 12_000), true);
+                Foto f = prepara(baja(o.getString("url") + "&w=" + an + "&q=82&fm=jpg", 12_000), true, hora);
                 if (f == null) continue;
                 f.id = id; f.tipo = o.optString("tipo"); f.credito = "Foto: " + o.getString("autor") + " / Unsplash"; f.enlace = o.optString("pagina"); f.aviso = o.getString("aviso");
                 return f;
@@ -148,15 +150,17 @@ final class Fotos {
             L.add(x);
         }
         L.sort((a, b) -> Double.compare(nota.get(b), nota.get(a)));
+        Foto peor = null;                                  // con la hora más ancha alguna tapa lo principal: solo si no hay otra
         for (Ficha x : L.subList(0, Math.min(5, L.size()))) try {
             Foto f = new Foto();
             f.bm = BitmapFactory.decodeFile(x.f.getPath());
             if (f.bm == null) { x.f.delete(); x.f = null; continue; }
-            f.sitio = coloca(f.bm);
+            f.sitio = coloca(f.bm, hora);
             f.id = x.id; f.tipo = x.tipo; f.credito = "Foto: " + x.autor + " / " + x.licencia; f.enlace = URLDecoder.decode(PAGINA + x.ruta.substring(5), "UTF-8");
-            return f;
+            if (f.sitio.sirve()) { if (peor != null) peor.bm.recycle(); return f; }
+            if (peor == null) peor = f; else f.bm.recycle();
         } catch (OutOfMemoryError | Exception e) { android.util.Log.i("grab", "fotos: " + e); }
-        return null;
+        return peor;
     }
     /** baja una y deja puesta la siguiente para dentro de un rato. Lo bajado, bajado queda: si se corta, sigue por donde iba */
     private final Runnable baja = new Runnable() {
@@ -183,7 +187,7 @@ final class Fotos {
         byte[] b;
         try { b = baja(COMMONS + x.ruta + "/" + x.ancho + "px-" + x.ruta.substring(5), 20_000); }
         catch (FileNotFoundException e) { x.mala = true; return; }      // la han quitado: esta vez se salta
-        Foto f = prepara(b, false);
+        Foto f = prepara(b, false, Colocar.HORA_W);      // vale para cualquier día: se recorta con lo mínimo, y la hora se coloca al ponerla
         if (f == null) { x.mala = true; Store.write(new File(dir, x.id + ".no"), new byte[0]); return; }
         File d = new File(dir, x.id + ".jpg"), t = new File(d.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(t)) { if (!f.bm.compress(Bitmap.CompressFormat.JPEG, 90, o)) throw new IOException("no se guarda"); o.getFD().sync(); }
@@ -218,7 +222,7 @@ final class Fotos {
         } finally { k.disconnect(); }
     }
     /** recorta la foto al tamaño de la pantalla donde mejor queden los bloques. null = no sirve. nueva: se comprueba que no sea en blanco y negro */
-    private Foto prepara(byte[] b, boolean nueva) throws IOException {
+    private Foto prepara(byte[] b, boolean nueva, float ancho) throws IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(b, 0, b.length, o);
@@ -234,25 +238,22 @@ final class Fotos {
             int[] px = new int[mw * mh];
             m.getPixels(px, 0, mw, 0, 0, mw, mh);
             if (nueva && Colocar.color(px) < .035) return null;
-            Colocar q = Colocar.elige(px, mw, mh, Math.max(1, Math.min(sw, sh * w / (float) al) / w * 1.02f));
+            Colocar q = Colocar.elige(px, mw, mh, Math.max(1, Math.min(sw, sh * w / (float) al) / w * 1.02f), ancho, -1);
             if (q == null || !q.sirve()) return null;
             Foto f = new Foto();
             f.bm = Bitmap.createBitmap(w, al, Bitmap.Config.ARGB_8888);
             Rect de = new Rect(Math.round(q.x * sw), Math.round(q.y * sh), Math.round((q.x + q.w) * sw), Math.round((q.y + q.h) * sh));
             new Canvas(f.bm).drawBitmap(g, de, new Rect(0, 0, w, al), new Paint(Paint.FILTER_BITMAP_FLAG));
-            f.sitio = coloca(f.bm);
+            f.sitio = coloca(f.bm, ancho);
             return f;
         } finally { for (Bitmap x : new Bitmap[]{g, m}) if (x != null) x.recycle(); }
     }
-    /** dónde va la hora en una foto ya recortada, y cuánto hay que oscurecerla */
-    private static Colocar coloca(Bitmap b) {
+    private static Colocar coloca(Bitmap b, float ancho) {
         Bitmap s = reduce(b, 320, 200);
         int[] px = new int[320 * 200];
         s.getPixels(px, 0, 320, 0, 0, 320, 200);
         s.recycle();
-        Colocar q = Colocar.elige(px, 320, 200, 1);
-        q.oscurece(px, 320, 200);
-        return q;
+        return Colocar.en(px, 320, 200, ancho);
     }
     /** a la mitad cada vez: cada punto sale de todos los que cubre, no de unos pocos */
     private static Bitmap reduce(Bitmap g, int w, int h) {
