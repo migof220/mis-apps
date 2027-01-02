@@ -13,6 +13,15 @@ iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()
 def entrada(color, tipo, pol, t, a, b, estado='Actual', clase='Alert', enviado=-3):
     return f'<entry><title>{color} {tipo} Warning issued for Switzerland - Zona</title><cap:areaDesc>Zona</cap:areaDesc><cap:event>{tipo}</cap:event><cap:sent>{iso(t+enviado*3600)}</cap:sent><cap:expires>{iso(t+b*3600)}</cap:expires><cap:onset>{iso(t+a*3600)}</cap:onset><cap:status>{estado}</cap:status><cap:message_type>{clase}</cap:message_type><cap:polygon>{pol}</cap:polygon></entry>'
 SITIOS = [('Valencia', 39.47, -0.37, 'ES', 'España', 'Comunidad Valenciana', 'Europe/Madrid'), ('Valencia', 10.16, -68.0, 'VE', 'Venezuela', 'Carabobo', 'America/Caracas'), ('Lima', -12.04, -77.03, 'PE', 'Perú', 'Lima', 'America/Lima')]
+def caras(clase):
+    from skimage import data
+    c = Image.fromarray(data.astronaut()).crop((150, 0, 310, 180)); i = Image.new('RGB', (960, 600), (90, 110, 130))
+    if clase == 'caras':
+        for x in range(0, 960, 120):
+            for y in range(0, 300, 135): i.paste(c.resize((120, 135)), (x, y))
+    else:
+        for x in (36, 804): i.paste(c.resize((120, 135)), (x, 28))
+    return i
 CACHE = {}; CERROJO = threading.Lock()
 def imagen(clave, clase, w, h):
     """luces desenfocadas a un lado, sobre un cielo del color de la hora; o una toda blanca, una playa…"""
@@ -27,6 +36,8 @@ def imagen(clave, clase, w, h):
                 x = r.uniform(0, 240); y = r.uniform(0, 150)
                 if y > 88 or (x < 192 if e % 2 == 0 else x > 48) and (y < 60 if e < 2 else 28 < y): continue
                 d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=r.choice([(255, 230, 120), (20, 200, 255), (255, 80, 120)]))
+        elif clase.startswith('cara'):      # una cara de verdad (la foto libre de scikit-image) donde iría la abejita, o por todas partes
+            i = caras(clase)
         elif clase == 'playa':
             for y in range(150): d.line((0, y, 240, y), fill=(255, 238, 194) if y > 100 else (150 + y, 215 + y // 3, 255))
         else:
@@ -69,8 +80,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if f == 'vacia': return s.manda(b'{"fotos":[]}', 'application/json')
         if f == 'rota': return s.manda(b'{"fotos":[{"id":"x","url":"ht', 'application/json')
         if f == 'lenta': time.sleep(40)
-        L = [dict(id=hashlib.md5(f'{time.time()} {i}'.encode()).hexdigest()[:11], ancho=6000, alto=3750, autor=f'{o["tiempo"]} {o["momento"]}', perfil='x', pagina='https://unsplash.com/photos/prueba?utm_source=grabadora', aviso='https://api.unsplash.com/photos/x/download?ixid=1', tipo=f'tipo{i % 5}') for i in range(20)]
-        for x in L: x['url'] = f'http://10.0.2.2:8099/raw/{x["id"]}/{f if f in ("nieve", "playa") or f.startswith("esq") else o["momento"]}?ixid=1'
+        L = [dict(id=hashlib.md5(f'{time.time()} {i}'.encode()).hexdigest()[:11], ancho=6000, alto=3750, autor=lee('autor.txt', '') or f'{o["tiempo"]} {o["momento"]}', perfil='x', pagina='https://unsplash.com/photos/prueba?utm_source=grabadora', aviso='https://api.unsplash.com/photos/x/download?ixid=1', tipo=f'tipo{i % 5}') for i in range(20)]
+        for x in L: x['url'] = f'http://10.0.2.2:8099/raw/{x["id"]}/{f if f in ("nieve", "playa") or f.startswith(("esq", "cara")) else o["momento"]}?ixid=1'
         s.manda(json.dumps(dict(fotos=L)).encode(), 'application/json')
     def do_GET(s):
         m = lee('modo.txt', 'normal'); t = int(lee('hora.txt', '0') or 0) or int(time.time()); u = urlparse(s.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}

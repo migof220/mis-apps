@@ -14,7 +14,8 @@ menu(){ adb shell input swipe 300 300 300 300 1200; sleep 1.5; }
 aviso(){ adb shell dumpsys window windows | grep -q ScreenPinningConfirmation; }      # el de Android, para fijar la pantalla
 fijada(){ adb shell dumpsys activity activities | grep -q mLockTaskModeState=PINNED; }
 contesta(){ [ $1 = 0 ] && return; local i; for i in 1 2 3 4 5 6 7 8; do aviso && break; sleep .4; done; for i in 1 2 3; do aviso || return; adb shell input tap $1 560; sleep 1; done; }      # 641, sí; 565, no; 0, ni se mira
-zuzu(){ menu; toca "$(sitio 'Zuzú' | cut -d' ' -f1-4)"; contesta ${2:-641}; sleep ${1:-9}; }      # la abre desde el menú y dice que sí a fijarla
+abejita(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE 'content-desc="Zuzú"[^>]*' | grep -o 'bounds=.*' | grep -oE '[0-9]+' | paste -sd' '; }
+zuzu(){ local i a; for i in 1 2 3 4 5 6 7 8; do a=$(abejita); [ -n "$a" ] && break; sleep 2; done; toca "$a"; contesta ${2:-641}; sleep ${1:-9}; }      # la abre con un toque en la abejita y dice que sí a fijarla
 jugando(){ ve "Zuzú juega contigo"; }
 sale_x(){ echo si > zsale.txt; sleep 2; }      # la página pone el título «hecho», como al dejar pulsada su ✕
 toques_(){ grep "rpc/sonido" peticiones.txt | tail -${1:-1}; }      # lo que cuenta la página: si suena y cuántos toques lleva
@@ -59,8 +60,8 @@ A=$(lo); N=$(adb shell run-as $P ls files/rec | wc -l); B=$(size); R=$(reserva);
 ok "Z10. la grabación de antes sigue, y continúa sola" 'rec && [ "$(size)" -ge "$B" ] && [ "$(adb shell run-as $P ls files/rec | wc -l)" -ge "$((N+1))" ]'
 ok "Z10. y el sitio, la vinculación y las fotos" 'echo "$A" | grep -q prueba && echo "$A" | grep -q Lima && lo | grep -q Lima && lo | grep -q ">prueba<" && [ "$R" -gt 0 ] && [ "$(reserva)" -ge "$R" ]'
 ok "Z1. se llama Tablet, y por dentro igual" '$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1) dump badging prueba1.apk | tee badging.txt | grep -q "application-label:.Tablet." && grep -q "package: name=.ch.migof.grabadora." badging.txt'
-echo "== Z1"; foto reloj; REC=$(sitio rec); echo "rec: $REC"; menu; foto z_menu; read i j k m < <(sitio 'Zuzú'); echo "opción: $i $j $k $m"; ok "Z1. grabando, el menú trae Zuzú entero y no Buscar actualización" '[ -n "$m" ] && [ "$((m-j))" -ge 44 ] && [ "$m" -le 640 ] && ! txt | grep -q "Buscar act"'
-sleep 11; quita; menu; foto z_menu2; ok "Z1. sin grabar, las dos" 'ui_ | grep -q "text=\"Zuzú\"" && read i j k m < <(sitio "Buscar actualización") && [ "$m" -le 640 ]'; sleep 11; ok "Z1. fuera del menú no hay nada nuevo" '! txt | grep -q Zuz'; pon
+echo "== Z1"; foto reloj; REC=$(sitio rec); echo "rec: $REC"; menu; foto z_menu; ok "Z1. grabando, la información sin Zuzú ni Buscar actualización, y sin la abejita" 'txt | grep -q Open-Meteo && ! ui_ | grep -q "Zuzú" && ! txt | grep -q "Buscar act"'
+sleep 11; quita; menu; foto z_menu2; ok "Z1. sin grabar, solo Buscar actualización" '! ui_ | grep -q "Zuzú" && read i j k m < <(sitio "Buscar actualización") && [ "$m" -le 640 ]'; sleep 11; ok "Z1. fuera del menú, la abejita, sin texto" '! txt | grep -q Zuz && [ -n "$(abejita)" ]'; pon
 echo "== Z5"; quieta; zm lenta; zuzu 0.1; n=0; for i in 1 2 3 4 5 6; do foto z_abre$i; negra z_abre$i || continue; n=$((n+1)); mismo z_abre$i x || NO3=1; done; echo "$n fotos abriéndose"; ok "Z3. rec mientras se abre" '[ -z "$NO3" ] && [ $n -ge 2 ]'; zm normal; atras; adb shell svc wifi disable; sleep 3; adb shell svc wifi enable; sleep 12; zuzu 12; mismo z_codigo || NO3=1; adb logcat -d | grep "zuzu: modo"; for i in 1 2 3 4 5; do ui_ > z.xml; grep -q Borrar z.xml && break; sleep 1; done; cat z.xml | grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' | sed 's/ resource.*bounds/ /' > z.txt; cat z.txt | tr '\n' ' ' | cut -c1-2500
 python3 - <<'P' && C=1 || C=
 import re

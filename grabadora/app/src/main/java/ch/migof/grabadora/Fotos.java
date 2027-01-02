@@ -70,7 +70,7 @@ final class Fotos {
         vistas.put(f.id, hoy);
         Net.prefs(c).edit().putString("vistas", vistas.toString()).apply();
         ultimo = f.tipo;
-        android.util.Log.i("grab", "foto: " + f.id + " " + f.tipo + " " + f.credito + " hora " + f.sitio.hora);
+        android.util.Log.i("grab", "foto: " + f.id + " " + f.tipo + " " + f.credito + " hora " + f.sitio.hora + f.sitio.zuzu());
         lista.accept(f);
         if (f.aviso != null) seguro(() -> pregunta(new JSONObject().put("aviso", f.aviso)));      // lo piden las normas de Unsplash al usar una foto
     }
@@ -253,7 +253,26 @@ final class Fotos {
         int[] px = new int[320 * 200];
         s.getPixels(px, 0, 320, 0, 0, 320, 200);
         s.recycle();
-        return Colocar.en(px, 320, 200, ancho);
+        return Colocar.en(px, 320, 200, ancho, caras(b));
+    }
+    /** las caras de personas que encuentra Android en la foto ya recortada, sobre 960 × 600 */
+    private static float[] caras(Bitmap b) {
+        final int w = 640, h = 400, n = 8;
+        Bitmap s = reduce(b, w, h), g = null;
+        try {
+            g = s.copy(Bitmap.Config.RGB_565, false);
+            android.media.FaceDetector.Face[] v = new android.media.FaceDetector.Face[n];
+            int k = new android.media.FaceDetector(w, h, n).findFaces(g, v);
+            float[] r = new float[4 * k];
+            PointF p = new PointF();
+            for (int i = 0; i < k; i++) {
+                v[i].getMidPoint(p);
+                float d = v[i].eyesDistance(), e = Colocar.W / w;
+                r[4 * i] = (p.x - 1.3f * d) * e; r[4 * i + 1] = (p.y - 1.3f * d) * e; r[4 * i + 2] = (p.x + 1.3f * d) * e; r[4 * i + 3] = (p.y + 2 * d) * e;
+            }
+            return r;
+        } catch (RuntimeException | LinkageError e) { android.util.Log.i("grab", "caras: " + e); return new float[0]; }      // sin ellas también se coloca
+        finally { s.recycle(); if (g != null) g.recycle(); }
     }
     /** a la mitad cada vez: cada punto sale de todos los que cubre, no de unos pocos */
     private static Bitmap reduce(Bitmap g, int w, int h) {

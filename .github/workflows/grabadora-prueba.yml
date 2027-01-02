@@ -9,7 +9,7 @@ jobs:
     # cinco a la vez: lo de siempre, Zuzú, los cuatro toques, la pantalla fijada y los grados
     strategy:
       fail-fast: false
-      matrix: { parte: [prueba.sh, prueba_zuzu.sh, prueba_toques.sh, prueba_fija.sh, prueba_grados.sh] }
+      matrix: { parte: [prueba.sh, prueba_zuzu.sh, prueba_toques.sh, prueba_fija.sh, prueba_grados.sh, prueba_abeja.sh] }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     defaults:

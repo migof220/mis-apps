@@ -1,6 +1,6 @@
 #!/bin/bash
 # Zuzú con la pantalla fijada (1.28), en Android 10, con los tres botones de Android y a la medida de la tablet
-source <(sed -n '1,/^panel()/p' prueba.sh); source <(sed -n '2,/^SV=/p' prueba_marco.sh | sed '$d'); source <(grep -E '^(zm|botones|aviso|fijada|contesta|pulsa|jugando|sale_x|toques_|pet|ui_|menu|zuzu|abierta|atras|letra|inicia|quieta)\(\)|^T=' prueba_zuzu.sh)
+source <(sed -n '1,/^panel()/p' prueba.sh); source <(sed -n '2,/^SV=/p' prueba_marco.sh | sed '$d'); source <(grep -E '^(zm|botones|aviso|fijada|contesta|pulsa|jugando|sale_x|toques_|pet|ui_|menu|abejita|zuzu|abierta|atras|letra|inicia|quieta)\(\)|^T=' prueba_zuzu.sh)
 adb root; sleep 4; adb wait-for-device; botones; : > peticiones.txt; SV=; zm normal
 adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone Europe/Zurich; adb shell svc data disable; adb shell svc wifi enable; adb shell wm size 640x1024; adb shell wm density 128
 adb install -r -g prueba1.apk; adb shell run-as $P mkdir -p shared_prefs; pone 012010002027.00

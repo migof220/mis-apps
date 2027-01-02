@@ -30,9 +30,10 @@ public class MainActivity extends Activity {
     private Zuzu zuzu;                      // abierta, o null
     private LinearLayout vincular, hora, caja, lista;      // el reloj con el código; el bloque de la hora; la información; los sitios
     private Hora clock, grados, grande;      // el de la foto, los grados de ahora a su lado, y el de vincular
-    private TextView fecha, line, line1, info, juego, upd, credito;
+    private TextView fecha, line, line1, info, upd, credito;
     private Fondo fondo;
     private Cielo cielo;
+    private Abeja abeja;                    // abre Zuzú
     private View velo;                      // lo que oscurece la foto de noche mientras graba
     private final Noche noche = new Noche();
     private EditText code, busca;
@@ -69,13 +70,13 @@ public class MainActivity extends Activity {
         todo.addView(cielo = new Cielo(this));
         credito = tv(1, Color.WHITE, "sans-serif"); credito.setSingleLine(); credito.setPadding(6, 0, 6, 0); credito.setEllipsize(android.text.TextUtils.TruncateAt.END);
         todo.addView(credito);
+        todo.addView(abeja = new Abeja(this));
         caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setBackground(fondo(0xE0000000)); caja.setVisibility(View.GONE);
         info = tv(14, 0xFFC8C8C8, "sans-serif");
-        juego = tv(16, 0xFFD0D0D0, "sans-serif"); juego.setText("Zuzú");
         upd = tv(16, 0xFFD0D0D0, "sans-serif");
-        for (TextView t : new TextView[]{juego, upd}) t.setPadding(48, 28, 48, 28);
-        toques.put(juego, this::zuzu); toques.put(upd, this::update);
-        for (View v : new View[]{info, juego, upd}) caja.addView(v, new LinearLayout.LayoutParams(-1, -2));
+        upd.setPadding(48, 28, 48, 28);
+        toques.put(upd, this::update);
+        for (View v : new View[]{info, upd}) caja.addView(v, new LinearLayout.LayoutParams(-1, -2));
         todo.addView(caja);
         lista = new LinearLayout(this); lista.setOrientation(LinearLayout.VERTICAL); lista.setBackground(fondo(0xF2101216)); lista.setVisibility(View.GONE);
         todo.addView(lista);
@@ -158,7 +159,8 @@ public class MainActivity extends Activity {
             hora.measure(mx(w - 2 * Math.round(Colocar.MARGEN * ux)), mx(h));
             cielo.measure(ex(w), ex(Math.round(Cielo.ALTO * u)));
             credito.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 12 * u);
-            credito.measure(mx(Math.min(Math.round(400 * u), esquina() > 1 ? w : w - Math.round((Colocar.MARGEN + Colocar.HUECO + 12) * ux) - hora.getMeasuredWidth())), mx(h));      // con la hora arriba, lo que quede a su lado
+            credito.measure(mx(Math.min(Math.round(400 * u), esquina() < 2 ? w : w - Math.round((2 * Colocar.MARGEN + Colocar.HUECO) * ux) - hora.getMeasuredWidth())), mx(h));      // con la hora abajo, lo que quede a su lado
+            abeja.measure(ex(Math.round(sitio.aw * u)), ex(Math.round(sitio.aw * Colocar.ABEJA_ALTO * u)));
             caja.measure(ex(Math.round(520 * u)), mx(h - Math.round(40 * u)));
             lista.measure(ex(Math.round(520 * u)), mx(Math.round((busca == null ? 560 : 330) * u)));
         }
@@ -175,12 +177,25 @@ public class MainActivity extends Activity {
             en(hora, esquina() % 2, Colocar.MARGEN);
             if (esquina() > 1) hora.offsetTopAndBottom(cielo.getTop() - Math.round(Colocar.HUECO * u) - hora.getBottom());
             // siempre al otro lado de la hora: «rec» no se tapa
-            en(credito, otro(), 12); en(caja, otro(), 20); en(lista, otro(), 20);
+            // arriba, la abejita; el crédito, justo encima de la franja
+            int x = Math.round(otro() == 0 ? sitio.ax * ux : getWidth() - (Colocar.W - sitio.ax) * ux), y = Math.round(sitio.ay * uy);
+            abeja.layout(x, y, x + abeja.getMeasuredWidth(), y + abeja.getMeasuredHeight());
+            en(credito, otro(), Colocar.MARGEN); credito.offsetTopAndBottom(cielo.getTop() - Math.round(6 * u) - credito.getBottom());
+            en(caja, otro(), 20); en(lista, otro(), 20);
         }
         @Override public boolean shouldDelayChildPressedState() { return false; }
         private float x0, y0;
+        private boolean enella;      // el dedo ha empezado en la abejita
         /** los gestos valen en toda la pantalla. Deslizar solo cambia de día: no puede parar ni empezar nada */
         @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            // un toque en la abejita la abre al soltar; no es un toque de la pantalla: ni cuenta para grabar o parar, ni abre la información
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) enella = abeja.isShown() && dentro(abeja, e);
+            if (enella) {
+                tocado = SystemClock.elapsedRealtime();
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) sombra.run();
+                else if (e.getActionMasked() == MotionEvent.ACTION_UP && dentro(abeja, e)) zuzu();
+                return true;
+            }
             gestos.onTouchEvent(e);
             if (cuatro.pasa(e.getActionMasked(), e.getX(), e.getY(), e.getEventTime())) { if (en.recording()) askStop(); else en.toggle(); }
             tocado = SystemClock.elapsedRealtime();
@@ -305,7 +320,7 @@ public class MainActivity extends Activity {
     private void firma(Bitmap b) {
         int w = b.getWidth() / 4, h = b.getHeight() / 24;
         int[] px = new int[w * h];
-        b.getPixels(px, 0, w, otro() == 0 ? 0 : b.getWidth() - w, 0, w, h);
+        b.getPixels(px, 0, w, otro() == 0 ? 0 : b.getWidth() - w, Math.round(b.getHeight() * Colocar.SUELO / Colocar.H) - h, w, h);
         double l = 0;
         for (int p : px) l += Colocar.luz(p);
         boolean clara = l / px.length > .25;
@@ -358,7 +373,7 @@ public class MainActivity extends Activity {
         long t = System.currentTimeMillis(), a = SystemClock.elapsedRealtime();
         String h = DateFormat.format("H:mm", new Date(t)).toString();
         boolean paired = Net.token(this) != null;
-        ve(vincular, !paired); ve(hora, paired); ve(credito, paired && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE && fondo.hay());
+        ve(vincular, !paired); ve(hora, paired); ve(credito, paired && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE && fondo.hay()); ve(abeja, paired && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE);
         put(paired ? clock : grande, h);
         en.due();
         // lo primero, que el micrófono está abierto: eso se ve siempre
@@ -384,7 +399,7 @@ public class MainActivity extends Activity {
         WindowManager.LayoutParams p = getWindow().getAttributes();
         float b = Math.round(noche.brillo() * 250) / 250f, v = noche.velo();
         if (p.screenBrightness != b) { p.screenBrightness = b; getWindow().setAttributes(p); }
-        if (velo.getAlpha() != .75f * v) { velo.setAlpha(.75f * v); for (View x : new View[]{fecha, clock, grados, credito, cielo}) x.setAlpha(1 - .45f * v); }
+        if (velo.getAlpha() != .75f * v) { velo.setAlpha(.75f * v); for (View x : new View[]{fecha, clock, grados, credito, cielo, abeja}) x.setAlpha(1 - .45f * v); }
         ui.removeCallbacks(this.sombra);
         if (noche.otra() > 0) ui.postDelayed(this.sombra, noche.otra());
     };
