@@ -1,6 +1,6 @@
 /* Como el de Mi rutina: la copia primero, y cada versión nueva (V) se instala aparte y espera a que la app la deja entrar. Los datos no pasan por aquí.
    familia.css es de Mi rutina: se sirve la copia y se mira si hay otra para la próxima vez. */
-const V='profe-4',FAM='../rutina/familia.css',CORE=['./','./app.css','./jardin.js','./juegos.js','./sonido.js','./toca.js','./jugar.js','./despierta.mp4','./app.js','./tablet.html','./tablet.css','./tablet.js','./icon-192.png','./icon-180.png',FAM];
+const V='profe-5',FAM='../rutina/familia.css',CORE=['./','./app.css','./jardin.js','./juegos.js','./sonido.js','./toca.js','./jugar.js','./despierta.mp4','./app.js','./tablet.html','./tablet.css','./tablet.js','./icon-192.png','./icon-180.png',FAM];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='profe-fonts'&&k.startsWith('profe-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
