@@ -9,7 +9,7 @@ inicia; sirve sol 25
 delante(){ adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "$1"; }
 barra(){ adb shell input swipe 500 639 500 420 150; sleep .4; }      # saca los botones de Android
 firme(){ fijada && abierta && delante $P; }
-echo "== F1"; pon; zuzu 12; letra ABCDEFGH; sleep 4; foto f_dentro; ok "F2. se acepta y queda fijada" 'firme && jugando'; N=$(pet tablet.html)
+echo "== F1"; pon; zuzu 12; for i in 1 2 3; do for j in 1 2 3 4 5 6; do ve Borrar && break; sleep 2; done; letra ABCDEFGH; sleep 4; jugando && break; for j in 1 2 3 4 5 6 7 8; do toca "$(sitio Borrar)"; done; done; foto f_dentro; ok "F2. se acepta y queda fijada" 'firme && jugando'; N=$(pet tablet.html)
 quieta; barra; foto f_barra; adb shell input tap 407 622; sleep 1; ok "F1. Atrás, un toque en su botón: sigue" firme; barra; t_ 20 90 407 622; sleep 1; ok "F1. veinte seguidos en el botón: sigue" firme
 for i in $(seq 20); do echo 4; done | xargs adb shell input keyevent; sleep 1; ok "F1. y veinte de la tecla: sigue" firme
 barra; adb shell input swipe 407 622 407 622 2000; sleep 1; ok "F1. mantenido 2 segundos: sigue" firme; pulsa 2000; ok "F1. 2 segundos de la tecla: sigue" firme; sleep 3; ok "F1. y no se acuerda después" firme
