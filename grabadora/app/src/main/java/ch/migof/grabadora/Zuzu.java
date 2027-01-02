@@ -141,6 +141,8 @@ final class Zuzu extends FrameLayout {
         if (m > cabe) rec.setTextSize(TypedValue.COMPLEX_UNIT_PX, rec.getTextSize() * cabe / m);
         rec.setText(s);
     }
+    /** no ha fallado nada más abrirla */
+    boolean bien() { return !falla; }
     boolean sola() { return SystemClock.elapsedRealtime() - tocado >= SOLA; }
     @Override public boolean dispatchTouchEvent(MotionEvent e) { tocado = SystemClock.elapsedRealtime(); super.dispatchTouchEvent(e); return true; }
 }

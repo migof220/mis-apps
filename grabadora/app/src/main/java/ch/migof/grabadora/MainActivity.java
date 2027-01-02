@@ -368,6 +368,7 @@ public class MainActivity extends Activity {
         }
         if (paired) try { resto(t, a); } catch (RuntimeException e) { android.util.Log.i("grab", "pantalla: " + e); ve(cielo, false); }      // el tiempo y la foto nunca pueden estropear el reloj ni la grabación
         if (zuzu != null && zuzu.sola()) reloj();
+        if (zuzu == null) suelta();
         sombra.run();
     }
     /** lo oscuro de la noche. «rec» y los errores del micrófono no se tocan nunca: con ellos a la vista el brillo es el de día */
@@ -447,15 +448,35 @@ public class MainActivity extends Activity {
         hide.run();
         zuzu = new Zuzu(this, todo.getWidth(), rec(), tv(1, Color.WHITE, "sans-serif"), this::reloj);
         raiz.addView(zuzu, new FrameLayout.LayoutParams(-1, -1));
+        if (zuzu.bien()) fija();
         paint();
     }
     private void reloj() {
         if (zuzu == null) return;
         Zuzu z = zuzu; zuzu = null;
+        ui.removeCallbacks(sale); suelta();
         raiz.removeView(z); z.fin();
         if (!fondo.hay()) pedidaEn = 0;      // se soltó la foto para dejarle memoria: se pide otra ya
         hideBars();
         paint();
+    }
+    // ---- con Zuzú abierta la pantalla va fijada: ni Inicio, ni Recientes, ni el panel de avisos sacan de ella. Android lo pregunta cada vez; si se dice que no, se abre igual.
+    // Con el reloj a la vista, nunca: se mira cada segundo, por si el aviso se acepta cuando Zuzú ya se ha cerrado ----
+    private static final long SALIR = 3_000;      // Atrás no hace nada; mantenido esto, vuelve el reloj
+    private boolean antes;                        // si estaba fijada al empezar a pulsar Atrás
+    private final Runnable sale = () -> { if (fijada() == antes) reloj(); };      // Atrás y Recientes a la vez la sueltan: es cosa de Android, y Zuzú sigue
+    private boolean fijada() { return getSystemService(ActivityManager.class).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE; }
+    private void fija() { try { startLockTask(); } catch (RuntimeException e) { android.util.Log.i("grab", "fijar: " + e); } }
+    private void suelta() { try { if (fijada()) stopLockTask(); } catch (RuntimeException e) { android.util.Log.i("grab", "soltar: " + e); } }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (zuzu == null || e.getKeyCode() != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_UP) { ui.removeCallbacks(sale); hideBars(); }
+        else if (e.getRepeatCount() == 0) {
+            antes = fijada();
+            ui.removeCallbacks(sale); ui.postDelayed(sale, SALIR);
+            getWindow().getDecorView().setSystemUiVisibility(QUIETO);      // los botones de Android se esconden solos a los 2 segundos, y con ellos se soltaría
+        }
+        return true;
     }
     private final Runnable hide = () -> { caja.setVisibility(View.GONE); paint(); };
     private void show(long ms) { caja.setVisibility(View.VISIBLE); upd.setVisibility(en.recording() ? View.GONE : View.VISIBLE); paint(); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
@@ -465,13 +486,13 @@ public class MainActivity extends Activity {
         upd.setText("Buscando…");
         new Thread(() -> Update.run(getApplicationContext(), t -> ui.post(() -> { upd.setText(t); show(15000); }))).start();
     }
+    private static final int QUIETO = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;      // sin mover nada de sitio
     private void hideBars() {
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | QUIETO);
     }
-    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
-    @Override public void onBackPressed() { reloj(); }
-    @Override protected void onDestroy() { if (zuzu != null) { zuzu.fin(); zuzu = null; } super.onDestroy(); }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); else ui.removeCallbacks(sale); }
+    @Override public void onBackPressed() { }
+    @Override protected void onDestroy() { ui.removeCallbacks(sale); suelta(); if (zuzu != null) { zuzu.fin(); zuzu = null; } super.onDestroy(); }
     @Override protected void onStart() { super.onStart(); en.onChange = this::paint; en.visible(true); desde = SystemClock.elapsedRealtime(); if (zuzu != null) zuzu.pausa(false); sombra.run(); ui.post(tick); clima.empieza();
         todo.post(() -> { if (todo.getWidth() > 0) fotos.empieza(todo.getWidth(), todo.getHeight()); });
     }
