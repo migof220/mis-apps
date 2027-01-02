@@ -6,10 +6,10 @@ permissions:
   contents: read
 jobs:
   prueba:
-    # tres a la vez: lo de siempre, Zuzú y los cuatro toques
+    # cuatro a la vez: lo de siempre, Zuzú, los cuatro toques y la pantalla fijada
     strategy:
       fail-fast: false
-      matrix: { parte: [prueba.sh, prueba_zuzu.sh, prueba_toques.sh] }
+      matrix: { parte: [prueba.sh, prueba_zuzu.sh, prueba_toques.sh, prueba_fija.sh] }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     defaults:
@@ -45,8 +45,8 @@ jobs:
           sed -i 's/"portrait"/"sensorLandscape"/' app/src/main/AndroidManifest.xml
           sed -i 's/PART_MS = 2 \* 3600_000L/PART_MS = 30_000L/; s/v ? PART_MS + 60_000 : PART_MS/PART_MS/; s/ | (SystemClock.*!= 0);/ | true;/' $R; grep -q 'PART_MS = 30_000L' $R; grep -q '| true;' $R; ! grep -q '60_000 : PART' $R
           arma prueba2.apk
-          # la 1.25 tal como se publicó, con el mismo servidor de mentira: para instalar encima la nueva
-          if [ ${{ matrix.parte }} = prueba_zuzu.sh ]; then git fetch -q --depth 1 origin bf142efa7812bf989ff64de705daff8e1a75f0b1; git worktree add -q --detach /tmp/vieja FETCH_HEAD; (cd /tmp/vieja/grabadora; finge; arma $GITHUB_WORKSPACE/grabadora/prueba0.apk); fi
+          # la 1.27 tal como se publicó, con el mismo servidor de mentira: para instalar encima la nueva
+          if [ ${{ matrix.parte }} = prueba_zuzu.sh ]; then git fetch -q --depth 1 origin 4e4eb40d0e48de87dc228f1c5f0a4d8add1e00d0; git worktree add -q --detach /tmp/vieja FETCH_HEAD; (cd /tmp/vieja/grabadora; finge; arma $GITHUB_WORKSPACE/grabadora/prueba0.apk); fi
       - run: (command -v ffmpeg && python3 -c "import PIL") || (sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil)
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2

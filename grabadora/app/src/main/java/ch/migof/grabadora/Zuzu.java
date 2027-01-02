@@ -92,6 +92,7 @@ final class Zuzu extends FrameLayout {
         s.setDomStorageEnabled(true);      // aquí guarda que ya se puso el código
         s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setGeolocationEnabled(false);
         s.setTextZoom(100); s.setSupportZoom(false);
+        s.setMediaPlaybackRequiresUserGesture(false);      // suena desde que se abre, sin esperar a un toque
         w.setInitialScale(Math.round(100 * ancho / Colocar.W));      // la página está hecha para 960 de ancho: así se ve entera y a su tamaño
         w.setOverScrollMode(OVER_SCROLL_NEVER);
         w.setLongClickable(false); w.setHapticFeedbackEnabled(false); w.setOnLongClickListener(v -> true);

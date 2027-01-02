@@ -1,6 +1,6 @@
 # Solo para la prueba: hace de Open-Meteo, del buscador de sitios, de MeteoAlarm, de la función de las fotos y de Wikimedia, con datos y fotos inventados.
 # En «modo.txt», qué tiempo contesta; en «fmodo.txt», qué hacen las fotos; en «hora.txt», la hora del emulador
-import hashlib, http.server, io, json, math, random, re, socketserver, threading, time
+import hashlib, http.server, io, json, math, random, socketserver, threading, time
 from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
@@ -13,7 +13,6 @@ iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()
 def entrada(color, tipo, pol, t, a, b, estado='Actual', clase='Alert', enviado=-3):
     return f'<entry><title>{color} {tipo} Warning issued for Switzerland - Zona</title><cap:areaDesc>Zona</cap:areaDesc><cap:event>{tipo}</cap:event><cap:sent>{iso(t+enviado*3600)}</cap:sent><cap:expires>{iso(t+b*3600)}</cap:expires><cap:onset>{iso(t+a*3600)}</cap:onset><cap:status>{estado}</cap:status><cap:message_type>{clase}</cap:message_type><cap:polygon>{pol}</cap:polygon></entry>'
 SITIOS = [('Valencia', 39.47, -0.37, 'ES', 'España', 'Comunidad Valenciana', 'Europe/Madrid'), ('Valencia', 10.16, -68.0, 'VE', 'Venezuela', 'Carabobo', 'America/Caracas'), ('Lima', -12.04, -77.03, 'PE', 'Perú', 'Lima', 'America/Lima')]
-JUEGO = re.search(r"id:'([^']+)'", open('../profe/juegos.js').read()).group(1) if __import__('os').path.exists('../profe/juegos.js') else ''
 CACHE = {}; CERROJO = threading.Lock()
 def imagen(clave, clase, w, h):
     """luces desenfocadas a un lado, sobre un cielo del color de la hora; o una toda blanca, una playa…"""
@@ -47,14 +46,16 @@ class H(http.server.BaseHTTPRequestHandler):
         try: b = open('../profe/' + f, 'rb').read()
         except OSError: return s.manda(b'', 'text/plain', r=404)
         if f == 'tablet.js': b = b.replace(b'https://yfunwszqwtrdozrvobut.supabase.co', b'') + (b';setTimeout(()=>{location="/mis-apps/otra.html"},1500);setTimeout(()=>{window.open("https://example.com/")},2500)' if z == 'fuera' else b'')
-        s.manda(b, {'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png'}[f.split('.')[-1]])
+        # cada segundo cuenta si está sonando (el AudioContext, en marcha) y cuántas veces se ha tocado. Con «si» en zsale.txt, hace lo que la ✕: el título pasa a «hecho»
+        if f == 'tablet.js': b += b';(()=>{let n=0;addEventListener("pointerdown",()=>n++,true);setInterval(()=>{const S=window.Sonido;fetch("/rpc/sonido",{method:"POST",body:JSON.stringify({m:{suena:!!S&&S.vivo()&&!S.parado(),toques:n}})}).then(r=>r.json()).then(r=>{if(r.sale)document.title="hecho"}).catch(()=>{})},1000)})()'
+        s.manda(b, {'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png'}.get(f.split('.')[-1], 'application/octet-stream'))
     def do_POST(s):
         o = json.loads(s.rfile.read(int(s.headers['Content-Length'])))
         if '/rpc/' in s.path:
             s.apunta('ZUZU ' + s.path + ' ' + json.dumps(o.get('m')))
             if s.path.endswith('tablet_entrar'): return s.manda(json.dumps(dict(ok=o['c'] == 'ABCDEFGH')).encode(), 'application/json')
-            if o.get('m'): open('zuzu.txt', 'w').write(o['m']['r'] or '')
-            return s.manda(json.dumps(dict(dia=datetime.fromtimestamp(int(lee('hora.txt', '0')), ZoneInfo('Europe/Zurich')).strftime('%Y-%m-%d'), juego=JUEGO, r=lee('zuzu.txt', ''))).encode(), 'application/json')
+            if s.path.endswith('sonido') and lee('zsale.txt', '') == 'si': open('zsale.txt', 'w').close(); return s.manda(b'{"sale":1}', 'application/json')
+            return s.manda(b'{"nombre":"","voz":""}', 'application/json')
         f = lee('fmodo.txt', 'normal'); s.apunta('FOTOS ' + f + ' ' + json.dumps(o))
         if 'aviso' in o: return s.manda(b'{}', 'application/json')
         if f == 'clave': return s.manda(b'{"error":"clave"}', 'application/json', r=503)
