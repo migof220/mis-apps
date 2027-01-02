@@ -316,14 +316,14 @@ public class MainActivity extends Activity {
         if (lista.getVisibility() == View.VISIBLE) { if (espera != null) espera.bm.recycle(); espera = f; return; }      // con la lista abierta no se mueve nada
         fondo.pon(f, () -> { puesta = f; sitio = f.sitio; credito.setText(f.credito); firma(f.bm); todo.requestLayout(); paint(); });
     }
-    /** el crédito, en blanco o en negro según lo clara que sea esa esquina */
+    /** el crédito: con la franja, en blanco, porque va en lo que ella oscurece; sin ella, en blanco o en negro según lo claro que sea ese sitio */
     private void firma(Bitmap b) {
         int w = b.getWidth() / 4, h = b.getHeight() / 24;
         int[] px = new int[w * h];
         b.getPixels(px, 0, w, otro() == 0 ? 0 : b.getWidth() - w, Math.round(b.getHeight() * Colocar.SUELO / Colocar.H) - h, w, h);
         double l = 0;
         for (int p : px) l += Colocar.luz(p);
-        boolean clara = l / px.length > .25;
+        boolean clara = l / px.length > .25 && cielo.getVisibility() != View.VISIBLE;
         credito.setTextColor(clara ? 0xE6000000 : 0xE6FFFFFF);
         credito.setShadowLayer(4, 0, 0, clara ? 0xA0FFFFFF : Color.BLACK);
     }
@@ -410,7 +410,9 @@ public class MainActivity extends Activity {
         if (a - tocado > VUELVE) { dia = 0; cierra(); }
         boolean v = cielo.pon(clima, dia, t, sitio.forma == Colocar.FRANJA);
         if (!v && dia != 0) { dia = 0; v = cielo.pon(clima, 0, t, sitio.forma == Colocar.FRANJA); }
+        boolean habia = cielo.getVisibility() == View.VISIBLE;
         ve(cielo, v && lista.getVisibility() == View.GONE);
+        if (habia != (cielo.getVisibility() == View.VISIBLE) && puesta != null) firma(puesta.bm);
         // los de ahora, mire el día que mire, donde diga la foto. Con la lista o la información abiertas se quitan: no caben al lado
         boolean g = v && lista.getVisibility() == View.GONE && caja.getVisibility() == View.GONE;
         for (Hora x : new Hora[]{grados, debajo}) {

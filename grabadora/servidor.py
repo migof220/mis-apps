@@ -20,7 +20,8 @@ def caras(clase):
         for x in range(0, 960, 120):
             for y in range(0, 300, 135): i.paste(c.resize((120, 135)), (x, y))
     else:
-        for x in (36, 804): i.paste(c.resize((120, 135)), (x, 28))
+        r = ImageDraw.Draw(i); [r.ellipse((x, y, x + 12, y + 12), fill=(255, 220 - x % 90, 90)) for x in range(300, 740, 16) for y in range(236, 322, 16)]      # esto lleva la hora arriba a la izquierda
+        i.paste(c.resize((80, 90)), (820, 30))
     return i
 CACHE = {}; CERROJO = threading.Lock()
 def imagen(clave, clase, w, h):
@@ -41,7 +42,7 @@ def imagen(clave, clase, w, h):
             for a, b, c, e in {'1': [(204, 18, 230, 46)], '2': [(106, 30, 134, 58)], '3': bajo + baja + [(140, 14, 172, 40)], '4': [(34, 100, 206, 132)] + baja + [(102, 16, 138, 44)]}[clase[5]]:
                 for _ in range((c - a) * (e - b) // 3): x = r.uniform(a, c); y = r.uniform(b, e); d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=r.choice([(255, 230, 120), (20, 200, 255), (255, 80, 120)]))
             if n[0] % 2: i = i.transpose(Image.FLIP_LEFT_RIGHT)
-        elif clase.startswith('cara'):      # una cara de verdad (la foto libre de scikit-image) donde iría la abejita, o por todas partes
+        elif clase.startswith('cara'):      # una cara de verdad (la foto libre de scikit-image) donde iría la abejita, arriba a la derecha, o por todas partes
             i = caras(clase)
         elif clase == 'playa':
             for y in range(150): d.line((0, y, 240, y), fill=(255, 238, 194) if y > 100 else (150 + y, 215 + y // 3, 255))
@@ -97,7 +98,7 @@ class H(http.server.BaseHTTPRequestHandler):
         m = lee('modo.txt', 'normal'); t = int(lee('hora.txt', '0') or 0) or int(time.time()); u = urlparse(s.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path.startswith('/mis-apps/'): return s.zuzu(u)
         if u.path.startswith('/raw/'):
-            s.apunta('IMAGEN ' + s.path); w = int(q['w']); return s.manda(imagen(u.path.split('/')[2], u.path.split('/')[3], w, round(w / 1.6)), 'image/jpeg')
+            s.apunta('IMAGEN ' + s.path); w = 1024 if '/forma' in u.path else int(q['w']); return s.manda(imagen(u.path.split('/')[2], u.path.split('/')[3], w, round(w / 1.6)), 'image/jpeg')
         if '/thumb/' in u.path:
             s.apunta('RESERVA ' + lee('fmodo.txt', '') + ' ' + (s.headers.get('User-Agent') or '')[:20]); return s.manda(imagen(u.path, 'noche', 1920, 1280), 'image/jpeg', corta=lee('fmodo.txt', '') == 'cortada')
         s.apunta(s.path[:60] + ' ' + str(s.headers.get('If-None-Match')))

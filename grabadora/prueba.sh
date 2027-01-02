@@ -10,7 +10,7 @@ sitio(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat
 size(){ adb shell run-as $P sh -c "'cat files/rec/*/*.part files/rec/*/*.aac 2>/dev/null | wc -c'" | tr -d '\r '; }
 wake(){ adb shell dumpsys power | grep -m1 mWakefulness= | tr -d '\r '; }
 # una tanda de toques con sus tiempos exactos: tanda "Tap(300,300,40)" 120 …
-tanda(){ { echo "start data >>"; for a in "$@"; do case $a in [0-9]*) echo "UserWait($a)";; *) echo "$a";; esac; done; } > tanda.txt; adb push tanda.txt /data/local/tmp/tanda >/dev/null 2>&1; adb shell monkey -f /data/local/tmp/tanda 1 >tanda.log 2>&1 || cat tanda.log; }
+tanda(){ { echo "start data >>"; local z; for z in "$@"; do case $z in [0-9]*) echo "UserWait($z)";; *) echo "$z";; esac; done; } > tanda.txt; adb push tanda.txt /data/local/tmp/tanda >/dev/null 2>&1; adb shell monkey -f /data/local/tmp/tanda 1 >tanda.log 2>&1 || cat tanda.log; }
 t_(){ local L=() i; for ((i=0;i<$1;i++)); do L+=("Tap(${3:-300},${4:-300},40)" ${2:-120}); done; tanda "${L[@]}"; }      # cuántos, cada cuánto, dónde
 dt(){ t_ 4; }
 micr(){ adb shell dumpsys audio | grep -A12 -i "RecordActivityMonitor" | grep -c "$P\|src:VOICE" ; }

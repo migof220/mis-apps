@@ -33,7 +33,7 @@ echo "== A3"; D=$((D+1)); pone 01$(printf %02d $D)10002027.00; sirve fijo7 18 ca
 D=$((D+1)); pone 01$(printf %02d $D)10002027.00; sirve fijo7 18 caras; foto a_caras; lugar; r=$?; ult; ok "A3. con caras por todas partes, sale y queda apuntado" '[ $r = 0 ] && ult | grep -q molesta'
 echo "== A5"; D=$((D+1)); pone 01$(printf %02d $D)10002027.00; sirve fijo7 16 normal; quita; quieta; dt; sleep 2; T0=$(date +%s); ok "A5. empieza" una; zuzu 12; for j in 1 2 3 4 5 6; do ve Borrar && break; sleep 2; done; for i in 1 2 3; do letra ABCDEFGH; sleep 4; jugando && break; for j in 1 2 3 4 5 6 7 8; do toca "$(sitio Borrar)"; done; done; foto a_dentro; ok "A5. un toque la abre grabando, fijada y con rec" 'jugando && rec && fijada'
 atras; sleep 2; foto a_vuelta; ok "A5. al salir, el reloj, sin fijar y grabando" '! abierta && rec && ! fijada'; zuzu 5; atras; zuzu 5; atras; quita; T1=$(date +%s); sleep 2
-adb shell run-as $P sh -c "'ls -t files/rec | head -1'" | tr -d '\r' > u.dir; adb exec-out run-as $P sh -c "'cat files/rec/$(cat u.dir)/*.part files/rec/$(cat u.dir)/*.aac 2>/dev/null'" > u.aac; adb shell run-as $P ls -l files/rec/$(cat u.dir); python3 - $((T1-T0)) <<'P' && OK5=1
+adb shell run-as $P sh -c "'ls -t files/rec | head -1'" | tr -d '\r' > u.dir; adb exec-out "run-as $P cat files/rec/$(cat u.dir)/0000.aac" > u.aac; adb shell run-as $P ls -l files/rec/$(cat u.dir); python3 - $((T1-T0)) <<'P' && OK5=1
 import sys
 b = open('u.aac', 'rb').read(); i = n = malos = 0; HZ = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000]; hz = 0
 while i + 7 < len(b):
@@ -43,7 +43,7 @@ s = n * 1024 / hz if hz else 0; t = int(sys.argv[1]); print(f'{len(b)} bytes, {n
 P
 ok "A5. una sola grabación, y el audio dura lo mismo que el rato, abriéndola tres veces" '[ -n "$OK5" ] && [ "$(hay)" = "$((N0+1))" ]'
 echo "== A6"; seis(){ read a b c d < <(abejita); t_ 6 90 $(((a+c)/2)) $(((b+d)/2)); sleep 1; contesta 641; sleep 5; }
-quieta; seis; foto a_seis; ok "A6. seis toques rápidos, sin grabar: abierta, y ni empieza" 'abierta && [ "$(hay)" = "$N0" ] && ! pin'; atras; ok "A6. y una sola vez: al salir, el reloj" '! abierta'; pon; quieta; seis; ok "A6. grabando: ni para ni pide el PIN" 'abierta && ! pin && igual_'; atras; ok "A6. y se sale igual" '! abierta && rec'
+fin_(){ adb shell run-as $P sh -c "'for d in files/rec/*; do cat \$d/end 2>/dev/null; echo; done | tail -3'"; }; quieta; seis; foto a_seis; ok "A6. seis toques rápidos, sin grabar: abierta, y ni empieza" 'abierta && [ "$(hay)" = "$N0" ] && ! pin'; atras; ok "A6. y una sola vez: al salir, el reloj" '! abierta'; pon; rec && echo graba; quieta; seis; foto a_seis2; fin_; adb logcat -d -s grab | tail -5; ok "A6. grabando: ni para ni pide el PIN" 'abierta && ! pin && igual_'; atras; ok "A6. y se sale igual" '! abierta && rec'
 echo "== A7"; quieta; read a b c d < <(abejita); fx=300; [ $a -lt 400 ] && fx=700; tanda "Tap($fx,300,40)" 120 "Tap($fx,300,40)" 120 "Tap($fx,300,40)" 120 "Tap($(((a+c)/2)),$(((b+d)/2)),40)"; sleep 1; contesta 641; sleep 4; ok "A7. tres fuera y uno en ella: ni para" 'abierta && igual_ && ! pin'; atras
 for q in "$((a+(c-a)*3/10)) $((b+(d-b)*12/100))" "$((a+(c-a)*16/100)) $((b+(d-b)*42/100))" "$((a+2)) $((d-3))"; do adb shell input tap $q; contesta 641; sleep 4; abierta || { NO7=1; echo "no abre en $q"; }; atras; done; ok "A7. en una antena, en un ala y en el borde, también" '[ -z "$NO7" ]'
 echo "== A10"; menu; foto a_info; ok "A10. dejar pulsado: la información sin Zuzú, y la abejita se quita" 'txt | grep -q Open-Meteo && ! ui_ | grep -q "Zuzú"'; sleep 11; ok "A10. y vuelve" '[ -n "$(abejita)" ]'
@@ -85,10 +85,10 @@ echo "== B1"; : > formas.txt
 for q in 1 2 3 4; do D=$((D+1)); [ $D -gt 28 ] && D=2; pone 02$(printf %02d $D)10002027.00; sirve fijo7 18 forma$q; rec || pon; foto b_forma$q; ult | grep -o "forma.*" | tee -a formas.txt; ult | grep -q "forma $q " || NB1=1; forma $q 7° && lugar || NB1=1; lee_rec b_forma$q || NB1=1; echo
  pone 02$(printf %02d $D)20002027.00; sirve fijo-12 18 forma$q; rec || pon; foto b_frio$q; ult | grep -q "forma $q " || { echo "salió: $(ult)"; NB2=1; }; forma $q −12° && lugar || NB2=1; done
 ok "B1. las cuatro formas: en su sitio, sin pisar nada, una sola vez y rec con 4,5 o más" '[ -z "$NB1" ]'; ok "B2. y con −12° a las 20:00" '[ -z "$NB2" ]'
-# con la misma foto cambian los grados: se pasa a otro sitio donde también es de día y hace el mismo tiempo
-echo "== B4"; otro_=Lima; nombre; toca "$(sitio "$ANA")"; sleep 2; adb shell input text lima; sleep 3; toca "$(sitio 'Lima.*')"; sleep 8; nombre; toca "$(sitio 'Zúrich.*')"; sleep 8
+# con la misma foto cambian los grados: la copia de prueba vuelve a pedir la previsión cada 20 segundos
+echo "== B4"
 for q in 1 2 3 4; do D=$((D+1)); [ $D -gt 28 ] && D=2; d=02$(printf %02d $D); pone ${d}15002027.00; sirve fijo3 20 forma$q; rec || pon; forma $q 3° || NB4=1; cp hora.xy uno.xy; A=$(ult); echo "$A"
- for m in 1511 1559; do pone $d${m}2027.00; sleep 4; forma $q 3° || NB4=1; cmp hora.xy uno.xy || NB4=1; done; pone ${d}15102027.00; sirve fijo-12 1 forma$q; nombre; toca "$(sitio "$otro_.*")"; sleep 9; foto b_cambia$q; forma $q −12° || NB4=1; cmp hora.xy uno.xy || NB4=1; [ "$(ult)" = "$A" ] || { echo "ha cambiado la foto: $(ult)"; NB4=1; }; [ $otro_ = Lima ] && otro_=Zúrich || otro_=Lima; done
+ for m in 1511 1559; do pone $d${m}2027.00; sleep 4; forma $q 3° || NB4=1; cmp hora.xy uno.xy || NB4=1; done; echo fijo-12 > modo.txt; for i in $(seq 20); do txt | grep -q "−12°" && break; bloque | grep -q " -12°\." && break; sleep 3; done; foto b_cambia$q; forma $q −12° || NB4=1; cmp hora.xy uno.xy || NB4=1; [ "$(ult)" = "$A" ] || { echo "ha cambiado la foto: $(ult)"; NB4=1; }; done
 ok "B4. la misma foto: ni la forma ni la esquina cambian con los minutos ni con los grados" '[ -z "$NB4" ]'
 echo "== B3"; quita; adb shell svc wifi disable; calla; D=$((D+3)); [ $D -gt 28 ] && D=2; pone 03$(printf %02d $D)10002027.00; sleep 25; foto b_sin; ok "B3. sin dato del tiempo: la hora sola" '[ -z "$(bloque)" ] && ! txt | grep -q "°"'; adb shell svc wifi enable; sleep 6; sirve fijo9 25 forma1; foto b_con; ok "B3. y al volver, los grados" 'txt | grep -q "text=\"9°\"" || bloque | grep -q " 9°\."'
 adb logcat -d | grep -E "FATAL|E AndroidRuntime|pantalla: |caras: " | grep -v "	at " | tail -5; calla; exit $F

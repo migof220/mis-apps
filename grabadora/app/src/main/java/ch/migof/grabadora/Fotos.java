@@ -256,7 +256,7 @@ final class Fotos {
     }
     /** las caras de personas que encuentra Android en la foto ya recortada, sobre 960 × 600 */
     private static float[] caras(Bitmap b) {
-        final int w = 640, h = 400, n = 8;
+        final int w = 640, h = 400, n = 32;
         Bitmap s = reduce(b, w, h), g = null;
         try {
             g = s.copy(Bitmap.Config.RGB_565, false);
