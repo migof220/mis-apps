@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sin pedir nada: solo sirve para instalarse sin preguntar y para fijar la pantalla con Zuzú -->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android"><uses-policies /></device-admin>

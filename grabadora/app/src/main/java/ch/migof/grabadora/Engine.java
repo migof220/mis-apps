@@ -23,6 +23,8 @@ final class Engine implements Recorder.Listener {
     private boolean visible = false;
     private long darkSince = 0, lastToggle = -10_000;
     private static final int WAKE_H = 8;
+    private static final long YA = 2;                // en resumeAt: en cuanto se pueda, también de noche
+    private volatile boolean instalando = false;     // se está cambiando de versión: nada empieza
     private LocalDate day;                           // día en que empezó lo que se está grabando
     private long resumeAt;                           // 0 = no hay nada que reanudar
 
@@ -39,11 +41,25 @@ final class Engine implements Recorder.Listener {
         if (resumeAt > 0) arm();
         Store.recover(c);
         UploadJob.schedule(c);
+        Update.arma(c);
         c.getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
             @Override public void onAvailable(Network n) { flush(); }
         });
         c.registerReceiver(new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { screenOff(); } }, new IntentFilter(Intent.ACTION_SCREEN_OFF));
     }
+    // ---- para Update: sin crear nada, que puede haberse abierto la app solo para eso ----
+    /** graba o está Zuzú */
+    static boolean ocupada() { Engine e; synchronized (Engine.class) { e = me; } return Zuzu.puesta || e != null && e.rec != null; }
+    /** si: pide que no empiece nada, y dice si se puede; no: todo como siempre. Se decide en el hilo de la pantalla, el mismo que empieza a grabar */
+    static boolean cede(boolean si) throws InterruptedException {
+        Engine e; synchronized (Engine.class) { e = me; }
+        if (e == null) return !Zuzu.puesta;
+        boolean[] r = {false};
+        java.util.concurrent.CountDownLatch t = new java.util.concurrent.CountDownLatch(1);
+        e.ui.post(() -> { r[0] = si && !ocupada(); e.instalando = r[0]; t.countDown(); if (!si) e.due(); });
+        return t.await(10, java.util.concurrent.TimeUnit.SECONDS) && r[0];
+    }
+    boolean instalando() { return instalando; }
     boolean mic() { return c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }
     void flush() { net.post(() -> Net.flush(c)); }
     void pair(String k, java.util.function.Consumer<String> done) {
@@ -104,8 +120,8 @@ final class Engine implements Recorder.Listener {
     }
     /** con el reloj a la vista: si le toca seguir, sigue; de 0:00 a 8:00 espera a las 8:00 */
     void due() {
-        if (resumeAt == 0 || rec != null || System.currentTimeMillis() < resumeAt) return;
-        if (LocalTime.now().getHour() < WAKE_H) { setResume(wakeTime()); return; }
+        if (resumeAt == 0 || rec != null || instalando || System.currentTimeMillis() < resumeAt) return;
+        if (LocalTime.now().getHour() < WAKE_H && resumeAt != YA) { setResume(wakeTime()); return; }
         if (!visible || !pm.isInteractive() || !mic()) return;
         micErr = false;
         start();
@@ -125,6 +141,7 @@ final class Engine implements Recorder.Listener {
     private void byHand() { if (rec != null) { setOn(false); stop("a mano"); } }
     private void start() {        // solo con el reloj a la vista
         if (!visible || !mic()) return;
+        if (instalando) { setResume(YA); return; }      // no se pierde: empieza al volver
         setOn(true);
         setResume(0);
         day = LocalDate.now();

@@ -75,7 +75,7 @@ public class MainActivity extends Activity {
         info = tv(14, 0xFFC8C8C8, "sans-serif");
         upd = tv(16, 0xFFD0D0D0, "sans-serif");
         upd.setPadding(48, 28, 48, 28);
-        toques.put(upd, this::update);
+        toques.put(upd, this::update); largos.put(upd, this::deja);
         for (View v : new View[]{info, upd}) caja.addView(v, new LinearLayout.LayoutParams(-1, -2));
         todo.addView(caja);
         lista = new LinearLayout(this); lista.setOrientation(LinearLayout.VERTICAL); lista.setBackground(fondo(0xF2101216)); lista.setVisibility(View.GONE);
@@ -462,15 +462,17 @@ public class MainActivity extends Activity {
         caja.setPadding(q, q, q, q / 2);
         info.setText("Por subir: " + Store.pending(this) + "  ·  Subida: " + (Net.last.isEmpty() ? "—" : Net.last)
                 + "\nBatería: " + bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + " %  ·  Versión " + BuildConfig.VERSION_NAME + "  ·  Reserva: " + fotos.guardadas() + " fotos"
+                + "\n" + Update.dice(this)
                 + "\n\nTiempo: Open-Meteo, CC BY 4.0" + (clima.prev == null ? "" : " · " + DateFormat.format("H:mm", new Date(clima.prev.bajada))) + "\nAvisos: MeteoAlarm, MeteoSwiss"
                 + (puesta == null ? "" : "\n\n" + puesta.credito + (puesta.aviso == null ? " (recortada)" : "") + "\n" + puesta.enlace.replace("https://", "").split("\\?")[0]));
-        upd.setText("Buscar actualización");
+        upd.setText("Buscar actualización"); seguro = false;
         show(10000);
         en.flush();
     }
     // ---- Zuzú: la grabación no se entera; con ella abierta, los toques son del juego y ni paran ni empiezan nada ----
     private void zuzu() {
-        if (zuzu != null) return;
+        if (zuzu != null || en.instalando()) return;
+        Zuzu.puesta = true;
         hide.run();
         zuzu = new Zuzu(this, todo.getWidth(), rec(), tv(1, Color.WHITE, "sans-serif"), this::reloj);
         raiz.addView(zuzu, new FrameLayout.LayoutParams(-1, -1));
@@ -479,7 +481,7 @@ public class MainActivity extends Activity {
     }
     private void reloj() {
         if (zuzu == null) return;
-        Zuzu z = zuzu; zuzu = null;
+        Zuzu z = zuzu; zuzu = null; Zuzu.puesta = false;
         ui.removeCallbacks(sale); suelta();
         raiz.removeView(z); z.fin();
         if (!fondo.hay()) pedidaEn = 0;      // se soltó la foto para dejarle memoria: se pide otra ya
@@ -492,8 +494,8 @@ public class MainActivity extends Activity {
     private boolean antes;                        // si estaba fijada al empezar a pulsar Atrás
     private final Runnable sale = () -> { if (fijada() == antes) reloj(); };      // Atrás y Recientes a la vez la sueltan: es cosa de Android, y Zuzú sigue
     private boolean fijada() { return getSystemService(ActivityManager.class).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE; }
-    private void fija() { try { startLockTask(); } catch (RuntimeException e) { android.util.Log.i("grab", "fijar: " + e); } }
-    private void suelta() { try { if (fijada()) stopLockTask(); } catch (RuntimeException e) { android.util.Log.i("grab", "soltar: " + e); } }
+    private void fija() { Admin.fija(this); try { startLockTask(); } catch (RuntimeException e) { android.util.Log.i("grab", "fijar: " + e); } }
+    private void suelta() { try { if (fijada()) stopLockTask(); else Admin.suelta(this); } catch (RuntimeException e) { android.util.Log.i("grab", "soltar: " + e); } }
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (zuzu == null || e.getKeyCode() != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_UP) { ui.removeCallbacks(sale); hideBars(); }
@@ -506,7 +508,16 @@ public class MainActivity extends Activity {
     }
     private final Runnable hide = () -> { caja.setVisibility(View.GONE); paint(); };
     private void show(long ms) { caja.setVisibility(View.VISIBLE); upd.setVisibility(en.recording() ? View.GONE : View.VISIBLE); paint(); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); }
+    /** dejar pulsado «Buscar actualización»: para que deje de actualizarse sola. Pide otro toque */
+    private boolean seguro;
+    private void deja() {
+        if (!Admin.manda(this)) return;
+        seguro = true;
+        upd.setText("Toca otra vez para que deje de actualizarse sola");
+        show(10_000);
+    }
     private void update() {
+        if (seguro) { seguro = false; Admin.deja(this); info(); return; }
         if (en.recording()) { hide.run(); return; }      // grabando no se actualiza
         show(60000);
         upd.setText("Buscando…");
@@ -518,7 +529,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); else ui.removeCallbacks(sale); }
     @Override public void onBackPressed() { }
-    @Override protected void onDestroy() { ui.removeCallbacks(sale); suelta(); if (zuzu != null) { zuzu.fin(); zuzu = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { ui.removeCallbacks(sale); suelta(); if (zuzu != null) { zuzu.fin(); zuzu = null; Zuzu.puesta = false; } super.onDestroy(); }
     @Override protected void onStart() { super.onStart(); en.onChange = this::paint; en.visible(true); desde = SystemClock.elapsedRealtime(); if (zuzu != null) zuzu.pausa(false); sombra.run(); ui.post(tick); clima.empieza();
         todo.post(() -> { if (todo.getWidth() > 0) fotos.empieza(todo.getWidth(), todo.getHeight()); });
     }

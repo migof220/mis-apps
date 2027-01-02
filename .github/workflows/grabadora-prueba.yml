@@ -9,7 +9,7 @@ jobs:
     # cinco a la vez: lo de siempre, Zuzú, los cuatro toques, la pantalla fijada y los grados
     strategy:
       fail-fast: false
-      matrix: { parte: [prueba.sh, prueba_zuzu.sh, prueba_toques.sh, prueba_fija.sh, prueba_grados.sh, prueba_abeja.sh] }
+      matrix: { parte: [prueba.sh, prueba_zuzu.sh, prueba_toques.sh, prueba_fija.sh, prueba_grados.sh, prueba_abeja.sh, prueba_sola.sh] }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     defaults:
@@ -32,6 +32,7 @@ jobs:
             D=app/src/main/java/ch/migof/grabadora/Fotos.java; N=10.0.2.2:8099
             sed -i "s#https://api.open-meteo.com#http://$N#; s#https://geocoding-api.open-meteo.com#http://$N#; s#https://feeds.meteoalarm.org#http://$N#; s/CADA = 30 \* 60_000, OTRA = 5 \* 60_000/CADA = 20_000, OTRA = 8_000/; s/postDelayed(this, 60_000)/postDelayed(this, 4_000)/" $C; [ $(grep -c $N $C) = 3 ]; grep -q 'CADA = 20_000' $C; grep -q 'this, 4_000' $C
             sed -i "s#https://ywrysnfdytaavzflxjxj.supabase.co/functions/v1/fotos#http://$N/fotos#; s#https://thumb.wikimedia.org#http://$N#; s/ENTRE = 6_000/ENTRE = 150/; s/espera = 60_000/espera = 4_000/g" $D; [ $(grep -c "$N.*$N" $D) = 1 ]; grep -q 'ENTRE = 150' $D; [ $(grep -c 'espera = 4_000' $D) = 2 ]
+            V=app/src/main/java/ch/migof/grabadora/Update.java; sed -i "s#https://github.com/migof220/mis-apps/releases/download/grabadora/#http://$N/apk/#" $V; grep -q $N $V
             sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' app/src/main/AndroidManifest.xml
             sed -i 's/boolean v = vad.feed(f);/boolean v = vad.feed(f) | (SystemClock.elapsedRealtime() \/ 4000 % 3 != 0);/' $R; grep -q '4000 % 3' $R
           }
@@ -40,6 +41,11 @@ jobs:
           # el motor del emulador es de los viejos: así se prueba que también se da cuenta solo. prueba4.apk lo lleva tal cual
           sed -i 's/VIEJO = 78/VIEJO = 0/' $Z; grep -q 'VIEJO = 0' $Z
           arma prueba1.apk
+          # tres versiones seguidas, y una con otra firma, para ver que pasa sola de una a otra
+          if [ ${{ matrix.parte }} = prueba_sola.sh ]; then
+            for v in 50 51 52; do VCODE=$v VNAME=1.$v arma prueba$v.apk; done
+            keytool -genkeypair -keystore otra.ks -storepass otraclave -alias otra -keyalg RSA -validity 999 -dname CN=otra; "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" sign --ks otra.ks --ks-pass pass:otraclave --out prueba51x.apk prueba51.apk
+          fi
           sed -i 's/sensorLandscape/portrait/' app/src/main/AndroidManifest.xml; grep -q '"portrait"' app/src/main/AndroidManifest.xml
           arma prueba3.apk
           sed -i 's/"portrait"/"sensorLandscape"/' app/src/main/AndroidManifest.xml

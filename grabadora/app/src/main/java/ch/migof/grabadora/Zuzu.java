@@ -20,6 +20,7 @@ final class Zuzu extends FrameLayout {
     private static final long CARGA = 20_000, FRASE = 4_000;
     private static final int FONDO = 0xFF0F1012;             // el mismo de la página
     private static final float REC_W = 340, REC_H = 60;      // el hueco que deja la página para «rec», arriba a la izquierda, sobre 960 × 600
+    static volatile boolean puesta;                          // está en pantalla: mientras, no se cambia de versión
     private final TextView rec, frase;
     private final Runnable cierra;
     private WebView web;

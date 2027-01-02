@@ -89,6 +89,11 @@ class H(http.server.BaseHTTPRequestHandler):
         for x in L: x['url'] = f'http://10.0.2.2:8099/raw/{x["id"]}/{f if f in ("nieve", "playa") or f.startswith(("esq", "cara", "forma")) else o["momento"]}?ixid=1'
         s.manda(json.dumps(dict(fotos=L)).encode(), 'application/json')
     def do_GET(s):
+        # las versiones nuevas: el número, en «apkver.txt»; cuál se da, en «apkcual.txt»; en «apkmodo.txt», «cortada» para que se corte a la mitad
+        if s.path.startswith('/apk/'):
+            s.apunta('APK ' + s.path)
+            if s.path.endswith('version.txt'): return s.manda(lee('apkver.txt', '0').encode(), 'text/plain')
+            return s.manda(open(lee('apkcual.txt', ''), 'rb').read(), 'application/octet-stream', corta=lee('apkmodo.txt', '') == 'cortada')
         m = lee('modo.txt', 'normal'); t = int(lee('hora.txt', '0') or 0) or int(time.time()); u = urlparse(s.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path.startswith('/mis-apps/'): return s.zuzu(u)
         if u.path.startswith('/raw/'):
