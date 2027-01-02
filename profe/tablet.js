@@ -1,5 +1,5 @@
 /* La pantalla de la tablet de casa: Zuzú juega con él (ensena.js). Aquí solo está la entrada con código.
-   Aviso para la app que la abre: el título es «Zuzú» todo el rato, también dormida, y pasa a «hecho» al dejar pulsada la ✕ dos segundos. */
+   Aviso para la app que la abre: el título es «Zuzú» todo el rato, también dormida, y pasa a «hecho» al dejar pulsada dos segundos la ✕, que solo sale cuando Zuzú ya duerme. */
 (()=>{'use strict';
 const SB='https://yfunwszqwtrdozrvobut.supabase.co',SBK='sb_publishable_oLa-Vq5vLSCKklv4J6O9ag_ZXGvvk_I',app=document.getElementById('app'),$=i=>document.getElementById(i);
 const LS={g(k){try{return JSON.parse(localStorage.getItem('zuzu.'+k))}catch(e){return null}},s(k,v){try{localStorage.setItem('zuzu.'+k,JSON.stringify(v));return true}catch(e){return false}},x(k){try{localStorage.removeItem('zuzu.'+k)}catch(e){}}};
@@ -25,7 +25,7 @@ function juega(espera){if(en)en.quita();if(jar){jar.quita();jar=null}const d=hoy
  /* el texto no se ve: es para que la app de la tablet sepa que la página ya ha pintado (mira si hay letras) */
  app.innerHTML='<p id="pas">Zuzú juega contigo</p><div id="jg"></div><div id="rec"></div>';
  if(window.Sonido)window.Sonido.abre();
- en=window.__en=new window.Ensena($('jg'),{fecha:d,tipo:tipo(d),calma:calma(),arriba:60,espera:!!espera,nombre:N.nombre,voz:N.voz,alCalma:()=>LS.s('calma',1),sale:m=>{en=null;if(m==='x')document.title='hecho';else juega(true)}})}
+ en=window.__en=new window.Ensena($('jg'),{fecha:d,tipo:tipo(d),calma:calma(),arriba:60,tarde:true,espera:!!espera,nombre:N.nombre,voz:N.voz,alCalma:()=>LS.s('calma',1),sale:m=>{en=null;if(m==='x')document.title='hecho';else juega(true)}})}
 /* lo único que pide: si sigue teniendo acceso y cómo se llama */
 async function pide(){try{const r=await rpc('tablet',{k:LS.g('k'),m:{v:2}});if(r.error==='acceso'){LS.x('k');if(en){en.quita();en=null}codigo('Esta tablet ya no tiene acceso. Pon un código.');return}
   if(typeof r.nombre==='string'){N={nombre:r.nombre,voz:typeof r.voz==='string'?r.voz:''};if(en)Object.assign(en.o,N)}}catch(e){}}

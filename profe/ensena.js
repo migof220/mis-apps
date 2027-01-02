@@ -1,5 +1,6 @@
 /* Zuzú enseña: palabras, cucú, gestos y música. Es la pantalla de la tablet y un juego más en los móviles.
-   new Ensena(caja,{fecha,tipo,calma,nombre,voz,solo,arriba,espera,sale,alCalma}) · .quita() lo desmonta. Necesita jardin.js y toca.js; sonido.js y voz.js, si están.
+   new Ensena(caja,{fecha,tipo,calma,nombre,voz,solo,arriba,tarde,espera,sale,alCalma}) · .quita() lo desmonta. Necesita jardin.js y toca.js; sonido.js y voz.js, si están.
+   tarde: la ✕ no está hasta que Zuzú se duerme, para que él no se salga jugando (la tablet).
    arriba: los píxeles de arriba donde no se pinta nada (la franja de «rec») · espera: no empieza hasta que la tocan · sale('x'|'oculta').
    nombre y voz (el nombre dicho por Zuzú, mp3): de la base de datos, nunca de aquí · solo:'pilla' juega solo a «Pilla a Zuzú».
    Lo que él toca decide lo siguiente; si no toca, sigue sola. Nada está mal, nada se guarda y nada se escribe en la pantalla.
@@ -58,7 +59,7 @@ class Ensena{
   this.e=r.firstChild;this.cap=this.e.children[1];this.T=[];this.E=[];this.pt={};this.fl=0;this.ip=0;this.ig=0;this.im=0;this.nc=0;this.q=0;this.W=0;
   this.zz=document.createElement('div');this.zz.className='zz';this.zz.innerHTML='<div>'+q.zuzu().replace('</svg>',MANO)+'</div>';this.cap.append(this.zz);this.zi=this.zz.firstChild;
   this.jar=new q.Campo(this.e.firstChild,{fecha:o.fecha,tipo:o.tipo,calma:!!o.calma});this.jar.alPintar=()=>this.mide();this.mide();
-  this.zz.style.transitionDuration='0s';this.sx=q.esquina(r,()=>this.sale('x'));
+  this.zz.style.transitionDuration='0s';this.sx=()=>{};const x=this.equis=()=>{this.sx=q.esquina(r,()=>this.sale('x'))};if(!o.tarde)x();
   this.e.addEventListener('pointerdown',e=>{this.pt[e.pointerId]=[e.clientX,e.clientY,performance.now()];this.toque(e.clientX,e.clientY)});
   this.e.addEventListener('pointermove',e=>{const p=this.pt[e.pointerId];if(!p)return;const d=Math.hypot(e.clientX-p[0],e.clientY-p[1]),t=performance.now();if(d>70&&t-p[2]>200){this.pt[e.pointerId]=[e.clientX,e.clientY,t];this.fondo((e.clientX-this.x0)/this.ex,(e.clientY-this.y0)/this.ex)}});
   for(const k of['pointerup','pointercancel'])this.e.addEventListener(k,e=>{delete this.pt[e.pointerId];this.suelta()});this.e.addEventListener('touchend',()=>this.suelta());
@@ -137,7 +138,7 @@ class Ensena{
   e.style.cssText=`position:absolute;left:${(x-s/2).toFixed(1)}px;top:${Math.max(0,y-s/2).toFixed(1)}px;width:${s}px;height:${s}px`;e.innerHTML=`<svg viewBox="0 -4 100 100" width="100%" height="100%">${F[k](c[0],c[1])}</svg>`;this.cap.append(e);
   e.animate([{transform:'scale(.1)',opacity:0},{transform:'none',opacity:1,offset:.25},{transform:'none',opacity:1,offset:.7},{transform:'scale(.7)',opacity:0}],{duration:2400,easing:'ease-out'}).onfinish=()=>{e.remove();this.fl--}}
  duerme(){if(this.due||this.fuera)return;this.limpia();this.due=true;this.pt={};const{W,H}=this;this.pz(W*.5,H*.56,1.1,1.6);S().calla();this.zi.className='bost';S().bosteza();this.en(2000,()=>this.di('noches'));
-  this.en(3800,()=>{clearTimeout(this.th);this.zi.className='dorm';this.r.classList.add('due')});this.en(16500,()=>{this.jar.mira(false);this.r.classList.add('fin');S().cierra();S().vela(false)})}
+  this.en(3800,()=>{clearTimeout(this.th);this.zi.className='dorm';this.r.classList.add('due');if(this.o.tarde)this.equis()});this.en(16500,()=>{this.jar.mira(false);this.r.classList.add('fin');S().cierra();S().vela(false)})}
  quita(){if(this.fuera)return;this.fuera=true;this.T.concat(this.E).forEach(clearTimeout);clearTimeout(this.th);this.sx();document.removeEventListener('visibilitychange',this.vis);removeEventListener('pagehide',this.pag);this.jar.quita();this.r.remove();S().cierra();S().vela(false)}
 }
 Ensena.palabras=palabras;Ensena.COSA=COSA;Ensena.svg=svg;window.Ensena=Ensena})();
